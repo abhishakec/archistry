@@ -53,15 +53,15 @@ export const PREMIUM = {
   ink: { text: '#0b2545', sub: '#5b6b82', line: '#6b7a90', border: '#c9d0dc', canvas: '#ffffff', muted: '#f5f7fa' },
   accent: '#c2410c',
 };
-// Design skin: the "designer's drawing" look: warm paper, ink, one accent, one link blue, Geist + Geist Mono, hairlines.
+// Design skin: the "designer's drawing" look: warm paper, ink, one accent, one link blue, Inter + JetBrains Mono, hairlines.
 export const DESIGN = {
-  name: 'design', sans: 'Geist', mono: 'Geist Mono',
+  name: 'design', sans: 'Inter', mono: 'JetBrains Mono',
   paper: '#f5f5f5', ink2: '#2d3142', muted: '#4f5d75', soft: '#5a6580', accent: '#bf4520', link: '#2e5aa8',
   ink: { text: '#2d3142', sub: '#4f5d75', line: '#4f5d75', border: '#2d3142', canvas: '#f5f5f5', muted: '#f5f5f5' },
 };
 // Salesforce flavour of the design skin: Salesforce navy and blue, kind colours on cards and zones, white page.
 export const DESIGN_SF = {
-  name: 'salesforce', sans: 'Geist', mono: 'Geist Mono',
+  name: 'salesforce', sans: 'Inter', mono: 'JetBrains Mono',
   paper: '#ffffff', ink2: '#032d60', muted: '#5c5c5c', soft: '#706e6b', accent: '#c2410c', link: '#0176d3',
   ink: { text: '#032d60', sub: '#5c5c5c', line: '#5c5c5c', border: '#c9c7c5', canvas: '#ffffff', muted: '#f3f3f3' },
 };
@@ -138,7 +138,7 @@ export function resolveIcon(key) {
   const k = String(key).toLowerCase().replace(/\s+/g, '-');
   if (ICON_ALIASES[k] && cat[ICON_ALIASES[k]]) return { key: ICON_ALIASES[k], entry: cat[ICON_ALIASES[k]] };
   const u = k.replace(/-/g, '_');
-  for (const c of ['standard', 'product', 'cloud', 'utility', 'platform', 'industry', 'doctype']) if (cat[c + '/' + u]) return { key: c + '/' + u, entry: cat[c + '/' + u] };
+  for (const c of ['standard', 'product', 'cloud', 'utility', 'platform', 'industry', 'doctype', 'brand', 'generic']) if (cat[c + '/' + u]) return { key: c + '/' + u, entry: cat[c + '/' + u] };
   return null;
 }
 // draw.io keeps data URIs in styles without ";base64" because ';' separates style entries.
@@ -442,7 +442,12 @@ function headerCard(d, M, width, contentH, metaLine) {
   while (items.length && keyFit(W).rows > 4 && W < 1800) W += 40;
   const leftW = d.skin ? clamp(Math.round(W * 0.5), 560, 1100) : clamp(Math.round(W * 0.42), 340, 560);
   const textPadL = CARD.pad + (logo ? 56 : 0);
-  let v = `<font style="font-size:${CARD.title}px">${h(spec.title)}</font>`;
+  let v = '';
+  if (d.skin) {
+    const eyebrow = String(spec.eyebrow || String(spec.type || '').replace(/[-_]+/g, ' ')).trim();
+    if (eyebrow) v += `<font style="font-family:${d.skin.mono};font-size:11px" color="${d.ink.sub}">${h(eyebrow.toUpperCase())}</font><br><font style="font-size:6px"> </font><br>`;
+  }
+  v += `<font style="font-size:${CARD.title}px">${h(spec.title)}</font>`;
   if (desc) v += `<br><font style="font-size:4px"> </font><br>${small(h(desc), d.ink.text, CARD.desc)}`;
   if (metaLine.length && items.length) v += `<br>${small(metaLine.map((t) => h(t)).join(' · '), d.ink.sub, CARD.meta)}`;
   const tm = measure(v, { fontSize: CARD.desc }, leftW - textPadL - 24);
@@ -455,10 +460,11 @@ function headerCard(d, M, width, contentH, metaLine) {
   const keyH = items.length ? grid.h + 44 : keyLines ? keyLines.length * 18 + 40 : 0;
   const H = up10(Math.max(CARD.minH, tm.h + 56, keyH + 40, contentH / 9));
   const bulge = Math.round(clamp(H * 0.2, 24, 60));
-  const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: { rounded: '0', fillColor: d.skin ? '#f2f4f8' : CARD.band, strokeColor: d.skin ? '#dce1ea' : CARD.frame, strokeWidth: d.skin ? 1 : 3, container: '1', collapsible: '0', recursiveResize: '0' } });
+  const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: Object.assign({ rounded: '0', fillColor: d.skin ? '#f2f4f8' : CARD.band, strokeColor: d.skin ? '#dce1ea' : CARD.frame, strokeWidth: d.skin ? 1 : 3, container: '1', collapsible: '0', recursiveResize: '0' }, d.skin ? { rounded: '1', arcSize: 18, absoluteArcSize: '1' } : {}) });
   const panel = { fillColor: d.ink.canvas, strokeColor: 'none', connectable: '0' };
   d.node({ id: d.uid('hdr_curve'), x: leftW - bulge, y: 2, w: bulge * 2, h: H - 4, value: '', parent: frame.id, connectable: '0', style: { ellipse: '', fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
-  d.node({ id: d.uid('hdr_title'), x: 2, y: 2, w: leftW - 2, h: H - 4, value: v, parent: frame.id, connectable: '0', style: { fillColor: panel.fillColor, strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'middle', spacingLeft: textPadL, spacingRight: 8, part: '1' } });
+  if (d.skin) d.node({ id: d.uid('hdr_title_sq'), x: Math.round(leftW / 2), y: 2, w: leftW - Math.round(leftW / 2), h: H - 4, value: '', parent: frame.id, connectable: '0', style: { fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
+  d.node({ id: d.uid('hdr_title'), x: 2, y: 2, w: leftW - 2, h: H - 4, value: v, parent: frame.id, connectable: '0', style: Object.assign({ fillColor: panel.fillColor, strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'middle', spacingLeft: textPadL, spacingRight: 8, part: '1' }, d.skin ? { rounded: '1', arcSize: 16, absoluteArcSize: '1' } : {}) });
   if (logo) d.icon(logo.key, CARD.pad, Math.round((H - 40) / 2), 40, frame.id);
   if (keyH) {
     const kx = leftW + bulge + 24, kw = W - kx - 20;

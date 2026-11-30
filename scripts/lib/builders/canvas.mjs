@@ -102,6 +102,27 @@ export function build(spec, ctx) {
     const shift = tag || (iconR && !iconSide) ? Math.max(0, (iconR ? 31 : 27) - natural) : 0;
     let value = `<b>${h(c.label || c.id)}</b>`;
     for (const ln of lines) value += `<br>${mono(h(ln), 9, muted)}`;
+    if (SF) {
+      // icon + title on one row, details below; the whole block centred in the card both ways
+      const title = String(c.label || c.id);
+      const tw = Math.ceil(textWidth(title, 12, true, T.sans) * 1.04) + 2;
+      const ICON = 22, GAP = 8, rowW = (iconR ? ICON + GAP : 0) + tw, rowH = iconR ? ICON : 16, SUB = 14;
+      if (rowW > c.w - 12) d.warnings.push(`card "${c.id}": the title is wider than the card — widen it or shorten the title`);
+      const bH = rowH + (lines.length ? 4 + SUB * lines.length : 0);
+      const top = Math.round((c.h - bH) / 2), x0 = Math.round((c.w - rowW) / 2);
+      mark(blocks.cards, () => {
+        const cell = d.node({ id: d.uid(c.id), x: c.x, y: c.y, w: c.w, h: c.h, value: '', link: c.link, tooltip: c.tooltip || c.note,
+          style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: role.fill, strokeColor: role.stroke, strokeWidth: role.w || 1, container: '1', collapsible: '0', recursiveResize: '0' } });
+        cellOf.set(c.id, cell);
+        box.set(c.id, { x: c.x, y: c.y, w: c.w, h: c.h });
+        if (iconR) d.icon(iconR.key, x0, top, ICON, cell.id);
+        d.node({ id: d.uid(cell.id + '_title'), x: x0 + (iconR ? ICON + GAP : 0), y: top, w: tw + 4, h: rowH, value: `<b>${h(title)}</b>`, parent: cell.id, connectable: '0',
+          style: { fillColor: 'none', strokeColor: 'none', fontFamily: T.sans, fontSize: 12, fontColor: ink, align: 'left', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
+        lines.forEach((ln, i) => d.node({ id: d.uid(cell.id + '_sub'), x: 6, y: top + rowH + 4 + i * SUB, w: c.w - 12, h: SUB, value: mono(h(ln), 9, muted), parent: cell.id, connectable: '0',
+          style: { fillColor: 'none', strokeColor: 'none', fontFamily: T.mono, fontSize: 9, fontColor: muted, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } }));
+      });
+      continue;
+    }
     mark(blocks.cards, () => {
       const cell = d.node({ id: d.uid(c.id), x: c.x, y: c.y, w: c.w, h: c.h, value, link: c.link, tooltip: c.tooltip || c.note,
         style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: role.fill, strokeColor: role.stroke, strokeWidth: role.w || 1, fontFamily: T.sans, fontSize: 12, fontColor: ink, align: 'center', verticalAlign: 'middle', spacingTop: Math.round(shift * 2), spacingLeft: iconSide ? 40 : 6, spacingRight: 6, container: '1', collapsible: '0', recursiveResize: '0' } });
@@ -211,11 +232,12 @@ export function build(spec, ctx) {
         style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', rounded: '1', arcSize: 16, strokeColor: sty.stroke, strokeWidth: sty.w, endArrow: 'block', endFill: '1', endSize: 5 }, sty.dash ? { dashed: '1', dashPattern: sty.dash } : {}) });
     });
     // labels
-    const texts = Array.isArray(l.labels) ? l.labels : [{ text: [l.step, l.label].filter((v) => v !== undefined && v !== '').join(' '), t: l.labelT }];
+    const texts = Array.isArray(l.labels) ? l.labels : [{ text: SF ? l.label : [l.step, l.label].filter((v) => v !== undefined && v !== '').join(' '), t: l.labelT }];
     for (const lb of texts) {
-      const text = String(lb.text || '').toUpperCase();
+      let text = String(lb.text || '');
+      if (!SF) text = text.toUpperCase();
       if (!text) continue;
-      const lw = up4(text.length * 5.44 + 8);
+      const lw = SF ? up4(textWidth(text, 9, false, T.sans) * 1.04 + 8) : up4(text.length * 5.44 + 8);
       // segment: the longest straight run (labels need room clear of the corners), or the one asked for
       const segs = [];
       for (let i = 1; i < pts.length; i++) segs.push({ a: pts[i - 1], b: pts[i], len: Math.abs(pts[i].x - pts[i - 1].x) + Math.abs(pts[i].y - pts[i - 1].y) });
@@ -230,7 +252,9 @@ export function build(spec, ctx) {
       mx = snap4(mx); my = Math.round(my);
       const color = sty.stroke;
       mark(blocks.labels, () => {
-        d.node({ id: d.uid(`lbl_${l.from}_${l.to}`), x: mx, y: my, w: lw, h: 12, value: mono(h(text), 8, color), connectable: '0',
+        if (SF) d.node({ id: d.uid(`lbl_${l.from}_${l.to}`), x: mx, y: my, w: lw, h: 12, value: h(text), connectable: '0',
+          style: { fillColor: 'none', strokeColor: 'none', fontFamily: T.sans, fontSize: 9, fontColor: color, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, whiteSpace: undefined } });
+        else d.node({ id: d.uid(`lbl_${l.from}_${l.to}`), x: mx, y: my, w: lw, h: 12, value: mono(h(text), 8, color), connectable: '0',
           style: { rounded: '1', arcSize: 2, absoluteArcSize: '1', fillColor: paper, strokeColor: 'none', fontFamily: T.mono, fontSize: 8, fontColor: color, letterSpacing: 0.64, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0 } });
       });
     }
@@ -240,7 +264,7 @@ export function build(spec, ctx) {
   const headerKey = SF && spec.title && spec.header !== false && spec.header !== 'title' && spec.header !== 'banner';
   const items = !headerKey && Array.isArray(spec.legend) ? spec.legend : [];
   if (SF) {
-    const LABELS = Object.assign({ main: 'Main journey (numbered)', api: 'API / SSO', data: 'Data feed / read', dashed: 'Write-back / async', focal: 'Hub / focal system' }, spec.legendLabels || {});
+    const LABELS = Object.assign({ main: 'Main journey', api: 'API / SSO', data: 'Data feed / read', dashed: 'Write-back / async', focal: 'Hub / focal system' }, spec.lineLabels || {});
     if (cards.some((c) => roleOf(c) === 'focal')) { const k = d.kind('salesforce', false); d.legendExtra.push({ swatch: { style: { fillColor: over(k.strong || k.stroke, 0.08, '#ffffff'), strokeColor: k.strong || k.stroke, strokeWidth: 1.6 } }, label: LABELS.focal }); }
     for (const r of ['main', 'api', 'data', 'dashed']) if (usedLinkRoles.has(r)) { const sty = LINKS[r]; d.legendExtra.push({ line: 'x', style: Object.assign({ strokeColor: sty.stroke, strokeWidth: sty.w, endArrow: 'block', endFill: '1', endSize: 5 }, sty.dash ? { dashed: '1', dashPattern: sty.dash } : {}), label: LABELS[r] }); }
   }
