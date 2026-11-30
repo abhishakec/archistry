@@ -1,5 +1,5 @@
 // tree.mjs — tidy hierarchies: org-chart, role-hierarchy, governance model, work/process breakdown.
-import { Diagram, finishPage, measureCard, drawCard, h, snap10, textWidth } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, cardLines, h, snap10, textWidth } from '../dsl.mjs';
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
@@ -13,6 +13,7 @@ export function build(spec, ctx) {
   (function prep(n, depth, parent) {
     n._depth = depth; n._parent = parent; n._kids = n.children || [];
     if (!n.lines && typeof n.sub === 'string' && n.sub.includes(' | ')) n.lines = n.sub.split(' | '); // a detail line with | separators becomes one line per part
+    if (n.badge) { n.lines = [...cardLines(n), String(n.badge).toUpperCase()]; n.badge = undefined; } // a badge becomes the last detail line, so it never sits on a border
     const m = measureCard(d, n, o);
     n._w = m.w; n._h = m.h;
     all.push(n);

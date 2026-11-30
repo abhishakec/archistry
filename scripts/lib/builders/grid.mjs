@@ -16,7 +16,8 @@ const up4 = (v) => Math.ceil(v / 4 - 1e-9) * 4;
 /** natural card width from its title row (icon + title) and detail lines */
 export function naturalWidth(c, T) {
   const title = String(c.label || c.id || '');
-  const titleW = textWidth(title, 12, true, T.sans) * 1.04 + (c.icon ? 30 : 0);
+  const badgeText = c.badge || c.status || ''; const badgeW = badgeText ? Math.ceil(textWidth(String(badgeText).toUpperCase(), 8, false, T.mono) + 14) + 6 : 0; // the corner chip must not touch the title
+  const titleW = textWidth(title, 12, true, T.sans) * 1.04 + (c.icon ? 30 : 0) + 2 * badgeW;
   const lineW = Math.max(0, ...(Array.isArray(c.lines) ? c.lines : c.sub ? String(c.sub).split('\n') : []).map((l) => String(l).length * 5.5));
   return Math.min(GRID.maxCardW, Math.max(GRID.minCardW, up4(Math.max(titleW, lineW) + GRID.cardPadX * 2)));
 }

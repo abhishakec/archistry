@@ -190,22 +190,6 @@
       ]
     },
     {
-      "zone": "20 · After commit",
-      "sub": "Asynchronous paths in record-triggered flows run after the changes are committed",
-      "kind": "salesforce",
-      "layout": "grid",
-      "columns": 1,
-      "children": [
-        {
-          "id": "asyncpath_Account_Notify_Owner__",
-          "label": "Account Notify Owner",
-          "sub": "asynchronous path",
-          "kind": "salesforce",
-          "icon": "standard/flow"
-        }
-      ]
-    },
-    {
       "zone": "On delete or undelete",
       "sub": "A separate sequence from create and update",
       "kind": "neutral",

@@ -92,11 +92,18 @@ function liftLabel(d, ed, cells) {
   const segs = [];
   let total = 0;
   for (let i = 0; i < pts.length - 1; i++) { const l = Math.abs(pts[i + 1].x - pts[i].x) + Math.abs(pts[i + 1].y - pts[i].y); segs.push({ p: pts[i], q: pts[i + 1], l }); total += l; }
-  const t = ((ed.geo.x || 0) + 1) / 2;
-  let pos = t * total, seg = segs[0];
-  for (const s of segs) { seg = s; if (pos <= s.l) break; pos -= s.l; }
-  const horizontal = Math.abs(seg.q.x - seg.p.x) >= Math.abs(seg.q.y - seg.p.y);
   const lw = textWidth(String(ed.value).replace(/&[a-z]+;/g, 'x'), 9, false, SANS);
+  // the label sits mid-way along the longest straight run that holds it (a horizontal run if one fits, else a vertical one),
+  // so it never lands on a bend or on a corner of a table
+  const isH = (s) => Math.abs(s.q.x - s.p.x) >= Math.abs(s.q.y - s.p.y);
+  const fits = (s) => (isH(s) ? s.l >= lw + 16 : s.l >= 30);
+  let start = 0;
+  const ranked = segs.map((s) => { const r = { s, start }; start += s.l; return r; })
+    .sort((a, b) => (fits(b.s) - fits(a.s)) || (isH(b.s) - isH(a.s)) || (b.s.l - a.s.l));
+  const pick = ranked[0];
+  if (!pick || !(total > 0)) return;
+  ed.geo.x = (2 * (pick.start + pick.s.l / 2)) / total - 1;
+  const horizontal = isH(pick.s);
   ed.geo.offset = horizontal ? { x: 0, y: -10 } : { x: Math.round(lw / 2) + 8, y: 0 };
 }
 

@@ -13,10 +13,26 @@
         "sub": "Service Operations",
         "icon": "utility/user",
         "children": [
-          { "label": "Business Analysts", "sub": "2 FTE" },
-          { "label": "Change & Training Lead", "sub": "1 FTE" },
-          { "label": "Super Users", "sub": "8 champions" },
-          { "label": "UAT Lead", "sub": "1 FTE" }
+          {
+            "label": "Business Analysts",
+            "sub": "2 FTE",
+            "icon": "utility/user"
+          },
+          {
+            "label": "Change & Training Lead",
+            "sub": "1 FTE",
+            "icon": "utility/user"
+          },
+          {
+            "label": "Super Users",
+            "sub": "8 champions",
+            "icon": "generic/users"
+          },
+          {
+            "label": "UAT Lead",
+            "sub": "1 FTE",
+            "icon": "utility/user"
+          }
         ]
       },
       {
@@ -25,8 +41,16 @@
         "icon": "utility/user",
         "kind": "ai",
         "children": [
-          { "label": "Technical Architect", "sub": "Integration, security" },
-          { "label": "Data Architect", "sub": "Data Cloud, migration" }
+          {
+            "label": "Technical Architect",
+            "sub": "Integration, security",
+            "icon": "utility/user"
+          },
+          {
+            "label": "Data Architect",
+            "sub": "Data Cloud, migration",
+            "icon": "utility/database"
+          }
         ]
       },
       {
@@ -37,20 +61,24 @@
           {
             "label": "Core Squad",
             "sub": "Admins, developers",
-            "kind": "salesforce"
+            "kind": "salesforce",
+            "icon": "generic/users"
           },
           {
             "label": "Agentforce Squad",
             "sub": "Prompt + agent builders",
-            "kind": "ai"
+            "kind": "ai",
+            "icon": "standard/agent_astro"
           },
           {
             "label": "QA & Release",
             "sub": "Test automation, DevOps",
-            "kind": "success"
+            "kind": "success",
+            "icon": "generic/test_tube"
           }
         ]
       }
     ]
-  }
+  },
+  "stackAt": 3
 }

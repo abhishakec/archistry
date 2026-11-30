@@ -909,9 +909,8 @@ It is the header card from the Salesforce Architects
 [kit of parts](https://architect.salesforce.com/docs/architect/reference-diagrams/guide/kit-of-parts):
 the title and a one-line description (the spec's `title` and `subtitle`) on the
 left, and the key on the right, so a reader knows what the diagram is for and
-what its colours and lines mean. Set `"header": "banner"` for a navy band with
-status, version and date, or `"header": "title"` for plain text with the key
-underneath (the gallery above still uses this one).
+what its colours and lines mean. It is the only header; `"header": false`
+leaves it out.
 
 </details>
 

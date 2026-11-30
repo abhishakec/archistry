@@ -12,67 +12,128 @@
         "label": "Business context",
         "kind": "salesforce",
         "children": [
-          { "label": "4,000 jobs a week" },
-          { "label": "Regulated SLA penalties" }
-        ]
+          {
+            "label": "4,000 jobs a week",
+            "icon": "generic/clipboard_list"
+          },
+          {
+            "label": "Regulated SLA penalties",
+            "icon": "generic/shield_check"
+          }
+        ],
+        "icon": "generic/briefcase"
       },
       {
         "label": "Objectives",
         "kind": "success",
         "children": [
-          { "label": "First-time fix to 85%" },
-          { "label": "Cut dispatch effort by half" }
-        ]
+          {
+            "label": "First-time fix to 85%",
+            "icon": "generic/badge_check"
+          },
+          {
+            "label": "Cut dispatch effort by half",
+            "icon": "generic/timer"
+          }
+        ],
+        "icon": "generic/list_checks"
       },
       {
         "label": "Stakeholders",
         "kind": "user",
         "children": [
-          { "label": "COO (sponsor)" },
-          { "label": "Dispatch managers" },
-          { "label": "Technician reps" }
-        ]
+          {
+            "label": "COO (sponsor)",
+            "icon": "utility/user"
+          },
+          {
+            "label": "Dispatch managers",
+            "icon": "generic/users"
+          },
+          {
+            "label": "Technician reps",
+            "icon": "generic/wrench"
+          }
+        ],
+        "icon": "utility/user"
       },
       {
         "label": "Current state",
         "kind": "external",
         "children": [
-          { "label": "Legacy job system" },
-          { "label": "Excel scheduling" }
-        ]
+          {
+            "label": "Legacy job system",
+            "icon": "generic/server"
+          },
+          {
+            "label": "Excel scheduling",
+            "icon": "generic/calendar"
+          }
+        ],
+        "icon": "generic/database"
       },
       {
         "label": "Pain points",
         "kind": "danger",
         "children": [
-          { "label": "No parts visibility" },
-          { "label": "Paper job cards" }
-        ]
+          {
+            "label": "No parts visibility",
+            "icon": "generic/search"
+          },
+          {
+            "label": "Paper job cards",
+            "icon": "generic/file_check"
+          }
+        ],
+        "icon": "utility/warning"
       },
       {
         "label": "Scope",
         "kind": "data",
         "children": [
-          { "label": "Field Service, mobile app" },
-          { "label": "Out: billing, HR" }
-        ]
+          {
+            "label": "Field Service, mobile app",
+            "icon": "cloud/field_service"
+          },
+          {
+            "label": "Out: billing, HR",
+            "icon": "generic/ticket"
+          }
+        ],
+        "icon": "generic/file_check"
       },
       {
         "label": "Constraints",
         "kind": "warning",
         "children": [
-          { "label": "Go-live before winter peak" },
-          { "label": "Poor rural coverage" }
-        ]
+          {
+            "label": "Go-live before winter peak",
+            "icon": "generic/calendar"
+          },
+          {
+            "label": "Poor rural coverage",
+            "icon": "generic/map_pin"
+          }
+        ],
+        "icon": "generic/timer"
       },
       {
         "label": "Open questions",
         "kind": "ai",
         "children": [
-          { "label": "Who owns inventory data?" },
-          { "label": "Contractor access model?" }
-        ]
+          {
+            "label": "Who owns inventory data?",
+            "icon": "generic/database"
+          },
+          {
+            "label": "Contractor access model?",
+            "icon": "utility/user"
+          }
+        ],
+        "icon": "generic/search"
       }
-    ]
-  }
+    ],
+    "icon": "cloud/field_service"
+  },
+  "direction": "LR"
 }

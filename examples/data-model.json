@@ -9,6 +9,7 @@
       "label": "Account",
       "api": "Account",
       "icon": "standard/account",
+      "row": 0, "col": 2,
       "fields": [
         "# Customer_Number__c : Text (Ext ID)",
         "Name : Text",
@@ -21,6 +22,7 @@
       "label": "Contact",
       "api": "Contact",
       "icon": "standard/contact",
+      "row": 0, "col": 3,
       "fields": ["Email : Email", "AccountId : Lookup(Account)"]
     },
     {
@@ -28,6 +30,7 @@
       "label": "Opportunity",
       "api": "Opportunity",
       "icon": "standard/opportunity",
+      "row": 1, "col": 2,
       "fields": [
         "StageName : Picklist",
         "Amount : Currency",
@@ -38,6 +41,7 @@
       "id": "Merchant__c",
       "label": "Merchant",
       "api": "Merchant__c",
+      "row": 0, "col": 1,
       "fields": [
         "# Merchant_Code__c : Text (Ext ID)",
         "Account__c : Master-Detail(Account)",
@@ -48,6 +52,7 @@
       "id": "Promotion__c",
       "label": "Promotion",
       "api": "Promotion__c",
+      "row": 1, "col": 1,
       "fields": [
         "# Promo_Code__c : Text (Ext ID)",
         "Merchant__c : Lookup(Merchant)",
@@ -61,6 +66,7 @@
       "id": "Promotion_Product__c",
       "label": "Promotion Product",
       "api": "Promotion_Product__c",
+      "row": 2, "col": 1,
       "fields": [
         "Promotion__c : Master-Detail",
         "Product__c : Master-Detail",
@@ -72,6 +78,7 @@
       "label": "Product",
       "api": "Product2",
       "icon": "standard/product",
+      "row": 2, "col": 0,
       "fields": ["ProductCode : Text", "Family : Picklist"]
     },
     {
@@ -79,6 +86,7 @@
       "label": "Redemption",
       "api": "Redemption__x",
       "kind": "external",
+      "row": 1, "col": 0,
       "fields": [
         "# ExternalId : Text",
         "Promo_Code__c : Indirect Lookup",

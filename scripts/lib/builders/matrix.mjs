@@ -13,6 +13,7 @@ const VALUE_PRESETS = {
 };
 
 const GAP = 4; // hairline gap between table cells
+const TABLE_MIN_W = 1100; // table-mode grids are at least this wide (the header card is sized from it)
 function cellText(v) { return v === null || v === undefined ? '' : typeof v === 'object' ? String(v.text === undefined ? '' : v.text) : String(v); }
 const strongOf = (k) => k.strong || k.stroke;
 const upper = (s) => String(s === undefined || s === null ? '' : s).toUpperCase();
@@ -39,6 +40,12 @@ function buildTable(d, spec) {
     const mx = Math.max(monoW(d, c.label, 9) + 24, ...texts.map((t) => Math.min(textWidth(t, 11) + 28, spec.maxColWidth || 220)));
     return clamp(up20(mx), 80, spec.maxColWidth || 220);
   });
+  // stretch the data columns evenly so the table is at least TABLE_MIN_W wide and its right edge meets the header card
+  const spare = Math.max(0, TABLE_MIN_W - firstW - colW.reduce((s, v) => s + v, 0));
+  if (spare && cols.length) {
+    const per = Math.floor(spare / cols.length), rem = spare - per * cols.length;
+    colW.forEach((_, i) => { colW[i] += per + (i < rem ? 1 : 0); });
+  }
   const headH = up10(Math.max(32, ...cols.map((c, i) => (c.sub ? 44 : 32))));
   const totalW = firstW + colW.reduce((s, v) => s + v, 0);
   let y = 0;
@@ -82,7 +89,9 @@ function buildTable(d, spec) {
     });
     y += rh;
   }
-  for (const t of Object.keys(valueKinds)) if (used.has(t)) { const k = d.kind(valueKinds[t], false); d.legendExtra.push({ swatch: { text: t.length <= 2 ? t : '', style: { fillColor: solid ? mixHex(strongOf(k), 0.16) : k.fill, strokeColor: strongOf(k), fontColor: solid ? strongOf(k) : d.ink.text } }, label: valueLabels[t] || t }); }
+  // key swatches are small squares: one-character codes sit inside, longer codes go in the label instead of spilling out
+  for (const t of Object.keys(valueKinds)) if (used.has(t)) { const k = d.kind(valueKinds[t], false); const short = t.length === 1; d.legendExtra.push({ swatch: { text: short ? t : '', style: { fillColor: solid ? mixHex(strongOf(k), 0.16) : k.fill, strokeColor: strongOf(k), fontColor: solid ? strongOf(k) : d.ink.text } }, label: !valueLabels[t] ? t : short ? valueLabels[t] : `${t} · ${valueLabels[t]}` }); }
+  return totalW - GAP; // the last column ends GAP short of totalW, so this is the table's true right edge
 }
 
 function buildQuadrant(d, spec) {
@@ -200,8 +209,9 @@ function buildBoard(d, spec) {
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
   const mode = spec.mode || (spec.items || spec.quadrants || spec.grid ? 'quadrant' : spec.rows && (spec.roles || (spec.columns && !(spec.columns || []).some((c) => c && c.cards)) && !(spec.rows || []).some((r) => r.cells && r.cells.some((c) => Array.isArray(c)))) ? 'table' : 'board');
+  let minWidth = 0;
   if (mode === 'quadrant') buildQuadrant(d, spec);
-  else if (mode === 'table') buildTable(d, spec);
+  else if (mode === 'table') minWidth = buildTable(d, spec);
   else buildBoard(d, spec);
-  return [finishPage(d)];
+  return [finishPage(d, minWidth ? { minWidth } : {})];
 }

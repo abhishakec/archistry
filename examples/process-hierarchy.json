@@ -3,7 +3,7 @@
   "title": "Customer Service — Process Hierarchy",
   "subtitle": "L0 value chain to L2 sub-processes; green is in scope for phase 1 (illustrative)",
   "illustrative": true,
-  "direction": "TB",
+  "direction": "LR",
   "nodeWidth": 170,
   "root": {
     "label": "Serve the Customer",
@@ -17,24 +17,29 @@
           {
             "label": "Identify customer",
             "sub": "L2",
-            "kind": "success"
+            "kind": "success",
+            "icon": "utility/user"
           },
           {
             "label": "Log and classify case",
             "sub": "L2",
-            "kind": "success"
+            "kind": "success",
+            "icon": "standard/case"
           },
           {
             "label": "Answer from Knowledge",
             "sub": "L2",
-            "kind": "success"
+            "kind": "success",
+            "icon": "standard/knowledge"
           },
           {
             "label": "Escalate to tier 2",
             "sub": "L2",
-            "kind": "success"
+            "kind": "success",
+            "icon": "generic/trending_up"
           }
-        ]
+        ],
+        "icon": "utility/chat"
       },
       {
         "label": "Resolve Faults",
@@ -44,26 +49,31 @@
           {
             "label": "Diagnose remotely",
             "sub": "L2",
-            "kind": "success"
+            "kind": "success",
+            "icon": "generic/code"
           },
           {
             "label": "Book field visit",
             "sub": "L2",
             "kind": "data",
-            "badge": "Phase 2"
+            "badge": "Phase 2",
+            "icon": "standard/event"
           },
           {
             "label": "Dispatch technician",
             "sub": "L2",
             "kind": "data",
-            "badge": "Phase 2"
+            "badge": "Phase 2",
+            "icon": "generic/truck"
           },
           {
             "label": "Close and confirm",
             "sub": "L2",
-            "kind": "success"
+            "kind": "success",
+            "icon": "generic/shield_check"
           }
-        ]
+        ],
+        "icon": "generic/wrench"
       },
       {
         "label": "Manage Complaints",
@@ -74,19 +84,23 @@
           {
             "label": "Register complaint",
             "sub": "L2",
-            "kind": "data"
+            "kind": "data",
+            "icon": "generic/file_check"
           },
           {
             "label": "Investigate",
             "sub": "L2",
-            "kind": "data"
+            "kind": "data",
+            "icon": "generic/search"
           },
           {
             "label": "Compensate",
             "sub": "L2",
-            "kind": "data"
+            "kind": "data",
+            "icon": "generic/credit_card"
           }
-        ]
+        ],
+        "icon": "generic/clipboard_list"
       },
       {
         "label": "Bill and Collect",
@@ -97,15 +111,19 @@
           {
             "label": "Issue invoice",
             "sub": "L2",
-            "kind": "muted"
+            "kind": "muted",
+            "icon": "standard/contract"
           },
           {
             "label": "Collect payment",
             "sub": "L2",
-            "kind": "muted"
+            "kind": "muted",
+            "icon": "generic/credit_card"
           }
-        ]
+        ],
+        "icon": "generic/credit_card"
       }
-    ]
+    ],
+    "icon": "generic/workflow"
   }
 }

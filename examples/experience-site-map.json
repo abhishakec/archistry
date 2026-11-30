@@ -20,33 +20,84 @@
         "sub": "Guest user",
         "kind": "success",
         "children": [
-          { "label": "Home", "sub": "Search, Featured Articles" },
-          { "label": "Help Centre", "sub": "Knowledge, Article Detail" },
-          { "label": "Contact Us", "sub": "Screen Flow: Create Case" },
-          { "label": "Login", "sub": "Login, Self-Register" }
-        ]
+          {
+            "label": "Home",
+            "sub": "Search, Featured Articles",
+            "icon": "standard/knowledge"
+          },
+          {
+            "label": "Help Centre",
+            "sub": "Knowledge, Article Detail",
+            "icon": "standard/knowledge"
+          },
+          {
+            "label": "Contact Us",
+            "sub": "Screen Flow: Create Case",
+            "icon": "standard/contact"
+          },
+          {
+            "label": "Login",
+            "sub": "Login, Self-Register",
+            "icon": "utility/lock"
+          }
+        ],
+        "icon": "generic/globe"
       },
       {
         "label": "Customer area",
         "sub": "Customer Community Plus",
         "kind": "salesforce",
         "children": [
-          { "label": "My Cases", "sub": "Case List, Case Detail" },
-          { "label": "My Account", "sub": "Account Details, Contacts" },
-          { "label": "My Orders", "sub": "Order List, Reorder Flow" },
-          { "label": "Chat with us", "sub": "Embedded Service Chat" }
-        ]
+          {
+            "label": "My Cases",
+            "sub": "Case List, Case Detail",
+            "icon": "standard/case"
+          },
+          {
+            "label": "My Account",
+            "sub": "Account Details, Contacts",
+            "icon": "standard/account"
+          },
+          {
+            "label": "My Orders",
+            "sub": "Order List, Reorder Flow",
+            "icon": "standard/orders"
+          },
+          {
+            "label": "Chat with us",
+            "sub": "Embedded Service Chat",
+            "icon": "utility/chat"
+          }
+        ],
+        "icon": "utility/user"
       },
       {
         "label": "Partner area",
         "sub": "Partner Community",
         "kind": "ai",
         "children": [
-          { "label": "Deal Registration", "sub": "Lead and Opportunity List" },
-          { "label": "Partner Resources", "sub": "Files, Knowledge" },
-          { "label": "Partner Dashboard", "sub": "Reports and Dashboards" },
-          { "label": "Training", "sub": "Course List, Certificates" }
-        ]
+          {
+            "label": "Deal Registration",
+            "sub": "Lead and Opportunity List",
+            "icon": "standard/opportunity"
+          },
+          {
+            "label": "Partner Resources",
+            "sub": "Files, Knowledge",
+            "icon": "standard/document"
+          },
+          {
+            "label": "Partner Dashboard",
+            "sub": "Reports and Dashboards",
+            "icon": "standard/dashboard"
+          },
+          {
+            "label": "Training",
+            "sub": "Course List, Certificates",
+            "icon": "standard/event"
+          }
+        ],
+        "icon": "generic/users"
       }
     ]
   }

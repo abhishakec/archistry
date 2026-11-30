@@ -60,8 +60,8 @@ directory you run it in.
   `examples/`), the spec must have a `title` and a `subtitle` that works as the
   description: one or two sentences on purpose, scope and message, and
   `"illustrative"` set to `true` or `false` (see step 4). The engine draws the
-  Salesforce header card by default (`"header": "card"`); do not set
-  `"header": "title"` or `false` unless the user asks. A build NOTE about a
+  Salesforce header card (the only header); do not set `"header": false`
+  unless the user asks. A build NOTE about a
   missing title or description is a fix item, not a remark.
 - Invoking `/archistry` means all of the above applies, even when the user also
   asks for parallel agents or another mode.
@@ -220,6 +220,8 @@ and to-be) and `value-stream-map` for processes, `system-context` and
 
 ## Authoring rules
 
+- **No em dashes or en dashes in titles and descriptions**: write a plain hyphen (`Customer Service - Capability Map`). The engine converts them in the header, but write it right in the spec.
+
 - **Semantic, not geometric.** Specs carry ids, labels, kinds and relationships.
   No coordinates.
 - **Colour is classification.** `kind` picks a palette role (`salesforce`,
@@ -243,8 +245,8 @@ and to-be) and `value-stream-map` for processes, `system-context` and
   description (`subtitle`) on the left, and the Key on the right in even rows.
   `meta` (status, version, date, author) shows under the description, or in the
   key panel when there is no key; `meta.logo` adds an icon by the title.
-  `"header": "banner"` (navy band) and `"title"` (plain text) remain for when
-  the user asks for them.
+  The header card is the only header: the diagram type as an eyebrow, the title,
+  the description and a small key. `"header": false` leaves it out.
 
 ## Salesforce Architects diagram standards
 
@@ -288,8 +290,7 @@ engine applies the visual parts; you are responsible for the content.
 ## Architecture diagrams: the canvas grid
 
 For `solution-architecture`, `integration-architecture` and `data-cloud-architecture` (and `system-landscape`,
-`data-flow`, `system-context` when the diagram is a layered picture) use the grid layout: `"layout": "canvas"`,
-`"skin": "salesforce"`. Run `archistry init <type>` for a working grid, then edit it. Read
+`data-flow`, `system-context` when the diagram is a layered picture) use the grid layout (`"layout": "canvas"`). Run `archistry init <type>` for a working grid, then edit it. Read
 [references/canvas.md](references/canvas.md) before writing one. In short:
 
 - Put each card in a `zone` and give it a `col`, a `row` and, for a hub, a `rows` span. Cards that are linked go on

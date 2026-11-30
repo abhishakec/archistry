@@ -34,8 +34,9 @@ export function build(spec, ctx) {
       if (!idx.has(m.from) || !idx.has(m.to)) throw new Error(`message refers to unknown participant: ${m.from} -> ${m.to}`);
       const kind = m.kind || 'sync';
       const n = auto ? ++counter : null;
-      const lines = wrapPlain((n ? n + '. ' : '') + (m.label || ''), m.from === m.to ? 170 : 340, LBL);
-      rows.push({ type: 'msg', m, kind, n, lines, a: idx.get(m.from), b: idx.get(m.to) });
+      const text = (n ? n + '. ' : '') + (m.label || '');
+      const lines = wrapPlain(text, m.from === m.to ? 170 : 340, LBL);
+      rows.push({ type: 'msg', m, kind, n, text, lines, a: idx.get(m.from), b: idx.get(m.to) });
     }
   }
   walk(spec.messages, 0);
@@ -71,6 +72,20 @@ export function build(spec, ctx) {
   }
   const cx = [Math.ceil((parts[0]._m.w / 2 + 20) / 4) * 4];
   for (let i = 0; i < dist.length; i++) cx.push(cx[i] + Math.ceil(dist[i] / 4) * 4);
+
+  // ---- message labels: each sits over its line inside ONE gap between two adjacent lifelines, so it never crosses
+  // a third lifeline; the gap's edges are 10px clear of the lifelines (activation bars are 4px either side of them)
+  for (const r of rows) {
+    if (r.type !== 'msg' || r.a === r.b) continue;
+    const lo = Math.min(r.a, r.b), hi = Math.max(r.a, r.b), mid = (cx[lo] + cx[hi]) / 2;
+    let slot = null;
+    for (let i = lo; i < hi; i++) {
+      const c = (cx[i] + cx[i + 1]) / 2;
+      if (!slot || Math.abs(c - mid) < Math.abs(slot.c - mid)) slot = { c, avail: (cx[i + 1] - cx[i] - 40) * 0.9 };
+    }
+    r.lines = wrapPlain(r.text, slot.avail, LBL);
+    r.slotShift = slot.c - mid;
+  }
 
   // ---- vertical layout
   let y = HEAD_H + 28;
@@ -131,19 +146,6 @@ export function build(spec, ctx) {
   // fragment titles sit above the lifelines, on the zone wash, so a dashed line never runs through the text
   for (const t of fragTitles) d.node({ id: d.uid('fragtitle'), x: t.x, y: t.y, w: t.w, h: 12, value: mono(h(t.text), 7, GOLDEN.soft), connectable: '0', style: { fillColor: fk.fill, strokeColor: 'none', fontFamily: MONO, fontSize: 7, fontColor: GOLDEN.soft, letterSpacing: 1, align: 'left', verticalAlign: 'middle', spacingLeft: 2, spacingRight: 0, whiteSpace: undefined } });
 
-  // a label sits in the widest gap between lifelines along its message, so no dashed line runs through the text
-  const labelShift = (a, b, w) => {
-    const lo = Math.min(a, b), hi = Math.max(a, b);
-    if (hi - lo < 2) return 0;
-    const mid = (cx[lo] + cx[hi]) / 2;
-    let best = null;
-    for (let i = lo; i < hi; i++) { const g = cx[i + 1] - cx[i]; if (!best || g > best.g) best = { g, c: (cx[i] + cx[i + 1]) / 2 }; }
-    const clear = Math.abs(mid - cx.slice(lo + 1, hi).reduce((p, x) => (Math.abs(x - mid) < Math.abs(p - mid) ? x : p), Infinity)) ;
-    const crosses = cx.slice(lo + 1, hi).some((x) => Math.abs(x - mid) < w / 2 + 6);
-    void clear;
-    return crosses && best.g > w + 20 ? best.c - mid : 0;
-  };
-
   // ---- messages, notes, dividers
   const danger = d.kind('danger', false).strong;
   for (const r of rows) {
@@ -178,7 +180,7 @@ export function build(spec, ctx) {
     }
     const dir = b > a ? 1 : -1;
     const fy = r.y / total;
-    d.edge({ id: d.uid('m_x'), source: life[a].id, target: life[b].id, value: label, style: st, exit: { fx: 0.5, fy, dx: active(a, r.y) ? dir * 4 : 0 }, entry: { fx: 0.5, fy, dx: active(b, r.y) ? -dir * 4 : 0 }, labelOffset: { x: labelShift(a, b, labelW(r)), y: -(lh / 2 + 6) }, tooltip: m.note });
+    d.edge({ id: d.uid('m_x'), source: life[a].id, target: life[b].id, value: label, style: st, exit: { fx: 0.5, fy, dx: active(a, r.y) ? dir * 4 : 0 }, entry: { fx: 0.5, fy, dx: active(b, r.y) ? -dir * 4 : 0 }, labelOffset: { x: r.slotShift, y: -(lh / 2 + 6) }, tooltip: m.note });
   }
   if (spec.legend !== false) {
     const kinds = new Set(rows.filter((r) => r.type === 'msg').map((r) => r.kind));

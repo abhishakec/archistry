@@ -28,14 +28,17 @@
               {
                 "label": "UK Enterprise",
                 "sub": "Rule: Employees > 1,000 | 180 accts",
-                "kind": "success"
+                "kind": "success",
+                "icon": "generic/building_2"
               },
               {
                 "label": "UK Mid-Market",
                 "sub": "Rule: Employees 100-1,000 | 460 accts",
-                "kind": "success"
+                "kind": "success",
+                "icon": "generic/store"
               }
-            ]
+            ],
+            "icon": "generic/map_pin"
           },
           {
             "label": "DACH",
@@ -45,16 +48,20 @@
               {
                 "label": "DACH Enterprise",
                 "sub": "Rule: Employees > 1,000 | 150 accts",
-                "kind": "success"
+                "kind": "success",
+                "icon": "generic/building_2"
               },
               {
                 "label": "DACH Mid-Market",
                 "sub": "Rule: Employees 100-1,000 | 370 accts",
-                "kind": "success"
+                "kind": "success",
+                "icon": "generic/store"
               }
-            ]
+            ],
+            "icon": "generic/map_pin"
           }
-        ]
+        ],
+        "icon": "generic/globe"
       },
       {
         "label": "Americas",
@@ -63,33 +70,39 @@
         "children": [
           {
             "label": "US East",
-            "sub": "Rule: State in NY, MA, FL... | 910 accts",
+            "sub": "Rule: State in NY, MA, FL | 910 accts",
             "kind": "success",
             "children": [
               {
                 "label": "East Strategic",
                 "sub": "Rule: Strategic = true | 60 accts",
-                "kind": "success"
+                "kind": "success",
+                "icon": "generic/building_2"
               },
               {
                 "label": "East Commercial",
                 "sub": "Rule: Strategic = false | 850 accts",
-                "kind": "success"
+                "kind": "success",
+                "icon": "generic/store"
               }
-            ]
+            ],
+            "icon": "generic/map_pin"
           },
           {
             "label": "US West",
-            "sub": "Rule: State in CA, WA, OR... | 780 accts",
-            "kind": "success"
+            "sub": "Rule: State in CA, WA, OR | 780 accts",
+            "kind": "success",
+            "icon": "generic/map_pin"
           },
           {
             "label": "Canada",
             "sub": "Rule: Country = CA | 240 accts",
             "kind": "data",
-            "badge": "Phase 2"
+            "badge": "Phase 2",
+            "icon": "generic/map_pin"
           }
-        ]
+        ],
+        "icon": "generic/globe"
       },
       {
         "label": "APAC",
@@ -100,14 +113,17 @@
           {
             "label": "ANZ",
             "sub": "Rule: Country in AU, NZ | 310 accts",
-            "kind": "data"
+            "kind": "data",
+            "icon": "generic/map_pin"
           },
           {
             "label": "Japan",
             "sub": "Rule: Country = JP | 190 accts",
-            "kind": "data"
+            "kind": "data",
+            "icon": "generic/map_pin"
           }
-        ]
+        ],
+        "icon": "generic/globe"
       },
       {
         "label": "Named Accounts",
@@ -117,15 +133,19 @@
           {
             "label": "Global 100",
             "sub": "Rule: manual assignment | 100 accts",
-            "kind": "ai"
+            "kind": "ai",
+            "icon": "standard/account"
           },
           {
             "label": "Public Sector",
             "sub": "Rule: Industry = Government | 220 accts",
-            "kind": "ai"
+            "kind": "ai",
+            "icon": "generic/landmark"
           }
-        ]
+        ],
+        "icon": "utility/user"
       }
     ]
-  }
+  },
+  "direction": "LR"
 }

@@ -59,6 +59,18 @@ export function build(spec, ctx) {
       headerRows.push(row);
     }
   }
+  // global lines (milestones, today) stay GUARD px clear of bar edges; a bar is at least BAR_MIN wide
+  const BAR_MIN = 24, GUARD = 6;
+  const guardX = (spec.milestones || []).map((m) => X.point(m.date !== undefined ? m.date : m.at));
+  if (spec.today) guardX.push(X.point(spec.today));
+  const clearGuards = (a, b) => {
+    for (const g of guardX) {
+      if (a < g && b > g) continue; // a line through the bar interior is fine (the bar sits over it)
+      if (a >= g && a < g + GUARD) a = g + GUARD;
+      if (b > g - GUARD && b <= g) b = g - GUARD;
+    }
+    return [a, Math.max(b, a + BAR_MIN)];
+  };
   const HROW = 22;
   const headH = headerRows.length * HROW;
   const SOFT = GOLDEN.soft, ACCENT = GOLDEN.accent;
@@ -87,7 +99,7 @@ export function build(spec, ctx) {
     const subs = [];
     const items = [];
     for (const b of lane.bars || []) {
-      const x0 = X.start(b.start), x1 = Math.max(X.end(b.end === undefined ? b.start : b.end), x0 + 8);
+      const [x0, x1] = clearGuards(X.start(b.start), Math.max(X.end(b.end === undefined ? b.start : b.end), X.start(b.start) + BAR_MIN));
       const label = String(b.label || '');
       const lw = textWidth(label, 11, true) + 14;
       // Label placement: inside; else wrapped on two lines inside; else outside on the side with room.
@@ -178,7 +190,7 @@ export function build(spec, ctx) {
     if (!a || !b) { d.warnings.push(`dependency skipped — unknown bar id: ${!a ? dep.from : dep.to}`); continue; }
     deps.push({ from: a.id, to: b.id, fromSides: { E: 0, S: 6, N: 6 }, toSides: { W: 0, N: 6, S: 6 }, style: { strokeColor: d.ink.line, strokeWidth: 1.2, endArrow: 'block', endSize: 5, arcSize: 8 } });
   }
-  if (deps.length) d.routeEdges(deps, allBars.concat(labelCells), { bendCost: 8, soft: [{ x: 0, y: 0, w: LW + totalW, h: headH, cost: 60 }, { x: 0, y: 0, w: LW, h: bottom, cost: 60 }] });
+  if (deps.length) d.routeEdges(deps, allBars.concat(labelCells), { bendCost: 8, soft: [{ x: 0, y: 0, w: LW + totalW, h: headH, cost: 60 }, { x: 0, y: 0, w: LW, h: bottom, cost: 60 }, ...guardX.slice(0, (spec.milestones || []).length).map((g) => ({ x: LW + g - 3, y: headH, w: 6, h: bottom - headH, cost: 400 }))] });
   const statuses = new Set();
   for (const l of lanes) for (const b of l.bars || []) if (b.status && STATUS_KIND[String(b.status).toLowerCase()]) statuses.add(String(b.status).toLowerCase());
   for (const s of statuses) { const k = d.kind(STATUS_KIND[s], false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(k.strong || k.stroke, 0.13), strokeColor: k.strong || k.stroke, strokeWidth: 1.2 } }, label: s.charAt(0).toUpperCase() + s.slice(1) }); }

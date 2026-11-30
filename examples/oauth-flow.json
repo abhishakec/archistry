@@ -53,7 +53,7 @@
     {
       "from": "user",
       "to": "auth",
-      "label": "GET /authorize?response_type=code&client_id&code_challenge"
+      "label": "GET /authorize with client_id and code_challenge"
     },
     {
       "from": "auth",

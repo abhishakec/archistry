@@ -28,7 +28,8 @@ export function build(spec, ctx) {
   }
   const sizes = cards.map((c) => measureCard(d, c, cardOpts));
   const cardW = Math.max(...sizes.map((m) => m.w)), cardH = Math.max(...sizes.map((m) => m.h));
-  cards.forEach((c, i) => { c._w = c.width ? up10(c.width) : cardW; c._h = c.height ? up10(c.height) : cardH; });
+  // a conflict card keeps room for its marker chip inside the card (24px band at the bottom)
+  cards.forEach((c, i) => { c._w = c.width ? up10(c.width) : cardW; c._h = (c.height ? up10(c.height) : cardH) + (c.kind === 'warning' && c.badge ? 24 : 0); });
 
   // ---- measure zones
   for (const z of zones) {
@@ -78,17 +79,18 @@ export function build(spec, ctx) {
       const cc = i % z._cols, rr = Math.floor(i / z._cols);
       const cx = gx + z._colW.slice(0, cc).reduce((s, v) => s + v + GAP, 0) + Math.round((z._colW[cc] - c._w) / 2);
       const conflict = c.kind === 'warning' && c.badge;
-      const cell = drawCard(d, c, { x: cx, y: yy[rr] + Math.round((z._rowH[rr] - c._h) / 2), w: c._w, h: c._h }, zc.id, Object.assign({}, cardOpts, z.kind && !c.kind ? { kind: z.kind } : {}, conflict ? { style: { strokeColor: T.accent } } : {}));
-      if (conflict) conflicts.push(cell);
+      // the conflict card gets a terracotta hairline and a small white chip inside it (not a pill on the border)
+      const cell = drawCard(d, conflict ? Object.assign({}, c, { badge: undefined }) : c, { x: cx, y: yy[rr] + Math.round((z._rowH[rr] - c._h) / 2), w: c._w, h: c._h }, zc.id, Object.assign({}, cardOpts, z.kind && !c.kind ? { kind: z.kind } : {}, conflict ? { style: { strokeColor: T.accent } } : {}));
+      if (conflict) {
+        conflicts.push(cell);
+        const bw = up10(textWidth(String(c.badge), 9, true) + 16);
+        d.node({ id: d.uid(cell.id + '_flag'), x: Math.round((c._w - bw) / 2), y: c._h - 22, w: bw, h: 16, value: `<b>${h(c.badge)}</b>`, parent: cell.id, connectable: '0',
+          style: { rounded: '1', arcSize: 50, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: T.accent, strokeWidth: 1.2, fontColor: T.accent, fontSize: 9, align: 'center', verticalAlign: 'middle', whiteSpace: undefined, part: '1' } });
+      }
       if (c.id) cellOf.set(c.id, cell);
       obstacles.push(cell);
     });
   });
-  // conflicts carry the one terracotta accent; their badge follows
-  for (const cell of conflicts) {
-    const b = d.cells.find((c) => c.parent === cell.id && c.style.fontColor === '#ffffff');
-    if (b) b.style.fillColor = T.accent;
-  }
   if (conflicts.length) { d.usedKinds.delete('warning'); d.legendExtra.push({ swatch: { style: { fillColor: '#ffffff', strokeColor: T.accent, strokeWidth: 1.2 } }, label: 'Conflict' }); }
 
   // ---- links

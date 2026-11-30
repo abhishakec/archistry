@@ -1,4 +1,4 @@
-// fonts.mjs — @font-face CSS for the premium skin: Inter (names) and JetBrains Mono (labels), both SIL OFL,
+// fonts.mjs — @font-face CSS for the golden look: Inter (names) and JetBrains Mono (labels), both SIL OFL,
 // shipped in docs/brand/fonts. Embedded as data URIs so SVG, PNG and HTML stay single, offline files.
 // Importing this module registers it with the renderer (see setFontCssProvider in mx.mjs).
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ const usesFamily = (text, name) => {
 };
 
 // CSS for the families that `text` (an SVG or draw.io XML) names; all of them when no text is given.
-export function premiumFontCss(text) {
+export function goldenFontCss(text) {
   const names = text === undefined ? FACES.map((f) => f[0]) : [...new Set(FACES.map((f) => f[0]))].filter((n) => usesFamily(String(text), n));
   const key = names.sort().join('|');
   if (CACHE.has(key)) return CACHE.get(key);
@@ -35,4 +35,4 @@ export function premiumFontCss(text) {
 }
 export const usesGoldenFonts = (text) => /fontFamily=(?:Inter|JetBrains)|font-family:\s*(?:Inter|JetBrains)/.test(String(text));
 
-setFontCssProvider(premiumFontCss);
+setFontCssProvider(goldenFontCss);

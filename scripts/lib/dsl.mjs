@@ -165,7 +165,7 @@ export class Diagram {
     this.legendExtra = [];
     this.soft = [];
     this.warnings = [];
-    this.name = opts.name || spec.title || 'Page-1';
+    this.name = opts.name || String(spec.title || 'Page-1').replace(/[ \t]*[–—][ \t]*/g, ' - ');
   }
   get ink() { return this.palette.ink; }
   font() { return this.palette.font && this.palette.font !== 'Helvetica' ? { fontFamily: this.palette.font } : {}; }
@@ -292,7 +292,7 @@ export function cardLabel(d, c) { // plain HTML of the card text (used for toolt
 export function measureCard(d, c, o = {}) {
   const icon = c.icon && resolveIcon(c.icon) ? 1 : 0;
   const lines = cardLines(c);
-  const titleW = textWidth(String(c.label || c.id || ''), 12, true, d.skin.sans) * 1.04 + (icon ? CARD_GEO.icon + CARD_GEO.gap : 0);
+  const titleW = textWidth(String(c.label || c.id || ''), 12, true, d.skin.sans) * 1.04 + (icon ? CARD_GEO.icon + CARD_GEO.gap : 0) + (c.badge ? 2 * (Math.ceil(textWidth(String(c.badge).toUpperCase(), 8, false, d.skin.mono) + 14) + 6) : 0);
   const lineW = Math.max(0, ...lines.map((l) => textWidth(l, 9, false, d.skin.mono)));
   const minW = o.minW || 160, maxW = o.maxW || 260;
   const w = clamp(up4(Math.max(titleW, lineW) + 2 * CARD_GEO.pad + 8), minW, maxW);
@@ -324,8 +324,9 @@ export function drawCard(d, c, box, parent = '1', o = {}) {
   }
   if (c.badge) {
     const bk = d.kind(c.badgeKind || (c.kind ? c.kind : 'salesforce'), false);
-    const bw = up10(textWidth(String(c.badge), 9, true) + 16);
-    d.node({ id: d.uid(cell.id + '_badge'), x: box.w - bw - 8, y: -8, w: bw, h: 16, value: `<b>${h(c.badge)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: bk.strong || bk.stroke, strokeColor: 'none', fontColor: '#ffffff', fontSize: 9, whiteSpace: undefined, part: '1' } });
+    // golden badge: a small white chip with a 1.2px hairline in the kind colour, inside the card's top-right corner
+    const bw = up4(textWidth(String(c.badge).toUpperCase(), 8, false, d.skin.mono) + 14);
+    d.node({ id: d.uid(cell.id + '_badge'), x: box.w - bw - 6, y: 5, w: bw, h: 14, value: `<font style="font-family:${d.skin.mono};font-size:8px" color="${bk.strong || bk.stroke}">${h(String(c.badge).toUpperCase())}</font>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 4, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: bk.strong || bk.stroke, strokeWidth: 1, fontFamily: d.skin.mono, fontSize: 8, fontColor: bk.strong || bk.stroke, whiteSpace: undefined, part: '1' } });
   }
   return cell;
 }
@@ -442,10 +443,14 @@ function headerCard(d, M, width, contentH, metaLine) {
   let W = Math.max(width, CARD.minW);
   // A big key on a narrow diagram: widen the header (and page) rather than stacking the key tall.
   const bulgeGuess = 36;
-  const lw0 = (w) => clamp(Math.round(w * 0.5), 560, 1100);
+  // The title always comes first: the title panel grows until the title fits on one line, and the key panel gives way.
+  const titleNeed = Math.ceil(textWidth(String(spec.title || ''), CARD.title, false, d.skin.sans) * 1.06) + CARD.pad + (logo ? 56 : 0) + 64;
+  const MIN_KEY = 380;
+  const leftFor = (w) => clamp(Math.max(Math.round(w * 0.5), Math.min(titleNeed, w - MIN_KEY - bulgeGuess - 44)), 560, 2400);
+  const lw0 = leftFor;
   const keyFit = (w) => keyGrid(items, w - (lw0(w) + bulgeGuess + 24) - 52);
   while (items.length && keyFit(W).rows > 6 && W < 1800) W += 40;
-  const leftW = clamp(Math.round(W * 0.5), 560, 1100);
+  const leftW = leftFor(W);
   const textPadL = CARD.pad + (logo ? 56 : 0);
   let v = '';
   {
@@ -465,18 +470,18 @@ function headerCard(d, M, width, contentH, metaLine) {
   const keyH = items.length ? grid.h + 44 : keyLines ? keyLines.length * 18 + 40 : 0;
   const H = up10(Math.max(CARD.minH, tm.h + 80, keyH + 40, contentH / 9));
   const bulge = Math.round(clamp(H * 0.2, 24, 60));
-  const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: Object.assign({ rounded: '0', fillColor: d.skin ? '#f2f4f8' : CARD.band, strokeColor: d.skin ? '#dce1ea' : CARD.frame, strokeWidth: d.skin ? 1 : 3, container: '1', collapsible: '0', recursiveResize: '0' }, d.skin ? { rounded: '1', arcSize: 18, absoluteArcSize: '1' } : {}) });
+  const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: Object.assign({ fillColor: '#f2f4f8', strokeColor: '#dce1ea', strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0' }, { rounded: '1', arcSize: 18, absoluteArcSize: '1' }) });
   const panel = { fillColor: d.ink.canvas, strokeColor: 'none', connectable: '0' };
   d.node({ id: d.uid('hdr_curve'), x: leftW - bulge, y: 2, w: bulge * 2, h: H - 4, value: '', parent: frame.id, connectable: '0', style: { ellipse: '', fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
-  if (d.skin) d.node({ id: d.uid('hdr_title_sq'), x: Math.round(leftW / 2), y: 2, w: leftW - Math.round(leftW / 2), h: H - 4, value: '', parent: frame.id, connectable: '0', style: { fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
-  d.node({ id: d.uid('hdr_title'), x: 2, y: 2, w: leftW - 2, h: H - 4, value: v, parent: frame.id, connectable: '0', style: Object.assign({ fillColor: panel.fillColor, strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'middle', spacingLeft: textPadL, spacingRight: 8, part: '1' }, d.skin ? { rounded: '1', arcSize: 16, absoluteArcSize: '1' } : {}) });
+  d.node({ id: d.uid('hdr_title_sq'), x: Math.round(leftW / 2), y: 2, w: leftW - Math.round(leftW / 2), h: H - 4, value: '', parent: frame.id, connectable: '0', style: { fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
+  d.node({ id: d.uid('hdr_title'), x: 2, y: 2, w: leftW - 2, h: H - 4, value: v, parent: frame.id, connectable: '0', style: Object.assign({ fillColor: panel.fillColor, strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'middle', spacingLeft: textPadL, spacingRight: 8, part: '1' }, { rounded: '1', arcSize: 16, absoluteArcSize: '1' }) });
   if (logo) d.icon(logo.key, CARD.pad, Math.round((H - 40) / 2), 40, frame.id);
   if (keyH) {
     const kw = Math.min(W - (leftW + bulge + 24) - 20, items.length ? grid.w + 64 : W), kx = W - 20 - kw;
     const ph = Math.min(H - 40, Math.max(keyH + 28, 84)), py = Math.round((H - ph) / 2);
     const kp = d.node({ id: d.uid('hdr_key'), x: kx, y: py, w: kw, h: ph, value: '', parent: frame.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: panel.fillColor, strokeColor: 'none', container: '1', collapsible: '0', recursiveResize: '0' } });
     const top = Math.max(12, Math.round((ph - keyH) / 2) + 4);
-    d.text(16, top, 60, 18, '<b>Key</b>', { fontSize: d.skin ? 9 : 11, fontColor: d.ink.sub }, kp.id);
+    d.text(16, top, 60, 18, '<b>Key</b>', { fontSize: 9, fontColor: d.ink.sub }, kp.id);
     if (items.length) drawKeyItems(d, items, grid, 16, top + 22, kp.id);
     else d.text(16, top + 22, kw - 32, keyLines.length * 18, keyLines.map((t) => h(t)).join('<br>'), { fontSize: CARD.meta, fontColor: d.ink.sub }, kp.id);
   }
@@ -488,6 +493,8 @@ function headerCard(d, M, width, contentH, metaLine) {
 
 /** Adds header + legend, normalises coordinates, returns an mx page object. */
 export function finishPage(d, opts = {}) {
+  // house rule: no em or en dashes in the header text; a plain hyphen instead
+  for (const k of ['title', 'subtitle', 'description', 'eyebrow']) if (typeof d.spec[k] === 'string' && /[–—]/.test(d.spec[k])) d.spec = Object.assign({}, d.spec, { [k]: d.spec[k].replace(/[ \t]*[–—][ \t]*/g, ' - ') });
   // "illustrative": true flags placeholder content in the header; undefined asks the author to decide.
   if (d.spec.illustrative === true) {
     const base = d.spec.subtitle || d.spec.description || '';

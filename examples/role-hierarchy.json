@@ -14,25 +14,55 @@
           {
             "label": "Sales Director EMEA",
             "children": [
-              { "label": "Sales Manager UK&I" },
-              { "label": "Sales Manager DACH" },
-              { "label": "Sales Manager Nordics" },
-              { "label": "Sales Manager France" }
-            ]
+              {
+                "label": "Sales Manager UK&I",
+                "icon": "utility/user"
+              },
+              {
+                "label": "Sales Manager DACH",
+                "icon": "utility/user"
+              },
+              {
+                "label": "Sales Manager Nordics",
+                "icon": "utility/user"
+              },
+              {
+                "label": "Sales Manager France",
+                "icon": "utility/user"
+              }
+            ],
+            "icon": "generic/users"
           },
           {
             "label": "Sales Director Americas",
             "children": [
-              { "label": "Sales Manager US East" },
-              { "label": "Sales Manager US West" },
-              { "label": "Sales Manager LATAM" }
-            ]
+              {
+                "label": "Sales Manager US East",
+                "icon": "utility/user"
+              },
+              {
+                "label": "Sales Manager US West",
+                "icon": "utility/user"
+              },
+              {
+                "label": "Sales Manager LATAM",
+                "icon": "utility/user"
+              }
+            ],
+            "icon": "generic/users"
           },
           {
             "label": "Channel Director",
-            "children": [{ "label": "Partner Manager" }]
+            "children": [
+              {
+                "label": "Partner Manager",
+                "icon": "utility/user"
+              }
+            ],
+            "icon": "generic/users"
           }
-        ]
+        ],
+        "icon": "utility/user"
       },
       {
         "label": "VP Customer Service",
@@ -40,14 +70,29 @@
         "children": [
           {
             "label": "Service Manager Tier 1",
-            "children": [{ "label": "Service Agent" }]
+            "children": [
+              {
+                "label": "Service Agent",
+                "icon": "utility/user"
+              }
+            ],
+            "icon": "utility/user"
           },
           {
             "label": "Service Manager Tier 2",
-            "children": [{ "label": "Product Specialist" }]
+            "children": [
+              {
+                "label": "Product Specialist",
+                "icon": "utility/user"
+              }
+            ],
+            "icon": "utility/user"
           }
-        ]
+        ],
+        "icon": "utility/user"
       }
-    ]
-  }
+    ],
+    "icon": "utility/user"
+  },
+  "direction": "LR"
 }

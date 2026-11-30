@@ -11,6 +11,8 @@
       "id": "screen",
       "kind": "task",
       "label": "Screen Flow",
+      "sub": "Guided user input",
+      "icon": "standard/flow",
       "color": "success"
     },
     {

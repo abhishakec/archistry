@@ -70,21 +70,75 @@ function drawNode(d, n, box, parent) {
 }
 
 // golden connector labels: 6px above a horizontal segment, 8px beside a vertical one (draw.io centres them on the line)
-function placeLabelsAbove(d, made) {
+// Connector labels sit 6px clear of cards, other labels and other connectors. Each label tries positions beside
+// every segment of its own connector (above or below a horizontal run, left or right of a vertical run), nearest
+// to the connector midpoint first; the first position that clears everything wins.
+const LABEL_GAP = 6;
+function edgePath(d, byId, e) {
+  const st = e.style, A = d.abs(byId.get(e.source)), B = d.abs(byId.get(e.target));
+  return [{ x: A.x + st.exitX * A.w + (st.exitDx || 0), y: A.y + st.exitY * A.h + (st.exitDy || 0) }, ...(e.geo.points || []), { x: B.x + st.entryX * B.w + (st.entryDx || 0), y: B.y + st.entryY * B.h + (st.entryDy || 0) }];
+}
+function placeLabelsAbove(d, made, nodeCells) {
   const byId = new Map(d.cells.map((c) => [c.id, c]));
+  const paths = new Map();
   for (const e of made) {
-    if (!e.value || !byId.get(e.source) || !byId.get(e.target)) continue;
-    const st = e.style, A = d.abs(byId.get(e.source)), B = d.abs(byId.get(e.target));
-    if (st.exitX === undefined || st.entryX === undefined) continue;
-    const path = [{ x: A.x + st.exitX * A.w + (st.exitDx || 0), y: A.y + st.exitY * A.h + (st.exitDy || 0) }, ...(e.geo.points || []), { x: B.x + st.entryX * B.w + (st.entryDx || 0), y: B.y + st.entryY * B.h + (st.entryDy || 0) }];
-    let total = 0; const segs = [];
-    for (let i = 0; i + 1 < path.length; i++) { const l = Math.abs(path[i + 1].x - path[i].x) + Math.abs(path[i + 1].y - path[i].y); segs.push(l); total += l; }
-    let at = ((e.geo.x + 1) / 2) * total, k = 0;
-    while (k < segs.length - 1 && at > segs[k]) { at -= segs[k]; k++; }
-    const horiz = Math.abs(path[k + 1].y - path[k].y) <= Math.abs(path[k + 1].x - path[k].x);
+    if (!byId.get(e.source) || !byId.get(e.target) || !e.style || e.style.exitX === undefined || e.style.entryX === undefined) continue;
+    paths.set(e, edgePath(d, byId, e));
+  }
+  const cards = [...nodeCells].map((c) => { const A = d.abs(c); return { x0: A.x - LABEL_GAP, y0: A.y - LABEL_GAP, x1: A.x + A.w + LABEL_GAP, y1: A.y + A.h + LABEL_GAP }; });
+  const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+  const segRect = (p, q, pad) => ({ x0: Math.min(p.x, q.x) - pad, x1: Math.max(p.x, q.x) + pad, y0: Math.min(p.y, q.y) - pad, y1: Math.max(p.y, q.y) + pad });
+  const placed = [];
+  for (const e of made) {
+    if (!e.value || !paths.has(e)) continue;
+    const path = paths.get(e);
     const lines = String(e.value).split('<br>');
     const lw = Math.max(...lines.map((t) => textWidth(t.replace(/<[^>]*>/g, ''), 9, false, d.skin.sans)));
-    e.geo.offset = horiz ? { x: 0, y: -(5 + lines.length * 6) } : { x: Math.round(lw / 2) + 8, y: 0 };
+    const lh = lines.length * 11, hw = lw / 2, hh = lh / 2;
+    let total = 0; const cum = [0];
+    for (let i = 0; i + 1 < path.length; i++) { total += Math.abs(path[i + 1].x - path[i].x) + Math.abs(path[i + 1].y - path[i].y); cum.push(total); }
+    const base = ((e.geo.x + 1) / 2) * total;
+    // candidates: label centre (cx, cy), the connector point it hangs from (P) and that point's distance along the path (s)
+    const cands = [];
+    for (let k = 0; k + 1 < path.length; k++) {
+      const p = path[k], q = path[k + 1], L = cum[k + 1] - cum[k];
+      if (L <= 0) continue;
+      const horiz = Math.abs(q.y - p.y) <= Math.abs(q.x - p.x);
+      const mid = L / 2;
+      for (const off of [0, -24, 24, -48, 48, -72, 72, -96, 96]) {
+        const t = Math.min(L, Math.max(0, mid + off)), f = t / L;
+        const P = { x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f };
+        const s = cum[k] + t;
+        if (horiz) {
+          const lo = Math.min(p.x, q.x) + hw, hi = Math.max(p.x, q.x) - hw;
+          if (lo > hi || P.x < lo || P.x > hi) continue;
+          for (const sign of [-1, 1]) cands.push({ s, P, cx: P.x, cy: P.y + sign * (hh + LABEL_GAP) });
+        } else {
+          const lo = Math.min(p.y, q.y) + hh, hi = Math.max(p.y, q.y) - hh;
+          if (lo > hi || P.y < lo || P.y > hi) continue;
+          for (const sign of [1, -1]) cands.push({ s, P, cx: P.x + sign * (hw + 8), cy: P.y });
+        }
+      }
+    }
+    cands.sort((a, b) => Math.abs(a.s - base) - Math.abs(b.s - base));
+    const others = [...paths].filter(([o]) => o !== e).flatMap(([, pp]) => pp.slice(1).map((q, i) => segRect(pp[i], q, 2)));
+    let chosen = null;
+    for (const c of cands) {
+      const R = { x0: c.cx - hw, x1: c.cx + hw, y0: c.cy - hh, y1: c.cy + hh };
+      if (cards.some((b) => hit(R, b))) continue;
+      if (others.some((b) => hit(R, b))) continue;
+      if (placed.some((b) => hit(R, { x0: b.x0 - 4, x1: b.x1 + 4, y0: b.y0 - 4, y1: b.y1 + 4 }))) continue;
+      chosen = { c, R }; break;
+    }
+    if (chosen) {
+      const { c, R } = chosen;
+      e.geo.x = (2 * c.s) / total - 1;
+      e.geo.offset = { x: Math.round(c.cx - c.P.x), y: Math.round(c.cy - c.P.y) };
+      placed.push(R);
+    } else {
+      // no clear position: keep the midpoint and put the label above it
+      e.geo.offset = { x: 0, y: -(5 + lines.length * 6) };
+    }
   }
 }
 
@@ -161,7 +215,7 @@ export function drawFlow(d, spec, opts = {}) {
   const mainTotal = acc - gapAfter[nCols - 1];
 
   // ---- cross axis
-  const sep = spec.spacing || (LR ? 24 : 40);
+  const sep = spec.spacing || (lanes.length ? 16 : LR ? 24 : 40);
   const pos = new Map(); // id -> {m, c} top-left in abstract axes
   const laneBox = new Map();
   if (lanes.length) {
@@ -171,7 +225,7 @@ export function drawFlow(d, spec, opts = {}) {
       for (const n of nodes) if (n.lane === L.id) { if (!stacks.has(n._r)) stacks.set(n._r, []); stacks.get(n._r).push(n); }
       let maxStack = 0;
       for (const st of stacks.values()) maxStack = Math.max(maxStack, st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1));
-      const size = Math.max(L.size || 0, up20(maxStack + 44 + (LR ? LANE_TITLE : 0)), 88);
+      const size = Math.max(L.size || 0, up20(maxStack + 24 + (LR ? LANE_TITLE : 0)), 72);
       for (const [r, st] of stacks) {
         const total = st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1);
         let c = off + (LR ? LANE_TITLE : 0) + snap10((size - (LR ? LANE_TITLE : 0) - total) / 2);
@@ -267,7 +321,7 @@ export function drawFlow(d, spec, opts = {}) {
     }
     links.push({ from: cells.get(e.from).id, to: cells.get(e.to).id, label: e._lines ? e._lines.map(h).join('<br>') : '', style: st, fromSides, toSides, tooltip: e.tooltip });
   }
-  if (links.length) placeLabelsAbove(d, d.routeEdges(links, [...cells.values()]));
+  if (links.length) placeLabelsAbove(d, d.routeEdges(links, [...cells.values()]), [...cells.values()]);
   return { cells, LR };
 }
 

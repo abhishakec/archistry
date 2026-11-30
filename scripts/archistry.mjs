@@ -14,7 +14,7 @@ import { buildHtml, extractModel } from './lib/html.mjs';
 import { rasterize, findBrowser, findDrawioCli } from './lib/raster.mjs';
 import { erdFromSfdx, mappingFromCsv, flowFromMetadata } from './lib/generators.mjs';
 import { HARNESSES, detectHarnesses, setupProject } from './lib/setup.mjs';
-import './lib/fonts.mjs'; // registers the premium skin's embedded fonts with the renderer
+import './lib/fonts.mjs'; // registers the golden look's embedded fonts with the renderer
 import { automationFromSfdx, automationObjects } from './lib/automation.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
