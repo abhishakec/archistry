@@ -43,7 +43,7 @@ function sidePoint(n, side, frac) {
  *   soft:  [{x,y,w,h,cost}] regions lines should avoid (zone titles, legends)
  * returns Map(id -> { exit:{side,fx,fy}, entry:{side,fx,fy}, points:[{x,y}], path:[{x,y}], label:{t,x,y}|null })
  */
-export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds = null }) {
+export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds = null, align = false }) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const n of nodes) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + n.w); y1 = Math.max(y1, n.y + n.h); }
@@ -206,12 +206,37 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
     add(e.to, r.goalPort.side, 'to', r.pts[Math.max(0, r.pts.length - 3)]);
   }
   const fixedPort = new Map(); // edgeId|end -> {side, frac}
+  // align: where two facing cards overlap, both ends of the link use one shared centre line, so the link runs straight
+  const ideal = new Map();
+  if (align) for (const e of order) {
+    const r = pass1.get(e.id); if (!r) continue;
+    const a = byId.get(e.from), b = byId.get(e.to), ss = r.startPort.side, gs = r.goalPort.side;
+    if ((ss === 'E' && gs === 'W') || (ss === 'W' && gs === 'E')) {
+      const lo = Math.max(a.y, b.y) + G, hi = Math.min(a.y + a.h, b.y + b.h) - G;
+      if (lo <= hi) { const sm = a.h <= b.h ? a : b; ideal.set(e.id, snap(Math.min(hi, Math.max(lo, sm.y + sm.h / 2)))); }
+    } else if ((ss === 'S' && gs === 'N') || (ss === 'N' && gs === 'S')) {
+      const lo = Math.max(a.x, b.x) + G, hi = Math.min(a.x + a.w, b.x + b.w) - G;
+      if (lo <= hi) { const sm = a.w <= b.w ? a : b; ideal.set(e.id, snap(Math.min(hi, Math.max(lo, sm.x + sm.w / 2)))); }
+    }
+  }
   for (const [k, list] of sideUse) {
     const [nid, side] = k.split('|');
     const n = byId.get(nid);
     const horizSide = side === 'N' || side === 'S';
     const len = horizSide ? n.w : n.h;
     const farOf = (it) => { const r = pass1.get(it.e.id); const far = it.end === 'from' ? r.pts[r.pts.length - 1] : r.pts[0]; return horizSide ? far.x : far.y; };
+    if (align) {
+      const start = horizSide ? n.x : n.y, lo = start + G, hi = start + len - G;
+      if (list.length === 1 && !ideal.has(list[0].e.id)) { fixedPort.set(list[0].e.id + '|' + list[0].end, { side, frac: 0.5 }); continue; }
+      const co = list.map((it) => ({ it, c: ideal.has(it.e.id) ? ideal.get(it.e.id) : Math.min(hi, Math.max(lo, snap(farOf(it)))) }));
+      co.sort((p, q) => p.c - q.c || farOf(p.it) - farOf(q.it));
+      const min = 2 * G;
+      for (let i = 1; i < co.length; i++) if (co[i].c - co[i - 1].c < min) co[i].c = co[i - 1].c + min;
+      const over = co[co.length - 1].c - hi;
+      if (over > 0) { for (const x of co) x.c -= over; for (let i = co.length - 2; i >= 0; i--) if (co[i + 1].c - co[i].c < min) co[i].c = co[i + 1].c - min; }
+      for (const x of co) fixedPort.set(x.it.e.id + '|' + x.it.end, { side, frac: Math.min(0.98, Math.max(0.02, (x.c - start) / len)) });
+      continue;
+    }
     list.sort((p, q) => (horizSide ? p.other.x - q.other.x : p.other.y - q.other.y) || (farOf(p) - farOf(q)));
     const slots = Math.max(1, Math.floor(len / (2 * G)) - 1);
     const cnt = Math.min(list.length, slots);

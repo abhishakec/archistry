@@ -1,6 +1,7 @@
 // blocks.mjs — nested zones + cards + routed connectors.
 // Powers: system-landscape, solution-architecture, integration-architecture, data-cloud-architecture,
 // data-flow, system-context, capability-map, environment-strategy, sharing-model, and friends.
+import { flowLayout } from './flow-layout.mjs';
 import { Diagram, finishPage, measureCard, drawCard, lineStyle, measure, h, small, up10, up20, snap10, resolveIcon, textWidth } from '../dsl.mjs';
 
 const STATUS_KIND = {
@@ -69,29 +70,26 @@ export function build(spec, ctx) {
   const cellOf = new Map(); // spec id -> cell
   const leafCells = [];
   const zoneCells = [];
-  function placeNode(n, x, y, w, hh, parentCell, parentKind) {
-    if (!isZone(n)) {
-      const zk = parentKind ? d.palette.kindKey(parentKind) : null;
-      const ck = n.kind ? d.palette.kindKey(n.kind) : null;
-      const o = Object.assign({}, cardOpts);
-      if (!n.kind && parentKind) { const pk = d.palette.resolve(parentKind); o.style = { fillColor: '#ffffff', strokeColor: pk.stroke }; if (d.skin) o.kind = parentKind; }
-      else if (ck && ck === zk && parentCell && parentCell._tinted) o.style = { fillColor: '#ffffff' };
-      const cell = drawCard(d, n, { x, y, w, h: hh }, parentCell ? parentCell.id : '1', o);
-      if (n.id) cellOf.set(n.id, cell);
-      leafCells.push(cell);
-      return;
-    }
-    let cell = parentCell;
-    let kind = n.kind || parentKind;
-    let ox = x, oy = y;
-    if (n._framed) {
+  function drawLeaf(n, x, y, w, hh, parentCell, parentKind) {
+    const zk = parentKind ? d.palette.kindKey(parentKind) : null;
+    const ck = n.kind ? d.palette.kindKey(n.kind) : null;
+    const o = Object.assign({}, cardOpts);
+    if (!n.kind && parentKind) { const pk = d.palette.resolve(parentKind); o.style = { fillColor: '#ffffff', strokeColor: pk.stroke }; if (d.skin) o.kind = parentKind; }
+    else if (ck && ck === zk && parentCell && parentCell._tinted) o.style = { fillColor: '#ffffff' };
+    const cell = drawCard(d, n, { x, y, w, h: hh }, parentCell ? parentCell.id : '1', o);
+    if (n.id) cellOf.set(n.id, cell);
+    leafCells.push(cell);
+    return cell;
+  }
+  function drawZone(n, x, y, w, hh, parentCell) {
+    {
       const k = d.kind(n.kind || 'neutral');
       const tinted = n._depth === 1 && n.kind && n.fill !== 'none';
       let label = n._label ? `<b>${h(n._label)}</b>` : '';
       if (d.skin) label = n._label ? `<font style="font-family:${d.skin.mono};font-size:10px" color="${d.ink.sub}">${h(String(n._label).toUpperCase())}</font>` : '';
       if (n.sub) label += `<br>${small(h(n.sub), d.ink.sub, d.skin ? 10 : 11)}`;
       const iconR = n.icon ? resolveIcon(n.icon) : null;
-      cell = d.node({
+      const cell = d.node({
         id: n.id ? d.uid(n.id) : d.uid('zone_' + (n._label || '')), x, y, w, h: hh, value: label, parent: parentCell ? parentCell.id : '1',
         style: Object.assign({ rounded: '1', arcSize: d.skin ? 8 : 20, absoluteArcSize: '1', fillColor: tinted ? k.fill : '#ffffff', strokeColor: k.stroke, strokeWidth: d.skin ? 1 : 1.5, fontColor: d.ink.text, fontSize: d.skin ? 10 : 13, align: 'left', verticalAlign: 'top', spacingLeft: iconR ? 44 : 14, spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, n._depth > 1 || n.dashed ? { dashed: '1', dashPattern: '6 4' } : {}, n.style || {}),
         link: n.link, tooltip: n.tooltip,
@@ -102,6 +100,16 @@ export function build(spec, ctx) {
       zoneCells.push({ cell, n });
       if (n._head) { const a = d.abs(cell); d.soft.push({ x: a.x, y: a.y, w: Math.min(a.w, textWidth(String(n._label), 13, true) + (iconR ? 60 : 30)), h: n._head - 6, cost: 14 }); }
       { const a = d.abs(cell); for (const r of [{ x: a.x - 5, y: a.y, w: 10, h: a.h }, { x: a.x + a.w - 5, y: a.y, w: 10, h: a.h }, { x: a.x, y: a.y - 5, w: a.w, h: 10 }, { x: a.x, y: a.y + a.h - 5, w: a.w, h: 10 }]) d.soft.push(Object.assign(r, { cost: 3 })); }
+      return cell;
+    }
+  }
+  function placeNode(n, x, y, w, hh, parentCell, parentKind) {
+    if (!isZone(n)) { drawLeaf(n, x, y, w, hh, parentCell, parentKind); return; }
+    let cell = parentCell;
+    let kind = n.kind || parentKind;
+    let ox = x, oy = y;
+    if (n._framed) {
+      cell = drawZone(n, x, y, w, hh, parentCell);
       ox = 0; oy = 0;
     }
     const iw = w - n._pad * 2, ih = hh - n._pad * 2 - n._head;
@@ -143,8 +151,31 @@ export function build(spec, ctx) {
     lca._needX = Math.max(lca._needX || 0, up20(lw + 50));
     lca._needY = Math.max(lca._needY || 0, l.note ? 80 : 60);
   }
-  measureNode(rootNode, 0);
-  placeNode(rootNode, 0, 0, rootNode._w, rootNode._h, null, null);
+  // Premium look: zones as columns, cards placed by the link graph so connectors run straight.
+  const flowOk = !!d.skin && hasLinks && spec.flow !== false && rootNode.children.length > 1 && rootNode.children.every((z) => isZone(z) && z.children.length && z.children.every((c) => !isZone(c)));
+  if (flowOk) {
+    const fo = Object.assign({}, cardOpts, { minW: 160, maxW: 220, minH: 60 }, spec.card || {});
+    for (const z of rootNode.children) {
+      z._depth = 1; z._label = z.zone !== undefined ? z.zone : z.label; z._framed = z.frame !== false; z._head = z._framed && z._label ? 44 : 0; z._pad = 24; z._under = z.under; z._align = z.align;
+      for (const c of z.children) {
+        c._depth = 2;
+        if (c.status && !c.kind) { const key = String(c.status).toLowerCase(); c.kind = STATUS_KIND[key] || 'neutral'; statusSeen.set(String(c.status), c.kind); }
+        const m = measureCard(d, c, fo);
+        c._w = c.width ? up20(c.width) : m.w; c._h = c.height ? up20(c.height) : m.h;
+      }
+      z._minW = z._label ? up20(textWidth(String(z._label), 10, false, d.skin.mono) * 1.1 + 60) : 0;
+    }
+    const lw = (l) => { const t = (l.step ? '00 · ' : '') + (l.label || ''); return t ? textWidth(t.toUpperCase(), 9, false, d.skin.mono) + 12 : 0; };
+    const dim = flowLayout({ zones: rootNode.children, links: spec.links || [], labelW: lw });
+    void dim;
+    for (const z of rootNode.children) {
+      const zc = drawZone(z, z._x, z._y, z._w, z._h, null);
+      for (const c of z.children) drawLeaf(c, c._x, c._y, c._w, c._h, zc, z.kind);
+    }
+  } else {
+    measureNode(rootNode, 0);
+    placeNode(rootNode, 0, 0, rootNode._w, rootNode._h, null, null);
+  }
 
   // ---- links
   const links = [];

@@ -239,7 +239,7 @@ export class Diagram {
       const m = l.label ? measure(l.label, { fontSize: fs }, 0) : null;
       req.push({ id: l._id, from: l.from, to: l.to, fromSides: l.fromSides, toSides: l.toSides, labelW: m ? m.w + 8 : 0, labelH: m ? m.h + 4 : 0 });
     }
-    const res = route({ nodes, edges: req, soft: (opts.soft || []).concat(this.soft), bendCost: opts.bendCost, bounds: opts.bounds });
+    const res = route({ nodes, edges: req, soft: (opts.soft || []).concat(this.soft), bendCost: opts.bendCost, bounds: opts.bounds, align: !!this.skin });
     const made = [];
     for (const l of links) {
       if (!l._id) continue;
@@ -277,7 +277,7 @@ export function cardLabel(d, c, o = {}) {
 }
 export function measureCard(d, c, o = {}) {
   const icon = c.icon && resolveIcon(c.icon) ? (o.iconSize || 32) : 0;
-  const padL = icon ? icon + (d.skin ? 26 : 22) : (d.skin ? 20 : 12), padR = 12;
+  const padL = d.skin ? (icon ? 40 : 22) : icon ? icon + 22 : 12, padR = d.skin ? padL : 12;
   const value = cardLabel(d, c, o);
   const mst = d.skin ? { fontSize: 12.5, fontFamily: d.skin.sans } : { fontSize: 13 };
   const natural = measure(value, mst, 0).w;
@@ -297,11 +297,11 @@ export function drawCard(d, c, box, parent = '1', o = {}) {
     rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 1.5, fontColor: d.ink.text, fontSize: 13,
     align: iconR || hasBody || o.align === 'left' ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: iconR ? iconSize + 20 : (hasBody || o.align === 'left' ? 10 : 2), spacingRight: iconR || hasBody ? 8 : 2,
   }, c.dashed ? { dashed: '1' } : {}, o.style || {}, c.style || {});
-  if (d.skin) Object.assign(style, { arcSize: 6, strokeWidth: 1, fillColor: '#ffffff', strokeColor: d.skin.ink.border, fontSize: 12.5, align: 'left', spacingLeft: iconR ? iconSize + 24 : 18 }, c.focal ? { strokeColor: d.skin.accent, strokeWidth: 1.4, fillColor: mixHex(d.skin.accent, 0.05) } : {}, c.style || {});
+  if (d.skin) Object.assign(style, { arcSize: 6, strokeWidth: 1, fillColor: '#ffffff', strokeColor: d.skin.ink.border, fontSize: 12.5, align: 'center', spacingLeft: iconR ? 30 : 8, spacingRight: iconR ? 30 : 8, strokeColor: k.strong || k.stroke, strokeWidth: 1.2, arcSize: 4 }, c.focal ? { strokeColor: d.skin.accent, strokeWidth: 1.6, fillColor: mixHex(d.skin.accent, 0.06) } : {}, c.style || {});
   if (iconR || c.badge || d.skin) Object.assign(style, { container: '1', collapsible: '0', recursiveResize: '0' });
   const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: cardLabel(d, c, o), parent, style, link: c.link, tooltip: c.tooltip || c.note });
-  if (iconR) d.icon(iconR.key, d.skin ? 14 : 10, Math.round((box.h - iconSize) / 2), iconSize, cell.id);
-  if (d.skin) d.node({ id: d.uid(cell.id + '_bar'), x: 0, y: 8, w: 3, h: Math.max(8, box.h - 16), value: '', parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: c.focal ? d.skin.accent : (k.strong || k.stroke), strokeColor: 'none', part: '1' } });
+  if (iconR) d.icon(iconR.key, d.skin ? 8 : 10, d.skin ? 8 : Math.round((box.h - iconSize) / 2), d.skin ? 22 : iconSize, cell.id);
+  if (false) d.node({ id: d.uid(cell.id + '_bar'), x: 0, y: 8, w: 3, h: Math.max(8, box.h - 16), value: '', parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: c.focal ? d.skin.accent : (k.strong || k.stroke), strokeColor: 'none', part: '1' } });
   if (c.badge) {
     const bk = d.kind(c.badgeKind || (c.kind ? c.kind : 'salesforce'), false);
     const bw = up10(textWidth(String(c.badge), 9, true) + 16);
@@ -360,8 +360,9 @@ function legendItems(d) {
   if (colourItems < 2 && lineItems < 2 && !d.legendExtra.length && spec.legend !== true) return [];
   return items;
 }
-const KEY_ROW = 24;
-const keyItemW = (it) => (it.line ? 34 : 16) + 6 + up10(textWidth(it.label, 11) + 12);
+let KS = { row: 24, sw: 16, line: 34, fs: 11 };
+const setKeyScale = (d) => { KS = d.skin ? { row: 18, sw: 11, line: 26, fs: 9 } : { row: 24, sw: 16, line: 34, fs: 11 }; };
+const keyItemW = (it) => (it.line ? KS.line : KS.sw) + 6 + up10(textWidth(it.label, KS.fs) + 12);
 // Even-row grid (Salesforce kit of parts: "the key should be grouped into even rows when possible").
 // Each column is as wide as its widest item; the most columns that fit in maxW win.
 function keyGrid(items, maxW) {
@@ -372,7 +373,7 @@ function keyGrid(items, maxW) {
     const c = Math.ceil(items.length / rows); // balance: same number of items per row
     const colWs = Array.from({ length: c }, (_, ci) => Math.max(...widths.filter((_, i) => i % c === ci)) + 18);
     const w = colWs.reduce((a, b) => a + b, 0) - 18;
-    if (w <= maxW || cols === 1) return { cols: c, rows, colWs, colW: Math.max(...colWs), w, h: rows * KEY_ROW };
+    if (w <= maxW || cols === 1) return { cols: c, rows, colWs, colW: Math.max(...colWs), w, h: rows * KS.row };
   }
 }
 // Draws key items in a grid. Coordinates are relative to `parent` (or absolute when parent is '1').
@@ -380,23 +381,24 @@ function drawKeyItems(d, items, grid, x, y, parent = '1') {
   const colX = grid.colWs.map((_, i) => grid.colWs.slice(0, i).reduce((a, b) => a + b, 0));
   items.forEach((it, i) => {
     const ci = i % grid.cols;
-    const cx = x + colX[ci], cy = y + Math.floor(i / grid.cols) * KEY_ROW;
-    const iw = it.line ? 34 : 16;
+    const cx = x + colX[ci], cy = y + Math.floor(i / grid.cols) * KS.row;
+    const iw = it.line ? KS.line : KS.sw, ko = Math.round((KS.row - KS.sw) / 2);
     const tw = Math.max(40, grid.colWs[ci] - 18 - iw - 6);
     if (it.line) {
       const st = Object.assign({ endArrow: 'block', endFill: '1', endSize: 5 }, LINE_STYLES[it.line] ? LINE_STYLES[it.line].style : (it.style || {}));
-      d.edge({ id: d.uid('key_line'), style: st, sourcePoint: { x: cx, y: cy + 12 }, targetPoint: { x: cx + iw, y: cy + 12 }, parent });
+      d.edge({ id: d.uid('key_line'), style: st, sourcePoint: { x: cx, y: cy + KS.row / 2 }, targetPoint: { x: cx + iw, y: cy + KS.row / 2 }, parent });
     } else if (it.swatch) {
-      d.node({ id: d.uid('key_sw'), x: cx, y: cy + 4, w: 16, h: 16, value: it.swatch.text || '', parent, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fontSize: 9, fontStyle: 1, whiteSpace: undefined }, it.swatch.style) });
+      d.node({ id: d.uid('key_sw'), x: cx, y: cy + ko, w: KS.sw, h: KS.sw, value: it.swatch.text || '', parent, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fontSize: 9, fontStyle: 1, whiteSpace: undefined }, it.swatch.style) });
     } else {
       const k = d.kind(it.kind, false);
-      d.node({ id: d.uid('key_sw'), x: cx, y: cy + 4, w: 16, h: 16, value: '', parent, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: d.skin ? 1.2 : 1.5 } });
+      d.node({ id: d.uid('key_sw'), x: cx, y: cy + ko, w: KS.sw, h: KS.sw, value: '', parent, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: d.skin ? 1.2 : 1.5 } });
     }
-    d.text(cx + iw + 6, cy + 3, tw, 18, h(it.label), { fontSize: 11, fontColor: d.ink.sub, whiteSpace: undefined }, parent);
+    d.text(cx + iw + 6, cy + Math.round((KS.row - 18) / 2), tw, 18, h(it.label), { fontSize: KS.fs, fontColor: d.ink.sub, whiteSpace: undefined }, parent);
   });
 }
 // Classic key under the diagram (used by the "title" and "banner" headers).
 function legendCells(d, x, y, maxW) {
+  setKeyScale(d);
   const items = legendItems(d);
   if (!items.length) return 0;
   d.text(x, y + 3, 44, 18, '<b>Key</b>', { fontSize: 11, fontColor: d.ink.sub });
@@ -410,18 +412,22 @@ function legendCells(d, x, y, maxW) {
 // (purpose, scope, message), at least 10% of the diagram height and 100% of its width, description
 // font at least half the title size, and a Key on the right for anything not labelled on the diagram.
 // Drawn as: grey band (frame) > white title panel with a curved right edge > white rounded key panel.
-const CARD = { title: 24, desc: 13, meta: 11, band: '#e5e5e5', frame: '#c9c7c5', minW: 760, minH: 140, pad: 28 };
+const CARD_BASE = { title: 24, desc: 13, meta: 11, band: '#e5e5e5', frame: '#c9c7c5', minW: 760, minH: 140, pad: 28 };
+const CARD_PREMIUM = { title: 38, desc: 17, meta: 12, minH: 190, pad: 40 };
 function headerCard(d, M, width, contentH, metaLine) {
+  setKeyScale(d);
   const spec = d.spec;
   const desc = spec.subtitle || spec.description || '';
   const items = legendItems(d);
   const logo = spec.meta && spec.meta.logo ? resolveIcon(spec.meta.logo) : null;
+  const CARD = Object.assign({}, CARD_BASE, d.skin ? CARD_PREMIUM : {});
   let W = Math.max(width, CARD.minW);
   // A big key on a narrow diagram: widen the header (and page) rather than stacking the key tall.
   const bulgeGuess = 36;
-  const keyFit = (w) => keyGrid(items, w - (clamp(Math.round(w * 0.42), 340, 560) + bulgeGuess + 24) - 52);
+  const lw0 = (w) => (d.skin ? clamp(Math.round(w * 0.5), 560, 1100) : clamp(Math.round(w * 0.42), 340, 560));
+  const keyFit = (w) => keyGrid(items, w - (lw0(w) + bulgeGuess + 24) - 52);
   while (items.length && keyFit(W).rows > 4 && W < 1800) W += 40;
-  const leftW = clamp(Math.round(W * 0.42), 340, 560);
+  const leftW = d.skin ? clamp(Math.round(W * 0.5), 560, 1100) : clamp(Math.round(W * 0.42), 340, 560);
   const textPadL = CARD.pad + (logo ? 56 : 0);
   let v = `<font style="font-size:${CARD.title}px">${h(spec.title)}</font>`;
   if (desc) v += `<br><font style="font-size:4px"> </font><br>${small(h(desc), d.ink.text, CARD.desc)}`;
@@ -445,7 +451,7 @@ function headerCard(d, M, width, contentH, metaLine) {
     const kx = leftW + bulge + 24, kw = W - kx - 20;
     const kp = d.node({ id: d.uid('hdr_key'), x: kx, y: 20, w: kw, h: H - 40, value: '', parent: frame.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: panel.fillColor, strokeColor: 'none', container: '1', collapsible: '0', recursiveResize: '0' } });
     const top = Math.max(12, Math.round((H - 40 - keyH) / 2) + 8);
-    d.text(16, top, 60, 18, '<b>Key</b>', { fontSize: 11, fontColor: d.ink.sub }, kp.id);
+    d.text(16, top, 60, 18, '<b>Key</b>', { fontSize: d.skin ? 9 : 11, fontColor: d.ink.sub }, kp.id);
     if (items.length) drawKeyItems(d, items, grid, 16, top + 22, kp.id);
     else d.text(16, top + 22, kw - 32, keyLines.length * 18, keyLines.map((t) => h(t)).join('<br>'), { fontSize: CARD.meta, fontColor: d.ink.sub }, kp.id);
   }
