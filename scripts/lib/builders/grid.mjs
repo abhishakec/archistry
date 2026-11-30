@@ -8,7 +8,7 @@
 import { textWidth } from '../mx.mjs';
 
 // Calibrated to the approved Service Cloud reference: 80px row pitch, 160-200px cards, ~96px column gaps, 36px zone titles.
-export const GRID = { slot: 64, rowGap: 16, minColGap: 96, zonePad: 16, zoneTop: 36, zoneGap: 48, minCardW: 160, maxCardW: 220, cardPadX: 20 };
+export const GRID = { slot: 64, rowGap: 16, minColGap: 96, zonePad: 16, zoneBottom: 24, zoneTop: 36, zoneGap: 48, minCardW: 160, maxCardW: 220, cardPadX: 14 };
 
 const snap4 = (v) => Math.round(v / 4) * 4;
 const up4 = (v) => Math.ceil(v / 4 - 1e-9) * 4;
@@ -29,7 +29,7 @@ export function naturalHeight(c) {
  * layoutGrid({ zones, cards, links, T })  ->  { cards, zones, warnings }
  * Returns cards with x,y,w,h and zones with x,y,w,h (same objects, mutated copies).
  */
-export function layoutGrid({ zones = [], cards = [], links = [], T }) {
+export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps = {} }) {
   const warnings = [];
   const cs = cards.map((c) => Object.assign({}, c));
   const zs = zones.map((z) => Object.assign({}, z));
@@ -71,7 +71,7 @@ export function layoutGrid({ zones = [], cards = [], links = [], T }) {
     const here = zonesInCol(k), there = zonesInCol(next);
     const ends = [...here].some((z) => !there.has(z)), starts = [...there].some((z) => !here.has(z));
     const extras = (ends ? GRID.zonePad : 0) + (starts ? GRID.zonePad : 0) + (ends && starts ? GRID.zoneGap : 0);
-    gapAfter.set(k, up4(Math.max(GRID.minColGap, need + 40 + (ends || starts ? 2 * GRID.zonePad : 0))));
+    gapAfter.set(k, columnGaps[k] !== undefined ? columnGaps[k] : up4(Math.max(GRID.minColGap, need + (ends || starts ? 48 : 24))));
     void extras;
   });
   const colX = new Map();
@@ -163,9 +163,10 @@ export function layoutGrid({ zones = [], cards = [], links = [], T }) {
     if (!m.length) { warnings.push(`zone "${z.label || z.id}" has no cards`); continue; }
     // zones follow the row slots (not the card heights), so zones that share a row share a top and a bottom
     const top = Array.isArray(z.rows) ? yOf(z.rows[0]) : Math.min(...m.map((c) => slotTop(c)));
-    const bottom = Array.isArray(z.rows) ? yOf(z.rows[1]) - rg : Math.max(...m.map((c) => slotTop(c) + slotH(c)));
-    z.x = Math.min(...m.map((c) => c.x)) - P; z.y = snap4(top) - GRID.zoneTop;
-    z.w = Math.max(...m.map((c) => c.x + c.w)) + P - z.x; z.h = snap4(bottom) + P - z.y;
+    const bottom = Array.isArray(z.rows) ? yOf(z.rows[1]) - rg : Math.max(...m.map((c) => slotTop(c) + slotH(c))) - 16 + GRID.zoneBottom;
+    const zp = typeof z.pad === 'number' ? z.pad : P;
+    z.x = Math.min(...m.map((c) => c.x)) - zp; z.y = snap4(top) - GRID.zoneTop;
+    z.w = Math.max(...m.map((c) => c.x + c.w)) + (typeof z.padRight === 'number' ? z.padRight : zp) - z.x; z.h = snap4(bottom) + (Array.isArray(z.rows) ? 0 : 16) - z.y;
   }
   // zones that sit side by side in the same band share a top edge
   const sidePlaced = zs.filter((z) => typeof z.x === 'number');

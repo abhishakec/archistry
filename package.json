@@ -23,7 +23,8 @@
     "doctor": "node scripts/archistry.mjs doctor",
     "examples": "node scripts/build-examples.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "golden": "node evals/golden-check.mjs"
   },
   "devDependencies": {
     "prettier": "3.10.1"

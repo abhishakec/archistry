@@ -15,12 +15,21 @@
     {
       "id": "ch",
       "label": "Customer channels",
-      "kind": "user"
+      "kind": "user",
+      "rows": [
+        0,
+        5.2
+      ]
     },
     {
       "id": "plat",
       "label": "Salesforce service platform",
-      "kind": "salesforce"
+      "kind": "salesforce",
+      "rows": [
+        0,
+        5.4
+      ],
+      "pad": 32
     },
     {
       "id": "integ",
@@ -28,18 +37,28 @@
       "kind": "integration",
       "rows": [
         0,
-        5
+        5.65
       ]
     },
     {
       "id": "back",
       "label": "Back-office systems",
-      "kind": "external"
+      "kind": "external",
+      "rows": [
+        0,
+        5.65
+      ]
     },
     {
       "id": "data",
       "label": "Data and analytics",
-      "kind": "data"
+      "kind": "data",
+      "rows": [
+        6.25,
+        7.5
+      ],
+      "pad": 20,
+      "padRight": 60
     }
   ],
   "cards": [
@@ -50,7 +69,8 @@
       "row": 0,
       "label": "Customer portal",
       "icon": "generic/globe",
-      "role": "channel"
+      "role": "channel",
+      "w": 160
     },
     {
       "id": "chat",
@@ -59,7 +79,8 @@
       "row": 1,
       "label": "Web chat",
       "icon": "utility/chat",
-      "role": "channel"
+      "role": "channel",
+      "w": 160
     },
     {
       "id": "wa",
@@ -68,7 +89,8 @@
       "row": 2,
       "label": "WhatsApp",
       "icon": "brand/whatsapp",
-      "role": "channel"
+      "role": "channel",
+      "w": 160
     },
     {
       "id": "phone",
@@ -77,7 +99,8 @@
       "row": 3,
       "label": "Phone",
       "icon": "utility/phone_portrait",
-      "role": "channel"
+      "role": "channel",
+      "w": 160
     },
     {
       "id": "mail",
@@ -86,7 +109,8 @@
       "row": 4,
       "label": "Email",
       "icon": "utility/email",
-      "role": "channel"
+      "role": "channel",
+      "w": 160
     },
     {
       "id": "xc",
@@ -97,21 +121,23 @@
       "lines": [
         "customer portal"
       ],
-      "icon": "product/experience_cloud"
+      "icon": "product/experience_cloud",
+      "w": 180
     },
     {
       "id": "de",
       "zone": "plat",
       "col": 1,
-      "row": 1,
-      "rows": 2,
+      "row": 1.1,
+      "rows": 1.8,
       "label": "Digital Engagement",
       "lines": [
         "messaging for chat",
         "and WhatsApp"
       ],
       "icon": "generic/message_square",
-      "kind": "engagement"
+      "kind": "engagement",
+      "w": 180
     },
     {
       "id": "voice",
@@ -122,13 +148,14 @@
       "lines": [
         "phone and CTI"
       ],
-      "icon": "generic/headset"
+      "icon": "generic/headset",
+      "w": 180
     },
     {
       "id": "agent",
       "zone": "plat",
       "col": 2,
-      "row": 1,
+      "row": 1.1,
       "label": "Agentforce",
       "lines": [
         "service agent",
@@ -136,7 +163,8 @@
       ],
       "icon": "standard/agent_astro",
       "kind": "ai",
-      "rows": 1.5
+      "rows": 1.4,
+      "w": 180
     },
     {
       "id": "omni",
@@ -147,14 +175,15 @@
       "lines": [
         "queues and skills"
       ],
-      "icon": "standard/omni_channel"
+      "icon": "standard/omni_channel",
+      "w": 180
     },
     {
       "id": "svc",
       "zone": "plat",
       "col": 3,
-      "row": 1,
-      "rows": 4,
+      "row": 1.1,
+      "rows": 3.9,
       "label": "Service Cloud",
       "lines": [
         "Case management",
@@ -162,14 +191,15 @@
         "Entitlements and SLAs"
       ],
       "icon": "product/service_cloud",
-      "role": "focal"
+      "role": "focal",
+      "w": 180
     },
     {
       "id": "mule",
       "zone": "integ",
       "col": 4,
-      "row": 1,
-      "rows": 3,
+      "row": 1.1,
+      "rows": 3.2,
       "label": "MuleSoft",
       "lines": [
         "Anypoint Platform",
@@ -177,7 +207,8 @@
       ],
       "icon": "product/mulesoft",
       "kind": "integration",
-      "role": "focal"
+      "role": "focal",
+      "w": 160
     },
     {
       "id": "idp",
@@ -190,70 +221,80 @@
       ],
       "icon": "generic/key_round",
       "kind": "security",
-      "role": "external"
+      "role": "external",
+      "w": 200
     },
     {
       "id": "sap",
       "zone": "back",
       "col": 5,
-      "row": 1,
+      "row": 1.1,
       "label": "SAP S/4HANA",
       "lines": [
         "orders, invoices"
       ],
       "icon": "brand/sap",
-      "role": "external"
+      "role": "external",
+      "w": 200
     },
     {
       "id": "bill",
       "zone": "back",
       "col": 5,
-      "row": 2,
+      "row": 2.2,
       "label": "Billing and payments",
       "icon": "generic/credit_card",
-      "role": "external"
+      "role": "external",
+      "w": 200,
+      "h": 64
     },
     {
       "id": "pim",
       "zone": "back",
       "col": 5,
-      "row": 3,
+      "row": 3.3,
       "label": "Product information",
       "icon": "generic/package",
-      "role": "external"
+      "role": "external",
+      "w": 200,
+      "h": 64
     },
     {
       "id": "dw",
       "zone": "back",
       "col": 5,
-      "row": 4,
+      "row": 4.4,
       "label": "Data warehouse",
       "icon": "generic/warehouse",
-      "role": "store"
+      "role": "store",
+      "w": 200,
+      "h": 64
     },
     {
       "id": "crma",
       "zone": "data",
       "col": 2,
-      "row": 6.5,
+      "row": 6.2,
       "label": "CRM Analytics",
       "lines": [
         "service dashboards"
       ],
       "icon": "cloud/analytics",
-      "kind": "analytics"
+      "kind": "analytics",
+      "w": 180
     },
     {
       "id": "dc",
       "zone": "data",
       "col": 3,
-      "row": 6.5,
+      "row": 6.2,
       "label": "Data Cloud",
       "lines": [
         "unified customer profile"
       ],
       "icon": "standard/data_cloud",
-      "role": "store"
+      "role": "store",
+      "w": 180
     }
   ],
   "links": [
@@ -379,5 +420,12 @@
       "to": "crma",
       "label": "Reads"
     }
-  ]
+  ],
+  "columnGaps": {
+    "0": 96,
+    "1": 100,
+    "2": 100,
+    "3": 96,
+    "4": 144
+  }
 }

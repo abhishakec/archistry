@@ -72,7 +72,7 @@ export function build(spec, ctx) {
   let zones = spec.zones || [], cards = spec.cards || [];
   if (!cards.length) throw new Error('layout "canvas" needs "cards": [{ id, zone, col, row, label }]');
   if (GRID_MODE) {
-    const g = layoutGrid({ zones, cards: autoPlace({ zones, cards, links: spec.links || [] }), links: spec.links || [], T });
+    const g = layoutGrid({ zones, cards: autoPlace({ zones, cards, links: spec.links || [] }), links: spec.links || [], T, columnGaps: spec.columnGaps || {} });
     zones = g.zones; cards = g.cards;
     for (const w of g.warnings) d.warnings.push(w);
     // A connector that is alone on its side starts at that side's centre. Where two such cards face each other a little off
