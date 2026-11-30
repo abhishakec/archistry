@@ -30,7 +30,6 @@ const horiz = (s) => s === 'E' || s === 'W';
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
   const T = d.skin;
-  if (!T || !T.paper) throw new Error('layout "canvas" needs "skin": "design" (more skins follow)');
   const paper = T.paper;
   const ink = T.ink2, muted = T.muted, soft = T.soft, accent = T.accent, link = T.link;
   const sansBold = `font-family:${T.sans}`;
@@ -51,7 +50,7 @@ export function build(spec, ctx) {
   const roleOf = (c) => { const r = String(c.role || 'card').toLowerCase(); return ROLES[r] ? r : ROLE_ALIAS[r] || 'card'; };
   const linkRoleOf = (l) => { const r = String(l.role || (l.step ? 'main' : 'data')).toLowerCase(); return LINKS[r] ? r : LINK_ALIAS[r] || 'data'; };
 
-  const SF = T.name === 'salesforce';
+  const SF = true;
   const KIND_FOR_ROLE = { card: 'salesforce', focal: 'salesforce', store: 'data', external: 'external', channel: 'user' };
   // Salesforce look: the role sets the weight (white, tinted, hub), the kind sets the colour
   const sfRole = (c) => {

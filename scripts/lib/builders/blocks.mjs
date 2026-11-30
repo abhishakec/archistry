@@ -1,7 +1,6 @@
 // blocks.mjs — nested zones + cards + routed connectors.
 // Powers: system-landscape, solution-architecture, integration-architecture, data-cloud-architecture,
 // data-flow, system-context, capability-map, environment-strategy, sharing-model, and friends.
-import { flowLayout } from './flow-layout.mjs';
 import { build as buildCanvas } from './canvas.mjs';
 import { Diagram, finishPage, measureCard, drawCard, lineStyle, measure, h, small, up10, up20, snap10, resolveIcon, textWidth } from '../dsl.mjs';
 
@@ -76,7 +75,7 @@ export function build(spec, ctx) {
     const zk = parentKind ? d.palette.kindKey(parentKind) : null;
     const ck = n.kind ? d.palette.kindKey(n.kind) : null;
     const o = Object.assign({}, cardOpts);
-    if (!n.kind && parentKind) { const pk = d.palette.resolve(parentKind); o.style = { fillColor: '#ffffff', strokeColor: pk.stroke }; if (d.skin) o.kind = parentKind; }
+    if (!n.kind && parentKind) o.kind = parentKind;
     else if (ck && ck === zk && parentCell && parentCell._tinted) o.style = { fillColor: '#ffffff' };
     const cell = drawCard(d, n, { x, y, w, h: hh }, parentCell ? parentCell.id : '1', o);
     if (n.id) cellOf.set(n.id, cell);
@@ -148,36 +147,13 @@ export function build(spec, ctx) {
     const chain = (n) => { const o = []; for (let x = n; x; x = parentOf.get(x)) o.push(x); return o; };
     const ca = chain(a), cb = new Set(chain(b));
     const lca = ca.find((x) => cb.has(x) && x !== a && x !== b) || rootNode;
-    const text = (l.step ? '00 · ' : '') + (l.label || '');
+    const text = l.label || '';
     const lw = text ? textWidth(text, 11, true) + 8 : 0;
     lca._needX = Math.max(lca._needX || 0, up20(lw + 50));
     lca._needY = Math.max(lca._needY || 0, l.note ? 80 : 60);
   }
-  // Premium look: zones as columns, cards placed by the link graph so connectors run straight.
-  const flowOk = !!d.skin && hasLinks && spec.flow !== false && rootNode.children.length > 1 && rootNode.children.every((z) => isZone(z) && z.children.length && z.children.every((c) => !isZone(c)));
-  if (flowOk) {
-    const fo = Object.assign({}, cardOpts, { minW: 160, maxW: 220, minH: 60 }, spec.card || {});
-    for (const z of rootNode.children) {
-      z._depth = 1; z._label = z.zone !== undefined ? z.zone : z.label; z._framed = z.frame !== false; z._head = z._framed && z._label ? 44 : 0; z._pad = 24; z._under = z.under; z._align = z.align;
-      for (const c of z.children) {
-        c._depth = 2;
-        if (c.status && !c.kind) { const key = String(c.status).toLowerCase(); c.kind = STATUS_KIND[key] || 'neutral'; statusSeen.set(String(c.status), c.kind); }
-        const m = measureCard(d, c, fo);
-        c._w = c.width ? up20(c.width) : m.w; c._h = c.height ? up20(c.height) : m.h;
-      }
-      z._minW = z._label ? up20(textWidth(String(z._label), 10, false, d.skin.mono) * 1.1 + 60) : 0;
-    }
-    const lw = (l) => { const t = (l.step ? '00 · ' : '') + (l.label || ''); return t ? textWidth(t.toUpperCase(), 9, false, d.skin.mono) + 12 : 0; };
-    const dim = flowLayout({ zones: rootNode.children, links: spec.links || [], labelW: lw });
-    void dim;
-    for (const z of rootNode.children) {
-      const zc = drawZone(z, z._x, z._y, z._w, z._h, null);
-      for (const c of z.children) drawLeaf(c, c._x, c._y, c._w, c._h, zc, z.kind);
-    }
-  } else {
-    measureNode(rootNode, 0);
-    placeNode(rootNode, 0, 0, rootNode._w, rootNode._h, null, null);
-  }
+  measureNode(rootNode, 0);
+  placeNode(rootNode, 0, 0, rootNode._w, rootNode._h, null, null);
 
   // ---- links
   const links = [];
@@ -187,14 +163,13 @@ export function build(spec, ctx) {
     if (!a || !b) { d.warnings.push(`link skipped — unknown id: ${!a ? l.from : l.to}`); continue; }
     const st = lineStyle(d, l.style || l.kind || 'sync');
     if (l.color) st.strokeColor = d.kind(l.color, false).stroke;
-    let label = l.label ? h(d.skin ? String(l.label).toUpperCase() : l.label) : '';
+    let label = l.label ? h(l.label) : ''; // sentence case, as written; no step numbers
     const step = l.step === true ? ++autoStep : l.step;
-    if (step) label = d.skin ? `<b><font color="${d.skin.accent}">${h(step)}</font></b>${label ? ' · ' + label : ''}` : `<b>${h(step)}</b>${label ? ' · ' + label : ''}`;
-    if (d.skin && step && !l.color && !l.style && !l.kind) { st.strokeColor = d.skin.accent; mainJourney = true; }
+    if (step && !l.color && !l.style && !l.kind) { st.strokeColor = d.skin.accent; mainJourney = true; }
     if (l.note) label += `<br>${small(h(l.note), d.ink.sub, 10)}`;
     links.push({ from: a.id, to: b.id, label, style: st, tooltip: l.tooltip, fromSides: l.fromSide, toSides: l.toSide });
   }
-  if (mainJourney) d.legendExtra.push({ line: 'x', style: { strokeColor: d.skin.accent, endArrow: 'block', endFill: '1' }, label: 'Main journey (numbered)' });
+  if (mainJourney) d.legendExtra.push({ line: 'x', style: { strokeColor: d.skin.accent, endArrow: 'block', endFill: '1' }, label: 'Main journey' });
   if (links.length) {
     const endpointIds = new Set(links.flatMap((l) => [l.from, l.to]));
     const obstacles = leafCells.slice();

@@ -16,7 +16,7 @@ function assets() {
   CACHE = { core, css: fs.readFileSync(path.join(ROOT, 'assets', 'viewer', 'viewer.css'), 'utf8'), js: fs.readFileSync(path.join(ROOT, 'assets', 'viewer', 'viewer.js'), 'utf8') };
   return CACHE;
 }
-import { premiumFontCss, usesPremiumFonts } from './fonts.mjs';
+import { premiumFontCss, usesGoldenFonts } from './fonts.mjs';
 const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const noScriptEnd = (s) => s.replace(/<\/(script)/gi, '<\\/$1');
 
@@ -34,7 +34,7 @@ ${description ? `<meta name="description" content="${escHtml(description)}">\n` 
 <style>
 ${a.css}
 </style>
-${usesPremiumFonts(xml) ? `<style>${premiumFontCss(xml)}</style>\n` : ''}
+${usesGoldenFonts(xml) ? `<style>${premiumFontCss(xml)}</style>\n` : ''}
 </head>
 <body>
 <div id="app"></div>

@@ -33,6 +33,6 @@ export function premiumFontCss(text) {
   CACHE.set(key, css);
   return css;
 }
-export const usesPremiumFonts = (text) => /fontFamily=(?:Inter|JetBrains)|font-family:\s*(?:Inter|JetBrains)/.test(String(text));
+export const usesGoldenFonts = (text) => /fontFamily=(?:Inter|JetBrains)|font-family:\s*(?:Inter|JetBrains)/.test(String(text));
 
 setFontCssProvider(premiumFontCss);

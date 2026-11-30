@@ -72,7 +72,7 @@ export function buildSpec(spec, { cwd = process.cwd(), animate } = {}) {
   // matrix presets are keyed by canonical name
   if (t.engine === 'matrix' || t.engine === 'tables') merged.type = t.name;
   const brand = loadBrand(spec, cwd);
-  const palette = makePalette(brand, merged.skin);
+  const palette = makePalette(brand);
   const pages = t.fn(merged, { palette });
   if (animate === undefined) animate = viewerOptions(spec).animate;
   if (animate) addFlowAnimation(pages);

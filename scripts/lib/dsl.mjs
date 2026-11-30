@@ -46,63 +46,50 @@ const KIND_ALIASES = {
 };
 const ACCENT_ORDER = ['salesforce', 'data', 'integration', 'engagement', 'success', 'warning'];
 
-// Premium skin tokens: calm neutrals, one accent for the numbered main journey, hairline strokes, sans + mono type.
-// Kinds keep their hue as a thin accent and a soft wash; they no longer paint whole cards.
-export const PREMIUM = {
-  name: 'premium', sans: 'Inter', mono: 'JetBrains Mono',
-  ink: { text: '#0b2545', sub: '#5b6b82', line: '#6b7a90', border: '#c9d0dc', canvas: '#ffffff', muted: '#f5f7fa' },
-  accent: '#c2410c',
-};
-// Design skin: the "designer's drawing" look: warm paper, ink, one accent, one link blue, Inter + JetBrains Mono, hairlines.
-export const DESIGN = {
-  name: 'design', sans: 'Inter', mono: 'JetBrains Mono',
-  paper: '#f5f5f5', ink2: '#2d3142', muted: '#4f5d75', soft: '#5a6580', accent: '#bf4520', link: '#2e5aa8',
-  ink: { text: '#2d3142', sub: '#4f5d75', line: '#4f5d75', border: '#2d3142', canvas: '#f5f5f5', muted: '#f5f5f5' },
-};
-// Salesforce flavour of the design skin: Salesforce navy and blue, kind colours on cards and zones, white page.
-export const DESIGN_SF = {
-  name: 'salesforce', sans: 'Inter', mono: 'JetBrains Mono',
+// The golden look (the only built-in look): Salesforce navy and blue on white, kind colours as a thin accent and a soft wash,
+// one terracotta accent for the main journey, hairline strokes, Inter for names and JetBrains Mono for detail.
+export const GOLDEN = {
+  name: 'golden', sans: 'Inter', mono: 'JetBrains Mono',
   paper: '#ffffff', ink2: '#032d60', muted: '#5c5c5c', soft: '#706e6b', accent: '#c2410c', link: '#0176d3',
   ink: { text: '#032d60', sub: '#5c5c5c', line: '#5c5c5c', border: '#c9c7c5', canvas: '#ffffff', muted: '#f3f3f3' },
 };
-const mixHex = (hex, t) => { // t of the colour over white
+export const mixHex = (hex, t) => { // t of the colour over white
   const m = /^#([0-9a-f]{6})$/i.exec(String(hex)); if (!m) return hex;
   const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(255 - (255 - v) * t));
   return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
 };
-export function makePalette(brand, skinName) {
+function goldenPalette() {
   const kinds = JSON.parse(JSON.stringify(KINDS));
-  const ink = Object.assign({}, INK);
-  let font = 'Helvetica';
-  let name = null;
-  if (brand) {
-    name = brand.name || 'custom brand';
-    const c = brand.colors || {};
-    (c.accents || []).forEach((a, i) => { if (ACCENT_ORDER[i] && a && a.fill && a.stroke) Object.assign(kinds[ACCENT_ORDER[i]], { fill: a.fill, stroke: a.stroke }); });
-    if (c.neutral && c.neutral.fill) Object.assign(kinds.external, { fill: c.neutral.fill, stroke: c.neutral.stroke || kinds.external.stroke });
-    if (c.kinds) for (const k of Object.keys(c.kinds)) kinds[k] = Object.assign({}, kinds[k] || { label: k }, c.kinds[k]);
-    if (c.text) ink.text = c.text;
-    if (c.secondaryText) ink.sub = c.secondaryText;
-    if (c.background) ink.canvas = c.background;
-    if (brand.fonts && brand.fonts.family) font = brand.fonts.family;
-  }
-  const skin = skinName === 'premium' ? PREMIUM : skinName === 'design' ? DESIGN : skinName === 'salesforce' ? DESIGN_SF : null;
-  if (skin) {
-    const own = (brand && brand.colors) || {};
-    if (!own.text) ink.text = skin.ink.text;
-    if (!own.secondaryText) ink.sub = skin.ink.sub;
-    ink.line = skin.ink.line; ink.border = skin.ink.border;
-    if (!own.background && skin.ink.canvas) ink.canvas = skin.ink.canvas;
-    if (!(brand && brand.fonts && brand.fonts.family)) font = skin.sans;
-    for (const key of Object.keys(kinds)) { const strong = kinds[key].stroke; kinds[key] = Object.assign({}, kinds[key], { strong, fill: mixHex(strong, 0.045), stroke: mixHex(strong, 0.3) }); }
-  }
+  const ink = Object.assign({}, INK, GOLDEN.ink);
+  // a kind keeps its hue as the strong line colour; the fill is a soft wash and the stroke a light version of it
+  for (const key of Object.keys(kinds)) { const strong = kinds[key].stroke; kinds[key] = Object.assign({}, kinds[key], { strong, fill: mixHex(strong, 0.045), stroke: mixHex(strong, 0.3) }); }
+  return { kinds, ink, font: GOLDEN.sans, name: null, skin: GOLDEN };
+}
+// Custom brand (brand.json): the one way to leave the golden look. Colours and fonts replace the golden ones.
+function applyBrand(p, brand) {
+  if (!brand) return p;
+  const c = brand.colors || {};
+  p.name = brand.name || 'custom brand';
+  const recolour = (key, fill, stroke) => { const strong = stroke; Object.assign(p.kinds[key], { strong, fill: fill || mixHex(strong, 0.045), stroke: mixHex(strong, 0.3) }); };
+  (c.accents || []).forEach((a, i) => { if (ACCENT_ORDER[i] && a && a.fill && a.stroke) recolour(ACCENT_ORDER[i], a.fill, a.stroke); });
+  if (c.neutral && c.neutral.fill) recolour('external', c.neutral.fill, c.neutral.stroke || p.kinds.external.strong);
+  if (c.kinds) for (const k of Object.keys(c.kinds)) { const v = c.kinds[k]; p.kinds[k] = Object.assign({}, p.kinds[k] || { label: k }, v.stroke ? { strong: v.stroke, fill: v.fill || mixHex(v.stroke, 0.045), stroke: mixHex(v.stroke, 0.3) } : {}, v.label ? { label: v.label } : {}); }
+  if (c.text) p.ink.text = c.text;
+  if (c.secondaryText) p.ink.sub = c.secondaryText;
+  if (c.background) p.ink.canvas = c.background;
+  if (brand.fonts && brand.fonts.family) p.font = brand.fonts.family;
+  return p;
+}
+export function makePalette(brand) {
+  const p = applyBrand(goldenPalette(), brand);
+  const { kinds, ink } = p;
   const resolve = (k) => {
     if (k && typeof k === 'object') return Object.assign({ fill: '#ffffff', stroke: ink.border }, k);
     const key = String(k || 'neutral').toLowerCase();
     return kinds[key] || kinds[KIND_ALIASES[key]] || kinds.neutral;
   };
   const kindKey = (k) => { if (k && typeof k === 'object') return null; const key = String(k || 'neutral').toLowerCase(); return kinds[key] ? key : (KIND_ALIASES[key] || 'neutral'); };
-  return { kinds, ink, font, name, resolve, kindKey, skin };
+  return { kinds, ink, font: p.font, name: p.name, resolve, kindKey, skin: p.skin };
 }
 export function loadBrand(spec, cwd) {
   let b = spec.brand;
@@ -170,7 +157,7 @@ export class Diagram {
   constructor(spec = {}, opts = {}) {
     this.spec = spec;
     this.palette = opts.palette || makePalette(null);
-    this.skin = this.palette.skin || null;
+    this.skin = this.palette.skin;
     this.cells = [];
     this.ids = new Set(['0', '1']);
     this.usedKinds = new Map(); // kindKey -> label
@@ -213,10 +200,8 @@ export class Diagram {
     return this.node({ id: id || this.uid('ico'), x, y, w: size, h: size, value: '', parent, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(r.entry.uri), part: '1', pointerEvents: '0' } });
   }
   edge({ id, source, target, value = '', style = {}, points, exit, entry, sourcePoint, targetPoint, labelT, labelOffset, parent = '1', tooltip }) {
-    const base = this.skin
-      ? { html: '1', rounded: '1', strokeColor: this.ink.line, strokeWidth: 1.2, fontSize: 9, fontColor: this.ink.sub, endArrow: 'block', endFill: '1', endSize: 5 }
-      : { html: '1', rounded: '1', strokeColor: this.ink.line, strokeWidth: 1.5, fontSize: 11, fontColor: this.ink.text, endArrow: 'block', endFill: '1', endSize: 6 };
-    const st = Object.assign(base, this.font(), this.skin ? { fontFamily: this.skin.mono } : {}, style);
+    const base = { html: '1', rounded: '1', strokeColor: this.ink.line, strokeWidth: 1.2, fontSize: 9, fontColor: this.ink.sub, endArrow: 'block', endFill: '1', endSize: 5 };
+    const st = Object.assign(base, { fontFamily: this.skin.sans }, style);
     if (exit) { st.exitX = round4(exit.fx); st.exitY = round4(exit.fy); st.exitDx = exit.dx || 0; st.exitDy = exit.dy || 0; }
     if (entry) { st.entryX = round4(entry.fx); st.entryY = round4(entry.fy); st.entryDx = entry.dx || 0; st.entryDy = entry.dy || 0; }
     if (value && st.labelBackgroundColor === undefined) st.labelBackgroundColor = this.ink.canvas;
@@ -252,7 +237,7 @@ export class Diagram {
       const m = l.label ? measure(l.label, { fontSize: fs }, 0) : null;
       req.push({ id: l._id, from: l.from, to: l.to, fromSides: l.fromSides, toSides: l.toSides, labelW: m ? m.w + 8 : 0, labelH: m ? m.h + 4 : 0 });
     }
-    const res = route({ nodes, edges: req, soft: (opts.soft || []).concat(this.soft), bendCost: opts.bendCost, bounds: opts.bounds, align: !!this.skin });
+    const res = route({ nodes, edges: req, soft: (opts.soft || []).concat(this.soft), bendCost: opts.bendCost, bounds: opts.bounds, align: true });
     const made = [];
     for (const l of links) {
       if (!l._id) continue;
@@ -271,54 +256,66 @@ const round4 = (v) => Math.round(v * 10000) / 10000;
 
 /* ---------------------------------------------------------------- cards -- */
 
-// Card spec: { id,label,sub,icon,kind,items[],badge,status,link,tooltip }
-export function cardLabel(d, c, o = {}) {
-  if (d.skin) { // sans name, mono detail
-    const mono = (t) => `<font style="font-family:${d.skin.mono};font-size:10px" color="${d.ink.sub}">${t}</font>`;
-    let sk = `<b>${h(c.label || c.id || '')}</b>`;
-    if (o.titleSize && o.titleSize !== 13) sk = `<font style="font-size:${o.titleSize}px">${sk}</font>`;
-    if (c.sub) sk += `<br>${mono(h(c.sub))}`;
-    if (c.items && c.items.length) sk += c.items.map((it) => `<br>${mono('· ' + h(it))}`).join('');
-    return sk;
-  }
-  const titleSize = o.titleSize || 13;
-  let s = `<b>${h(c.label || c.id || '')}</b>`;
-  if (titleSize !== 13) s = `<font style="font-size:${titleSize}px">${s}</font>`;
-  if (c.sub) s += `<br>${small(h(c.sub), d.ink.sub, 11)}`;
-  if (c.items && c.items.length) s += c.items.map((it) => `<br>${small('• ' + h(it), d.ink.sub, 11)}`).join('');
-  return s;
+// Card spec: { id, label, sub | lines[], items[], icon, kind, role, focal, badge, status, link, tooltip }
+// The golden card: white, a hairline in the kind colour, the icon beside the title, details below, all centred.
+const up4 = (v) => Math.ceil(v / 4 - 1e-9) * 4;
+export const cardLines = (c) => [].concat(Array.isArray(c.lines) ? c.lines : c.sub ? String(c.sub).split('\n') : [], (c.items || []).map((it) => '· ' + it));
+const CARD_ROLE_KIND = { card: 'salesforce', focal: 'salesforce', store: 'data', external: 'external', channel: 'user' };
+/** colours and weight of a card: the role sets the weight (white, hub, store, outside system, channel), the kind sets the colour */
+export function cardStyle(d, c, o = {}) {
+  const role = c.focal ? 'focal' : String(c.role || o.role || 'card').toLowerCase();
+  const kind = c.kind || o.kind || (role !== 'card' ? CARD_ROLE_KIND[role] : null) || 'neutral';
+  const k = d.kind(kind);
+  const strong = k.strong || k.stroke;
+  const base = { fill: '#ffffff', stroke: kind === 'neutral' ? d.ink.border : strong, w: 1.2 };
+  if (role === 'focal') return Object.assign(base, { fill: mixHex(strong, 0.08), stroke: strong, w: 1.6 });
+  if (role === 'store') return Object.assign(base, { fill: mixHex(strong, 0.06) });
+  if (role === 'external') return Object.assign(base, { fill: '#fafaf9', stroke: mixHex(strong, 0.75) });
+  if (role === 'channel') return Object.assign(base, { fill: mixHex(strong, 0.07), stroke: mixHex(strong, 0.85) });
+  return base;
+}
+const CARD_GEO = { icon: 22, gap: 8, sub: 14, titleH: 16, pad: 14 };
+export function cardLabel(d, c) { // plain HTML of the card text (used for tooltips and measuring)
+  const mono = (t) => `<font style="font-family:${d.skin.mono};font-size:9px" color="${d.ink.sub}">${t}</font>`;
+  return [`<b>${h(c.label || c.id || '')}</b>`, ...cardLines(c).map((l) => mono(h(l)))].join('<br>');
 }
 export function measureCard(d, c, o = {}) {
-  const icon = c.icon && resolveIcon(c.icon) ? (o.iconSize || 32) : 0;
-  const padL = d.skin ? (icon ? 40 : 22) : icon ? icon + 22 : 12, padR = d.skin ? padL : 12;
-  const value = cardLabel(d, c, o);
-  const mst = d.skin ? { fontSize: 12.5, fontFamily: d.skin.sans } : { fontSize: 13 };
-  const natural = measure(value, mst, 0).w;
-  const minW = o.minW || 160, maxW = o.maxW || 240;
-  const w = clamp(up20(natural * 1.06 + padL + padR), minW, maxW);
-  const m = measure(value, mst, w - padL - padR - 4);
-  const hh = Math.max(o.minH || (icon ? 60 : 40), up20(m.h + 22));
-  return { w, h: hh };
+  const icon = c.icon && resolveIcon(c.icon) ? 1 : 0;
+  const lines = cardLines(c);
+  const titleW = textWidth(String(c.label || c.id || ''), 12, true, d.skin.sans) * 1.04 + (icon ? CARD_GEO.icon + CARD_GEO.gap : 0);
+  const lineW = Math.max(0, ...lines.map((l) => textWidth(l, 9, false, d.skin.mono)));
+  const minW = o.minW || 160, maxW = o.maxW || 260;
+  const w = clamp(up4(Math.max(titleW, lineW) + 2 * CARD_GEO.pad + 8), minW, maxW);
+  const bodyH = (icon ? CARD_GEO.icon : CARD_GEO.titleH) + (lines.length ? 4 + CARD_GEO.sub * lines.length : 0);
+  return { w, h: Math.max(o.minH || 48, up4(bodyH + 24)) };
 }
 export function drawCard(d, c, box, parent = '1', o = {}) {
-  const k = d.kind(c.kind || o.kind || 'neutral');
+  const st = cardStyle(d, c, o);
   const iconR = c.icon ? resolveIcon(c.icon) : null;
   if (c.icon && !iconR && d.warnings && !d.warnings.includes(`icon not found: ${c.icon}`)) d.warnings.push(`icon not found: ${c.icon}`);
-  const iconSize = o.iconSize || 32;
-  const hasBody = !!(c.sub || (c.items && c.items.length));
-  const style = Object.assign({
-    rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 1.5, fontColor: d.ink.text, fontSize: 13,
-    align: iconR || hasBody || o.align === 'left' ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: iconR ? iconSize + 20 : (hasBody || o.align === 'left' ? 10 : 2), spacingRight: iconR || hasBody ? 8 : 2,
-  }, c.dashed ? { dashed: '1' } : {}, o.style || {}, c.style || {});
-  if (d.skin) Object.assign(style, { arcSize: 6, strokeWidth: 1, fillColor: '#ffffff', strokeColor: d.skin.ink.border, fontSize: 12.5, align: 'center', spacingLeft: iconR ? 30 : 8, spacingRight: iconR ? 30 : 8, strokeColor: k.strong || k.stroke, strokeWidth: 1.2, arcSize: 4 }, c.focal ? { strokeColor: d.skin.accent, strokeWidth: 1.6, fillColor: mixHex(d.skin.accent, 0.06) } : {}, c.style || {});
-  if (iconR || c.badge || d.skin) Object.assign(style, { container: '1', collapsible: '0', recursiveResize: '0' });
-  const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: cardLabel(d, c, o), parent, style, link: c.link, tooltip: c.tooltip || c.note });
-  if (iconR) d.icon(iconR.key, d.skin ? 8 : 10, d.skin ? 8 : Math.round((box.h - iconSize) / 2), d.skin ? 22 : iconSize, cell.id);
-  if (false) d.node({ id: d.uid(cell.id + '_bar'), x: 0, y: 8, w: 3, h: Math.max(8, box.h - 16), value: '', parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: c.focal ? d.skin.accent : (k.strong || k.stroke), strokeColor: 'none', part: '1' } });
+  const lines = cardLines(c), title = String(c.label || c.id || '');
+  const G = CARD_GEO, tw = Math.ceil(textWidth(title, 12, true, d.skin.sans) * 1.04) + 2;
+  const rowW = (iconR ? G.icon + G.gap : 0) + tw, rowH = iconR ? G.icon : G.titleH;
+  const bH = rowH + (lines.length ? 4 + G.sub * lines.length : 0);
+  const style = Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, container: '1', collapsible: '0', recursiveResize: '0' }, c.dashed ? { dashed: '1' } : {}, o.style || {}, c.style || {});
+  let cell;
+  if (rowW > box.w - 12) { // a long title wraps inside the card instead of sitting on one row
+    Object.assign(style, { fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: 'center', verticalAlign: 'middle', spacingLeft: iconR ? 30 : 8, spacingRight: 8 });
+    cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: cardLabel(d, c), parent, style, link: c.link, tooltip: c.tooltip || c.note });
+    if (iconR) d.icon(iconR.key, 8, 8, G.icon, cell.id);
+  } else {
+    cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: '', parent, style, link: c.link, tooltip: c.tooltip || c.note });
+    const top = Math.round((box.h - bH) / 2), x0 = Math.round((box.w - rowW) / 2);
+    if (iconR) d.icon(iconR.key, x0, top, G.icon, cell.id);
+    d.node({ id: d.uid(cell.id + '_title'), x: x0 + (iconR ? G.icon + G.gap : 0), y: top, w: tw + 4, h: rowH, value: `<b>${h(title)}</b>`, parent: cell.id, connectable: '0',
+      style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
+    lines.forEach((ln, n) => d.node({ id: d.uid(cell.id + '_sub'), x: 6, y: top + rowH + 4 + n * G.sub, w: box.w - 12, h: G.sub, value: `<font style="font-family:${d.skin.mono};font-size:9px" color="${d.ink.sub}">${h(ln)}</font>`, parent: cell.id, connectable: '0',
+      style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.mono, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } }));
+  }
   if (c.badge) {
     const bk = d.kind(c.badgeKind || (c.kind ? c.kind : 'salesforce'), false);
     const bw = up10(textWidth(String(c.badge), 9, true) + 16);
-    d.node({ id: d.uid(cell.id + '_badge'), x: box.w - bw - 8, y: -8, w: bw, h: 16, value: `<b>${h(c.badge)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: bk.stroke, strokeColor: 'none', fontColor: '#ffffff', fontSize: 9, whiteSpace: undefined, part: '1' } });
+    d.node({ id: d.uid(cell.id + '_badge'), x: box.w - bw - 8, y: -8, w: bw, h: 16, value: `<b>${h(c.badge)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: bk.strong || bk.stroke, strokeColor: 'none', fontColor: '#ffffff', fontSize: 9, whiteSpace: undefined, part: '1' } });
   }
   return cell;
 }
@@ -373,8 +370,8 @@ function legendItems(d) {
   if (colourItems < 2 && lineItems < 2 && !d.legendExtra.length && spec.legend !== true) return [];
   return items;
 }
-let KS = { row: 24, sw: 16, line: 34, fs: 11 };
-const setKeyScale = (d) => { KS = d.skin ? { row: 18, sw: 11, line: 26, fs: 9 } : { row: 24, sw: 16, line: 34, fs: 11 }; };
+let KS = { row: 18, sw: 11, line: 26, fs: 9 };
+const setKeyScale = () => { KS = { row: 18, sw: 11, line: 26, fs: 9 }; };
 const keyItemW = (it) => (it.line ? KS.line : KS.sw) + 6 + up10(textWidth(it.label, KS.fs) + 12);
 // Even-row grid (Salesforce kit of parts: "the key should be grouped into even rows when possible").
 // Each column is as wide as its widest item; the most columns that fit in maxW win.
@@ -425,25 +422,23 @@ function legendCells(d, x, y, maxW) {
 // (purpose, scope, message), at least 10% of the diagram height and 100% of its width, description
 // font at least half the title size, and a Key on the right for anything not labelled on the diagram.
 // Drawn as: grey band (frame) > white title panel with a curved right edge > white rounded key panel.
-const CARD_BASE = { title: 24, desc: 13, meta: 11, band: '#e5e5e5', frame: '#c9c7c5', minW: 760, minH: 140, pad: 28 };
-const CARD_PREMIUM = { title: 30, desc: 15, meta: 12, minH: 170, pad: 36 };
+const CARD = { title: 30, desc: 15, meta: 12, minW: 760, minH: 170, pad: 36 };
 function headerCard(d, M, width, contentH, metaLine) {
   setKeyScale(d);
   const spec = d.spec;
   const desc = spec.subtitle || spec.description || '';
   const items = legendItems(d);
   const logo = spec.meta && spec.meta.logo ? resolveIcon(spec.meta.logo) : null;
-  const CARD = Object.assign({}, CARD_BASE, d.skin ? CARD_PREMIUM : {});
   let W = Math.max(width, CARD.minW);
   // A big key on a narrow diagram: widen the header (and page) rather than stacking the key tall.
   const bulgeGuess = 36;
-  const lw0 = (w) => (d.skin ? clamp(Math.round(w * 0.5), 560, 1100) : clamp(Math.round(w * 0.42), 340, 560));
+  const lw0 = (w) => clamp(Math.round(w * 0.5), 560, 1100);
   const keyFit = (w) => keyGrid(items, w - (lw0(w) + bulgeGuess + 24) - 52);
   while (items.length && keyFit(W).rows > 4 && W < 1800) W += 40;
-  const leftW = d.skin ? clamp(Math.round(W * 0.5), 560, 1100) : clamp(Math.round(W * 0.42), 340, 560);
+  const leftW = clamp(Math.round(W * 0.5), 560, 1100);
   const textPadL = CARD.pad + (logo ? 56 : 0);
   let v = '';
-  if (d.skin) {
+  {
     const eyebrow = String(spec.eyebrow || String(spec.type || '').replace(/[-_]+/g, ' ')).trim();
     if (eyebrow) v += `<font style="font-family:${d.skin.mono};font-size:11px" color="${d.ink.sub}">${h(eyebrow.toUpperCase())}</font><br><font style="font-size:6px"> </font><br>`;
   }
@@ -493,9 +488,7 @@ export function finishPage(d, opts = {}) {
   const M = 40;
   const bb = contentBBox(d);
   // Default is the Salesforce Architects header card (title + description + key).
-  let header = spec.header === undefined ? 'card' : spec.header;
-  if (header === true) header = 'card';
-  if (!['card', 'banner', 'title', false].includes(header)) { d.warnings.push(`unknown header "${header}" — use "card" (default), "banner", "title" or false`); header = 'card'; }
+  let header = spec.header === false ? false : 'card';
   if (!spec.title) {
     if (header) d.warnings.push('no title, so no header was drawn: Salesforce diagrams need a header with a title and a description (set "title" and "subtitle")');
     header = false;
@@ -520,27 +513,8 @@ export function finishPage(d, opts = {}) {
     if (d.ink.canvas && d.ink.canvas !== '#ffffff') attrs.background = d.ink.canvas;
     return { id: opts.id || d.uid('page'), name: opts.name || d.name, attrs, cells: [{ id: '0' }, { id: '1', parent: '0' }, ...d.cells], warnings: d.warnings.slice(), brand: d.palette.name };
   }
-  if (header === 'banner') headH = spec.subtitle ? 90 : 70;
-  else if (header) {
-    titleW = Math.max(cw, 360);
-    const tm = measure(`<b>${h(spec.title)}</b>`, { fontSize: 20 }, titleW);
-    const sm = spec.subtitle ? measure(h(spec.subtitle), { fontSize: 12 }, titleW) : { h: 0 };
-    headH = up10(tm.h + sm.h + (metaLine.length ? 18 : 0) + 22);
-  }
   shiftAll(d, M - bb.x0, M + headH - bb.y0);
   const width = Math.max(cw, titleW);
-  if (header === 'banner') {
-    const logo = spec.meta && spec.meta.logo ? resolveIcon(spec.meta.logo) : null;
-    const b = d.node({ id: d.uid('hdr'), x: M, y: M, w: width, h: headH - 20, value: `<b><font style="font-size:20px">${h(spec.title)}</font></b>${spec.subtitle ? '<br>' + small(h(spec.subtitle), '#d8e6fe', 12) : ''}`, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: '#032d60', strokeColor: 'none', fontColor: '#ffffff', align: 'left', verticalAlign: 'middle', spacingLeft: logo ? 66 : 20, spacingRight: metaLine.length ? 230 : 20, container: '1', collapsible: '0' } });
-    if (logo) d.icon(logo.key, 16, Math.round((headH - 20 - 38) / 2), 38, b.id);
-    if (metaLine.length) d.text(width - 232, 8, 220, headH - 36, metaLine.map((t) => h(t)).join('<br>'), { fontSize: 11, fontColor: '#d8e6fe', align: 'right', verticalAlign: 'middle' }, b.id);
-    d.cells.unshift(...d.cells.splice(d.cells.indexOf(b)));
-  } else if (header) {
-    let v = `<b><font style="font-size:20px">${h(spec.title)}</font></b>`;
-    if (spec.subtitle) v += `<br>${small(h(spec.subtitle), d.ink.sub, 12)}`;
-    if (metaLine.length) v += `<br>${small(metaLine.map((t) => h(t)).join(' · '), '#8a8a8a', 10)}`;
-    d.text(M, M - 4, titleW, headH - 8, v, { fontSize: 12, verticalAlign: 'top' });
-  }
   const bottom = M + headH + (bb.y1 - bb.y0);
   const legH = legendCells(d, M, bottom + 24, width);
   const pageW = up10(M * 2 + width), pageH = up10(bottom + (legH ? 24 + legH : 0) + M);
