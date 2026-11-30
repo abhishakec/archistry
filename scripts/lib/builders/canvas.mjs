@@ -11,7 +11,7 @@
 //     cards: [{ id, label, lines: ["detail", ...], tag, role, x, y, w, h }],
 //     links: [{ from, to, label, step, role, exit: "E", entry: "W", fromAt, toAt, mid, labelT }],
 //     legend: [{ role: "focal", label: "Focal hub" }, { line: "main", label: "Main journey" }] }
-import { Diagram, finishPage, h } from '../dsl.mjs';
+import { Diagram, finishPage, h, resolveIcon } from '../dsl.mjs';
 import { textWidth } from '../mx.mjs';
 
 const hex2rgb = (hx) => { const n = parseInt(String(hx).replace('#', ''), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -48,6 +48,21 @@ export function build(spec, ctx) {
   const roleOf = (c) => { const r = String(c.role || 'card').toLowerCase(); return ROLES[r] ? r : ROLE_ALIAS[r] || 'card'; };
   const linkRoleOf = (l) => { const r = String(l.role || (l.step ? 'main' : 'data')).toLowerCase(); return LINKS[r] ? r : LINK_ALIAS[r] || 'data'; };
 
+  const SF = T.name === 'salesforce';
+  const KIND_FOR_ROLE = { card: 'salesforce', focal: 'salesforce', store: 'data', external: 'external', channel: 'user' };
+  // Salesforce look: the role sets the weight (white, tinted, hub), the kind sets the colour
+  const sfRole = (c) => {
+    const r = roleOf(c);
+    const k = d.kind(c.kind || KIND_FOR_ROLE[r]);
+    const strong = k.strong || k.stroke;
+    const base = { stroke: strong, tagStroke: over(strong, 0.45, '#ffffff'), tagText: strong, w: 1 };
+    if (r === 'focal') return Object.assign(base, { fill: over(strong, 0.08, '#ffffff'), w: 1.6 });
+    if (r === 'store') return Object.assign(base, { fill: over(strong, 0.06, '#ffffff') });
+    if (r === 'external') return Object.assign(base, { fill: '#fafaf9', stroke: over(strong, 0.75, '#ffffff'), tagStroke: over(strong, 0.35, '#ffffff'), tagText: soft });
+    if (r === 'channel') return Object.assign(base, { fill: over(strong, 0.07, '#ffffff'), stroke: over(strong, 0.85, '#ffffff'), tag: false });
+    return Object.assign(base, { fill: '#ffffff' });
+  };
+  const usedLinkRoles = new Set();
   const zones = spec.zones || [], cards = spec.cards || [];
   if (!cards.length) throw new Error('layout "canvas" needs "cards": [{ id, label, x, y, w, h }]');
   const box = new Map();
@@ -58,9 +73,11 @@ export function build(spec, ctx) {
   // ---- zones
   for (const z of zones) {
     if ([z.x, z.y, z.w, z.h].some((v) => typeof v !== 'number')) { d.warnings.push(`zone "${z.label || z.id}" needs numeric x, y, w, h`); continue; }
+    const zk = SF && z.kind ? d.kind(z.kind, false) : null;
+    const zoneFill = () => (zk ? zk.fill : over(ink, 0.012, paper)), zoneStroke = () => (zk ? zk.stroke : over(ink, 0.1, paper));
     mark(blocks.zones, () => {
       const cell = d.node({ id: d.uid(z.id || 'zone_' + (z.label || '')), x: z.x, y: z.y, w: z.w, h: z.h, value: '', connectable: '0',
-        style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: over(ink, 0.012, paper), strokeColor: over(ink, 0.1, paper), strokeWidth: 0.8, container: '1', collapsible: '0', recursiveResize: '0' } });
+        style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: zoneFill(z), strokeColor: zoneStroke(z), strokeWidth: 0.8, container: '1', collapsible: '0', recursiveResize: '0' } });
       if (z.label) {
         const lw = up4(textWidth(String(z.label).toUpperCase(), 7, false, T.mono) + String(z.label).length * 1 + 14);
         d.node({ id: d.uid(cell.id + '_label'), x: 10, y: 4, w: lw, h: 12, value: mono(h(String(z.label).toUpperCase()), 7, soft), parent: cell.id, connectable: '0',
@@ -73,20 +90,24 @@ export function build(spec, ctx) {
   for (const c of cards) {
     if (!c.id) { d.warnings.push('a card has no id'); continue; }
     if ([c.x, c.y, c.w, c.h].some((v) => typeof v !== 'number')) { d.warnings.push(`card "${c.id}" needs numeric x, y, w, h`); continue; }
-    const role = ROLES[roleOf(c)];
+    const role = SF ? sfRole(c) : ROLES[roleOf(c)];
+    const iconR = SF && c.icon ? resolveIcon(c.icon) : null;
+    if (SF && c.icon && !iconR) d.warnings.push(`icon not found: ${c.icon}`);
     const lines = Array.isArray(c.lines) ? c.lines : c.sub ? String(c.sub).split('\n') : [];
-    const tag = c.tag === false || role.tag === false ? null : c.tag ? String(c.tag).toUpperCase() : null;
+    const tag = iconR || c.tag === false || role.tag === false ? null : c.tag ? String(c.tag).toUpperCase() : null;
     // text block: name 12px bold, details 9px mono on a 16px pitch, centred on the box and pushed below the tag
     const blockH = 12 + 16 * lines.length;
     const natural = (c.h - blockH) / 2;
-    const shift = tag ? Math.max(0, 27 - natural) : 0;
+    const iconSide = iconR && !lines.length; // a one-line card: icon at the left, text centred
+    const shift = tag || (iconR && !iconSide) ? Math.max(0, (iconR ? 31 : 27) - natural) : 0;
     let value = `<b>${h(c.label || c.id)}</b>`;
     for (const ln of lines) value += `<br>${mono(h(ln), 9, muted)}`;
     mark(blocks.cards, () => {
       const cell = d.node({ id: d.uid(c.id), x: c.x, y: c.y, w: c.w, h: c.h, value, link: c.link, tooltip: c.tooltip || c.note,
-        style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: role.fill, strokeColor: role.stroke, strokeWidth: 1, fontFamily: T.sans, fontSize: 12, fontColor: ink, align: 'center', verticalAlign: 'middle', spacingTop: Math.round(shift * 2), spacingLeft: 6, spacingRight: 6, container: '1', collapsible: '0', recursiveResize: '0' } });
+        style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: role.fill, strokeColor: role.stroke, strokeWidth: role.w || 1, fontFamily: T.sans, fontSize: 12, fontColor: ink, align: 'center', verticalAlign: 'middle', spacingTop: Math.round(shift * 2), spacingLeft: 6, spacingRight: 6, container: '1', collapsible: '0', recursiveResize: '0' } });
       cellOf.set(c.id, cell);
       box.set(c.id, { x: c.x, y: c.y, w: c.w, h: c.h });
+      if (iconR) d.icon(iconR.key, iconSide ? 12 : 8, iconSide ? Math.round((c.h - 22) / 2) : 8, 22, cell.id);
       if (tag) {
         const tw = tag.length <= 3 ? 28 : tag.length <= 5 ? 32 : 36;
         d.node({ id: d.uid(cell.id + '_tag'), x: 8, y: 8, w: tw, h: 12, value: mono(h(tag), 7, role.tagText), parent: cell.id, connectable: '0',
@@ -182,6 +203,7 @@ export function build(spec, ctx) {
     pts = pts.filter((p, i) => !i || p.x !== pts[i - 1].x || p.y !== pts[i - 1].y);
     k.pts = pts;
     const sty = LINKS[linkRoleOf(l)];
+    usedLinkRoles.add(linkRoleOf(l));
     const fr = (bx, p) => ({ fx: (p.x - bx.x) / bx.w, fy: (p.y - bx.y) / bx.h });
     mark(blocks.edges, () => {
       d.edge({ id: d.uid(`e_${l.from}_${l.to}`), source: cellOf.get(l.from).id, target: cellOf.get(l.to).id, value: '', points: pts.slice(1, -1),
@@ -215,7 +237,13 @@ export function build(spec, ctx) {
   }
 
   // ---- legend (under the diagram)
-  const items = Array.isArray(spec.legend) ? spec.legend : [];
+  const headerKey = SF && spec.title && spec.header !== false && spec.header !== 'title' && spec.header !== 'banner';
+  const items = !headerKey && Array.isArray(spec.legend) ? spec.legend : [];
+  if (SF) {
+    const LABELS = Object.assign({ main: 'Main journey (numbered)', api: 'API / SSO', data: 'Data feed / read', dashed: 'Write-back / async', focal: 'Hub / focal system' }, spec.legendLabels || {});
+    if (cards.some((c) => roleOf(c) === 'focal')) { const k = d.kind('salesforce', false); d.legendExtra.push({ swatch: { style: { fillColor: over(k.strong || k.stroke, 0.08, '#ffffff'), strokeColor: k.strong || k.stroke, strokeWidth: 1.6 } }, label: LABELS.focal }); }
+    for (const r of ['main', 'api', 'data', 'dashed']) if (usedLinkRoles.has(r)) { const sty = LINKS[r]; d.legendExtra.push({ line: 'x', style: Object.assign({ strokeColor: sty.stroke, strokeWidth: sty.w, endArrow: 'block', endFill: '1', endSize: 5 }, sty.dash ? { dashed: '1', dashPattern: sty.dash } : {}), label: LABELS[r] }); }
+  }
   if (items.length) {
     let x0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const b of [...box.values(), ...zones.filter((z) => typeof z.x === 'number')]) { x0 = Math.min(x0, b.x); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); }
@@ -244,6 +272,6 @@ export function build(spec, ctx) {
   }
 
   d.cells = [...blocks.zones, ...blocks.edges, ...blocks.labels, ...blocks.cards, ...blocks.legend];
-  d.spec = Object.assign({}, d.spec, { legend: false });
+  d.spec = Object.assign({}, d.spec, headerKey ? { legend: undefined } : { legend: false });
   return [finishPage(d)];
 }

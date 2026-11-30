@@ -59,6 +59,12 @@ export const DESIGN = {
   paper: '#f5f5f5', ink2: '#2d3142', muted: '#4f5d75', soft: '#5a6580', accent: '#bf4520', link: '#2e5aa8',
   ink: { text: '#2d3142', sub: '#4f5d75', line: '#4f5d75', border: '#2d3142', canvas: '#f5f5f5', muted: '#f5f5f5' },
 };
+// Salesforce flavour of the design skin: Salesforce navy and blue, kind colours on cards and zones, white page.
+export const DESIGN_SF = {
+  name: 'salesforce', sans: 'Geist', mono: 'Geist Mono',
+  paper: '#ffffff', ink2: '#032d60', muted: '#5c5c5c', soft: '#706e6b', accent: '#c2410c', link: '#0176d3',
+  ink: { text: '#032d60', sub: '#5c5c5c', line: '#5c5c5c', border: '#c9c7c5', canvas: '#ffffff', muted: '#f3f3f3' },
+};
 const mixHex = (hex, t) => { // t of the colour over white
   const m = /^#([0-9a-f]{6})$/i.exec(String(hex)); if (!m) return hex;
   const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(255 - (255 - v) * t));
@@ -80,7 +86,7 @@ export function makePalette(brand, skinName) {
     if (c.background) ink.canvas = c.background;
     if (brand.fonts && brand.fonts.family) font = brand.fonts.family;
   }
-  const skin = skinName === 'premium' ? PREMIUM : skinName === 'design' ? DESIGN : null;
+  const skin = skinName === 'premium' ? PREMIUM : skinName === 'design' ? DESIGN : skinName === 'salesforce' ? DESIGN_SF : null;
   if (skin) {
     const own = (brand && brand.colors) || {};
     if (!own.text) ink.text = skin.ink.text;
@@ -420,7 +426,7 @@ function legendCells(d, x, y, maxW) {
 // font at least half the title size, and a Key on the right for anything not labelled on the diagram.
 // Drawn as: grey band (frame) > white title panel with a curved right edge > white rounded key panel.
 const CARD_BASE = { title: 24, desc: 13, meta: 11, band: '#e5e5e5', frame: '#c9c7c5', minW: 760, minH: 140, pad: 28 };
-const CARD_PREMIUM = { title: 38, desc: 17, meta: 12, minH: 190, pad: 40 };
+const CARD_PREMIUM = { title: 30, desc: 15, meta: 12, minH: 170, pad: 36 };
 function headerCard(d, M, width, contentH, metaLine) {
   setKeyScale(d);
   const spec = d.spec;
