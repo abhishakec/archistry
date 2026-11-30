@@ -224,7 +224,9 @@ const commands = {
   init(pos, opt) {
     const t = resolveType(pos[0]);
     if (!t) fail(`unknown type "${pos[0] || ''}". Run "archistry types".`);
-    const ex = path.join(SKILL_ROOT, 'examples', t.name + '.json');
+    // the architecture family starts as a grid (canvas layout) when a starter exists; --classic keeps the older nested layout
+    const canvasEx = path.join(SKILL_ROOT, 'examples', t.name + '.canvas.json');
+    const ex = !opt.classic && fs.existsSync(canvasEx) ? canvasEx : path.join(SKILL_ROOT, 'examples', t.name + '.json');
     if (!fs.existsSync(ex)) fail(`no starter spec for ${t.name}`);
     let text = fs.readFileSync(ex, 'utf8');
     // Starters always use the default Salesforce header card, whatever header the example shows.

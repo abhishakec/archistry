@@ -1,0 +1,383 @@
+{
+  "type": "solution-architecture",
+  "title": "Service Cloud Implementation",
+  "subtitle": "Target solution for omnichannel customer service: customer channels, the Salesforce service platform, integration to back-office systems, and the data and analytics layer.",
+  "illustrative": true,
+  "skin": "salesforce",
+  "layout": "canvas",
+  "lineLabels": {
+    "main": "Main journey",
+    "api": "API / SSO",
+    "data": "Data feed / read",
+    "dashed": "Write-back / async"
+  },
+  "zones": [
+    {
+      "id": "ch",
+      "label": "Customer channels",
+      "kind": "user"
+    },
+    {
+      "id": "plat",
+      "label": "Salesforce service platform",
+      "kind": "salesforce"
+    },
+    {
+      "id": "integ",
+      "label": "Integration",
+      "kind": "integration",
+      "rows": [
+        0,
+        5
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back-office systems",
+      "kind": "external"
+    },
+    {
+      "id": "data",
+      "label": "Data and analytics",
+      "kind": "data"
+    }
+  ],
+  "cards": [
+    {
+      "id": "portal",
+      "zone": "ch",
+      "col": 0,
+      "row": 0,
+      "label": "Customer portal",
+      "icon": "generic/globe",
+      "role": "channel"
+    },
+    {
+      "id": "chat",
+      "zone": "ch",
+      "col": 0,
+      "row": 1,
+      "label": "Web chat",
+      "icon": "utility/chat",
+      "role": "channel"
+    },
+    {
+      "id": "wa",
+      "zone": "ch",
+      "col": 0,
+      "row": 2,
+      "label": "WhatsApp",
+      "icon": "brand/whatsapp",
+      "role": "channel"
+    },
+    {
+      "id": "phone",
+      "zone": "ch",
+      "col": 0,
+      "row": 3,
+      "label": "Phone",
+      "icon": "utility/phone_portrait",
+      "role": "channel"
+    },
+    {
+      "id": "mail",
+      "zone": "ch",
+      "col": 0,
+      "row": 4,
+      "label": "Email",
+      "icon": "utility/email",
+      "role": "channel"
+    },
+    {
+      "id": "xc",
+      "zone": "plat",
+      "col": 1,
+      "row": 0,
+      "label": "Experience Cloud",
+      "lines": [
+        "customer portal"
+      ],
+      "icon": "product/experience_cloud"
+    },
+    {
+      "id": "de",
+      "zone": "plat",
+      "col": 1,
+      "row": 1,
+      "rows": 2,
+      "label": "Digital Engagement",
+      "lines": [
+        "messaging for chat",
+        "and WhatsApp"
+      ],
+      "icon": "generic/message_square",
+      "kind": "engagement"
+    },
+    {
+      "id": "voice",
+      "zone": "plat",
+      "col": 1,
+      "row": 3,
+      "label": "Service Cloud Voice",
+      "lines": [
+        "phone and CTI"
+      ],
+      "icon": "generic/headset"
+    },
+    {
+      "id": "agent",
+      "zone": "plat",
+      "col": 2,
+      "row": 1,
+      "label": "Agentforce",
+      "lines": [
+        "service agent",
+        "self-service, deflection"
+      ],
+      "icon": "standard/agent_astro",
+      "kind": "ai",
+      "rows": 1.5
+    },
+    {
+      "id": "omni",
+      "zone": "plat",
+      "col": 2,
+      "row": 3,
+      "label": "Omni-Channel",
+      "lines": [
+        "queues and skills"
+      ],
+      "icon": "standard/omni_channel"
+    },
+    {
+      "id": "svc",
+      "zone": "plat",
+      "col": 3,
+      "row": 1,
+      "rows": 4,
+      "label": "Service Cloud",
+      "lines": [
+        "Case management",
+        "Knowledge",
+        "Entitlements and SLAs"
+      ],
+      "icon": "product/service_cloud",
+      "role": "focal"
+    },
+    {
+      "id": "mule",
+      "zone": "integ",
+      "col": 4,
+      "row": 1,
+      "rows": 3,
+      "label": "MuleSoft",
+      "lines": [
+        "Anypoint Platform",
+        "API-led connectivity"
+      ],
+      "icon": "product/mulesoft",
+      "kind": "integration",
+      "role": "focal"
+    },
+    {
+      "id": "idp",
+      "zone": "back",
+      "col": 5,
+      "row": 0,
+      "label": "Identity provider",
+      "lines": [
+        "SSO"
+      ],
+      "icon": "generic/key_round",
+      "kind": "security",
+      "role": "external"
+    },
+    {
+      "id": "sap",
+      "zone": "back",
+      "col": 5,
+      "row": 1,
+      "label": "SAP S/4HANA",
+      "lines": [
+        "orders, invoices"
+      ],
+      "icon": "brand/sap",
+      "role": "external"
+    },
+    {
+      "id": "bill",
+      "zone": "back",
+      "col": 5,
+      "row": 2,
+      "label": "Billing and payments",
+      "icon": "generic/credit_card",
+      "role": "external"
+    },
+    {
+      "id": "pim",
+      "zone": "back",
+      "col": 5,
+      "row": 3,
+      "label": "Product information",
+      "icon": "generic/package",
+      "role": "external"
+    },
+    {
+      "id": "dw",
+      "zone": "back",
+      "col": 5,
+      "row": 4,
+      "label": "Data warehouse",
+      "icon": "generic/warehouse",
+      "role": "store"
+    },
+    {
+      "id": "crma",
+      "zone": "data",
+      "col": 2,
+      "row": 6.5,
+      "label": "CRM Analytics",
+      "lines": [
+        "service dashboards"
+      ],
+      "icon": "cloud/analytics",
+      "kind": "analytics"
+    },
+    {
+      "id": "dc",
+      "zone": "data",
+      "col": 3,
+      "row": 6.5,
+      "label": "Data Cloud",
+      "lines": [
+        "unified customer profile"
+      ],
+      "icon": "standard/data_cloud",
+      "role": "store"
+    }
+  ],
+  "links": [
+    {
+      "from": "portal",
+      "to": "xc",
+      "label": "HTTPS"
+    },
+    {
+      "from": "chat",
+      "to": "de",
+      "label": "Messaging"
+    },
+    {
+      "from": "wa",
+      "to": "de",
+      "label": "Messaging"
+    },
+    {
+      "from": "phone",
+      "to": "voice",
+      "label": "CTI"
+    },
+    {
+      "from": "mail",
+      "to": "svc",
+      "label": "Email-to-case"
+    },
+    {
+      "from": "de",
+      "to": "agent",
+      "label": "Self-service first",
+      "role": "main"
+    },
+    {
+      "from": "xc",
+      "to": "agent",
+      "label": "Self-service",
+      "role": "main"
+    },
+    {
+      "from": "voice",
+      "to": "omni",
+      "label": "Routes",
+      "role": "main"
+    },
+    {
+      "from": "agent",
+      "to": "omni",
+      "label": "Escalates",
+      "role": "main"
+    },
+    {
+      "from": "omni",
+      "to": "svc",
+      "label": "Agent queue",
+      "role": "main"
+    },
+    {
+      "from": "svc",
+      "to": "mule",
+      "label": "REST APIs",
+      "role": "api"
+    },
+    {
+      "from": "mule",
+      "to": "sap",
+      "label": "Orders",
+      "role": "api"
+    },
+    {
+      "from": "mule",
+      "to": "bill",
+      "label": "Payments",
+      "role": "api"
+    },
+    {
+      "from": "mule",
+      "to": "pim",
+      "label": "Products",
+      "role": "api"
+    },
+    {
+      "from": "idp",
+      "to": "svc",
+      "label": "SSO",
+      "role": "api"
+    },
+    {
+      "from": "idp",
+      "to": "xc",
+      "label": "SSO",
+      "role": "api"
+    },
+    {
+      "from": "svc",
+      "to": "dc",
+      "label": "Feeds"
+    },
+    {
+      "from": "dc",
+      "to": "svc",
+      "label": "Unified profile",
+      "role": "dashed"
+    },
+    {
+      "from": "sap",
+      "to": "dc",
+      "label": "Feeds"
+    },
+    {
+      "from": "dw",
+      "to": "dc",
+      "label": "Feeds"
+    },
+    {
+      "from": "dc",
+      "to": "crma",
+      "label": "Reads"
+    },
+    {
+      "from": "svc",
+      "to": "crma",
+      "label": "Reads"
+    }
+  ]
+}

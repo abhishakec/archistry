@@ -13,6 +13,13 @@ copyright and terms.
 | Inter font                                                     | `docs/brand/fonts/` (banner)              | The Inter Project Authors                                                                                                                                           | [SIL Open Font License 1.1](docs/brand/fonts/OFL-Inter.txt)                                                                                                                     |
 | JetBrains Mono font                                            | `docs/brand/fonts/` (banner)              | The JetBrains Mono Project Authors                                                                                                                                  | [SIL Open Font License 1.1](docs/brand/fonts/OFL-JetBrainsMono.txt)                                                                                                             |
 
+## Brand logos and generic icons
+
+`assets/icons/catalog.json` also holds `brand/` logos taken from [Simple Icons](https://simpleicons.org)
+(CC0 1.0 public domain dedication) and `generic/` line icons taken from [Lucide](https://lucide.dev) (ISC licence,
+© Lucide Contributors). The logos remain trademarks of their owners and appear only to name the product in a diagram.
+To keep the catalogue to Salesforce icons only, delete the `brand/` and `generic/` entries.
+
 ## Note on the drawIo-Salesforce icons
 
 The upstream repository does not publish a licence. These icons are included in

@@ -1,0 +1,246 @@
+{
+  "type": "data-cloud-architecture",
+  "title": "Customer 360 on Data Cloud",
+  "subtitle": "How customer data from CRM, marketing, web and cloud storage is ingested, unified into one profile, and activated in channels and Agentforce.",
+  "illustrative": true,
+  "skin": "salesforce",
+  "layout": "canvas",
+  "lineLabels": {
+    "main": "Main data path",
+    "data": "Data feed / read",
+    "dashed": "Write-back / async"
+  },
+  "zones": [
+    {
+      "id": "src",
+      "label": "Sources",
+      "kind": "external"
+    },
+    {
+      "id": "ingest",
+      "label": "Ingest",
+      "kind": "data"
+    },
+    {
+      "id": "unify",
+      "label": "Harmonize and unify",
+      "kind": "data"
+    },
+    {
+      "id": "act",
+      "label": "Activate",
+      "kind": "engagement"
+    },
+    {
+      "id": "gov",
+      "label": "Governance",
+      "kind": "security"
+    }
+  ],
+  "cards": [
+    {
+      "id": "crm",
+      "zone": "src",
+      "col": 0,
+      "row": 0,
+      "label": "Sales and Service Cloud",
+      "icon": "product/service_cloud",
+      "kind": "salesforce",
+      "role": "card"
+    },
+    {
+      "id": "mc",
+      "zone": "src",
+      "col": 0,
+      "row": 1,
+      "label": "Marketing Cloud",
+      "icon": "product/marketing_cloud",
+      "kind": "engagement",
+      "role": "card"
+    },
+    {
+      "id": "web",
+      "zone": "src",
+      "col": 0,
+      "row": 2,
+      "label": "Web and mobile SDK",
+      "icon": "generic/smartphone",
+      "role": "external"
+    },
+    {
+      "id": "s3",
+      "zone": "src",
+      "col": 0,
+      "row": 3,
+      "label": "Cloud storage",
+      "lines": [
+        "S3 files"
+      ],
+      "icon": "brand/snowflake",
+      "role": "external"
+    },
+    {
+      "id": "streams",
+      "zone": "ingest",
+      "col": 1,
+      "row": 0,
+      "rows": 4,
+      "label": "Data streams",
+      "lines": [
+        "connectors",
+        "batch and streaming"
+      ],
+      "icon": "standard/data_streams",
+      "role": "store"
+    },
+    {
+      "id": "dlo",
+      "zone": "unify",
+      "col": 2,
+      "row": 0,
+      "rows": 2,
+      "label": "Data lake objects",
+      "lines": [
+        "raw, mapped"
+      ],
+      "icon": "standard/dataset",
+      "role": "store"
+    },
+    {
+      "id": "dmo",
+      "zone": "unify",
+      "col": 2,
+      "row": 2,
+      "rows": 2,
+      "label": "Data model objects",
+      "lines": [
+        "Individual, Account, Order"
+      ],
+      "icon": "standard/data_cloud",
+      "role": "store"
+    },
+    {
+      "id": "idr",
+      "zone": "unify",
+      "col": 3,
+      "row": 1,
+      "rows": 2,
+      "label": "Identity resolution",
+      "lines": [
+        "match and merge rules",
+        "unified individual"
+      ],
+      "icon": "standard/data_cloud",
+      "role": "focal",
+      "kind": "data"
+    },
+    {
+      "id": "seg",
+      "zone": "act",
+      "col": 4,
+      "row": 0,
+      "label": "Segments",
+      "lines": [
+        "calculated insights"
+      ],
+      "icon": "generic/users"
+    },
+    {
+      "id": "agent",
+      "zone": "act",
+      "col": 4,
+      "row": 1,
+      "rows": 2,
+      "label": "Agentforce",
+      "lines": [
+        "grounded in the unified profile"
+      ],
+      "icon": "standard/agent_astro",
+      "kind": "ai"
+    },
+    {
+      "id": "ads",
+      "zone": "act",
+      "col": 4,
+      "row": 3,
+      "label": "Ad and email channels",
+      "icon": "generic/megaphone",
+      "role": "external"
+    },
+    {
+      "id": "consent",
+      "zone": "gov",
+      "col": 2,
+      "row": 5,
+      "label": "Consent and policies",
+      "lines": [
+        "data spaces, masking"
+      ],
+      "icon": "generic/shield_check",
+      "kind": "security"
+    }
+  ],
+  "links": [
+    {
+      "from": "crm",
+      "to": "streams",
+      "label": "Objects"
+    },
+    {
+      "from": "mc",
+      "to": "streams",
+      "label": "Engagement"
+    },
+    {
+      "from": "web",
+      "to": "streams",
+      "label": "Events"
+    },
+    {
+      "from": "s3",
+      "to": "streams",
+      "label": "Files"
+    },
+    {
+      "from": "streams",
+      "to": "dlo",
+      "label": "Ingests",
+      "role": "main"
+    },
+    {
+      "from": "dlo",
+      "to": "dmo",
+      "label": "Maps to",
+      "role": "main"
+    },
+    {
+      "from": "dmo",
+      "to": "idr",
+      "label": "Matches",
+      "role": "main"
+    },
+    {
+      "from": "idr",
+      "to": "seg",
+      "label": "Profiles",
+      "role": "main"
+    },
+    {
+      "from": "idr",
+      "to": "agent",
+      "label": "Grounds",
+      "role": "main"
+    },
+    {
+      "from": "seg",
+      "to": "ads",
+      "label": "Activates"
+    },
+    {
+      "from": "consent",
+      "to": "idr",
+      "label": "Governs",
+      "role": "dashed"
+    }
+  ]
+}

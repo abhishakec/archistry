@@ -13,6 +13,9 @@
 //     legend: [{ role: "focal", label: "Focal hub" }, { line: "main", label: "Main journey" }] }
 import { Diagram, finishPage, h, resolveIcon } from '../dsl.mjs';
 import { textWidth } from '../mx.mjs';
+import { layoutGrid, autoPlace } from './grid.mjs';
+import { routeAll, placeLabels } from './canvas-route.mjs';
+import { checkGeometry } from './canvas-check.mjs';
 
 const hex2rgb = (hx) => { const n = parseInt(String(hx).replace('#', ''), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const rgb2hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -63,8 +66,61 @@ export function build(spec, ctx) {
     return Object.assign(base, { fill: '#ffffff' });
   };
   const usedLinkRoles = new Set();
-  const zones = spec.zones || [], cards = spec.cards || [];
-  if (!cards.length) throw new Error('layout "canvas" needs "cards": [{ id, label, x, y, w, h }]');
+  let k_titleRects = [];
+  // Grid mode: cards say zone/col/row/rows and the engine places everything. Pixel mode: cards carry x, y, w, h.
+  const GRID_MODE = (spec.cards || []).some((c) => typeof c.x !== 'number');
+  let zones = spec.zones || [], cards = spec.cards || [];
+  if (!cards.length) throw new Error('layout "canvas" needs "cards": [{ id, zone, col, row, label }]');
+  if (GRID_MODE) {
+    const g = layoutGrid({ zones, cards: autoPlace({ zones, cards, links: spec.links || [] }), links: spec.links || [], T });
+    zones = g.zones; cards = g.cards;
+    for (const w of g.warnings) d.warnings.push(w);
+    // A connector that is alone on its side starts at that side's centre. Where two such cards face each other a little off
+    // level, the connector would jog; move the smaller card onto the other's centre line so it runs straight.
+    const trial = () => {
+      const bx = new Map(cards.map((c) => [c.id, { x: c.x, y: c.y, w: c.w, h: c.h }]));
+      const zr = zones.filter((z) => typeof z.x === 'number').map((z) => Object.assign({}, z, { members: new Set(cards.filter((c) => c.zone === z.id).map((c) => c.id)) }));
+      const tr = zr.filter((z) => z.label).map((z) => ({ x: z.x + 10, y: z.y + 4, w: up4(textWidth(String(z.label).toUpperCase(), 7, false, T.mono) + String(z.label).length + 14), h: 16 }));
+      const lk = (spec.links || []).filter((l) => bx.has(l.from) && bx.has(l.to)).map((l, i) => ({ id: 'T' + i, from: l.from, to: l.to, exit: l.exit ? String(l.exit)[0].toUpperCase() : undefined, entry: l.entry ? String(l.entry)[0].toUpperCase() : undefined, fromAt: l.fromAt, toAt: l.toAt, mid: l.mid }));
+      return { res: routeAll({ links: lk, boxes: bx, zones: zr, titles: tr }), lk };
+    };
+    // a layout scores by its bends and its warnings (fewer is better); a nudge is kept only if the score improves
+    const score = (res) => { let n = res.warnings.length * 6; for (const r of res.routes.values()) n += r.pts.length - 2; return n; };
+    for (let round = 0; round < 3; round++) {
+      const { res, lk } = trial();
+      const uses = new Map();
+      for (const l of lk) { const r = res.routes.get(l.id); if (!r) continue; for (const k of [l.from + '|' + r.exit, l.to + '|' + r.entry]) uses.set(k, (uses.get(k) || 0) + 1); }
+      let moved = false, best = score(res);
+      const byIdc = new Map(cards.map((c) => [c.id, c]));
+      for (const l of lk) {
+        const r = res.routes.get(l.id);
+        if (!r || r.pts.length !== 4 || !((r.exit === 'E' && r.entry === 'W') || (r.exit === 'W' && r.entry === 'E'))) continue;
+        if (uses.get(l.from + '|' + r.exit) !== 1 || uses.get(l.to + '|' + r.entry) !== 1) continue;
+        if (l.fromAt !== undefined || l.toAt !== undefined) continue;
+        const a2 = byIdc.get(l.from), b2 = byIdc.get(l.to);
+        for (const mover of [b2, a2].filter((c) => (c.rows || 1) === 1)) { // only single-row cards move; hubs stay put
+          const other = mover === b2 ? a2 : b2;
+          const ny = Math.round((other.y + other.h / 2 - mover.h / 2) / 4) * 4;
+          if (Math.abs(ny - mover.y) < 2 || Math.abs(ny - mover.y) > 56) continue;
+          const clash = cards.some((o) => o !== mover && o.x < mover.x + mover.w + 8 && mover.x < o.x + o.w + 8 && o.y < ny + mover.h + 12 && ny < o.y + o.h + 12);
+          if (clash) continue;
+          const old = mover.y;
+          mover.y = ny;
+          const after = score(trial().res);
+          if (after < best) { best = after; moved = true; break; }
+          mover.y = old;
+        }
+      }
+      if (!moved) break;
+    }
+    for (const z of zones) { // keep every zone around its cards
+      const m = cards.filter((c) => c.zone === z.id);
+      if (!m.length || typeof z.x !== 'number') continue;
+      const top = Math.min(...m.map((c) => c.y)) - 36, bottom = Math.max(...m.map((c) => c.y + c.h)) + 16;
+      if (top < z.y) { z.h += z.y - top; z.y = top; }
+      if (bottom > z.y + z.h) z.h = bottom - z.y;
+    }
+  }
   const box = new Map();
   const cellOf = new Map();
   const blocks = { zones: [], cards: [], edges: [], labels: [], legend: [] };
@@ -138,14 +194,27 @@ export function build(spec, ctx) {
   }
 
   // ---- links: ports, routes, labels
-  const links = [];
+  let links = [];
   for (const l of spec.links || []) {
     const a = box.get(l.from), b = box.get(l.to);
     if (!a || !b) { d.warnings.push(`link skipped — unknown id: ${!a ? l.from : l.to}`); continue; }
     links.push({ l, a, b, from: l.from, to: l.to });
   }
+  const labelItems = [];
+  if (GRID_MODE) {
+    const titleRects = zones.filter((z) => typeof z.x === 'number' && z.label).map((z) => ({ x: z.x + 10, y: z.y + 4, w: up4(textWidth(String(z.label).toUpperCase(), 7, false, T.mono) + String(z.label).length + 14), h: 16 }));
+    const side = (v) => (v ? String(v).trim()[0].toUpperCase() : undefined);
+    const req = links.map((k, i) => ({ id: 'L' + i, from: k.from, to: k.to, exit: side(k.l.exit || k.l.fromSide), entry: side(k.l.entry || k.l.toSide), fromAt: k.l.fromAt, toAt: k.l.toAt, mid: k.l.mid, role: linkRoleOf(k.l) }));
+    const zoneRects = zones.filter((z) => typeof z.x === 'number').map((z) => Object.assign({}, z, { members: new Set(cards.filter((c) => c.zone === z.id).map((c) => c.id)) }));
+    const res = routeAll({ links: req, boxes: box, zones: zoneRects, titles: titleRects });
+    for (const w of res.warnings) d.warnings.push(w);
+    links.forEach((k, i) => { const r = res.routes.get('L' + i); if (!r) { k.skip = true; return; } Object.assign(k, { exit: r.exit, entry: r.entry, pts: r.pts, fromAt: r.fromAt, toAt: r.toAt, merge: r.merge || [], routed: true, rid: 'L' + i }); });
+    links = links.filter((k) => !k.skip);
+    k_titleRects = titleRects;
+  }
   // sides: given, or the facing sides of the two boxes
   for (const k of links) {
+    if (k.routed) continue;
     const { l, a, b } = k;
     const dx = (b.x + b.w / 2) - (a.x + a.w / 2), dy = (b.y + b.h / 2) - (a.y + a.h / 2);
     const facingX = b.x >= a.x + a.w || a.x >= b.x + b.w, facingY = b.y >= a.y + a.h || a.y >= b.y + b.h;
@@ -160,6 +229,7 @@ export function build(spec, ctx) {
   const along = (box1, side) => (horiz(side) ? { lo: box1.y, hi: box1.y + box1.h } : { lo: box1.x, hi: box1.x + box1.w });
   const centreOf = (box1, side) => (horiz(side) ? box1.y + box1.h / 2 : box1.x + box1.w / 2);
   for (const k of links) {
+    if (k.routed) continue;
     const { l, a, b } = k;
     k.fromAt = l.fromAt; k.toAt = l.toAt;
     if (k.fromAt !== undefined || k.toAt !== undefined || OPP[k.exit] !== k.entry || horiz(k.exit) !== horiz(k.entry)) continue;
@@ -204,7 +274,8 @@ export function build(spec, ctx) {
     const p0 = port(a, k.exit, k.fromAt === undefined ? centreOf(a, k.exit) : k.fromAt), p1 = port(b, k.entry, k.toAt === undefined ? centreOf(b, k.entry) : k.toAt);
     let pts;
     const sameAxis = horiz(k.exit) === horiz(k.entry);
-    if (OPP[k.exit] === k.entry) { // facing: straight, or a Z with its middle segment at `mid`
+    if (k.routed) pts = k.pts;
+    else if (OPP[k.exit] === k.entry) { // facing: straight, or a Z with its middle segment at `mid`
       if (horiz(k.exit)) {
         if (p0.y === p1.y) pts = [p0, p1];
         else { const m = l.mid !== undefined ? l.mid : snap4((p0.x + p1.x) / 2); pts = [p0, { x: m, y: p0.y }, { x: m, y: p1.y }, p1]; }
@@ -233,6 +304,7 @@ export function build(spec, ctx) {
     });
     // labels
     const texts = Array.isArray(l.labels) ? l.labels : [{ text: SF ? l.label : [l.step, l.label].filter((v) => v !== undefined && v !== '').join(' '), t: l.labelT }];
+    if (k.routed) { for (const lb of texts) { const text = String(lb.text || ''); if (text) labelItems.push({ id: k.rid, key: k.rid + '#' + labelItems.length, text, w: up4(textWidth(text, 9, false, T.sans) * 1.04 + 8), h: 12, color: sty.stroke, l }); } continue; }
     for (const lb of texts) {
       let text = String(lb.text || '');
       if (!SF) text = text.toUpperCase();
@@ -258,6 +330,18 @@ export function build(spec, ctx) {
           style: { rounded: '1', arcSize: 2, absoluteArcSize: '1', fillColor: paper, strokeColor: 'none', fontFamily: T.mono, fontSize: 8, fontColor: color, letterSpacing: 0.64, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0 } });
       });
     }
+  }
+
+  if (GRID_MODE) {
+    const routes = new Map(links.map((k) => [k.rid, { pts: k.pts }]));
+    const spots = placeLabels({ items: labelItems, routes, boxes: box, titles: k_titleRects, zones: zones.filter((z) => typeof z.x === 'number') });
+    for (const it of labelItems) {
+      const b = spots.get(it.key);
+      if (!b) { d.warnings.push(`no free spot for the label "${it.text}"; shorten it or give the link more room`); continue; }
+      it.box = b;
+      mark(blocks.labels, () => { d.node({ id: d.uid(`lbl_${it.l.from}_${it.l.to}`), x: b.x, y: b.y, w: b.w, h: b.h, value: h(it.text), connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: T.sans, fontSize: 9, fontColor: it.color, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, whiteSpace: undefined } }); });
+    }
+    for (const msg of checkGeometry({ links, boxes: box, labels: labelItems.filter((x) => x.box), zones: zones.filter((z) => typeof z.x === 'number'), titles: k_titleRects })) d.warnings.push(msg);
   }
 
   // ---- legend (under the diagram)

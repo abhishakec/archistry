@@ -285,6 +285,21 @@ engine applies the visual parts; you are responsible for the content.
   / `modeled` on entities to show licence and record-type subtypes (see
   [references/tables.md](references/tables.md)).
 
+## Architecture diagrams: the canvas grid
+
+For `solution-architecture`, `integration-architecture` and `data-cloud-architecture` (and `system-landscape`,
+`data-flow`, `system-context` when the diagram is a layered picture) use the grid layout: `"layout": "canvas"`,
+`"skin": "salesforce"`. Run `archistry init <type>` for a working grid, then edit it. Read
+[references/canvas.md](references/canvas.md) before writing one. In short:
+
+- Put each card in a `zone` and give it a `col`, a `row` and, for a hub, a `rows` span. Cards that are linked go on
+  the same row; flow reads left to right; data and governance sit under the main band.
+- Every card has an icon (Salesforce product, `brand/<name>` logo or `generic/<name>` line icon; find with
+  `archistry icons search`). Detail goes in `lines`. Link labels are short and in sentence case.
+- The engine places the connectors (centre of the side, straight where cards share a row, merged at the centre when several
+  arrive at one side) and prints a NOTE for every geometry defect. **Treat a geometry NOTE as a bug: move a card to a
+  shared row or column and rebuild until there are none.**
+
 ## Generators (use real metadata when it exists)
 
 | Input                                   | Command                                                                                                                                                       |
@@ -416,6 +431,8 @@ Node. The self-test does not draw an image, so `doctor` can report a browser as
 found while PNG/JPG export still fails on that machine; see step 6.
 
 ## Reference index
+
+- [references/canvas.md](references/canvas.md): the grid layout for architecture diagrams (spec, placement rules, geometry gate)
 
 - [spec-common.md](references/spec-common.md) — shared fields, kinds, icons,
   line styles, legend
