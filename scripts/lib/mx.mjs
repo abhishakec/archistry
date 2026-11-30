@@ -223,6 +223,10 @@ export function serializeMxfile(file) {
   return out.join('\n') + '\n';
 }
 
+// Node-side callers (the CLI) register a provider of @font-face CSS; the HTML page gets its fonts from page CSS instead.
+export let fontCssProvider = null;
+export function setFontCssProvider(fn) { fontCssProvider = fn; }
+
 /* ----------------------------------------------------------------- text -- */
 
 const W_REG = '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584'.split(' ').map(Number);
@@ -239,9 +243,10 @@ function charW(code, bold) {
   if (code >= 0x2190 && code <= 0x2bff) return 900;
   return bold ? 600 : 560;
 }
-export function textWidth(str, size = 12, bold = false) {
+export function textWidth(str, size = 12, bold = false, fam = null) {
+  const mono = fam && /mono|consolas|courier/i.test(fam), inter = fam && /\binter\b/i.test(fam);
   let w = 0;
-  for (const ch of String(str)) w += charW(ch.codePointAt(0), bold);
+  for (const ch of String(str)) { const c = ch.codePointAt(0); w += mono && c >= 32 && c <= 126 ? 600 : charW(c, bold) * (inter ? 1.05 : 1); }
   return (w * size) / 1000;
 }
 
@@ -255,6 +260,7 @@ function styleFromCss(css, fmt) {
     if (prop === 'font-size') { const px = parseFloat(val); if (px) f.size = /pt$/.test(val) ? px * 1.333 : px; }
     else if (prop === 'color') f.color = normColor(val) || f.color;
     else if (prop === 'font-weight') f.bold = /bold|[6-9]00/.test(val);
+    else if (prop === 'font-family') f.fam = val.replace(/['"]/g, '').split(',')[0].trim() || f.fam;
     else if (prop === 'font-style') f.italic = /italic/.test(val);
     else if (prop === 'text-decoration') f.underline = /underline/.test(val);
   }
@@ -322,10 +328,10 @@ function mkLine(runs) {
   const out = [];
   for (const r of runs) {
     if (!r.text) continue;
-    const rw = textWidth(r.text, r.size, r.bold);
+    const rw = textWidth(r.text, r.size, r.bold, r.fam);
     w += rw; size = Math.max(size, r.size);
     const last = out[out.length - 1];
-    if (last && last.bold === r.bold && last.italic === r.italic && last.underline === r.underline && last.size === r.size && last.color === r.color) { last.text += r.text; last.w += rw; }
+    if (last && last.bold === r.bold && last.italic === r.italic && last.underline === r.underline && last.size === r.size && last.color === r.color && last.fam === r.fam) { last.text += r.text; last.w += rw; }
     else out.push(Object.assign({}, r, { w: rw }));
   }
   return { runs: out, w, size };
@@ -342,19 +348,19 @@ function wrapRuns(runs, maxW) {
     for (let part of parts) {
       const isSpace = /^ +$/.test(part);
       if (isSpace) part = ' ';
-      let pw = textWidth(part, r.size, r.bold);
+      let pw = textWidth(part, r.size, r.bold, r.fam);
       if (isSpace) { if (cur.length) { cur.push(Object.assign({}, r, { text: ' ' })); curW += pw; } continue; }
       if (curW + pw > maxW + 0.5 && cur.length) flush();
       // hard-break words longer than the line
       while (pw > maxW + 0.5 && part.length > 1) {
         let k = 1, acc = 0;
         const chars = Array.from(part);
-        while (k < chars.length) { const cw = textWidth(chars[k - 1], r.size, r.bold); if (acc + cw > maxW) break; acc += cw; k++; }
+        while (k < chars.length) { const cw = textWidth(chars[k - 1], r.size, r.bold, r.fam); if (acc + cw > maxW) break; acc += cw; k++; }
         k = Math.max(1, k - 1);
         cur.push(Object.assign({}, r, { text: chars.slice(0, k).join('') }));
         flush();
         part = chars.slice(k).join('');
-        pw = textWidth(part, r.size, r.bold);
+        pw = textWidth(part, r.size, r.bold, r.fam);
       }
       cur.push(Object.assign({}, r, { text: part })); curW += pw;
     }
@@ -366,7 +372,7 @@ function wrapRuns(runs, maxW) {
 export function layoutLabel(value, st, wrapWidth) {
   const size = num(st.fontSize, 12);
   const fs = num(st.fontStyle, 0);
-  const base = { bold: !!(fs & 1), italic: !!(fs & 2), underline: !!(fs & 4), size, color: null };
+  const base = { bold: !!(fs & 1), italic: !!(fs & 2), underline: !!(fs & 4), size, color: null, fam: st.fontFamily || null };
   let paras;
   if (st.html === '1') paras = parseMarkup(value, base);
   else paras = String(value).split('\n').map((t) => ({ runs: [Object.assign({}, base, { text: t })] }));
@@ -811,10 +817,12 @@ export function renderSvg(page, opts = {}) {
       if (l.runs.length) {
         const base = ty + l.h / 2 + (l.size || 12) * 0.355;
         let t = `<text x="${f1(ax)}" y="${f1(base)}" text-anchor="${anchor}" font-family="${fam}" font-size="${f1(l.size)}" fill="${fc}"${op} xml:space="preserve">`;
-        const single = l.runs.length === 1 && !l.runs[0].bold && !l.runs[0].italic && !l.runs[0].underline && !l.runs[0].color && l.runs[0].size === l.size;
+        const own = (r) => r.fam && r.fam !== (st.fontFamily || null);
+        const single = l.runs.length === 1 && !l.runs[0].bold && !l.runs[0].italic && !l.runs[0].underline && !l.runs[0].color && l.runs[0].size === l.size && !own(l.runs[0]);
         if (single) t += escText(l.runs[0].text);
         else for (const r of l.runs) {
           let a = '';
+          if (own(r)) a += ` font-family="${r.fam}, ${/mono/i.test(r.fam) ? 'ui-monospace, Consolas, monospace' : 'Helvetica, Arial, sans-serif'}"`;
           if (r.bold) a += ' font-weight="bold"';
           if (r.italic) a += ' font-style="italic"';
           if (r.underline) a += ' text-decoration="underline"';
@@ -1000,6 +1008,7 @@ export function renderSvg(page, opts = {}) {
   if (needShadow) defs.push('<filter id="sfd-shadow" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#032d60" flood-opacity="0.18"/></filter>');
   const bgc = opts.background === 'transparent' ? null : (opts.background || (theme === 'dark' ? T.canvas : themeColor(page.attrs && page.attrs.background, theme, 'fill') || T.canvas));
   const scale = opts.scale || 1;
+  if (fontCssProvider && /font-family="[^"]*\b(?:Inter|JetBrains Mono)\b/.test(body.join(''))) { const css = fontCssProvider(); if (css) defs.push('<style data-archistry-fonts="1">' + css + '</style>'); }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${Math.round(vw * scale)}" height="${Math.round(vh * scale)}" viewBox="${vx} ${vy} ${vw} ${vh}" data-theme="${theme}">` +
     (defs.length ? `<defs>${defs.join('')}</defs>` : '') +
     (bgc ? `<rect class="sfd-bg" x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="${bgc}"/>` : '') +

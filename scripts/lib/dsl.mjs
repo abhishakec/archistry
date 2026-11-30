@@ -46,7 +46,19 @@ const KIND_ALIASES = {
 };
 const ACCENT_ORDER = ['salesforce', 'data', 'integration', 'engagement', 'success', 'warning'];
 
-export function makePalette(brand) {
+// Premium skin tokens: calm neutrals, one accent for the numbered main journey, hairline strokes, sans + mono type.
+// Kinds keep their hue as a thin accent and a soft wash; they no longer paint whole cards.
+export const PREMIUM = {
+  name: 'premium', sans: 'Inter', mono: 'JetBrains Mono',
+  ink: { text: '#0b2545', sub: '#5b6b82', line: '#6b7a90', border: '#c9d0dc', canvas: '#ffffff', muted: '#f5f7fa' },
+  accent: '#c2410c',
+};
+const mixHex = (hex, t) => { // t of the colour over white
+  const m = /^#([0-9a-f]{6})$/i.exec(String(hex)); if (!m) return hex;
+  const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(255 - (255 - v) * t));
+  return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+};
+export function makePalette(brand, skinName) {
   const kinds = JSON.parse(JSON.stringify(KINDS));
   const ink = Object.assign({}, INK);
   let font = 'Helvetica';
@@ -62,13 +74,22 @@ export function makePalette(brand) {
     if (c.background) ink.canvas = c.background;
     if (brand.fonts && brand.fonts.family) font = brand.fonts.family;
   }
+  const skin = skinName === 'premium' ? PREMIUM : null;
+  if (skin) {
+    const own = (brand && brand.colors) || {};
+    if (!own.text) ink.text = skin.ink.text;
+    if (!own.secondaryText) ink.sub = skin.ink.sub;
+    ink.line = skin.ink.line; ink.border = skin.ink.border;
+    if (!(brand && brand.fonts && brand.fonts.family)) font = skin.sans;
+    for (const key of Object.keys(kinds)) { const strong = kinds[key].stroke; kinds[key] = Object.assign({}, kinds[key], { strong, fill: mixHex(strong, 0.045), stroke: mixHex(strong, 0.3) }); }
+  }
   const resolve = (k) => {
     if (k && typeof k === 'object') return Object.assign({ fill: '#ffffff', stroke: ink.border }, k);
     const key = String(k || 'neutral').toLowerCase();
     return kinds[key] || kinds[KIND_ALIASES[key]] || kinds.neutral;
   };
   const kindKey = (k) => { if (k && typeof k === 'object') return null; const key = String(k || 'neutral').toLowerCase(); return kinds[key] ? key : (KIND_ALIASES[key] || 'neutral'); };
-  return { kinds, ink, font, name, resolve, kindKey };
+  return { kinds, ink, font, name, resolve, kindKey, skin };
 }
 export function loadBrand(spec, cwd) {
   let b = spec.brand;
@@ -136,6 +157,7 @@ export class Diagram {
   constructor(spec = {}, opts = {}) {
     this.spec = spec;
     this.palette = opts.palette || makePalette(null);
+    this.skin = this.palette.skin || null;
     this.cells = [];
     this.ids = new Set(['0', '1']);
     this.usedKinds = new Map(); // kindKey -> label
@@ -178,7 +200,10 @@ export class Diagram {
     return this.node({ id: id || this.uid('ico'), x, y, w: size, h: size, value: '', parent, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(r.entry.uri), part: '1', pointerEvents: '0' } });
   }
   edge({ id, source, target, value = '', style = {}, points, exit, entry, sourcePoint, targetPoint, labelT, labelOffset, parent = '1', tooltip }) {
-    const st = Object.assign({ html: '1', rounded: '1', strokeColor: this.ink.line, strokeWidth: 1.5, fontSize: 11, fontColor: this.ink.text, endArrow: 'block', endFill: '1', endSize: 6 }, this.font(), style);
+    const base = this.skin
+      ? { html: '1', rounded: '1', strokeColor: this.ink.line, strokeWidth: 1.2, fontSize: 9, fontColor: this.ink.sub, endArrow: 'block', endFill: '1', endSize: 5 }
+      : { html: '1', rounded: '1', strokeColor: this.ink.line, strokeWidth: 1.5, fontSize: 11, fontColor: this.ink.text, endArrow: 'block', endFill: '1', endSize: 6 };
+    const st = Object.assign(base, this.font(), this.skin ? { fontFamily: this.skin.mono } : {}, style);
     if (exit) { st.exitX = round4(exit.fx); st.exitY = round4(exit.fy); st.exitDx = exit.dx || 0; st.exitDy = exit.dy || 0; }
     if (entry) { st.entryX = round4(entry.fx); st.entryY = round4(entry.fy); st.entryDx = entry.dx || 0; st.entryDy = entry.dy || 0; }
     if (value && st.labelBackgroundColor === undefined) st.labelBackgroundColor = this.ink.canvas;
@@ -235,6 +260,14 @@ const round4 = (v) => Math.round(v * 10000) / 10000;
 
 // Card spec: { id,label,sub,icon,kind,items[],badge,status,link,tooltip }
 export function cardLabel(d, c, o = {}) {
+  if (d.skin) { // sans name, mono detail
+    const mono = (t) => `<font style="font-family:${d.skin.mono};font-size:10px" color="${d.ink.sub}">${t}</font>`;
+    let sk = `<b>${h(c.label || c.id || '')}</b>`;
+    if (o.titleSize && o.titleSize !== 13) sk = `<font style="font-size:${o.titleSize}px">${sk}</font>`;
+    if (c.sub) sk += `<br>${mono(h(c.sub))}`;
+    if (c.items && c.items.length) sk += c.items.map((it) => `<br>${mono('· ' + h(it))}`).join('');
+    return sk;
+  }
   const titleSize = o.titleSize || 13;
   let s = `<b>${h(c.label || c.id || '')}</b>`;
   if (titleSize !== 13) s = `<font style="font-size:${titleSize}px">${s}</font>`;
@@ -244,12 +277,13 @@ export function cardLabel(d, c, o = {}) {
 }
 export function measureCard(d, c, o = {}) {
   const icon = c.icon && resolveIcon(c.icon) ? (o.iconSize || 32) : 0;
-  const padL = icon ? icon + 22 : 12, padR = 12;
+  const padL = icon ? icon + (d.skin ? 26 : 22) : (d.skin ? 20 : 12), padR = 12;
   const value = cardLabel(d, c, o);
-  const natural = measure(value, { fontSize: 13 }, 0).w;
+  const mst = d.skin ? { fontSize: 12.5, fontFamily: d.skin.sans } : { fontSize: 13 };
+  const natural = measure(value, mst, 0).w;
   const minW = o.minW || 160, maxW = o.maxW || 240;
   const w = clamp(up20(natural * 1.06 + padL + padR), minW, maxW);
-  const m = measure(value, { fontSize: 13 }, w - padL - padR - 4);
+  const m = measure(value, mst, w - padL - padR - 4);
   const hh = Math.max(o.minH || (icon ? 60 : 40), up20(m.h + 22));
   return { w, h: hh };
 }
@@ -263,9 +297,11 @@ export function drawCard(d, c, box, parent = '1', o = {}) {
     rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 1.5, fontColor: d.ink.text, fontSize: 13,
     align: iconR || hasBody || o.align === 'left' ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: iconR ? iconSize + 20 : (hasBody || o.align === 'left' ? 10 : 2), spacingRight: iconR || hasBody ? 8 : 2,
   }, c.dashed ? { dashed: '1' } : {}, o.style || {}, c.style || {});
-  if (iconR || (c.badge)) Object.assign(style, { container: '1', collapsible: '0', recursiveResize: '0' });
+  if (d.skin) Object.assign(style, { arcSize: 6, strokeWidth: 1, fillColor: '#ffffff', strokeColor: d.skin.ink.border, fontSize: 12.5, align: 'left', spacingLeft: iconR ? iconSize + 24 : 18 }, c.focal ? { strokeColor: d.skin.accent, strokeWidth: 1.4, fillColor: mixHex(d.skin.accent, 0.05) } : {}, c.style || {});
+  if (iconR || c.badge || d.skin) Object.assign(style, { container: '1', collapsible: '0', recursiveResize: '0' });
   const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: cardLabel(d, c, o), parent, style, link: c.link, tooltip: c.tooltip || c.note });
-  if (iconR) d.icon(iconR.key, 10, Math.round((box.h - iconSize) / 2), iconSize, cell.id);
+  if (iconR) d.icon(iconR.key, d.skin ? 14 : 10, Math.round((box.h - iconSize) / 2), iconSize, cell.id);
+  if (d.skin) d.node({ id: d.uid(cell.id + '_bar'), x: 0, y: 8, w: 3, h: Math.max(8, box.h - 16), value: '', parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: c.focal ? d.skin.accent : (k.strong || k.stroke), strokeColor: 'none', part: '1' } });
   if (c.badge) {
     const bk = d.kind(c.badgeKind || (c.kind ? c.kind : 'salesforce'), false);
     const bw = up10(textWidth(String(c.badge), 9, true) + 16);
@@ -354,7 +390,7 @@ function drawKeyItems(d, items, grid, x, y, parent = '1') {
       d.node({ id: d.uid('key_sw'), x: cx, y: cy + 4, w: 16, h: 16, value: it.swatch.text || '', parent, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fontSize: 9, fontStyle: 1, whiteSpace: undefined }, it.swatch.style) });
     } else {
       const k = d.kind(it.kind, false);
-      d.node({ id: d.uid('key_sw'), x: cx, y: cy + 4, w: 16, h: 16, value: '', parent, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 1.5 } });
+      d.node({ id: d.uid('key_sw'), x: cx, y: cy + 4, w: 16, h: 16, value: '', parent, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: d.skin ? 1.2 : 1.5 } });
     }
     d.text(cx + iw + 6, cy + 3, tw, 18, h(it.label), { fontSize: 11, fontColor: d.ink.sub, whiteSpace: undefined }, parent);
   });
@@ -400,7 +436,7 @@ function headerCard(d, M, width, contentH, metaLine) {
   const keyH = items.length ? grid.h + 44 : keyLines ? keyLines.length * 18 + 40 : 0;
   const H = up10(Math.max(CARD.minH, tm.h + 56, keyH + 40, contentH / 9));
   const bulge = Math.round(clamp(H * 0.2, 24, 60));
-  const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: { rounded: '0', fillColor: CARD.band, strokeColor: CARD.frame, strokeWidth: 3, container: '1', collapsible: '0', recursiveResize: '0' } });
+  const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: { rounded: '0', fillColor: d.skin ? '#f2f4f8' : CARD.band, strokeColor: d.skin ? '#dce1ea' : CARD.frame, strokeWidth: d.skin ? 1 : 3, container: '1', collapsible: '0', recursiveResize: '0' } });
   const panel = { fillColor: d.ink.canvas, strokeColor: 'none', connectable: '0' };
   d.node({ id: d.uid('hdr_curve'), x: leftW - bulge, y: 2, w: bulge * 2, h: H - 4, value: '', parent: frame.id, connectable: '0', style: { ellipse: '', fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
   d.node({ id: d.uid('hdr_title'), x: 2, y: 2, w: leftW - 2, h: H - 4, value: v, parent: frame.id, connectable: '0', style: { fillColor: panel.fillColor, strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'middle', spacingLeft: textPadL, spacingRight: 8, part: '1' } });

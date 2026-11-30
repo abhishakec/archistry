@@ -14,6 +14,7 @@ import { buildHtml, extractModel } from './lib/html.mjs';
 import { rasterize, findBrowser, findDrawioCli } from './lib/raster.mjs';
 import { erdFromSfdx, mappingFromCsv, flowFromMetadata } from './lib/generators.mjs';
 import { HARNESSES, detectHarnesses, setupProject } from './lib/setup.mjs';
+import './lib/fonts.mjs'; // registers the premium skin's embedded fonts with the renderer
 import { automationFromSfdx, automationObjects } from './lib/automation.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -71,7 +72,7 @@ export function buildSpec(spec, { cwd = process.cwd(), animate } = {}) {
   // matrix presets are keyed by canonical name
   if (t.engine === 'matrix' || t.engine === 'tables') merged.type = t.name;
   const brand = loadBrand(spec, cwd);
-  const palette = makePalette(brand);
+  const palette = makePalette(brand, merged.skin);
   const pages = t.fn(merged, { palette });
   if (animate === undefined) animate = viewerOptions(spec).animate;
   if (animate) addFlowAnimation(pages);

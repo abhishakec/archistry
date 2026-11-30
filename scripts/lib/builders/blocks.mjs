@@ -74,7 +74,7 @@ export function build(spec, ctx) {
       const zk = parentKind ? d.palette.kindKey(parentKind) : null;
       const ck = n.kind ? d.palette.kindKey(n.kind) : null;
       const o = Object.assign({}, cardOpts);
-      if (!n.kind && parentKind) { const pk = d.palette.resolve(parentKind); o.style = { fillColor: '#ffffff', strokeColor: pk.stroke }; }
+      if (!n.kind && parentKind) { const pk = d.palette.resolve(parentKind); o.style = { fillColor: '#ffffff', strokeColor: pk.stroke }; if (d.skin) o.kind = parentKind; }
       else if (ck && ck === zk && parentCell && parentCell._tinted) o.style = { fillColor: '#ffffff' };
       const cell = drawCard(d, n, { x, y, w, h: hh }, parentCell ? parentCell.id : '1', o);
       if (n.id) cellOf.set(n.id, cell);
@@ -88,11 +88,12 @@ export function build(spec, ctx) {
       const k = d.kind(n.kind || 'neutral');
       const tinted = n._depth === 1 && n.kind && n.fill !== 'none';
       let label = n._label ? `<b>${h(n._label)}</b>` : '';
-      if (n.sub) label += `<br>${small(h(n.sub), d.ink.sub, 11)}`;
+      if (d.skin) label = n._label ? `<font style="font-family:${d.skin.mono};font-size:10px" color="${d.ink.sub}">${h(String(n._label).toUpperCase())}</font>` : '';
+      if (n.sub) label += `<br>${small(h(n.sub), d.ink.sub, d.skin ? 10 : 11)}`;
       const iconR = n.icon ? resolveIcon(n.icon) : null;
       cell = d.node({
         id: n.id ? d.uid(n.id) : d.uid('zone_' + (n._label || '')), x, y, w, h: hh, value: label, parent: parentCell ? parentCell.id : '1',
-        style: Object.assign({ rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: tinted ? k.fill : '#ffffff', strokeColor: k.stroke, strokeWidth: 1.5, fontColor: d.ink.text, fontSize: 13, align: 'left', verticalAlign: 'top', spacingLeft: iconR ? 44 : 14, spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, n._depth > 1 || n.dashed ? { dashed: '1', dashPattern: '6 4' } : {}, n.style || {}),
+        style: Object.assign({ rounded: '1', arcSize: d.skin ? 8 : 20, absoluteArcSize: '1', fillColor: tinted ? k.fill : '#ffffff', strokeColor: k.stroke, strokeWidth: d.skin ? 1 : 1.5, fontColor: d.ink.text, fontSize: d.skin ? 10 : 13, align: 'left', verticalAlign: 'top', spacingLeft: iconR ? 44 : 14, spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, n._depth > 1 || n.dashed ? { dashed: '1', dashPattern: '6 4' } : {}, n.style || {}),
         link: n.link, tooltip: n.tooltip,
       });
       cell._tinted = tinted;
@@ -147,18 +148,20 @@ export function build(spec, ctx) {
 
   // ---- links
   const links = [];
-  let autoStep = 0;
+  let autoStep = 0, mainJourney = false;
   for (const l of spec.links || []) {
     const a = cellOf.get(l.from), b = cellOf.get(l.to);
     if (!a || !b) { d.warnings.push(`link skipped — unknown id: ${!a ? l.from : l.to}`); continue; }
     const st = lineStyle(d, l.style || l.kind || 'sync');
     if (l.color) st.strokeColor = d.kind(l.color, false).stroke;
-    let label = l.label ? h(l.label) : '';
+    let label = l.label ? h(d.skin ? String(l.label).toUpperCase() : l.label) : '';
     const step = l.step === true ? ++autoStep : l.step;
-    if (step) label = `<b>${h(step)}</b>${label ? ' · ' + label : ''}`;
+    if (step) label = d.skin ? `<b><font color="${d.skin.accent}">${h(step)}</font></b>${label ? ' · ' + label : ''}` : `<b>${h(step)}</b>${label ? ' · ' + label : ''}`;
+    if (d.skin && step && !l.color && !l.style && !l.kind) { st.strokeColor = d.skin.accent; mainJourney = true; }
     if (l.note) label += `<br>${small(h(l.note), d.ink.sub, 10)}`;
     links.push({ from: a.id, to: b.id, label, style: st, tooltip: l.tooltip, fromSides: l.fromSide, toSides: l.toSide });
   }
+  if (mainJourney) d.legendExtra.push({ line: 'x', style: { strokeColor: d.skin.accent, endArrow: 'block', endFill: '1' }, label: 'Main journey (numbered)' });
   if (links.length) {
     const endpointIds = new Set(links.flatMap((l) => [l.from, l.to]));
     const obstacles = leafCells.slice();
