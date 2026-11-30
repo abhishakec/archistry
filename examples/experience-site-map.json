@@ -2,6 +2,7 @@
   "type": "experience-site-map",
   "title": "Customer and Partner Portal — Site Map",
   "subtitle": "Experience Cloud pages by audience: green is public, blue needs customer login, indigo is partner-only (illustrative)",
+  "illustrative": true,
   "direction": "TB",
   "nodeWidth": 190,
   "legendLabels": {

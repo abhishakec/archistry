@@ -2,6 +2,7 @@
   "type": "defect-lifecycle",
   "title": "Defect Lifecycle",
   "subtitle": "Status workflow for defects raised in SIT and UAT",
+  "illustrative": true,
   "nodes": [
     { "id": "start", "kind": "start" },
     { "id": "new", "kind": "state", "label": "New" },

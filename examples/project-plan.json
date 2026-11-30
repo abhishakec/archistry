@@ -2,6 +2,7 @@
   "type": "project-plan",
   "title": "Release 1 — Sprint Plan",
   "subtitle": "Six two-week sprints from design to go-live, with dependencies and milestones",
+  "illustrative": true,
   "start": "2027-02-01",
   "end": "2027-04-30",
   "sprints": {

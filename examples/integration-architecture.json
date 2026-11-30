@@ -2,6 +2,7 @@
   "type": "integration-architecture",
   "title": "Order-to-Cash — Integration Architecture",
   "subtitle": "API-led integration between Salesforce and back-office systems, with pattern, protocol and timing on every interface",
+  "illustrative": true,
   "layout": "row",
   "children": [
     {

@@ -2,6 +2,7 @@
   "type": "oauth-flow",
   "title": "OAuth 2.0 Web Server Flow with PKCE",
   "subtitle": "External web app signs a user in to Salesforce and calls the REST API on their behalf",
+  "illustrative": true,
   "participants": [
     {
       "id": "user",

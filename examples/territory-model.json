@@ -2,6 +2,7 @@
   "type": "territory-model",
   "title": "Sales Territory Model — Enterprise Territory Management",
   "subtitle": "Hierarchy, owner, assignment rule and size; green is in scope for phase 1, purple is phase 2, indigo is named accounts (illustrative)",
+  "illustrative": true,
   "nodeWidth": 200,
   "legendLabels": {
     "success": "Phase 1 territory",

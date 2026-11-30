@@ -2,6 +2,7 @@
   "type": "flow-logic",
   "title": "Case Escalation — Record-Triggered Flow",
   "subtitle": "Case · after save · runs when Priority or Status changes",
+  "illustrative": true,
   "direction": "TB",
   "nodes": [
     { "id": "start", "kind": "start", "label": "Case updated" },

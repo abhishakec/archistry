@@ -1,13 +1,27 @@
 // Behaviour evals for the archistry skill: each case runs as a fresh `claude -p` session (Sonnet) in its own throwaway
 // project with only the skill installed (junction), then records the tool trail, the final reply, cost and every file produced.
-// usage: node behaviour-run.mjs <skill-dir> <cases.json> <out-dir> [concurrency] [--only 1,4]   (PATH must contain claude.exe)
-import { spawn } from 'node:child_process';
+// usage: node behaviour-run.mjs <skill-dir> <cases.json> <out-dir> [concurrency] [--only 1,4] [--repeat 3] [--setup] [--model sonnet] [--copy]
+//   --repeat N  run every case N times (case-01-name-r1 … rN); behaviour-score passes a case on a majority
+//   --setup     run `archistry setup --harness claude` in each project first, like a real installed project
+//   --model     model alias or full id passed to claude (default: sonnet)
+//   --account-tools  keep the signed-in account's Artifact and connector tools (default: coding-agent tools only)
+//   CLAUDE_CLI  path to claude.exe, or to a .js/.cjs launcher run with node; otherwise `claude` must be on PATH
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const argv = process.argv.slice(2);
-const only = (() => { const i = argv.indexOf('--only'); if (i < 0) return null; const v = argv[i + 1].split(',').map(Number); argv.splice(i, 2); return new Set(v); })();
-const COPY = (() => { const i = argv.indexOf('--copy'); if (i < 0) return false; argv.splice(i, 1); return true; })(); // --copy: install the skill as a real copy instead of a junction
+const flag = (name) => { const i = argv.indexOf(name); if (i < 0) return false; argv.splice(i, 1); return true; };
+const value = (name, def) => { const i = argv.indexOf(name); if (i < 0) return def; const v = argv[i + 1]; argv.splice(i, 2); return v; };
+const only = (() => { const v = value('--only', null); return v ? new Set(v.split(',').map(Number)) : null; })();
+const COPY = flag('--copy'); // install the skill as a real copy instead of a junction
+const SETUP = flag('--setup');
+const REPEAT = Math.max(1, +value('--repeat', 1) || 1);
+const MODEL = value('--model', 'sonnet');
+// By default each session gets only a coding agent's tools: no Artifact / connector tools from the signed-in
+// account, which otherwise compete with the skill (a "slide" becomes a claude.ai deck). --account-tools keeps them.
+const ACCOUNT_TOOLS = flag('--account-tools');
+const ISOLATE = ACCOUNT_TOOLS ? [] : ['--strict-mcp-config', '--tools', 'Bash,PowerShell,Read,Write,Edit,Glob,Grep,Skill,TodoWrite'];
 const [skillDir, casesFile, outDir, conc = '2'] = argv;
 const cases = JSON.parse(fs.readFileSync(casesFile, 'utf8'));
 fs.mkdirSync(outDir, { recursive: true });
@@ -40,24 +54,26 @@ function walkFiles(dir, base = dir, out = []) {
   return out;
 }
 
-function runOne(i, c) {
-  const dir = path.resolve(outDir, `case-${String(i + 1).padStart(2, '0')}-${slug(c.name)}`);
+function runOne(i, c, rep) {
+  const dir = path.resolve(outDir, `case-${String(i + 1).padStart(2, '0')}-${slug(c.name)}${REPEAT > 1 ? '-r' + rep : ''}`);
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(path.join(dir, '.claude', 'skills'), { recursive: true });
-  if (COPY) fs.cpSync(path.resolve(skillDir), path.join(dir, '.claude', 'skills', 'archistry'), { recursive: true, filter: (f) => !/[\/]\.git([\/]|$)/.test(f) });
-  else fs.symlinkSync(path.resolve(skillDir), path.join(dir, '.claude', 'skills', 'archistry'), 'junction');
+  const installed = path.join(dir, '.claude', 'skills', 'archistry');
+  if (COPY) fs.cpSync(path.resolve(skillDir), installed, { recursive: true, filter: (f) => !/[\/](\.git|node_modules)([\/]|$)/.test(f) });
+  else fs.symlinkSync(path.resolve(skillDir), installed, 'junction');
   if (c.name === 'erd-from-sfdx') sfdxFixture(dir);
+  if (SETUP) spawnSync(process.execPath, [path.join(installed, 'scripts', 'archistry.mjs'), 'setup', dir, '--harness', 'claude'], { cwd: dir, stdio: 'ignore' });
   const t0 = Date.now();
   return new Promise((resolve) => {
-    const args = ['-p', c.prompt, '--model', 'sonnet', '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose', '--max-turns', '30', '--max-budget-usd', '3', '--permission-mode', 'acceptEdits',
+    const args = ['-p', c.prompt, '--model', MODEL, ...ISOLATE, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose', '--max-turns', '30', '--max-budget-usd', '3', '--permission-mode', 'acceptEdits',
       '--allowedTools', 'Bash(node:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)', 'PowerShell(node:*)', 'PowerShell(Get-ChildItem:*)', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill'];
-    // CLAUDE_CLI = path to the Claude Code cli.js (npm installs on Windows have no claude.exe); otherwise `claude` must be on PATH
     const cli = process.env.CLAUDE_CLI;
-    const p = spawn(cli ? process.execPath : 'claude', cli ? [cli, ...args] : args, { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    const viaNode = cli && /\.(c|m)?js$/i.test(cli);
+    const p = spawn(viaNode ? process.execPath : cli || 'claude', viaNode ? [cli, ...args] : args, { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     const raw = fs.createWriteStream(path.join(dir, 'stream.jsonl'));
     let buf = '', result = null, finalText = '', done = false; const trail = [];
     const finish = (why) => {
       if (done) return; done = true; clearTimeout(timer); raw.end();
-      resolve({ i: i + 1, name: c.name, dir: path.basename(dir), why, ms: Date.now() - t0, cost: result?.total_cost_usd ?? null, turns: result?.num_turns ?? null, isError: result ? !!result.is_error : null, subtype: result?.subtype ?? null,
+      resolve({ i: i + 1, rep, name: c.name, dir: path.basename(dir), why, ms: Date.now() - t0, cost: result?.total_cost_usd ?? null, turns: result?.num_turns ?? null, isError: result ? !!result.is_error : null, subtype: result?.subtype ?? null,
         finalText: finalText || String(result?.result || ''), trail, files: walkFiles(dir) });
     };
     const timer = setTimeout(() => { try { spawn('taskkill', ['/pid', String(p.pid), '/t', '/f'], { stdio: 'ignore' }); } catch { /* gone */ } finish('timeout'); }, 20 * 60_000);
@@ -77,14 +93,14 @@ function runOne(i, c) {
   });
 }
 
-const todo = cases.map((c, i) => [i, c]).filter(([i]) => !only || only.has(i + 1));
+const todo = cases.map((c, i) => [i, c]).filter(([i]) => !only || only.has(i + 1)).flatMap(([i, c]) => Array.from({ length: REPEAT }, (_, r) => [i, c, r + 1]));
 const results = []; let next = 0;
 async function worker() {
   while (next < todo.length) {
-    const [i, c] = todo[next++];
-    const r = await runOne(i, c); results.push(r);
-    console.log(`done #${r.i} ${r.name}: ${r.why} · ${r.turns ?? '?'} turns · $${(r.cost ?? 0).toFixed(2)} · ${Math.round(r.ms / 1000)}s · ${r.files.length} files${r.isError ? ' · ERROR ' + r.subtype : ''}`);
-    fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(results.sort((a, b) => a.i - b.i), null, 2));
+    const [i, c, rep] = todo[next++];
+    const r = await runOne(i, c, rep); results.push(r);
+    console.log(`done #${r.i}${REPEAT > 1 ? '.' + r.rep : ''} ${r.name}: ${r.why} · ${r.turns ?? '?'} turns · $${(r.cost ?? 0).toFixed(2)} · ${Math.round(r.ms / 1000)}s · ${r.files.length} files${r.isError ? ' · ERROR ' + r.subtype : ''}`);
+    fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(results.sort((a, b) => a.i - b.i || a.rep - b.rep), null, 2));
   }
 }
 await Promise.all(Array.from({ length: Math.min(+conc, todo.length) }, worker));

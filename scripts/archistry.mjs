@@ -117,6 +117,12 @@ const commands = {
     let built;
     const vo = viewerOptions(spec, opt);
     try { built = buildSpec(spec, { cwd: specPath === '-' ? process.cwd() : path.dirname(path.resolve(specPath)), animate: vo.animate }); } catch (e) { fail(e.message, 2); }
+    // A process on a record with statuses is two diagrams: remind when the lifecycle spec is missing.
+    if (built.type.name === 'business-process' && specPath !== '-' && /\b(lead|case|opportunit(y|ies)|order|quote|work ?order|status(es)?)\b/i.test(JSON.stringify(spec))) {
+      const dir = path.dirname(path.resolve(specPath));
+      const hasLifecycle = fs.readdirSync(dir).some((f) => /\.json$/i.test(f) && /"type"\s*:\s*"(state-lifecycle|lifecycle|state)"/.test((() => { try { return fs.readFileSync(path.join(dir, f), 'utf8'); } catch { return ''; } })()));
+      if (!hasLifecycle) built.warnings.push('this process moves a record through statuses: also write a state-lifecycle spec beside it (statuses and what moves the record between them)');
+    }
     let base = opt.out ? opt.out.replace(/\.(drawio|html|png|jpe?g|svg|json)$/i, '') : (specPath === '-' ? 'diagram' : specPath.replace(/\.json$/i, '').replace(/\.spec$/i, ''));
     if (opt.out && fs.existsSync(opt.out) && fs.statSync(opt.out).isDirectory()) base = path.join(opt.out, path.basename(specPath === '-' ? 'diagram' : specPath).replace(/\.json$/i, ''));
     fs.mkdirSync(path.dirname(path.resolve(base)), { recursive: true });
@@ -220,7 +226,8 @@ const commands = {
     if (!fs.existsSync(ex)) fail(`no starter spec for ${t.name}`);
     let text = fs.readFileSync(ex, 'utf8');
     // Starters always use the default Salesforce header card, whatever header the example shows.
-    try { const s = JSON.parse(text); if (s.header !== undefined && s.header !== 'card') { delete s.header; text = JSON.stringify(s, null, 2) + '\n'; } } catch { /* leave as is */ }
+    // and leave "illustrative" for the author to decide (the build asks for it).
+    try { const s = JSON.parse(text); if ((s.header !== undefined && s.header !== 'card') || s.illustrative !== undefined) { delete s.header; delete s.illustrative; text = JSON.stringify(s, null, 2) + '\n'; } } catch { /* leave as is */ }
     if (opt.out) { if (fs.existsSync(opt.out) && !opt.force) fail(`${opt.out} already exists (use --force to overwrite)`); fs.writeFileSync(opt.out, text); console.log(`wrote ${rel(opt.out)}  ·  engine: ${t.engine}  ·  reference: references/${t.engine}.md`); }
     else process.stdout.write(text);
   },

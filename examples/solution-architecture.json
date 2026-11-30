@@ -2,6 +2,7 @@
   "type": "solution-architecture",
   "title": "Order Management — Solution Architecture",
   "subtitle": "Commerce storefront to ERP fulfilment, with unified profiles and an Agentforce service agent",
+  "illustrative": true,
   "header": "banner",
   "meta": {
     "status": "Draft",

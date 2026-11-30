@@ -2,6 +2,7 @@
   "type": "customer-journey",
   "title": "Broadband Fault — Customer Journey (As-Is)",
   "subtitle": "Where the experience breaks today and where Salesforce can help",
+  "illustrative": true,
   "persona": {
     "name": "Priya, home-working customer",
     "role": "Residential broadband",

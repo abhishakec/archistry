@@ -2,6 +2,7 @@
   "type": "user-story-map",
   "title": "Field Service — User Story Map",
   "subtitle": "Technician journey as the backbone, stories sliced by release",
+  "illustrative": true,
   "columns": [
     { "label": "Plan the day", "sub": "Dispatcher", "kind": "salesforce" },
     { "label": "Travel to site", "sub": "Technician", "kind": "integration" },

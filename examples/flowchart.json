@@ -2,6 +2,7 @@
   "type": "flowchart",
   "title": "Which Automation Tool? — Decision Flow",
   "subtitle": "Declarative first: pick the simplest tool that meets the requirement",
+  "illustrative": true,
   "direction": "TB",
   "nodes": [
     { "id": "start", "kind": "start", "label": "New automation requirement" },

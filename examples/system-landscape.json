@@ -2,6 +2,7 @@
   "type": "system-landscape",
   "title": "Enterprise System Landscape",
   "subtitle": "Customer-facing platforms and the systems of record behind them (level 1 — executives and kickoff)",
+  "illustrative": true,
   "layout": "column",
   "children": [
     {

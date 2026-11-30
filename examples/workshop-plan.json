@@ -2,6 +2,7 @@
   "type": "workshop-plan",
   "title": "Discovery Workshops — Three-Day Plan",
   "subtitle": "Sessions, attendees and outputs (illustrative; adjust to the client calendar)",
+  "illustrative": true,
   "rowHeader": "Session",
   "columns": [
     {

@@ -2,6 +2,7 @@
   "type": "risk-matrix",
   "title": "Go-Live Risk Matrix",
   "subtitle": "Programme risks plotted by likelihood and impact — review weekly in the steering committee",
+  "illustrative": true,
   "grid": 5,
   "xAxis": {
     "label": "Likelihood",

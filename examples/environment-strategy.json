@@ -2,6 +2,7 @@
   "type": "environment-strategy",
   "title": "Environment Strategy",
   "subtitle": "Sandboxes, their purpose and the promotion path to production",
+  "illustrative": true,
   "layout": "row",
   "children": [
     {

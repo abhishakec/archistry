@@ -421,6 +421,13 @@ function headerCard(d, M, width, contentH, metaLine) {
 
 /** Adds header + legend, normalises coordinates, returns an mx page object. */
 export function finishPage(d, opts = {}) {
+  // "illustrative": true flags placeholder content in the header; undefined asks the author to decide.
+  if (d.spec.illustrative === true) {
+    const base = d.spec.subtitle || d.spec.description || '';
+    if (!/illustrative/i.test(base)) d.spec = Object.assign({}, d.spec, { subtitle: (base ? base.replace(/[.\s]*$/, '') + ' ' : '') + '(illustrative, confirm with the org)' });
+  } else if (d.spec.illustrative === undefined && d.spec.title && !/illustrative/i.test(d.spec.subtitle || '')) {
+    d.warnings.push('say whether the content is illustrative: set "illustrative": true when any name, owner, number, field or step is a placeholder you filled in, or false when every fact came from the user or the org');
+  }
   const spec = d.spec;
   const M = 40;
   const bb = contentBBox(d);

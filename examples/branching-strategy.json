@@ -2,6 +2,7 @@
   "type": "branching-strategy",
   "title": "Branching Strategy",
   "subtitle": "Short-lived feature branches, a release branch per train, hotfixes from main",
+  "illustrative": true,
   "lanes": [
     { "id": "feature", "label": "feature/*", "kind": "salesforce" },
     { "id": "develop", "label": "develop", "kind": "integration" },

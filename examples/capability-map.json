@@ -2,6 +2,7 @@
   "type": "capability-map",
   "title": "Customer Service — Business Capability Map",
   "subtitle": "What the service organisation must be able to do, coloured by delivery status",
+  "illustrative": true,
   "layout": "column",
   "children": [
     {

@@ -2,6 +2,7 @@
   "type": "lightning-page-wireframe",
   "title": "Case Record Page — Wireframe",
   "subtitle": "Service Console layout for tier-1 agents (desktop, three regions)",
+  "illustrative": true,
   "app": "Service Console",
   "tabs": ["Home", "Cases", "Accounts", "Knowledge", "Reports"],
   "activeTab": 1,

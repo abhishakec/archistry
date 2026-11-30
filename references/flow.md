@@ -166,10 +166,13 @@ channel to an agent. Use three lanes: channels (`start` nodes: web chat,
 WhatsApp, email-to-case, phone), routing and queues (`system` nodes; put the
 routing configuration and capacity in `sub`, e.g. "Routing: Least Active | max
 3"), agents (`user` nodes; put the skill or presence status in `sub`). Label
-edges with the skill or rule that decides ("Skill: Billing"). Draw overflow and
-fallback as `kind: "exception"` edges to a `manual` node coloured `warning` and
-then an `end` node ("Callback or Case"). Keep to one queue per work type; this
-is routing, not decision logic (use a `flowchart`) and not systems (use a
+edges with the skill or rule that decides ("Skill: Billing"). Always name the
+skills, even when the user only describes queues: a group such as "billing
+specialists" or "the VIP desk" is a skill requirement (`Skill: Billing`,
+`Skill: VIP`) on the edge into that agent group. Draw overflow and fallback as
+`kind: "exception"` edges to a `manual` node coloured `warning` and then an
+`end` node ("Callback or Case"). Keep to one queue per work type; this is
+routing, not decision logic (use a `flowchart`) and not systems (use a
 `system-landscape`).
 
 ```json

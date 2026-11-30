@@ -1,45 +1,63 @@
 {
- "ranAt": "2026-11-27T15:11:38.998Z",
+ "ranAt": "2026-11-30T12:01:22.775Z",
  "cases": [
   {
    "id": 1,
    "name": "solution-architecture",
    "pass": true,
+   "runs": 3,
+   "passed": 3,
    "checks": [
     {
      "text": "type solution-architecture",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "names all six systems",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "drawio + html written",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   },
   {
    "id": 2,
    "name": "data-model",
-   "pass": false,
+   "pass": true,
+   "runs": 3,
+   "passed": 3,
    "checks": [
     {
      "text": "type data-model",
-     "pass": false
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "Promotion_Line__c → Promotion__c master-detail",
-     "pass": false
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "image for the BA team (png/svg)",
-     "pass": false
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "fields marked illustrative",
-     "pass": false
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   },
@@ -47,56 +65,80 @@
    "id": 3,
    "name": "oauth-png",
    "pass": true,
+   "runs": 3,
+   "passed": 3,
    "checks": [
     {
      "text": "type oauth-flow",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "PKCE present",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "a PNG",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   },
   {
    "id": 4,
    "name": "erd-from-sfdx",
-   "pass": false,
+   "pass": true,
+   "runs": 3,
+   "passed": 3,
    "checks": [
     {
-     "text": "uses erd-from-sfdx (spec says \"From SFDX\")",
-     "pass": false
+     "text": "ran erd-from-sfdx",
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "title \"Promotions data model\"",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "only built objects + Account",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   },
   {
    "id": 5,
    "name": "lead-process",
-   "pass": false,
+   "pass": true,
+   "runs": 3,
+   "passed": 3,
    "checks": [
     {
      "text": "business-process spec",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "state-lifecycle spec",
-     "pass": false
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "recycle + disqualify paths",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   },
@@ -104,49 +146,71 @@
    "id": 6,
    "name": "agentforce",
    "pass": true,
+   "runs": 3,
+   "passed": 3,
    "checks": [
     {
      "text": "type agent-interaction-map",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "steps on Returns topic",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "refund guardrail",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "both channels",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   },
   {
    "id": 7,
    "name": "discovery-personas-hierarchy",
-   "pass": false,
+   "pass": true,
+   "runs": 3,
+   "passed": 3,
    "checks": [
     {
      "text": "persona-map",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "process-hierarchy",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "L0 and L1 shown",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "scope marked",
-     "pass": false
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "illustrative flagged",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   },
@@ -154,41 +218,59 @@
    "id": 8,
    "name": "discovery-current-future",
    "pass": true,
+   "runs": 3,
+   "passed": 3,
    "checks": [
     {
      "text": "current-future-state",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "links labelled replaces/retired",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "drawio + html",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   },
   {
    "id": 9,
    "name": "territory-model",
-   "pass": false,
+   "pass": true,
+   "runs": 3,
+   "passed": 3,
    "checks": [
     {
      "text": "territory-model",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "global→segment hierarchy",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "phase 2 marked",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "illustrative flagged",
-     "pass": false
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   },
@@ -196,22 +278,32 @@
    "id": 10,
    "name": "omni-channel-routing",
    "pass": true,
+   "runs": 3,
+   "passed": 2,
    "checks": [
     {
      "text": "omni-channel-routing",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "skills on edges/cards",
-     "pass": true
+     "pass": true,
+     "passed": 2,
+     "runs": 3
     },
     {
      "text": "overflow as exception",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "drawio + html",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   },
@@ -219,14 +311,20 @@
    "id": 11,
    "name": "experience-site-map",
    "pass": true,
+   "runs": 3,
+   "passed": 3,
    "checks": [
     {
      "text": "experience-site-map spec",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     },
     {
      "text": "build produced drawio",
-     "pass": true
+     "pass": true,
+     "passed": 3,
+     "runs": 3
     }
    ]
   }

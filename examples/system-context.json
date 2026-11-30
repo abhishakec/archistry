@@ -2,6 +2,7 @@
   "type": "system-context",
   "title": "Partner Portal — System Context",
   "subtitle": "Who uses the portal and which systems it depends on (level 1, scope agreed in discovery)",
+  "illustrative": true,
   "layout": "row",
   "children": [
     {

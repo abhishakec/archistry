@@ -2,6 +2,7 @@
   "type": "omni-channel-routing",
   "title": "Service Cloud — Omni-Channel Routing",
   "subtitle": "From channel to agent: routing configuration, queue, skills and overflow (illustrative)",
+  "illustrative": true,
   "direction": "LR",
   "lanes": [
     { "id": "ch", "label": "Channels", "kind": "user" },

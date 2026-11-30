@@ -2,6 +2,7 @@
   "type": "org-chart",
   "title": "Salesforce Programme — Delivery Organisation",
   "subtitle": "Reporting lines for the Service Cloud + Agentforce rollout",
+  "illustrative": true,
   "root": {
     "label": "Programme Sponsor",
     "sub": "Chief Customer Officer",

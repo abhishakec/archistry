@@ -2,6 +2,7 @@
   "type": "devops-pipeline",
   "title": "Salesforce CI/CD Pipeline",
   "subtitle": "From feature branch to production with automated quality gates",
+  "illustrative": true,
   "lanes": [
     { "id": "dev", "label": "Developer", "kind": "user" },
     { "id": "ci", "label": "CI (GitHub Actions)", "kind": "integration" },

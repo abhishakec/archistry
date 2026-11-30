@@ -51,7 +51,7 @@ export function erdFromSfdx(projectDir, { objects = null, includeFields = 8, all
     entities.push({ id: api, label: o.label || pretty(api), api, fields: shown.map((f) => ({ name: f.name, type: f.type === 'Lookup' || f.type === 'MasterDetail' ? `${f.type}(${f.refTo})` : f.type, key: f.externalId || undefined, required: f.required || undefined })), more: ordered.length - shown.length || undefined });
     for (const f of rel) if (f.refTo && keep.has(f.refTo)) relationships.push({ from: api, to: f.refTo, type: f.type === 'MasterDetail' ? 'master-detail' : f.required ? 'required-lookup' : 'lookup', label: f.name });
   }
-  return { type: 'data-model', title: title || `${path.basename(path.resolve(projectDir))} — Data Model`, subtitle: `Generated from SFDX source · ${entities.length} objects · ${relationships.length} relationships`, entities, relationships };
+  return { type: 'data-model', illustrative: false, title: title || `${path.basename(path.resolve(projectDir))} — Data Model`, subtitle: `Generated from SFDX source · ${entities.length} objects · ${relationships.length} relationships`, entities, relationships };
 }
 
 /* ---------------------------------------------------------- CSV -> mapping */
@@ -94,7 +94,7 @@ export function mappingFromCsv(csvText, { title = null } = {}) {
     maps.push(Object.assign({ from: `${s.id}.${sf}`, to: `${t.id}.${tf}` }, direct ? {} : { label: mt.replace(/^formula:\s*/i, ''), kind: /key|identity/i.test(mt) ? 'key' : /lookup/i.test(mt) ? 'lookup' : 'transform' }));
   }
   if (!maps.length) throw new Error('no usable mapping rows found in the CSV');
-  return { type: 'data-cloud-mapping', title: title || 'Data Cloud Field Mapping', subtitle: `${maps.length} field mappings · ${src.size} source objects · ${tgt.size} data model objects`, stages: [{ label: 'Source / Data Lake Objects', kind: 'salesforce', tables: [...src.values()] }, { label: 'Data Model Objects', kind: 'data', tables: [...tgt.values()] }], maps };
+  return { type: 'data-cloud-mapping', illustrative: false, title: title || 'Data Cloud Field Mapping', subtitle: `${maps.length} field mappings · ${src.size} source objects · ${tgt.size} data model objects`, stages: [{ label: 'Source / Data Lake Objects', kind: 'salesforce', tables: [...src.values()] }, { label: 'Data Model Objects', kind: 'data', tables: [...tgt.values()] }], maps };
 }
 
 /* ------------------------------------------------ Flow metadata -> flowchart */
@@ -155,5 +155,5 @@ export function flowFromMetadata(xmlText, { title = null } = {}) {
   let ends = 0;
   for (const n of [...nodes]) if (!hasOut.has(n.id) && n.kind !== 'start') { if (ends++ === 0) nodes.push({ id: '__end', kind: 'end', label: 'End' }); clean.push({ from: n.id, to: '__end' }); }
   const label = txt(flow, 'label') || 'Flow';
-  return { type: 'flow-logic', title: title || `${label} — Flow Logic`, subtitle: `${trigger} · ${nodes.length - 1 - (ends ? 1 : 0)} elements · generated from Flow metadata`, direction: 'TB', nodes, edges: clean };
+  return { type: 'flow-logic', illustrative: false, title: title || `${label} — Flow Logic`, subtitle: `${trigger} · ${nodes.length - 1 - (ends ? 1 : 0)} elements · generated from Flow metadata`, direction: 'TB', nodes, edges: clean };
 }

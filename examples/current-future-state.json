@@ -2,6 +2,7 @@
   "type": "current-future-state",
   "title": "Customer Service — Current vs Future State",
   "subtitle": "What exists today, what the Salesforce target looks like and what replaces what (illustrative)",
+  "illustrative": true,
   "layout": "row",
   "children": [
     {

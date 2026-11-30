@@ -8,11 +8,12 @@ const [proj, evalsFile, outArg, conc = '4'] = process.argv.slice(2);
 const outFile = outArg || new URL('./results/trigger-latest.json', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 fs.mkdirSync(new URL('./results/', import.meta.url), { recursive: true });
 const evals = JSON.parse(fs.readFileSync(evalsFile, 'utf8'));
-// CLAUDE_CLI = path to the Claude Code cli.js (needed on Windows); otherwise `claude` must be on PATH
+// CLAUDE_CLI = path to claude.exe, or to a .js/.cjs launcher run with node; otherwise `claude` must be on PATH
 const cli = process.env.CLAUDE_CLI || null;
+const viaNode = !!cli && /\.(c|m)?js$/i.test(cli);
 function one(q) {
   return new Promise((resolve) => {
-    const p = spawn(cli ? process.execPath : 'claude', [...(cli ? [cli] : []), '-p', q.query, '--output-format', 'stream-json', '--verbose', '--max-turns', '3'], { cwd: proj, stdio: ['ignore', 'pipe', 'ignore'] });
+    const p = spawn(viaNode ? process.execPath : cli || 'claude', [...(viaNode ? [cli] : []), '-p', q.query, '--output-format', 'stream-json', '--verbose', '--max-turns', '3'], { cwd: proj, stdio: ['ignore', 'pipe', 'ignore'] });
     let buf = '', first = null, done = false, seq = [];
     const finish = (why) => { if (done) return; done = true; try { spawn('taskkill', ['/pid', String(p.pid), '/t', '/f'], { stdio: 'ignore' }); } catch {} resolve({ first, why }); };
     const timer = setTimeout(() => finish('timeout'), 150000);

@@ -2,6 +2,7 @@
   "type": "fit-gap-analysis",
   "title": "Service Cloud — Fit-Gap Analysis",
   "subtitle": "Requirements from discovery assessed against standard Salesforce capability",
+  "illustrative": true,
   "rowHeader": "Requirement",
   "columns": [
     { "label": "Priority" },

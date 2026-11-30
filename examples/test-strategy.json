@@ -2,6 +2,7 @@
   "type": "test-strategy",
   "title": "Test Strategy",
   "subtitle": "Test levels, ownership, environments and exit criteria for the Service Cloud release",
+  "illustrative": true,
   "rowHeader": "Test level",
   "maxColWidth": 240,
   "columns": [

@@ -58,13 +58,11 @@ directory you run it in.
 - **Every project diagram has a header card.** When you diagram the user's repo,
   org metadata or project (anything that is not one of this skill's own
   `examples/`), the spec must have a `title` and a `subtitle` that works as the
-  description: one or two sentences on purpose, scope and message. If any facts
-  are placeholders you made up (names, counts, fields, dates), end the subtitle
-  with "(illustrative, confirm with the org)"; a good description never replaces
-  that flag. The engine draws the Salesforce header card by default
-  (`"header": "card"`); do not set `"header": "title"` or `false` unless the
-  user asks. A build NOTE about a missing title or description is a fix item,
-  not a remark.
+  description: one or two sentences on purpose, scope and message, and
+  `"illustrative"` set to `true` or `false` (see step 4). The engine draws the
+  Salesforce header card by default (`"header": "card"`); do not set
+  `"header": "title"` or `false` unless the user asks. A build NOTE about a
+  missing title or description is a fix item, not a remark.
 - Invoking `/archistry` means all of the above applies, even when the user also
   asks for parallel agents or another mode.
 
@@ -90,7 +88,14 @@ and folders, writes only between `<!-- archistry:start -->` /
 
 1. **Pick the type** from the catalogue below by the question the diagram
    answers. One diagram answers one question; a request such as "document this
-   solution" becomes several specs.
+   solution" becomes several specs. Two cases always need two specs:
+   - **A process on a record with statuses** (lead, case, opportunity, order,
+     quote, work order handling): a `business-process` for who does what, and a
+     `state-lifecycle` for the statuses and what moves the record between them.
+   - **Discovery for a group of users and their processes**: a `persona-map` and
+     a `process-hierarchy`, with each process marked in scope, later phase or
+     out of scope (`kind` plus a `badge`), even when the user has not said yet:
+     the workshop is where scope gets agreed.
 2. **Read the starter and the reference.** `archistry init <type>` prints a
    complete, valid starter spec. The engine's reference lists every field (the
    engine is in the catalogue: engine `blocks` is
@@ -99,19 +104,23 @@ and folders, writes only between `<!-- archistry:start -->` /
    When a generator already wrote the spec, skip `init` and read just the
    reference.
 3. **Gather facts.** Use what the user gave you and what the repo shows. For a
-   real project, prefer the generators over guessing (see Generators). Ask for
-   facts you cannot find, such as object API names, dates or owners; do not
-   invent them. If nobody can answer (a non-interactive run), use plausible
-   placeholders and say so in the subtitle ("illustrative, confirm with the
-   org").
+   real project, use the generators instead of reading metadata yourself: when
+   the repo has `force-app/**/objects` and the user wants a data model or ERD,
+   run `archistry erd-from-sfdx` first (with `--objects` to limit it) and edit
+   the spec it writes; do not open the object or field XML by hand. The same
+   goes for Flow XML (`flow-from-metadata`) and mapping CSVs. Ask for facts you
+   cannot find, such as object API names, dates or owners; do not invent them.
+   If nobody can answer (a non-interactive run), use plausible placeholders and
+   set `"illustrative": true`.
 4. **Write the spec** next to the user's work, for example
    `diagrams/order-to-cash-architecture.json` (lowercase, hyphenated). Common
    fields are in [references/spec-common.md](references/spec-common.md). Write
-   the `subtitle` last: one or two sentences on purpose, scope and message, then
-   check every name, owner, number, field and step in the spec. If any of them
+   the `subtitle` last (one or two sentences on purpose, scope and message),
+   then set `"illustrative"`: `true` if any name, owner, number, field or step
    is not something the user or the repo stated (including "TBD" owners, example
-   counts and steps you filled in), the subtitle must end with "(illustrative,
-   confirm with the org)".
+   counts and steps you filled in), `false` only when every fact came from them.
+   With `true` the engine adds "(illustrative, confirm with the org)" to the
+   header; until you set it, the build prints a NOTE asking for it.
 5. **Build:** `archistry build diagrams/<name>.json` writes `.drawio` and
    `.html` beside the spec. Add `--format drawio,html,png` (or `jpg`, `svg`)
    when the user wants an image for a document.
@@ -220,8 +229,8 @@ and to-be) and `value-stream-map` for processes, `system-context` and
   level and say which file is which.
 - **Salesforce accuracy.** Use real API names (`Account`, `Promotion__c`,
   `ssot__Individual__dlm`), current product names, and the correct relationship
-  type (lookup vs master-detail). Mark anything illustrative as illustrative in
-  the subtitle.
+  type (lookup vs master-detail). Mark anything illustrative with
+  `"illustrative": true`.
 - **Header card.** The default header follows the Salesforce Architects kit of
   parts: a full-width band at least 10% of the diagram tall, the title and the
   description (`subtitle`) on the left, and the Key on the right in even rows.

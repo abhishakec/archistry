@@ -2,6 +2,7 @@
   "type": "data-cloud-architecture",
   "title": "Data Cloud — Reference Architecture",
   "subtitle": "From ingestion to activation: how customer data becomes a unified, actionable profile",
+  "illustrative": true,
   "layout": "row",
   "children": [
     {

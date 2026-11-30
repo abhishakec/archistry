@@ -2,6 +2,7 @@
   "type": "state-lifecycle",
   "title": "Case Status Lifecycle",
   "subtitle": "Allowed status transitions and what triggers them",
+  "illustrative": true,
   "nodes": [
     { "id": "start", "kind": "start" },
     { "id": "new", "kind": "state", "label": "New" },

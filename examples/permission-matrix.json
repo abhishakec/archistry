@@ -2,6 +2,7 @@
   "type": "permission-matrix",
   "title": "Object Permissions by Persona",
   "subtitle": "Permission set groups for the Service Cloud rollout — C = create, R = read, U = edit, D = delete",
+  "illustrative": true,
   "rowHeader": "Object",
   "columns": [
     { "label": "Service Agent", "sub": "PSG" },

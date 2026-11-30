@@ -2,6 +2,7 @@
   "type": "persona-map",
   "title": "Contact Centre Personas — Discovery",
   "subtitle": "Illustrative personas for a utilities Service Cloud programme; validate in workshops",
+  "illustrative": true,
   "rowHeader": "",
   "columns": [
     {

@@ -2,6 +2,7 @@
   "type": "data-flow",
   "title": "Legacy CRM Migration — Data Flow",
   "subtitle": "Extract, cleanse, transform and load customer data into Salesforce, with reconciliation",
+  "illustrative": true,
   "layout": "row",
   "children": [
     {

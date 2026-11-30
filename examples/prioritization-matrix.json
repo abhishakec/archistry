@@ -2,6 +2,7 @@
   "type": "prioritization-matrix",
   "title": "Backlog Prioritisation — Value vs Effort",
   "subtitle": "Discovery outputs scored with the product owner; top-left goes into the MVP",
+  "illustrative": true,
   "xAxis": { "label": "Delivery effort", "low": "Low", "high": "High" },
   "yAxis": { "label": "Business value", "low": "Low", "high": "High" },
   "quadrants": [

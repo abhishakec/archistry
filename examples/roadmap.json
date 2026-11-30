@@ -2,6 +2,7 @@
   "type": "roadmap",
   "title": "Customer 360 Programme — Delivery Roadmap",
   "subtitle": "Three releases across Sales, Service, Data Cloud and Agentforce workstreams",
+  "illustrative": true,
   "start": "2027-01-04",
   "end": "2027-09-30",
   "today": "2027-03-10",

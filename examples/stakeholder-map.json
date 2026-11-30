@@ -2,6 +2,7 @@
   "type": "stakeholder-map",
   "title": "Service Transformation — Stakeholder Map",
   "subtitle": "Power / interest grid used to plan engagement before discovery workshops",
+  "illustrative": true,
   "xAxis": {
     "label": "Interest in the programme",
     "low": "Low",

@@ -2,6 +2,7 @@
   "type": "sharing-model",
   "title": "Record Access — Sharing Model",
   "subtitle": "Access starts at the most restrictive baseline and is opened layer by layer; object permissions always apply first",
+  "illustrative": true,
   "layout": "column",
   "legend": false,
   "children": [

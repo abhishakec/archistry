@@ -2,6 +2,7 @@
   "type": "class-diagram",
   "title": "Order Trigger Framework — Apex Class Diagram",
   "subtitle": "Trigger handler pattern with a service layer and a mockable callout",
+  "illustrative": true,
   "classes": [
     {
       "id": "OrderTrigger",

@@ -2,6 +2,7 @@
   "type": "agent-instruction-diagram",
   "title": "Order Status — Agent Instruction Diagram",
   "subtitle": "How the service agent handles the \"Where is my order?\" job to be done",
+  "illustrative": true,
   "topic": {
     "name": "Order Status & Delivery",
     "classification": "Customer asks where an order is, when it will arrive, or wants to change a delivery slot.",

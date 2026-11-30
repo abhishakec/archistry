@@ -2,6 +2,7 @@
   "type": "service-blueprint",
   "title": "Appliance Repair — Service Blueprint (To-Be)",
   "subtitle": "What the customer sees, what staff do, and which Salesforce capabilities support each step",
+  "illustrative": true,
   "phaseLabel": "Step",
   "phases": ["Report fault", "Diagnose", "Book visit", "Repair", "Close"],
   "rows": [

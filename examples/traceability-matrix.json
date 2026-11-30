@@ -2,6 +2,7 @@
   "type": "traceability-matrix",
   "title": "Requirements Traceability Matrix",
   "subtitle": "Every requirement traced to its user story, test case and current test status",
+  "illustrative": true,
   "rowHeader": "Requirement",
   "columns": [
     { "label": "User story" },
