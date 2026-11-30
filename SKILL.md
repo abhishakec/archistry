@@ -1,22 +1,22 @@
 ---
 name: archistry
 description: >
-  Salesforce project diagrams from a short JSON spec: an editable draw.io file
-  plus an interactive HTML page, with PNG/JPG/SVG export. Use whenever the user
-  asks to create, draw, diagram, map, visualize or document anything on a
-  Salesforce project, even as text/markdown: architecture and system landscape,
-  Data Cloud DLO/DMO mapping, data model/ERD, OAuth or integration sequence,
-  sharing and role hierarchy, BPMN swimlane process, lead or case handling,
-  record lifecycle, customer journey, user story map, capability map, RACI,
-  fit-gap. Also discovery-workshop outputs (persona map, L0/L1 process
-  hierarchy, value stream, as-is/to-be), Experience Cloud site map, territory
-  model, omni-channel routing, Agentforce agent interaction map, Lightning
-  wireframe, Apex class diagram, CI/CD and environment strategy, roadmap, risk
-  matrix. Also for ".drawio" files or HTML/image diagram export. Preferred over
-  plain text for gantt and cutover plans. Load first, before exploring or asking
-  questions. Not for Mermaid.
+  Salesforce project diagrams from a short JSON spec: editable draw.io plus
+  interactive HTML, with PNG/JPG/SVG export. Use whenever the user asks to
+  create, draw, diagram, map, visualize or document anything on a Salesforce
+  project, even as text/markdown: architecture and system landscape, Data Cloud
+  DLO/DMO mapping, data model/ERD, OAuth or integration sequence, sharing and
+  role hierarchy, BPMN swimlane process, lead or case handling, record
+  lifecycle, customer journey, user story map, capability map, RACI, fit-gap.
+  Also discovery-workshop outputs (agenda, persona map, L0/L1 process hierarchy,
+  value stream, as-is/to-be), Experience Cloud site map, territory model,
+  omni-channel routing, Agentforce agent interaction map, Lightning wireframe,
+  Apex class diagram, automation order of execution, CI/CD and environment
+  strategy, roadmap, risk matrix. Also for ".drawio" files or HTML/image export.
+  Preferred over plain text for gantt and cutover plans. Load first, before
+  exploring or asking questions. Not for Mermaid.
 metadata:
-  version: '1.2'
+  version: '1.3'
   requires:
     'Node.js 18+ (no npm install). PNG/JPG export also needs Chrome, Edge or
     Chromium.'
@@ -108,10 +108,14 @@ and folders, writes only between `<!-- archistry:start -->` /
    the repo has `force-app/**/objects` and the user wants a data model or ERD,
    run `archistry erd-from-sfdx` first (with `--objects` to limit it) and edit
    the spec it writes; do not open the object or field XML by hand. The same
-   goes for Flow XML (`flow-from-metadata`) and mapping CSVs. Ask for facts you
-   cannot find, such as object API names, dates or owners; do not invent them.
-   If nobody can answer (a non-interactive run), use plausible placeholders and
-   set `"illustrative": true`.
+   goes for Flow XML (`flow-from-metadata`) and mapping CSVs. When the user asks
+   what fires on an object, or for an automation audit, an order-of-execution
+   map or a trigger and flow inventory, run `archistry automation-from-sfdx`
+   (without `--object` first, to see which objects have automation) instead of
+   reading triggers and flows by hand. Ask for facts you cannot find, such as
+   object API names, dates or owners; do not invent them. If nobody can answer
+   (a non-interactive run), use plausible placeholders and set
+   `"illustrative": true`.
 4. **Write the spec** next to the user's work, for example
    `diagrams/order-to-cash-architecture.json` (lowercase, hyphenated). Common
    fields are in [references/spec-common.md](references/spec-common.md). Write
@@ -143,57 +147,58 @@ and folders, writes only between `<!-- archistry:start -->` /
 
 `archistry types` prints this list; `archistry types --stage design` filters it.
 
-| Stage      | Type                        | Engine    | Answers                                                                               |
-| ---------- | --------------------------- | --------- | ------------------------------------------------------------------------------------- |
-| Discover   | `stakeholder-map`           | matrix    | Who has influence and interest?                                                       |
-| Discover   | `org-chart`                 | tree      | Who reports to whom?                                                                  |
-| Discover   | `raci`                      | matrix    | Who is responsible, accountable, consulted, informed?                                 |
-| Discover   | `capability-map`            | blocks    | Which capabilities are live, in scope or a gap?                                       |
-| Discover   | `business-process`          | flow      | Who does which step, in what order? (BPMN-style swimlanes)                            |
-| Discover   | `customer-journey`          | journey   | What does the persona do, think and feel per stage?                                   |
-| Discover   | `service-blueprint`         | journey   | What sits behind each customer step?                                                  |
-| Discover   | `user-story-map`            | matrix    | Which stories sit under which activity and release?                                   |
-| Discover   | `system-context`            | blocks    | Who and what surrounds the solution?                                                  |
-| Discover   | `fit-gap-analysis`          | matrix    | Standard, config, custom or gap for each requirement?                                 |
-| Discover   | `prioritization-matrix`     | matrix    | What gives most value for least effort?                                               |
-| Discover   | `persona-map`               | matrix    | Who are the users: goals, pains, tasks, channels, what Salesforce must do?            |
-| Discover   | `process-hierarchy`         | tree      | Which L0 / L1 / L2 processes exist and which are in scope?                            |
-| Discover   | `value-stream-map`          | flow      | Where does time go end to end: cycle, wait, hand-offs, bottlenecks?                   |
-| Discover   | `current-future-state`      | blocks    | What exists today, what replaces it and what is new? (as-is vs to-be)                 |
-| Discover   | `discovery-mind-map`        | tree      | What is the workshop context: objectives, stakeholders, pains, scope, open questions? |
-| Discover   | `workshop-plan`             | matrix    | Which sessions, attendees and outputs, day by day?                                    |
-| Architect  | `system-landscape`          | blocks    | Which systems exist and how are they grouped?                                         |
-| Architect  | `solution-architecture`     | blocks    | Which products and components make up this solution?                                  |
-| Architect  | `integration-architecture`  | blocks    | Which interfaces, with what pattern, protocol and timing?                             |
-| Architect  | `sequence`                  | sequence  | In what order do systems message each other?                                          |
-| Architect  | `oauth-flow`                | sequence  | How does this OAuth / SSO flow work step by step?                                     |
-| Architect  | `data-model`                | tables    | Which objects, fields and relationships? (Salesforce ERD notation)                    |
-| Architect  | `data-flow`                 | blocks    | Where does data come from, change and land?                                           |
-| Architect  | `data-cloud-architecture`   | blocks    | Ingest, harmonise, unify, analyse, activate                                           |
-| Architect  | `data-cloud-mapping`        | mapping   | Which source field maps to which DLO / DMO field?                                     |
-| Architect  | `sharing-model`             | blocks    | How is record access opened up layer by layer?                                        |
-| Architect  | `role-hierarchy`            | tree      | How does visibility roll up?                                                          |
-| Architect  | `permission-matrix`         | matrix    | Which persona gets which object access?                                               |
-| Architect  | `territory-model`           | tree      | Which territories, owners and assignment rules, and how do they roll up?              |
-| Design     | `state-lifecycle`           | flow      | Which statuses, and what triggers each transition?                                    |
-| Design     | `flowchart`                 | flow      | What is the logic, decision by decision?                                              |
-| Design     | `lightning-page-wireframe`  | wireframe | What goes where on the page?                                                          |
-| Design     | `omni-channel-routing`      | flow      | How does work get from each channel through queues and skills to an agent?            |
-| Design     | `experience-site-map`       | tree      | Which Experience Cloud pages, for which audience, with which components?              |
-| Design     | `class-diagram`             | tables    | Which Apex classes and dependencies?                                                  |
-| Agentforce | `agent-interaction-map`     | aim       | Channels, reasoning, topics, actions and grounding of an agent                        |
-| Agentforce | `agent-instruction-diagram` | flow      | Instruction steps, actions, prompts and guardrails in one topic                       |
-| Build      | `environment-strategy`      | blocks    | Which orgs and sandboxes, and the promotion path?                                     |
-| Build      | `devops-pipeline`           | flow      | Commit to production, with gates                                                      |
-| Build      | `branching-strategy`        | flow      | Which branches, and how do they merge?                                                |
-| Build      | `flow-logic`                | flow      | What does this Flow or trigger do, element by element?                                |
-| Test       | `test-strategy`             | matrix    | Which test levels, owners, environments, exit criteria?                               |
-| Test       | `traceability-matrix`       | matrix    | Is every requirement tested, and what is the status?                                  |
-| Test       | `defect-lifecycle`          | flow      | How does a defect move from raised to closed?                                         |
-| Release    | `roadmap`                   | timeline  | What is delivered when, across workstreams?                                           |
-| Release    | `project-plan`              | timeline  | Tasks, durations, dependencies, milestones (gantt)                                    |
-| Release    | `cutover-plan`              | timeline  | Hour-by-hour go-live steps and owners                                                 |
-| Release    | `risk-matrix`               | matrix    | Which risks are most likely and most damaging?                                        |
+| Stage      | Type                        | Engine    | Answers                                                                                                 |
+| ---------- | --------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| Discover   | `stakeholder-map`           | matrix    | Who has influence and interest?                                                                         |
+| Discover   | `org-chart`                 | tree      | Who reports to whom?                                                                                    |
+| Discover   | `raci`                      | matrix    | Who is responsible, accountable, consulted, informed?                                                   |
+| Discover   | `capability-map`            | blocks    | Which capabilities are live, in scope or a gap?                                                         |
+| Discover   | `business-process`          | flow      | Who does which step, in what order? (BPMN-style swimlanes)                                              |
+| Discover   | `customer-journey`          | journey   | What does the persona do, think and feel per stage?                                                     |
+| Discover   | `service-blueprint`         | journey   | What sits behind each customer step?                                                                    |
+| Discover   | `user-story-map`            | matrix    | Which stories sit under which activity and release?                                                     |
+| Discover   | `system-context`            | blocks    | Who and what surrounds the solution?                                                                    |
+| Discover   | `fit-gap-analysis`          | matrix    | Standard, config, custom or gap for each requirement?                                                   |
+| Discover   | `prioritization-matrix`     | matrix    | What gives most value for least effort?                                                                 |
+| Discover   | `persona-map`               | matrix    | Who are the users: goals, pains, tasks, channels, what Salesforce must do?                              |
+| Discover   | `process-hierarchy`         | tree      | Which L0 / L1 / L2 processes exist and which are in scope?                                              |
+| Discover   | `value-stream-map`          | flow      | Where does time go end to end: cycle, wait, hand-offs, bottlenecks?                                     |
+| Discover   | `current-future-state`      | blocks    | What exists today, what replaces it and what is new? (as-is vs to-be)                                   |
+| Discover   | `discovery-mind-map`        | tree      | What is the workshop context: objectives, stakeholders, pains, scope, open questions?                   |
+| Discover   | `workshop-plan`             | matrix    | Which sessions, attendees and outputs, day by day?                                                      |
+| Architect  | `system-landscape`          | blocks    | Which systems exist and how are they grouped?                                                           |
+| Architect  | `solution-architecture`     | blocks    | Which products and components make up this solution?                                                    |
+| Architect  | `integration-architecture`  | blocks    | Which interfaces, with what pattern, protocol and timing?                                               |
+| Architect  | `sequence`                  | sequence  | In what order do systems message each other?                                                            |
+| Architect  | `oauth-flow`                | sequence  | How does this OAuth / SSO flow work step by step?                                                       |
+| Architect  | `data-model`                | tables    | Which objects, fields and relationships? (Salesforce ERD notation)                                      |
+| Architect  | `data-flow`                 | blocks    | Where does data come from, change and land?                                                             |
+| Architect  | `data-cloud-architecture`   | blocks    | Ingest, harmonise, unify, analyse, activate                                                             |
+| Architect  | `data-cloud-mapping`        | mapping   | Which source field maps to which DLO / DMO field?                                                       |
+| Architect  | `sharing-model`             | blocks    | How is record access opened up layer by layer?                                                          |
+| Architect  | `role-hierarchy`            | tree      | How does visibility roll up?                                                                            |
+| Architect  | `permission-matrix`         | matrix    | Which persona gets which object access?                                                                 |
+| Architect  | `territory-model`           | tree      | Which territories, owners and assignment rules, and how do they roll up?                                |
+| Design     | `state-lifecycle`           | flow      | Which statuses, and what triggers each transition?                                                      |
+| Design     | `flowchart`                 | flow      | What is the logic, decision by decision?                                                                |
+| Design     | `lightning-page-wireframe`  | wireframe | What goes where on the page?                                                                            |
+| Design     | `omni-channel-routing`      | flow      | How does work get from each channel through queues and skills to an agent?                              |
+| Design     | `experience-site-map`       | tree      | Which Experience Cloud pages, for which audience, with which components?                                |
+| Design     | `class-diagram`             | tables    | Which Apex classes and dependencies?                                                                    |
+| Agentforce | `agent-interaction-map`     | aim       | Channels, reasoning, topics, actions and grounding of an agent                                          |
+| Agentforce | `agent-instruction-diagram` | flow      | Instruction steps, actions, prompts and guardrails in one topic                                         |
+| Build      | `environment-strategy`      | blocks    | Which orgs and sandboxes, and the promotion path?                                                       |
+| Build      | `devops-pipeline`           | flow      | Commit to production, with gates                                                                        |
+| Build      | `branching-strategy`        | flow      | Which branches, and how do they merge?                                                                  |
+| Build      | `flow-logic`                | flow      | What does this Flow or trigger do, element by element?                                                  |
+| Build      | `automation-map`            | blocks    | What fires when a record of this object is saved, in what order, and where is the order not guaranteed? |
+| Test       | `test-strategy`             | matrix    | Which test levels, owners, environments, exit criteria?                                                 |
+| Test       | `traceability-matrix`       | matrix    | Is every requirement tested, and what is the status?                                                    |
+| Test       | `defect-lifecycle`          | flow      | How does a defect move from raised to closed?                                                           |
+| Release    | `roadmap`                   | timeline  | What is delivered when, across workstreams?                                                             |
+| Release    | `project-plan`              | timeline  | Tasks, durations, dependencies, milestones (gantt)                                                      |
+| Release    | `cutover-plan`              | timeline  | Hour-by-hour go-live steps and owners                                                                   |
+| Release    | `risk-matrix`               | matrix    | Which risks are most likely and most damaging?                                                          |
 
 Common mix-ups: object relationships are a `data-model`, never a flowchart. Call
 order between systems is a `sequence`, not arrows numbered on an architecture. A
@@ -202,7 +207,9 @@ handling, case handling) is two diagrams: a `business-process` for who does what
 and a `state-lifecycle` for the statuses. An agent's overall design is an
 `agent-interaction-map`; the logic inside one topic is an
 `agent-instruction-diagram` (put `steps` on a topic and the map links to it as a
-second page).
+second page). What fires on one object when a record is saved (triggers, flows,
+rules, in order of execution) is an `automation-map`; what one flow does inside
+is a `flow-logic`.
 
 For a discovery workshop, a usual set is: `discovery-mind-map` and
 `stakeholder-map` to frame it, `workshop-plan` for the agenda, `persona-map` and
@@ -280,11 +287,12 @@ engine applies the visual parts; you are responsible for the content.
 
 ## Generators (use real metadata when it exists)
 
-| Input                                   | Command                                                                                                     |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| SFDX project → `data-model` spec        | `archistry erd-from-sfdx <project-dir> -o diagrams/data-model.json [--objects A,B__c] [--include-fields 8]` |
-| Mapping CSV → `data-cloud-mapping` spec | `archistry mapping-from-csv mappings.csv -o diagrams/mapping.json`                                          |
-| Flow metadata → `flow-logic` spec       | `archistry flow-from-metadata force-app/.../My_Flow.flow-meta.xml -o diagrams/my-flow.json`                 |
+| Input                                   | Command                                                                                                                                                       |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SFDX project → `data-model` spec        | `archistry erd-from-sfdx <project-dir> -o diagrams/data-model.json [--objects A,B__c] [--include-fields 8]`                                                   |
+| Mapping CSV → `data-cloud-mapping` spec | `archistry mapping-from-csv mappings.csv -o diagrams/mapping.json`                                                                                            |
+| Flow metadata → `flow-logic` spec       | `archistry flow-from-metadata force-app/.../My_Flow.flow-meta.xml -o diagrams/my-flow.json`                                                                   |
+| SFDX project → `automation-map` spec    | `archistry automation-from-sfdx <project-dir> --object Account -o diagrams/account-automation.json` (without `--object` it lists the objects with automation) |
 
 Each writes a spec you can edit (retitle, trim, regroup) before
 `archistry build`. The title comes from the folder or file name and the subtitle

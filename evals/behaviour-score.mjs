@@ -31,6 +31,7 @@ const checks = {
   9: (t) => [['territory-model', has(t, '"type":\\s*"territory-model"')], ['global→segment hierarchy', has(t, 'Global', 'EMEA', 'Enterprise', 'Mid-?Market')], ['phase 2 marked', has(t, 'phase\\s*2')], ['illustrative flagged', illustrative(t)]],
   10: (t, d) => [['omni-channel-routing', has(t, '"type":\\s*"omni-channel-routing"')], ['skills on edges/cards', has(t, 'skill')], ['overflow as exception', has(t, 'overflow')], ['drawio + html', files(d, /\.drawio$/) > 0 && files(d, /\.html$/) > 0]],
   11: (t, d) => [['experience-site-map spec', has(t, '"type":\\s*"experience-site-map"')], ['build produced drawio', files(d, /\.drawio$/) > 0]],
+  12: (t, d) => [['type automation-map', has(t, '"type":\\s*"automation-map"')], ['ran automation-from-sfdx', ran(d, 'automation-from-sfdx')], ['both Account triggers flagged', has(t, 'AccountTrigger', 'AccountAuditTrigger', 'Order not guaranteed')], ['flows with no run order flagged', has(t, 'Account Set Defaults', 'No run order set')], ['decoys left out', !/Account_?[ ]?Screen_?[ ]?Flow|Account_?[ ]?Nightly_?[ ]?Job/i.test(t)]],
 };
 
 let pass = 0, total = 0; const lines = [], cases = [];

@@ -63,6 +63,7 @@ export const TYPES = [
   T('devops-pipeline', 'Build', 'flow', flow, 'What happens from commit to production, with which gates and checks?', { direction: 'LR' }, ['ci-cd', 'release-pipeline']),
   T('branching-strategy', 'Build', 'flow', flow, 'Which branches exist and how do changes merge between them?', { direction: 'LR' }, ['git-flow']),
   T('flow-logic', 'Build', 'flow', flow, 'What does this Salesforce Flow or Apex trigger do, element by element?', { direction: 'TB' }, ['salesforce-flow', 'automation-logic']),
+  T('automation-map', 'Build', 'blocks', blocks, 'What fires when a record of this object is saved (flows, triggers, rules), in what order, and where is the order not guaranteed?', { layout: 'grid', columns: 2, legendLabels: { salesforce: 'Flow', purple: 'Apex trigger', integration: 'Declarative rule', muted: 'Legacy (migrate) or inactive', warning: 'Run order not guaranteed or not set' } }, ['order-of-execution', 'automation-audit', 'trigger-map', 'automation-inventory', 'trigger-order']),
   // ---- Test
   T('test-strategy', 'Test', 'matrix', matrix, 'Which test levels run where, by whom, with what tools and exit criteria?', { mode: 'table' }, ['test-plan']),
   T('traceability-matrix', 'Test', 'matrix', matrix, 'Is every requirement covered by a test, and what is its status?', { mode: 'table' }, ['rtm', 'test-coverage']),
@@ -131,6 +132,7 @@ export const ASKS = {
   'devops-pipeline': 'Show the CI/CD pipeline from pull request to production with quality gates.',
   'branching-strategy': 'Illustrate our git branching strategy: feature, develop, release, main, hotfix.',
   'flow-logic': 'Turn Case_Escalation.flow-meta.xml into a flow logic diagram.',
+  'automation-map': 'Map everything that fires when an Account is saved, in order of execution, and flag where the order is not guaranteed.',
   'test-strategy': 'Summarise the test strategy: levels, owners, environments, tools and exit criteria.',
   'traceability-matrix': 'Build a requirements traceability matrix with SIT and UAT status.',
   'defect-lifecycle': 'Draw the defect lifecycle used in SIT and UAT.',

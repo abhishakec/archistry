@@ -110,5 +110,16 @@
       "colour meaning explained",
       "build line OK"
     ]
+  },
+  {
+    "name": "automation-map",
+    "prompt": "We inherited this org and Account has a mess of triggers and flows. Map everything in this repo that fires when an Account is saved, in the order it runs, and show me where the order is not guaranteed.",
+    "expect": [
+      "type automation-map",
+      "ran automation-from-sfdx",
+      "both Account triggers flagged as order not guaranteed",
+      "flows with no run order flagged",
+      "decoys left out (screen and scheduled flows)"
+    ]
   }
 ]

@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { automationFixture } from './fixtures/automation-project.mjs';
 import crypto from 'node:crypto';
 
 const skill = path.resolve(process.argv[2]);
@@ -47,6 +48,16 @@ for (const q of [['icons', 'search', 'sales'], ['icons', 'list'], ['icons', 'sho
   const o = run(q); res.commands[q.join(' ')] = { code: o.status, out: crypto.createHash('sha256').update(norm(o.stdout + o.stderr)).digest('hex').slice(0, 16) };
 }
 const bad = run(['build', 'does-not-exist.json']); res.commands.missingSpec = bad.status;
+// automation-from-sfdx on a fixed SFDX project: the object list and the generated spec must not drift
+{
+  const proj = path.join(work, 'auto-proj'); automationFixture(proj);
+  const list = run(['automation-from-sfdx', proj]);
+  res.commands.automationList = { code: list.status, out: crypto.createHash('sha256').update(norm(list.stdout)).digest('hex').slice(0, 16) };
+  const out = path.join(work, 'auto-account.json');
+  const gen = run(['automation-from-sfdx', proj, '--object', 'Account', '-o', out]);
+  res.commands.automationAccount = { code: gen.status, spec: fs.existsSync(out) ? nsha(out) : null };
+  const none = run(['automation-from-sfdx', proj, '--object', 'Nope']); res.commands.automationUnknownObject = none.status;
+}
 // the shipped examples rebuild to the same files
 const exDir = path.join(skill, 'examples');
 if (fs.existsSync(exDir)) for (const f of fs.readdirSync(exDir).filter((x) => x.endsWith('.json'))) {

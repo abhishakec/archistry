@@ -82,8 +82,8 @@
  {
   "query": "write me a mermaid sequence diagram of the login flow for our node app",
   "should_trigger": false,
-  "first": "Task > Bash > Bash > Bash > Bash > Glob",
-  "why": "tool",
+  "first": "Bash",
+  "why": "result",
   "triggered": false,
   "pass": true
  },
@@ -98,7 +98,7 @@
  {
   "query": "create an Apex trigger handler for Opportunity that updates the parent Account's last order date",
   "should_trigger": false,
-  "first": "Bash",
+  "first": "Glob",
   "why": "result",
   "triggered": false,
   "pass": true
@@ -106,7 +106,7 @@
  {
   "query": "make me a pitch deck slide about our sales process: a headline and three bullets, nothing fancy",
   "should_trigger": false,
-  "first": null,
+  "first": "Bash",
   "why": "result",
   "triggered": false,
   "pass": true
@@ -130,10 +130,10 @@
  {
   "query": "draw an AWS architecture for our data lake with s3, glue and athena",
   "should_trigger": false,
-  "first": "Skill:archistry",
+  "first": "Skill:anthropic-skills:drawio-standards",
   "why": "tool",
-  "triggered": true,
-  "pass": false
+  "triggered": false,
+  "pass": true
  },
  {
   "query": "review my SOQL: SELECT Id, (SELECT Id FROM Contacts) FROM Account WHERE CreatedDate = LAST_N_DAYS:30, why is it slow?",
@@ -146,15 +146,15 @@
  {
   "query": "generate a UML class diagram in PlantUML for my Java order service",
   "should_trigger": false,
-  "first": "Task > Glob > Bash > Bash > Bash > Bash",
-  "why": "tool",
+  "first": "Glob",
+  "why": "result",
   "triggered": false,
   "pass": true
  },
  {
   "query": "write the user stories and acceptance criteria for a returns portal on Experience Cloud",
   "should_trigger": false,
-  "first": "Write",
+  "first": null,
   "why": "result",
   "triggered": false,
   "pass": true
@@ -273,6 +273,22 @@
  },
  {
   "query": "site map for our partner community, guest vs customer vs partner pages, with the screen flows and list views on each",
+  "should_trigger": true,
+  "first": "Skill:archistry",
+  "why": "tool",
+  "triggered": true,
+  "pass": true
+ },
+ {
+  "query": "we took over an org and nobody knows what fires when an Account is saved. can you map the triggers and flows in the repo and show me where the order is not guaranteed",
+  "should_trigger": true,
+  "first": "Skill:archistry",
+  "why": "tool",
+  "triggered": true,
+  "pass": true
+ },
+ {
+  "query": "need an order of execution view for Opportunity from our sfdx project: which flows, validation rules and apex triggers run on update",
   "should_trigger": true,
   "first": "Skill:archistry",
   "why": "tool",

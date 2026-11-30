@@ -2,6 +2,7 @@
 // Rebuild every example: examples/<type>.json -> .drawio + .html, PNG previews in docs/previews/,
 // and the gallery block in README.md. Doubles as the regression suite: exits non-zero on any failure.
 //   node scripts/build-examples.mjs [type ...] [--no-png]
+//   node scripts/build-examples.mjs --gallery      refresh only the README gallery (no example is rebuilt)
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderSvg } from './lib/mx.mjs';
@@ -17,10 +18,11 @@ const prevDir = path.join(SKILL_ROOT, 'docs', 'previews');
 fs.mkdirSync(prevDir, { recursive: true });
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const noPng = process.argv.includes('--no-png');
+const galleryOnly = process.argv.includes('--gallery');
 const jobs = [];
 let failed = 0, warned = 0;
 for (const t of TYPES) {
-  if (only.length && !only.includes(t.name)) continue;
+  if (galleryOnly || (only.length && !only.includes(t.name))) continue;
   const specPath = path.join(exDir, t.name + '.json');
   if (!fs.existsSync(specPath)) { console.log(`MISSING  ${t.name}`); failed++; continue; }
   try {
@@ -45,7 +47,7 @@ if (!noPng && jobs.length) {
 
 // README gallery (between the markers)
 const readme = path.join(SKILL_ROOT, 'README.md');
-if (!only.length && fs.existsSync(readme)) {
+if ((!only.length || galleryOnly) && fs.existsSync(readme)) {
   const STAGE_INTRO = {
     Discover: 'Requirements, people and scope: the diagrams a BA or consultant draws in workshops.',
     Architect: 'Landscape, integration, data and security: the architect\'s core set.',

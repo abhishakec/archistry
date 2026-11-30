@@ -1,6 +1,7 @@
 # Engine and eval scripts keep their compact one-line style.
 scripts/
 evals/*.mjs
+evals/fixtures/
 # Generated output: rebuilt by the engine, never edited by hand.
 examples/*.html
 examples/*.drawio

@@ -14,6 +14,7 @@ import { buildHtml, extractModel } from './lib/html.mjs';
 import { rasterize, findBrowser, findDrawioCli } from './lib/raster.mjs';
 import { erdFromSfdx, mappingFromCsv, flowFromMetadata } from './lib/generators.mjs';
 import { HARNESSES, detectHarnesses, setupProject } from './lib/setup.mjs';
+import { automationFromSfdx, automationObjects } from './lib/automation.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = JSON.parse(fs.readFileSync(path.join(SKILL_ROOT, 'package.json'), 'utf8')).version;
@@ -272,6 +273,20 @@ const commands = {
     try { spec = flowFromMetadata(fs.readFileSync(pos[0], 'utf8'), { title: opt.title }); } catch (e) { fail(e.message, 2); }
     emitSpec(spec, opt);
   },
+  'automation-from-sfdx'(pos, opt) {
+    if (!pos[0]) fail('usage: archistry automation-from-sfdx <sfdx-project-dir> --object Account -o spec.json [--include-inactive] [--title "..."]');
+    if (!opt.object) { // no object chosen: show where the automation is, never guess
+      let list;
+      try { list = automationObjects(pos[0]); } catch (e) { fail(e.message, 2); }
+      if (!list.length) fail(`no triggers, flows or rules found under ${pos[0]}`, 2);
+      console.log('Objects with automation (active / inactive). Pick one with --object <Object>:\n');
+      for (const o of list) console.log(`  ${o.api.padEnd(34)} ${String(o.active).padStart(3)} / ${o.inactive}`);
+      return;
+    }
+    let spec;
+    try { spec = automationFromSfdx(pos[0], { object: String(opt.object), includeInactive: !!opt.includeInactive, title: opt.title }); } catch (e) { fail(e.message, 2); }
+    emitSpec(spec, opt);
+  },
 
   doctor() {
     const major = +process.versions.node.split('.')[0];
@@ -319,6 +334,7 @@ const commands = {
   archistry erd-from-sfdx <project-dir> -o spec.json [--objects A,B__c] [--include-fields 8]
   archistry mapping-from-csv <mappings.csv> -o spec.json
   archistry flow-from-metadata <X.flow-meta.xml> -o spec.json
+  archistry automation-from-sfdx <project-dir> [--object Account] -o spec.json [--include-inactive]   (no --object lists objects with automation)
   archistry doctor
   archistry setup [project-dir] [--harness auto|all|claude,copilot,agents,gemini,cursor,windsurf] [--dry-run] [--remove]
                                                        add an "always use Archistry for diagrams" block to the project's agent instructions

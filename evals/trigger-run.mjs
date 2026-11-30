@@ -11,9 +11,12 @@ const evals = JSON.parse(fs.readFileSync(evalsFile, 'utf8'));
 // CLAUDE_CLI = path to claude.exe, or to a .js/.cjs launcher run with node; otherwise `claude` must be on PATH
 const cli = process.env.CLAUDE_CLI || null;
 const viaNode = !!cli && /\.(c|m)?js$/i.test(cli);
+// Coding-agent tools only, like behaviour-run: newer Claude Code also exposes the signed-in account's Artifact and connector
+// tools (Claude Docs, slides...), which win prompts such as "draft the agenda" before the skill is considered. ACCOUNT_TOOLS=1 keeps them.
+const ISOLATE = process.env.ACCOUNT_TOOLS ? [] : ['--strict-mcp-config', '--tools', 'Bash,PowerShell,Read,Write,Edit,Glob,Grep,Skill,TodoWrite'];
 function one(q) {
   return new Promise((resolve) => {
-    const p = spawn(viaNode ? process.execPath : cli || 'claude', [...(viaNode ? [cli] : []), '-p', q.query, '--output-format', 'stream-json', '--verbose', '--max-turns', '3'], { cwd: proj, stdio: ['ignore', 'pipe', 'ignore'] });
+    const p = spawn(viaNode ? process.execPath : cli || 'claude', [...(viaNode ? [cli] : []), '-p', q.query, ...ISOLATE, '--output-format', 'stream-json', '--verbose', '--max-turns', '3'], { cwd: proj, stdio: ['ignore', 'pipe', 'ignore'] });
     let buf = '', first = null, done = false, seq = [];
     const finish = (why) => { if (done) return; done = true; try { spawn('taskkill', ['/pid', String(p.pid), '/t', '/f'], { stdio: 'ignore' }); } catch {} resolve({ first, why }); };
     const timer = setTimeout(() => finish('timeout'), 150000);

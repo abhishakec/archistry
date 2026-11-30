@@ -9,6 +9,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { automationFixture } from './fixtures/automation-project.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (name) => { const i = argv.indexOf(name); if (i < 0) return false; argv.splice(i, 1); return true; };
@@ -61,6 +62,7 @@ function runOne(i, c, rep) {
   if (COPY) fs.cpSync(path.resolve(skillDir), installed, { recursive: true, filter: (f) => !/[\/](\.git|node_modules)([\/]|$)/.test(f) });
   else fs.symlinkSync(path.resolve(skillDir), installed, 'junction');
   if (c.name === 'erd-from-sfdx') sfdxFixture(dir);
+  if (c.name === 'automation-map') automationFixture(dir);
   if (SETUP) spawnSync(process.execPath, [path.join(installed, 'scripts', 'archistry.mjs'), 'setup', dir, '--harness', 'claude'], { cwd: dir, stdio: 'ignore' });
   const t0 = Date.now();
   return new Promise((resolve) => {

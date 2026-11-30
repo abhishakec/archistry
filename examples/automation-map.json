@@ -1,0 +1,215 @@
+{
+  "type": "automation-map",
+  "title": "Account — Automation Map",
+  "subtitle": "What runs, and in what order, when an Account record is saved, and where the run order is not guaranteed or not set",
+  "illustrative": true,
+  "layout": "grid",
+  "columns": 3,
+  "children": [
+    {
+      "zone": "3 · Before-save flows",
+      "sub": "Record-triggered flows that run before the record is saved · 1 inactive not shown",
+      "kind": "salesforce",
+      "layout": "grid",
+      "columns": 2,
+      "children": [
+        {
+          "id": "flow_Account_Normalise_Name_before_insertupdate",
+          "label": "Account Normalise Name",
+          "sub": "create & update",
+          "kind": "warning",
+          "badge": "No run order set"
+        },
+        {
+          "id": "flow_Account_Set_Defaults_before_insert",
+          "label": "Account Set Defaults",
+          "sub": "create",
+          "kind": "warning",
+          "badge": "No run order set"
+        }
+      ]
+    },
+    {
+      "zone": "4 · Before triggers",
+      "sub": "Apex triggers that run before the record is saved · 1 inactive not shown",
+      "kind": "purple",
+      "layout": "grid",
+      "columns": 2,
+      "children": [
+        {
+          "id": "trigger_AccountAuditTrigger_before_update",
+          "label": "AccountAuditTrigger",
+          "sub": "before update",
+          "kind": "warning",
+          "badge": "Order not guaranteed"
+        },
+        {
+          "id": "trigger_AccountTrigger_before_insertupdate",
+          "label": "AccountTrigger",
+          "sub": "before insert, update",
+          "kind": "warning",
+          "badge": "Order not guaranteed"
+        }
+      ]
+    },
+    {
+      "zone": "5 · Validation rules",
+      "sub": "Custom validation rules · 1 inactive not shown",
+      "kind": "integration",
+      "layout": "grid",
+      "columns": 1,
+      "children": [
+        {
+          "id": "validation_Require_Industry__",
+          "label": "Require_Industry",
+          "kind": "integration"
+        }
+      ]
+    },
+    {
+      "zone": "6 · Duplicate rules",
+      "sub": "A duplicate rule with the block action stops the save",
+      "kind": "integration",
+      "layout": "grid",
+      "columns": 1,
+      "children": [
+        {
+          "id": "duplicate_Standard_Account_Duplicates__",
+          "label": "Standard Account Duplicates",
+          "kind": "integration"
+        }
+      ]
+    },
+    {
+      "zone": "8 · After triggers",
+      "sub": "Apex triggers that run after the record is saved, before commit",
+      "kind": "purple",
+      "layout": "grid",
+      "columns": 2,
+      "children": [
+        {
+          "id": "trigger_AccountAuditTrigger_after_update",
+          "label": "AccountAuditTrigger",
+          "sub": "after update",
+          "kind": "warning",
+          "badge": "Order not guaranteed"
+        },
+        {
+          "id": "trigger_AccountTrigger_after_insertupdate",
+          "label": "AccountTrigger",
+          "sub": "after insert, update",
+          "kind": "warning",
+          "badge": "Order not guaranteed"
+        }
+      ]
+    },
+    {
+      "zone": "11 · Workflow rules (legacy)",
+      "sub": "Legacy: migrate to flows · Field updates re-run update triggers once · 1 inactive not shown",
+      "kind": "muted",
+      "layout": "grid",
+      "columns": 1,
+      "children": [
+        {
+          "id": "workflow_Set_Region_On_Create__",
+          "label": "Set_Region_On_Create",
+          "sub": "field update",
+          "kind": "muted"
+        }
+      ]
+    },
+    {
+      "zone": "13 · Process Builder (legacy)",
+      "sub": "Legacy: migrate to flows. No guaranteed order",
+      "kind": "muted",
+      "layout": "grid",
+      "columns": 2,
+      "children": [
+        {
+          "id": "process_Account_Old_Process_A__",
+          "label": "Account Old Process A",
+          "kind": "warning",
+          "badge": "Order not guaranteed"
+        },
+        {
+          "id": "process_Account_Old_Process_B__",
+          "label": "Account Old Process B",
+          "kind": "warning",
+          "badge": "Order not guaranteed"
+        }
+      ]
+    },
+    {
+      "zone": "14 · After-save flows",
+      "sub": "Record-triggered flows that run after the record is saved",
+      "kind": "salesforce",
+      "layout": "grid",
+      "columns": 2,
+      "children": [
+        {
+          "id": "flow_Account_Tier_Rollout_after_insertupdate",
+          "label": "Account Tier Rollout",
+          "sub": "create & update · run order 100",
+          "kind": "salesforce"
+        },
+        {
+          "id": "flow_Account_Notify_Owner_after_update",
+          "label": "Account Notify Owner",
+          "sub": "update · run order 200",
+          "kind": "salesforce"
+        }
+      ]
+    },
+    {
+      "zone": "16–17 · Roll-up summaries",
+      "sub": "Roll-up summary fields on parent records recalculate when this record changes",
+      "kind": "integration",
+      "layout": "grid",
+      "columns": 1,
+      "children": [
+        {
+          "id": "rollup_Region__c_Account_Count__c__",
+          "label": "Account_Count__c",
+          "sub": "roll-up on Region__c",
+          "kind": "integration"
+        }
+      ]
+    },
+    {
+      "zone": "20 · After commit",
+      "sub": "Asynchronous paths in record-triggered flows run after the changes are committed",
+      "kind": "salesforce",
+      "layout": "grid",
+      "columns": 1,
+      "children": [
+        {
+          "id": "asyncpath_Account_Notify_Owner__",
+          "label": "Account Notify Owner",
+          "sub": "asynchronous path",
+          "kind": "salesforce"
+        }
+      ]
+    },
+    {
+      "zone": "On delete or undelete",
+      "sub": "A separate sequence from create and update",
+      "kind": "neutral",
+      "layout": "grid",
+      "columns": 2,
+      "children": [
+        {
+          "id": "flow_Account_Delete_Guard_before_delete",
+          "label": "Account Delete Guard",
+          "sub": "delete",
+          "kind": "salesforce"
+        },
+        {
+          "id": "trigger_AccountDeleteGuard_before_delete",
+          "label": "AccountDeleteGuard",
+          "sub": "before delete",
+          "kind": "purple"
+        }
+      ]
+    }
+  ]
+}

@@ -3,22 +3,22 @@
 Three layers, from cheapest to most expensive. Run them before changing
 SKILL.md, a reference or a script, and again after.
 
-1. **Regression** (`node evals/regress.mjs . out.json`). Builds all 49 types and
+1. **Regression** (`node evals/regress.mjs . out.json`). Builds all 50 types and
    the shipped examples, validates them, round-trips draw.io and HTML, and runs
    the CLI commands. It prints a summary and writes a JSON of exit codes and
    output hashes. Run it on the old and the new copy and compare the two JSON
    files: any difference is a functional change. It needs only Node.
-2. **Trigger evals** (`trigger-evals.json`). 35 realistic prompts: 25 that
+2. **Trigger evals** (`trigger-evals.json`). 37 realistic prompts: 27 that
    should load this skill and 10 near-misses that should not (Mermaid, AWS,
    Apex, charts, slides, user stories). Run each in a fresh `claude -p` session
    in a project that has the skill installed, stop at the first tool calls and
    check whether the Skill tool loaded `archistry`. Run each prompt more than
-   once; the result varies. Measured on the shipped description (2026-11-27): 25
-   of 25 should-trigger and 9 of 10 should-not. The one known miss is the AWS
-   data-lake prompt, which loads the skill in a project where it is the only
-   diagram skill; an explicit "not for AWS" in the description did not change
-   that (0 of 3), so it was left out.
-3. **Behaviour evals** (`cases.json`). Eleven realistic requests, each scored on
+   once; the result varies. Sessions get coding-agent tools only (see Isolation
+   below); `ACCOUNT_TOOLS=1` keeps the account's tools. Measured on the shipped
+   description (2026-11-30): 27 of 27 should-trigger and 10 of 10 should-not.
+   The AWS data-lake prompt, which loaded the skill in the earlier runs, did not
+   this time; do not read that as fixed, it moves between runs.
+3. **Behaviour evals** (`cases.json`). Twelve realistic requests, each scored on
    what the agent actually produced and ran (specs, drawio text, the commands in
    the session log), not on what it says. Each case runs in a throwaway project
    with only the skill installed and only coding-agent tools. Run every case
@@ -33,10 +33,12 @@ SKILL.md step 6 says what to do.
 
 About the description: the Agent Skills spec limits it to 1,024 characters, and
 a longer one stopped the skill loading in some harnesses, so it is kept at about
-1,000. Triggering is sensitive to wording: earlier shorter rewrites lowered
-triggering on service blueprint, branching strategy and similar prompts, and
+1,000 (1,022 now). Triggering is sensitive to wording: earlier shorter rewrites
+lowered triggering on service blueprint, branching strategy and similar prompts,
 adding "or document" plus "lead or case handling" was what brought
-process-documentation requests in. Do not reword it without re-running these
+process-documentation requests in, and the single word "agenda" in the discovery
+list is what makes "draft the agenda for our 3-day workshop" load the skill (0
+of 4 without it, 4 of 4 with it). Do not reword it without re-running these
 prompts, several times each.
 
 Behaviour on 2026-11-30 (Sonnet, three runs per case): 11 of 11 cases pass, and
@@ -59,6 +61,20 @@ Behaviour on 2026-11-30 (Sonnet, three runs per case): 11 of 11 cases pass, and
   `--account-tools` turns that off.
 
 Still variable: case 10 names routing skills in 2 of 3 runs.
+
+Case 12 (`automation-map`, added 2026-11-30): 3 of 3 runs load the skill, run
+`automation-from-sfdx`, flag both Apex triggers and the unordered flows, and
+leave out the decoys (a screen flow and a scheduled flow). Its fixture is
+`evals/fixtures/automation-project.mjs`, which `regress.mjs` also uses to pin
+the generator's output. Cases 1 to 11 were last run earlier the same day, before
+this change.
+
+Isolation applies to both runners. A newer Claude Code gives a `-p` session the
+signed-in account's claude.ai connectors and Artifact tools. In the trigger
+suite that made 3 prompts ("fit-gap", "branching strategy", "draft the agenda")
+load Claude Docs or Artifact first and report as misses of the skill, which
+looked like a description regression and was not. Compare runs only when both
+used the same tool set.
 
 ## Recording results (picked up by Command Centre)
 

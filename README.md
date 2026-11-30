@@ -1,10 +1,10 @@
 <p align="center">
-  <img src=".github/cover.png" alt="Archistry — architect-grade Salesforce diagrams as draw.io and interactive HTML, 49 diagram types from discovery to go-live" width="960">
+  <img src=".github/cover.png" alt="Archistry — architect-grade Salesforce diagrams as draw.io and interactive HTML, 50 diagram types from discovery to go-live" width="960">
 </p>
 
 <p align="center">
   <img alt="Built for Salesforce projects" src="https://img.shields.io/badge/Built%20for-Salesforce%20projects-00A1E0?style=for-the-badge&logo=salesforce&logoColor=white">
-  <img alt="49 diagram types" src="https://img.shields.io/badge/Diagram%20types-49-6E5BD6?style=for-the-badge">
+  <img alt="50 diagram types" src="https://img.shields.io/badge/Diagram%20types-50-6E5BD6?style=for-the-badge">
   <img alt="draw.io editable" src="https://img.shields.io/badge/draw.io-editable-F08705?style=for-the-badge&logo=diagramsdotnet&logoColor=white">
   <img alt="HTML interactive" src="https://img.shields.io/badge/HTML-interactive-E34F26?style=for-the-badge&logo=html5&logoColor=white">
   <img alt="PNG, JPG and SVG export" src="https://img.shields.io/badge/Export-PNG%20%C2%B7%20JPG%20%C2%B7%20SVG-8F7BE8?style=for-the-badge">
@@ -203,7 +203,7 @@ asked for.
 
 ## 📚 Diagram types
 
-**49 types**, grouped by the project stage where you need them:
+**50 types**, grouped by the project stage where you need them:
 
 | Stage                        | Count | Use it for                                                                                                                                                                                                               |
 | ---------------------------- | :---: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -595,6 +595,16 @@ What does this Salesforce Flow or Apex trigger do, element by element?<br>
 <sub><a href="examples/flow-logic.json">spec</a> · <a href="examples/flow-logic.drawio">draw.io</a> · <a href="examples/flow-logic.html">HTML</a></sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="examples/automation-map.html"><img src="docs/previews/automation-map.png" alt="automation-map example" width="100%"></a>
+<br><b><code>automation-map</code></b><br>
+What fires when a record of this object is saved (flows, triggers, rules), in what order, and where is the order not guaranteed?<br>
+<sub><b>Ask:</b> "Map everything that fires when an Account is saved, in order of execution, and flag where the order is not guaranteed."</sub><br>
+<sub><a href="examples/automation-map.json">spec</a> · <a href="examples/automation-map.drawio">draw.io</a> · <a href="examples/automation-map.html">HTML</a></sub>
+</td>
+<td width="50%"></td>
+</tr>
 </table>
 
 ### Test
@@ -777,11 +787,12 @@ command.
 
 ## 🧩 Start from real metadata
 
-| You have           | Run                                                               | You get                                                                          |
-| ------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 📦 An SFDX project | `archistry erd-from-sfdx ./ -o erd.json --objects Account,Case`   | A `data-model` with objects, key fields and lookup / master-detail relationships |
-| 📊 A mapping CSV   | `archistry mapping-from-csv mappings.csv -o mapping.json`         | A `data-cloud-mapping` with sources, DMOs and every field mapping                |
-| 🔀 A Flow          | `archistry flow-from-metadata My_Flow.flow-meta.xml -o flow.json` | A `flow-logic` diagram with decisions, record operations, loops and fault paths  |
+| You have                       | Run                                                                     | You get                                                                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 📦 An SFDX project             | `archistry erd-from-sfdx ./ -o erd.json --objects Account,Case`         | A `data-model` with objects, key fields and lookup / master-detail relationships                                        |
+| 📊 A mapping CSV               | `archistry mapping-from-csv mappings.csv -o mapping.json`               | A `data-cloud-mapping` with sources, DMOs and every field mapping                                                       |
+| 🔀 A Flow                      | `archistry flow-from-metadata My_Flow.flow-meta.xml -o flow.json`       | A `flow-logic` diagram with decisions, record operations, loops and fault paths                                         |
+| ⚡ An SFDX project, one object | `archistry automation-from-sfdx ./ --object Account -o automation.json` | An `automation-map`: the triggers, flows and rules that fire on save, in order of execution, with the conflicts flagged |
 
 Each writes a spec you can trim and retitle before `archistry build`.
 
@@ -862,18 +873,18 @@ Your agent runs these for you. To use them yourself, add a shortcut:
 alias archistry="node ~/.claude/skills/archistry/scripts/archistry.mjs"
 ```
 
-| Command                                                               | What it does                                                                                                     |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `archistry types`                                                     | List all 49 diagram types (`--stage architect` to filter)                                                        |
-| `archistry init <type>`                                               | Write a complete starter spec for a type                                                                         |
-| `archistry build <spec.json>`                                         | Build the diagram (`--format drawio,html,png,jpg,svg` or `all`; `--highlight`, `--animate` for the HTML)         |
-| `archistry validate <file>`                                           | Check a `.drawio`, `.html` or spec for layout and notation problems                                              |
-| `archistry convert <in> -o <out>`                                     | Convert `.drawio` ⇄ `.html`                                                                                      |
-| `archistry export <in> -o <out>`                                      | Save as PNG, JPG or SVG ([options](#-images-for-your-documents))                                                 |
-| `archistry icons search <text>`                                       | Find a Salesforce icon key                                                                                       |
-| `archistry erd-from-sfdx` · `mapping-from-csv` · `flow-from-metadata` | Generate a spec from real metadata ([details](#-start-from-real-metadata))                                       |
-| `archistry doctor`                                                    | Check Node, the browser and the setup                                                                            |
-| `archistry setup [project]`                                           | Make Archistry the default for diagrams in a project's agent instructions (`--harness`, `--dry-run`, `--remove`) |
+| Command                                                                                        | What it does                                                                                                     |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `archistry types`                                                                              | List all 50 diagram types (`--stage architect` to filter)                                                        |
+| `archistry init <type>`                                                                        | Write a complete starter spec for a type                                                                         |
+| `archistry build <spec.json>`                                                                  | Build the diagram (`--format drawio,html,png,jpg,svg` or `all`; `--highlight`, `--animate` for the HTML)         |
+| `archistry validate <file>`                                                                    | Check a `.drawio`, `.html` or spec for layout and notation problems                                              |
+| `archistry convert <in> -o <out>`                                                              | Convert `.drawio` ⇄ `.html`                                                                                      |
+| `archistry export <in> -o <out>`                                                               | Save as PNG, JPG or SVG ([options](#-images-for-your-documents))                                                 |
+| `archistry icons search <text>`                                                                | Find a Salesforce icon key                                                                                       |
+| `archistry erd-from-sfdx` · `mapping-from-csv` · `flow-from-metadata` · `automation-from-sfdx` | Generate a spec from real metadata ([details](#-start-from-real-metadata))                                       |
+| `archistry doctor`                                                                             | Check Node, the browser and the setup                                                                            |
+| `archistry setup [project]`                                                                    | Make Archistry the default for diagrams in a project's agent instructions (`--harness`, `--dry-run`, `--remove`) |
 
 Run `archistry help` for every option.
 

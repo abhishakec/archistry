@@ -138,5 +138,13 @@
   {
     "query": "site map for our partner community, guest vs customer vs partner pages, with the screen flows and list views on each",
     "should_trigger": true
+  },
+  {
+    "query": "we took over an org and nobody knows what fires when an Account is saved. can you map the triggers and flows in the repo and show me where the order is not guaranteed",
+    "should_trigger": true
+  },
+  {
+    "query": "need an order of execution view for Opportunity from our sfdx project: which flows, validation rules and apex triggers run on update",
+    "should_trigger": true
   }
 ]
