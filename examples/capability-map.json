@@ -11,11 +11,31 @@
       "layout": "grid",
       "columns": 5,
       "children": [
-        { "label": "Self-service portal", "status": "live" },
-        { "label": "Web chat", "status": "live" },
-        { "label": "Messaging (WhatsApp)", "status": "in scope" },
-        { "label": "Voice", "status": "planned" },
-        { "label": "Proactive notifications", "status": "gap" }
+        {
+          "label": "Self-service portal",
+          "icon": "standard/portal",
+          "status": "live"
+        },
+        {
+          "label": "Web chat",
+          "icon": "generic/message_square",
+          "status": "live"
+        },
+        {
+          "label": "Messaging (WhatsApp)",
+          "icon": "brand/whatsapp",
+          "status": "in scope"
+        },
+        {
+          "label": "Voice",
+          "icon": "generic/phone",
+          "status": "planned"
+        },
+        {
+          "label": "Proactive notifications",
+          "icon": "generic/bell",
+          "status": "gap"
+        }
       ]
     },
     {
@@ -24,16 +44,56 @@
       "layout": "grid",
       "columns": 5,
       "children": [
-        { "label": "Case management", "status": "live" },
-        { "label": "Omni-Channel routing", "status": "in scope" },
-        { "label": "Knowledge management", "status": "in scope" },
-        { "label": "AI agent deflection", "status": "in scope" },
-        { "label": "Field service dispatch", "status": "planned" },
-        { "label": "Entitlements and SLAs", "status": "live" },
-        { "label": "Escalation management", "status": "in scope" },
-        { "label": "Returns and refunds", "status": "gap" },
-        { "label": "Complaints handling", "status": "planned" },
-        { "label": "Swarming", "status": "future" }
+        {
+          "label": "Case management",
+          "icon": "standard/case",
+          "status": "live"
+        },
+        {
+          "label": "Omni-Channel routing",
+          "icon": "standard/omni_channel",
+          "status": "in scope"
+        },
+        {
+          "label": "Knowledge management",
+          "icon": "standard/knowledge",
+          "status": "in scope"
+        },
+        {
+          "label": "AI agent deflection",
+          "icon": "standard/agent_astro",
+          "status": "in scope"
+        },
+        {
+          "label": "Field service dispatch",
+          "icon": "cloud/field_service",
+          "status": "planned"
+        },
+        {
+          "label": "Entitlements and SLAs",
+          "icon": "generic/timer",
+          "status": "live"
+        },
+        {
+          "label": "Escalation management",
+          "icon": "generic/siren",
+          "status": "in scope"
+        },
+        {
+          "label": "Returns and refunds",
+          "icon": "generic/refresh_cw",
+          "status": "gap"
+        },
+        {
+          "label": "Complaints handling",
+          "icon": "generic/clipboard_list",
+          "status": "planned"
+        },
+        {
+          "label": "Swarming",
+          "icon": "generic/users",
+          "status": "future"
+        }
       ]
     },
     {
@@ -42,12 +102,39 @@
       "layout": "grid",
       "columns": 5,
       "children": [
-        { "label": "Service analytics", "status": "live" },
-        { "label": "Customer feedback", "status": "in scope" },
-        { "label": "Quality monitoring", "status": "planned" },
-        { "label": "Workforce planning", "status": "future" },
-        { "label": "Unified customer profile", "status": "planned" }
+        {
+          "label": "Service analytics",
+          "icon": "cloud/analytics",
+          "status": "live"
+        },
+        {
+          "label": "Customer feedback",
+          "icon": "generic/message_square",
+          "status": "in scope"
+        },
+        {
+          "label": "Quality monitoring",
+          "icon": "generic/badge_check",
+          "status": "planned"
+        },
+        {
+          "label": "Workforce planning",
+          "icon": "generic/calendar",
+          "status": "future"
+        },
+        {
+          "label": "Unified customer profile",
+          "icon": "cloud/customer_360",
+          "status": "planned"
+        }
       ]
     }
-  ]
+  ],
+  "legendLabels": {
+    "success": "Live",
+    "salesforce": "In scope",
+    "warning": "Planned",
+    "danger": "Gap",
+    "muted": "Future"
+  }
 }

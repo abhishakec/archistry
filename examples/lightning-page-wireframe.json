@@ -44,7 +44,7 @@
     {
       "columns": [
         {
-          "width": 3,
+          "width": 3, "label": "Left sidebar",
           "components": [
             {
               "type": "record-detail",
@@ -61,7 +61,7 @@
           ]
         },
         {
-          "width": 6,
+          "width": 6, "label": "Main region",
           "components": [
             {
               "type": "tabs",
@@ -90,7 +90,7 @@
           ]
         },
         {
-          "width": 3,
+          "width": 3, "label": "Right sidebar",
           "components": [
             {
               "type": "agent",

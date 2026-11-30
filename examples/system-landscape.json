@@ -1,128 +1,57 @@
 {
   "type": "system-landscape",
   "title": "Enterprise System Landscape",
-  "subtitle": "Customer-facing platforms and the systems of record behind them (level 1 — executives and kickoff)",
+  "subtitle": "Customer-facing channels, the Salesforce Customer 360 platform, the MuleSoft integration layer, the systems of record behind them and the data and analytics estate (level 1, for executives and kickoff).",
   "illustrative": true,
-  "layout": "column",
-  "children": [
-    {
-      "zone": "Experience",
-      "kind": "user",
-      "layout": "row",
-      "children": [
-        { "id": "web", "label": "Website", "icon": "platform/web" },
-        { "id": "app", "label": "Mobile app", "icon": "platform/apps_mobile" },
-        { "id": "store", "label": "Stores", "icon": "industry/retail" },
-        { "id": "cc", "label": "Contact centre", "icon": "platform/channel" }
-      ]
-    },
-    {
-      "zone": "Salesforce Customer 360",
-      "kind": "salesforce",
-      "layout": "row",
-      "children": [
-        {
-          "id": "sales",
-          "label": "Sales Cloud",
-          "icon": "product/sales_cloud"
-        },
-        {
-          "id": "service",
-          "label": "Service Cloud",
-          "icon": "product/service_cloud"
-        },
-        {
-          "id": "mktg",
-          "label": "Marketing Cloud",
-          "icon": "product/marketing_cloud",
-          "kind": "engagement"
-        },
-        {
-          "id": "commerce",
-          "label": "Commerce Cloud",
-          "icon": "product/commerce_cloud"
-        },
-        {
-          "id": "dc",
-          "label": "Data Cloud",
-          "icon": "standard/data_cloud",
-          "kind": "data"
-        },
-        {
-          "id": "af",
-          "label": "Agentforce",
-          "icon": "standard/agent_astro",
-          "kind": "ai"
-        }
-      ]
-    },
-    {
-      "zone": "Integration",
-      "kind": "integration",
-      "layout": "row",
-      "children": [
-        {
-          "id": "mule",
-          "label": "MuleSoft Anypoint",
-          "sub": "API-led connectivity",
-          "icon": "product/mulesoft"
-        },
-        {
-          "id": "events",
-          "label": "Event bus",
-          "sub": "Platform Events / Kafka",
-          "icon": "utility/event"
-        }
-      ]
-    },
-    {
-      "zone": "Systems of record",
-      "kind": "external",
-      "layout": "row",
-      "children": [
-        {
-          "id": "erp",
-          "label": "ERP",
-          "sub": "SAP S/4HANA",
-          "icon": "utility/database"
-        },
-        {
-          "id": "pim",
-          "label": "Product information",
-          "icon": "utility/database"
-        },
-        { "id": "wms", "label": "Warehouse", "icon": "utility/package" },
-        {
-          "id": "dwh",
-          "label": "Data warehouse",
-          "sub": "Snowflake",
-          "icon": "utility/database"
-        },
-        {
-          "id": "idp",
-          "label": "Identity provider",
-          "icon": "utility/lock",
-          "kind": "security"
-        }
-      ]
-    }
+  "layout": "canvas",
+  "lineLabels": { "data": "Integration / data flow", "api": "API call" },
+  "zones": [
+    { "id": "ch", "label": "Experience", "kind": "user", "rows": [0,4.2] },
+    { "id": "sf", "label": "Salesforce Customer 360", "kind": "salesforce", "rows": [0,4.2] },
+    { "id": "int", "label": "Integration", "kind": "integration", "rows": [0,4.2] },
+    { "id": "sor", "label": "Systems of record", "kind": "external", "rows": [0,4.2] },
+    { "id": "dat", "label": "Data and analytics", "kind": "data", "rows": [4.9,6.1] }
+  ],
+  "cards": [
+    { "id": "web", "zone": "ch", "col": 0, "row": 0, "label": "Website", "icon": "generic/globe", "role": "channel", "w": 160 },
+    { "id": "stores", "zone": "ch", "col": 0, "row": 1, "label": "Stores", "icon": "generic/store", "role": "channel", "w": 160 },
+    { "id": "app", "zone": "ch", "col": 0, "row": 2, "label": "Mobile app", "icon": "generic/smartphone", "role": "channel", "w": 160 },
+    { "id": "tech", "zone": "ch", "col": 0, "row": 3, "label": "Field technicians", "icon": "generic/wrench", "role": "channel", "w": 160 },
+    { "id": "commerce", "zone": "sf", "col": 1, "row": 0, "label": "Commerce Cloud", "icon": "product/commerce_cloud", "kind": "engagement", "w": 180 },
+    { "id": "sales", "zone": "sf", "col": 1, "row": 1, "label": "Sales Cloud", "icon": "product/sales_cloud", "w": 180 },
+    { "id": "xc", "zone": "sf", "col": 1, "row": 2, "label": "Experience Cloud", "icon": "product/experience_cloud", "w": 180 },
+    { "id": "fsl", "zone": "sf", "col": 1, "row": 3, "label": "Field Service", "icon": "cloud/field_service", "w": 180 },
+    { "id": "mktg", "zone": "sf", "col": 2, "row": 0, "label": "Marketing Cloud", "icon": "product/marketing_cloud", "kind": "engagement", "w": 180 },
+    { "id": "service", "zone": "sf", "col": 2, "row": 1, "label": "Service Cloud", "icon": "product/service_cloud", "w": 180 },
+    { "id": "agent", "zone": "sf", "col": 2, "row": 2, "label": "Agentforce", "icon": "standard/agent_astro", "kind": "ai", "w": 180 },
+    { "id": "slack", "zone": "sf", "col": 2, "row": 3, "label": "Slack", "icon": "standard/slack", "w": 180 },
+    { "id": "mule", "zone": "int", "col": 3, "row": 0, "rows": 4, "label": "MuleSoft", "lines": ["Anypoint Platform", "API-led connectivity"], "icon": "product/mulesoft", "kind": "integration", "role": "focal", "w": 180 },
+    { "id": "sap", "zone": "sor", "col": 4, "row": 0, "label": "SAP S/4HANA", "lines": ["orders, finance"], "icon": "brand/sap", "role": "external", "w": 200 },
+    { "id": "bill", "zone": "sor", "col": 4, "row": 1, "label": "Billing", "lines": ["Oracle"], "icon": "brand/oracle", "role": "external", "w": 200 },
+    { "id": "hr", "zone": "sor", "col": 4, "row": 2, "label": "HR system", "lines": ["people, roles"], "icon": "generic/briefcase", "role": "external", "w": 200 },
+    { "id": "idp", "zone": "sor", "col": 4, "row": 3, "label": "Identity provider", "lines": ["Okta, SSO"], "icon": "brand/okta", "kind": "security", "role": "external", "w": 200 },
+    { "id": "tab", "zone": "dat", "col": 2, "row": 5, "label": "Tableau", "lines": ["dashboards"], "icon": "product/tableau", "kind": "analytics", "w": 180 },
+    { "id": "dc", "zone": "dat", "col": 3, "row": 5, "label": "Data Cloud", "lines": ["unified customer profile"], "icon": "standard/data_cloud", "role": "store", "w": 180 },
+    { "id": "snow", "zone": "dat", "col": 4, "row": 5, "label": "Data warehouse", "lines": ["Snowflake"], "icon": "brand/snowflake", "role": "store", "kind": "external", "w": 200 }
   ],
   "links": [
-    { "from": "web", "to": "commerce" },
-    { "from": "app", "to": "commerce" },
-    { "from": "cc", "to": "service" },
-    { "from": "store", "to": "sales" },
-    { "from": "commerce", "to": "mule" },
-    { "from": "sales", "to": "mule" },
-    { "from": "service", "to": "events", "style": "async" },
-    { "from": "mule", "to": "erp" },
-    { "from": "mule", "to": "pim" },
-    { "from": "events", "to": "wms", "style": "async" },
-    {
-      "from": "dc",
-      "to": "dwh",
-      "style": "bidirectional",
-      "label": "Zero copy"
-    }
+    { "from": "web", "to": "commerce", "label": "HTTPS" },
+    { "from": "stores", "to": "sales", "label": "POS orders" },
+    { "from": "app", "to": "xc", "label": "HTTPS" },
+    { "from": "tech", "to": "fsl", "label": "Mobile" },
+    { "from": "commerce", "to": "mktg", "label": "Orders" },
+    { "from": "sales", "to": "service", "label": "Accounts" },
+    { "from": "xc", "to": "agent", "label": "Self-service" },
+    { "from": "fsl", "to": "slack", "label": "Alerts" },
+    { "from": "mktg", "to": "mule", "label": "Audiences", "role": "api" },
+    { "from": "service", "to": "mule", "label": "Cases", "role": "api" },
+    { "from": "agent", "to": "mule", "label": "Actions", "role": "api" },
+    { "from": "mule", "to": "sap", "label": "Orders", "role": "api" },
+    { "from": "mule", "to": "bill", "label": "Invoices", "role": "api" },
+    { "from": "mule", "to": "hr", "label": "People", "role": "api" },
+    { "from": "idp", "to": "mule", "label": "SSO", "role": "api" },
+    { "from": "mule", "to": "dc", "label": "Feeds" },
+    { "from": "snow", "to": "dc", "label": "Feeds" },
+    { "from": "dc", "to": "tab", "label": "Reads" }
   ]
 }

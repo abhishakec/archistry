@@ -70,9 +70,7 @@ export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps =
     }
     const here = zonesInCol(k), there = zonesInCol(next);
     const ends = [...here].some((z) => !there.has(z)), starts = [...there].some((z) => !here.has(z));
-    const extras = (ends ? GRID.zonePad : 0) + (starts ? GRID.zonePad : 0) + (ends && starts ? GRID.zoneGap : 0);
     gapAfter.set(k, columnGaps[k] !== undefined ? columnGaps[k] : up4(Math.max(GRID.minColGap, need + (ends || starts ? 48 : 24))));
-    void extras;
   });
   const colX = new Map();
   let x = 0;
@@ -127,7 +125,6 @@ export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps =
     const sh = slotH(c);
     c.h = c.h || (c.rows > 1 ? sh : Math.min(sh, c._nh));
     c.y = snap4(slotTop(c) + (sh - c.h) / 2);
-    if (c.focal || c.role === 'focal') { /* hubs keep their slot height */ }
     delete c._nw; delete c._nh;
   }
   // ---- single-link neighbours share a centre line: a connector that is alone on its side starts at that side's centre,

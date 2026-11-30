@@ -4,11 +4,31 @@
   "subtitle": "Short-lived feature branches, a release branch per train, hotfixes from main",
   "illustrative": true,
   "lanes": [
-    { "id": "feature", "label": "feature/*", "kind": "salesforce" },
-    { "id": "develop", "label": "develop", "kind": "integration" },
-    { "id": "release", "label": "release/*", "kind": "warning" },
-    { "id": "main", "label": "main", "kind": "success" },
-    { "id": "hotfix", "label": "hotfix/*", "kind": "danger" }
+    {
+      "id": "feature",
+      "label": "feature/*",
+      "kind": "salesforce"
+    },
+    {
+      "id": "develop",
+      "label": "develop",
+      "kind": "integration"
+    },
+    {
+      "id": "release",
+      "label": "release/*",
+      "kind": "warning"
+    },
+    {
+      "id": "main",
+      "label": "main",
+      "kind": "success"
+    },
+    {
+      "id": "hotfix",
+      "label": "hotfix/*",
+      "kind": "danger"
+    }
   ],
   "nodes": [
     {
@@ -16,13 +36,15 @@
       "kind": "state",
       "label": "Sprint start",
       "lane": "develop",
-      "color": "integration"
+      "color": "integration",
+      "icon": "generic/git_branch"
     },
     {
       "id": "f1",
       "kind": "state",
       "label": "feature/US-101",
-      "lane": "feature"
+      "lane": "feature",
+      "icon": "generic/git_branch"
     },
     {
       "id": "d1",
@@ -38,7 +60,8 @@
       "label": "release/2027.03",
       "sub": "Deploys to UAT",
       "lane": "release",
-      "color": "warning"
+      "color": "warning",
+      "icon": "generic/git_branch"
     },
     {
       "id": "r2",
@@ -53,14 +76,16 @@
       "label": "Tag v2027.03",
       "sub": "Deploys to Prod",
       "lane": "main",
-      "color": "success"
+      "color": "success",
+      "icon": "generic/tag"
     },
     {
       "id": "h1",
       "kind": "state",
       "label": "hotfix/INC-77",
       "lane": "hotfix",
-      "color": "danger"
+      "color": "danger",
+      "icon": "generic/git_branch"
     },
     {
       "id": "m2",
@@ -78,13 +103,45 @@
     }
   ],
   "edges": [
-    { "from": "d0", "to": "f1", "label": "branch" },
-    { "from": "f1", "to": "d1", "label": "pull request" },
-    { "from": "d1", "to": "r1", "label": "cut release" },
-    { "from": "r1", "to": "r2" },
-    { "from": "r2", "to": "m1", "label": "sign-off" },
-    { "from": "m1", "to": "h1", "label": "branch" },
-    { "from": "h1", "to": "m2", "label": "merge" },
-    { "from": "m2", "to": "d2", "label": "back-merge", "kind": "optional" }
+    {
+      "from": "d0",
+      "to": "f1",
+      "label": "branch"
+    },
+    {
+      "from": "f1",
+      "to": "d1",
+      "label": "pull request"
+    },
+    {
+      "from": "d1",
+      "to": "r1",
+      "label": "cut release"
+    },
+    {
+      "from": "r1",
+      "to": "r2"
+    },
+    {
+      "from": "r2",
+      "to": "m1",
+      "label": "sign-off"
+    },
+    {
+      "from": "m1",
+      "to": "h1",
+      "label": "branch"
+    },
+    {
+      "from": "h1",
+      "to": "m2",
+      "label": "merge"
+    },
+    {
+      "from": "m2",
+      "to": "d2",
+      "label": "back-merge",
+      "kind": "optional"
+    }
   ]
 }

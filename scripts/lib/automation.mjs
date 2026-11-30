@@ -117,6 +117,7 @@ export function automationObjects(projectDir) {
 }
 
 const EVT = { insert: 'create', update: 'update', delete: 'delete', undelete: 'undelete' };
+const ICON = { flow: 'standard/flow', asyncpath: 'standard/flow', trigger: 'standard/apex', validation: 'generic/shield_check', duplicate: 'generic/search', process: 'platform/workflow', workflow: 'platform/workflow', rollup: 'generic/trending_up' };
 const evText = (events) => events.map((e) => EVT[e] || e).join(' & ');
 const sid = (s) => String(s).replace(/[^A-Za-z0-9_]+/g, '_');
 const overlap = (a, b) => a.events.some((e) => b.events.includes(e));
@@ -177,7 +178,7 @@ export function automationFromSfdx(projectDir, { object = null, includeInactive 
       else if (i.kind === 'asyncpath') bits.push('asynchronous path');
       else if (i.kind === 'workflow' && i.fieldUpdate) bits.push('field update');
       const kind = i._warn ? 'warning' : !i.active ? 'muted' : z.kind === 'neutral' ? (i.kind === 'trigger' ? 'purple' : 'salesforce') : z.kind;
-      return { id: `${i.kind}_${sid(i.name)}_${i.timing || ''}_${sid((i.events || []).join(''))}`, label: i.label, sub: bits.join(' · ') || undefined, kind, badge: i._warn || (i.active ? undefined : 'Inactive') };
+      return { id: `${i.kind}_${sid(i.name)}_${i.timing || ''}_${sid((i.events || []).join(''))}`, label: i.label, icon: ICON[i.kind], sub: bits.join(' · ') || undefined, kind, badge: i._warn || (i.active ? undefined : 'Inactive') };
     });
     const wfUpdate = z.key === 'wf' && act.some((i) => i.fieldUpdate);
     const note = [z.sub, wfUpdate ? 'Field updates re-run update triggers once' : '', !includeInactive && inactive.length ? `${inactive.length} inactive not shown` : ''].filter(Boolean).join(' · ');

@@ -6,7 +6,7 @@
 // scripts/lib/builders/*.mjs, dsl.mjs and archistry.mjs (viewer). Add new fields here when a builder reads one.
 const FIELDS = `
 type title subtitle description illustrative skin header meta legend legendLabels brand viewer mode direction grid layout
-children links nodes edges lanes steps flows wrap gap gapX gapY spacing bandGap compact compactLeaves stackAt
+children links nodes edges lanes steps flows wrap gap gapX gapY spacing bandGap compact compactLeaves stackAt levels levelKind
 card cardWidth cardsPerRow columns rows rowHeader rowHeaderWidth roles items quadrants xAxis yAxis heat heatLabels
 valueKinds valueLabels solidChips maxColWidth cellWidth cellHeight columnWidth labelWidth laneWidth nodeWidth
 root roots arrows entities relationships relations classes maxFields maxPerRow groupRows
@@ -14,7 +14,7 @@ participants messages autonumber persona phases phaseLabel emotion emotionLabel 
 start end today todayLabel sprints unit axis axisGroups milestones dependencies pixelsPerDay
 agent topic topics users channels data inputs grounding guardrails escalation trustLayer
 app tabs activeTab page device chrome width
-zones cards lineLabels eyebrow columnGaps
+zones cards lineLabels eyebrow columnGaps statusLabels
 `.split(/\s+/).filter(Boolean);
 const KNOWN = new Set(FIELDS);
 

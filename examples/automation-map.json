@@ -18,14 +18,16 @@
           "label": "Account Normalise Name",
           "sub": "create & update",
           "kind": "warning",
-          "badge": "No run order set"
+          "badge": "No run order set",
+          "icon": "standard/flow"
         },
         {
           "id": "flow_Account_Set_Defaults_before_insert",
           "label": "Account Set Defaults",
           "sub": "create",
           "kind": "warning",
-          "badge": "No run order set"
+          "badge": "No run order set",
+          "icon": "standard/flow"
         }
       ]
     },
@@ -41,14 +43,16 @@
           "label": "AccountAuditTrigger",
           "sub": "before update",
           "kind": "warning",
-          "badge": "Order not guaranteed"
+          "badge": "Order not guaranteed",
+          "icon": "standard/apex"
         },
         {
           "id": "trigger_AccountTrigger_before_insertupdate",
           "label": "AccountTrigger",
           "sub": "before insert, update",
           "kind": "warning",
-          "badge": "Order not guaranteed"
+          "badge": "Order not guaranteed",
+          "icon": "standard/apex"
         }
       ]
     },
@@ -62,7 +66,8 @@
         {
           "id": "validation_Require_Industry__",
           "label": "Require_Industry",
-          "kind": "integration"
+          "kind": "integration",
+          "icon": "generic/shield_check"
         }
       ]
     },
@@ -76,7 +81,8 @@
         {
           "id": "duplicate_Standard_Account_Duplicates__",
           "label": "Standard Account Duplicates",
-          "kind": "integration"
+          "kind": "integration",
+          "icon": "generic/search"
         }
       ]
     },
@@ -92,14 +98,16 @@
           "label": "AccountAuditTrigger",
           "sub": "after update",
           "kind": "warning",
-          "badge": "Order not guaranteed"
+          "badge": "Order not guaranteed",
+          "icon": "standard/apex"
         },
         {
           "id": "trigger_AccountTrigger_after_insertupdate",
           "label": "AccountTrigger",
           "sub": "after insert, update",
           "kind": "warning",
-          "badge": "Order not guaranteed"
+          "badge": "Order not guaranteed",
+          "icon": "standard/apex"
         }
       ]
     },
@@ -114,7 +122,8 @@
           "id": "workflow_Set_Region_On_Create__",
           "label": "Set_Region_On_Create",
           "sub": "field update",
-          "kind": "muted"
+          "kind": "muted",
+          "icon": "platform/workflow"
         }
       ]
     },
@@ -129,13 +138,15 @@
           "id": "process_Account_Old_Process_A__",
           "label": "Account Old Process A",
           "kind": "warning",
-          "badge": "Order not guaranteed"
+          "badge": "Order not guaranteed",
+          "icon": "platform/workflow"
         },
         {
           "id": "process_Account_Old_Process_B__",
           "label": "Account Old Process B",
           "kind": "warning",
-          "badge": "Order not guaranteed"
+          "badge": "Order not guaranteed",
+          "icon": "platform/workflow"
         }
       ]
     },
@@ -150,13 +161,15 @@
           "id": "flow_Account_Tier_Rollout_after_insertupdate",
           "label": "Account Tier Rollout",
           "sub": "create & update · run order 100",
-          "kind": "salesforce"
+          "kind": "salesforce",
+          "icon": "standard/flow"
         },
         {
           "id": "flow_Account_Notify_Owner_after_update",
           "label": "Account Notify Owner",
           "sub": "update · run order 200",
-          "kind": "salesforce"
+          "kind": "salesforce",
+          "icon": "standard/flow"
         }
       ]
     },
@@ -171,7 +184,8 @@
           "id": "rollup_Region__c_Account_Count__c__",
           "label": "Account_Count__c",
           "sub": "roll-up on Region__c",
-          "kind": "integration"
+          "kind": "integration",
+          "icon": "generic/trending_up"
         }
       ]
     },
@@ -186,7 +200,8 @@
           "id": "asyncpath_Account_Notify_Owner__",
           "label": "Account Notify Owner",
           "sub": "asynchronous path",
-          "kind": "salesforce"
+          "kind": "salesforce",
+          "icon": "standard/flow"
         }
       ]
     },
@@ -201,13 +216,15 @@
           "id": "flow_Account_Delete_Guard_before_delete",
           "label": "Account Delete Guard",
           "sub": "delete",
-          "kind": "salesforce"
+          "kind": "salesforce",
+          "icon": "standard/flow"
         },
         {
           "id": "trigger_AccountDeleteGuard_before_delete",
           "label": "AccountDeleteGuard",
           "sub": "before delete",
-          "kind": "purple"
+          "kind": "purple",
+          "icon": "standard/apex"
         }
       ]
     }

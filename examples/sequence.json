@@ -28,13 +28,13 @@
       "id": "credit",
       "label": "Credit Service",
       "kind": "external",
-      "icon": "utility/integration"
+      "icon": "generic/credit_card"
     },
     {
       "id": "sap",
       "label": "SAP S/4HANA",
       "kind": "external",
-      "icon": "utility/database"
+      "icon": "brand/sap"
     }
   ],
   "messages": [

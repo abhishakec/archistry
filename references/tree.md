@@ -39,8 +39,9 @@ Types: `org-chart` (aliases `team-structure`, `governance-model`) and
 | `dotted` (on a child)    | Dashed line to its parent: dotted-line reporting                                                                                                    |
 | `edgeLabel` (on a child) | Text on the line to its parent                                                                                                                      |
 | `links`                  | Extra dashed relationships between nodes with an `id`                                                                                               |
+| `levels`                 | Optional labels for soft mono-caps level bands (`["L0 value chain", "L1 process"]`), drawn only when no leaf group is stacked (`compactLeaves: false`) |
 
-The root is blue by default; other nodes are neutral unless you set `kind`.
+The root is a focal card (soft blue tint) by default; other nodes are white hairline cards unless you set `kind`. A `sub` with ` | ` separators is shown as one detail line per part.
 Cards on the same level share one size.
 
 Rules:

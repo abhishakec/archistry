@@ -1,17 +1,18 @@
 // tree.mjs — tidy hierarchies: org-chart, role-hierarchy, governance model, work/process breakdown.
-import { Diagram, finishPage, measureCard, drawCard, h, snap10, up20 } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, h, snap10, textWidth } from '../dsl.mjs';
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
   const TB = (spec.direction || 'TB').toUpperCase() !== 'LR';
   const roots = spec.roots || (spec.root ? [spec.root] : null);
   if (!roots || !roots.length) throw new Error('tree spec needs "root" (or "roots")');
-  const gapSib = spec.gapX || 30, gapLevel = spec.gapY || 60;
+  const gapSib = spec.gapX || 24, gapLevel = spec.gapY || 56;
   const stackAt = spec.compactLeaves === false ? Infinity : (spec.stackAt || 4);
-  const o = { minW: spec.nodeWidth || 160, maxW: spec.nodeWidth || 220, minH: 60 };
+  const o = { minW: spec.nodeWidth || 160, maxW: spec.nodeWidth || 220, minH: 48 };
   const all = [];
   (function prep(n, depth, parent) {
     n._depth = depth; n._parent = parent; n._kids = n.children || [];
+    if (!n.lines && typeof n.sub === 'string' && n.sub.includes(' | ')) n.lines = n.sub.split(' | '); // a detail line with | separators becomes one line per part
     const m = measureCard(d, n, o);
     n._w = m.w; n._h = m.h;
     all.push(n);
@@ -25,14 +26,14 @@ export function build(spec, ctx) {
   const main = (n) => (TB ? n._h : n._w), cross = (n) => (TB ? n._w : n._h);
 
   // subtree extents on the cross axis; stacked leaf groups hang under their parent
-  const INDENT = 30;
+  const INDENT = 28, STEP = 16;
   function measureTree(n) {
     const kids = n._kids;
     n._stack = !n._virtual && kids.length >= stackAt && kids.every((k) => !(k.children && k.children.length));
     if (!kids.length) { n._span = n._virtual ? 0 : cross(n); n._deep = n._virtual ? 0 : main(n); return; }
     for (const k of kids) measureTree(k);
     if (n._stack) {
-      if (TB) { n._span = Math.max(cross(n), INDENT + Math.max(...kids.map((k) => k._w))); n._deep = main(n) + kids.reduce((s, k) => s + k._h + 20, 0) + 10; }
+      if (TB) { n._span = Math.max(cross(n), INDENT + Math.max(...kids.map((k) => k._w))); n._deep = main(n) + kids.reduce((s, k) => s + k._h + STEP, 0) + STEP; }
       else { n._span = Math.max(cross(n), kids.reduce((s, k) => s + k._h + 16, -16)); n._deep = main(n) + gapLevel + Math.max(...kids.map((k) => k._w)); }
       return;
     }
@@ -59,7 +60,7 @@ export function build(spec, ctx) {
     if (!kids.length) return;
     if (n._stack) {
       const p = pos.get(n);
-      if (TB) { let y = p.m + main(n) + 20; for (const k of kids) { pos.set(k, { m: y, c: p.c + INDENT }); y += k._h + 20; } }
+      if (TB) { let y = p.m + main(n) + STEP; for (const k of kids) { pos.set(k, { m: y, c: p.c + INDENT }); y += k._h + STEP; } }
       else { const total = kids.reduce((s, k) => s + k._h + 16, -16); let y = p.c + cross(n) / 2 - total / 2; for (const k of kids) { pos.set(k, { m: levelPos[n._depth + 1], c: snap10(y) }); y += k._h + 16; } }
       return;
     }
@@ -74,11 +75,11 @@ export function build(spec, ctx) {
     if (n._virtual) continue;
     const p = pos.get(n);
     const box = TB ? { x: p.c, y: p.m, w: n._w, h: n._h } : { x: p.m, y: p.c, w: n._w, h: n._h };
-    const cell = drawCard(d, Object.assign({}, n, { kind: n.kind || (n._depth === 0 ? 'salesforce' : 'neutral') }), box, '1', o);
+    const cell = drawCard(d, Object.assign({}, n, { kind: n.kind || (n._depth === 0 ? 'salesforce' : 'neutral'), role: n.role || (n._depth === 0 && roots.length === 1 ? 'focal' : undefined) }), box, '1', o);
     cells.set(n, cell);
     if (n.id) cells.set(n.id, cell);
   }
-  const line = { edgeStyle: 'orthogonalEdgeStyle', endArrow: spec.arrows ? 'block' : 'none', strokeColor: d.ink.border, strokeWidth: 1.5, rounded: '1' };
+  const line = { edgeStyle: 'orthogonalEdgeStyle', endArrow: spec.arrows ? 'block' : 'none', strokeColor: d.ink.line, strokeWidth: 1.2, rounded: '1', arcSize: 8, labelBackgroundColor: 'none' };
   for (const n of all) {
     if (n._virtual) continue;
     const a = cells.get(n).geo;
@@ -88,14 +89,34 @@ export function build(spec, ctx) {
       if (n._stack && TB) { const x = a.x + 15; exit = { fx: 15 / a.w, fy: 1 }; entry = { fx: 0, fy: 0.5 }; points = [{ x, y: b.y + b.h / 2 }]; }
       else if (TB) { const my = snap10(a.y + a.h + gapLevel / 2); exit = { fx: 0.5, fy: 1 }; entry = { fx: 0.5, fy: 0 }; points = Math.abs((a.x + a.w / 2) - (b.x + b.w / 2)) < 1 ? [] : [{ x: a.x + a.w / 2, y: my }, { x: b.x + b.w / 2, y: my }]; }
       else { const mx = snap10(a.x + a.w + gapLevel / 2); exit = { fx: 1, fy: 0.5 }; entry = { fx: 0, fy: 0.5 }; points = Math.abs((a.y + a.h / 2) - (b.y + b.h / 2)) < 1 ? [] : [{ x: mx, y: a.y + a.h / 2 }, { x: mx, y: b.y + b.h / 2 }]; }
-      d.edge({ id: d.uid('t'), source: cells.get(n).id, target: cells.get(k).id, style: Object.assign({}, line, k.dotted ? { dashed: '1', dashPattern: '4 4' } : {}), exit, entry, points, value: k.edgeLabel ? h(k.edgeLabel) : '' });
+      d.edge({ id: d.uid('t'), source: cells.get(n).id, target: cells.get(k).id, style: Object.assign({}, line, k.dotted ? { dashed: '1', dashPattern: '4 3' } : {}), exit, entry, points, value: k.edgeLabel ? h(k.edgeLabel) : '' });
     }
   }
   for (const l of spec.links || []) {
     const a = cells.get(l.from), b = cells.get(l.to);
     if (!a || !b) { d.warnings.push(`link skipped — unknown id: ${l.from} -> ${l.to}`); continue; }
-    d.edge({ id: d.uid('dl'), source: a.id, target: b.id, value: l.label ? h(l.label) : '', style: { edgeStyle: 'orthogonalEdgeStyle', dashed: '1', dashPattern: '4 4', endArrow: 'open', strokeColor: d.kind(l.color || 'purple', false).stroke, strokeWidth: 1.5 } });
+    d.edge({ id: d.uid('dl'), source: a.id, target: b.id, value: l.label ? h(l.label) : '', style: { edgeStyle: 'orthogonalEdgeStyle', dashed: '1', dashPattern: '4 3', endArrow: 'open', strokeColor: l.color ? (d.kind(l.color, false).strong || d.kind(l.color, false).stroke) : d.ink.line, strokeWidth: 1.2, arcSize: 8, labelBackgroundColor: 'none' } });
   }
-  void up20;
+  // optional level bands: spec.levels = ["L0 value chain", "L1 process", ...], drawn behind the cards when no leaf group is stacked
+  if ((spec.levels || []).length) {
+    if (all.some((n) => n._stack)) d.warnings.push('levels bands skipped: stacked leaf groups do not sit on one line per level (set compactLeaves: false)');
+    else {
+      const lo = new Map();
+      for (const n of all) { if (n._virtual) continue; const g = cells.get(n).geo; const r = lo.get(n._depth) || { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }; r.x0 = Math.min(r.x0, g.x); r.y0 = Math.min(r.y0, g.y); r.x1 = Math.max(r.x1, g.x + g.w); r.y1 = Math.max(r.y1, g.y + g.h); lo.set(n._depth, r); }
+      let X0 = Infinity, X1 = -Infinity, Y0 = Infinity, Y1 = -Infinity;
+      for (const r of lo.values()) { X0 = Math.min(X0, r.x0); X1 = Math.max(X1, r.x1); Y0 = Math.min(Y0, r.y0); Y1 = Math.max(Y1, r.y1); }
+      const bands = [];
+      spec.levels.forEach((lab, i) => {
+        const r = lo.get(i); if (!r || !lab) return;
+        const k = d.kind(spec.levelKind || 'neutral', false);
+        const b = TB ? { x: X0 - 16, y: r.y0 - 22, w: X1 - X0 + 32, h: r.y1 - r.y0 + 32 } : { x: r.x0 - 16, y: Y0 - 22, w: r.x1 - r.x0 + 32, h: Y1 - Y0 + 32 };
+        const z = d.node({ id: d.uid('level_' + i), x: b.x, y: b.y, w: b.w, h: b.h, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: spec.levelKind ? k.fill : '#fafaf9', strokeColor: spec.levelKind ? k.stroke : '#e6e4e1', strokeWidth: 0.8, container: '1', collapsible: '0', recursiveResize: '0' } });
+        d.node({ id: d.uid('level_t'), x: 4, y: 3, w: Math.ceil(textWidth(String(lab).toUpperCase(), 7, false, d.skin.mono)) + String(lab).length + 14, h: 14, value: h(String(lab).toUpperCase()), parent: z.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.mono, fontSize: 7, fontColor: d.ink.sub, letterSpacing: 1, align: 'left', verticalAlign: 'middle', spacingLeft: 6, part: '1', whiteSpace: undefined } });
+        bands.push(z, d.cells[d.cells.length - 1]);
+      });
+      for (const c of bands) d.cells.splice(d.cells.indexOf(c), 1);
+      d.cells.unshift(...bands);
+    }
+  }
   return [finishPage(d)];
 }

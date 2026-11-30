@@ -16,14 +16,14 @@
       "label": "Client App",
       "sub": "External Client App",
       "kind": "external",
-      "icon": "utility/desktop"
+      "icon": "generic/server"
     },
     {
       "id": "auth",
       "label": "Salesforce",
       "sub": "Authorization server",
       "kind": "security",
-      "icon": "utility/lock"
+      "icon": "generic/shield_check"
     },
     {
       "id": "api",

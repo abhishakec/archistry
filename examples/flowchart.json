@@ -16,7 +16,7 @@
     {
       "id": "sameRec",
       "kind": "gateway",
-      "label": "Only updates the triggering record?"
+      "label": "Updates only this record?"
     },
     {
       "id": "before",
@@ -28,7 +28,7 @@
     {
       "id": "complex",
       "kind": "gateway",
-      "label": "Complex logic, bulk or callouts at scale?"
+      "label": "Complex, bulk or callouts?"
     },
     {
       "id": "after",

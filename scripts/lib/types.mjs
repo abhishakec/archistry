@@ -1,6 +1,7 @@
 // types.mjs — the diagram catalogue: every type a Salesforce project needs, the engine that draws it,
 // the question it answers and the delivery stage it belongs to.
 import { build as blocks } from './builders/blocks.mjs';
+import { build as canvas } from './builders/canvas.mjs';
 import { build as flow, buildAid } from './builders/flow.mjs';
 import { build as sequence } from './builders/sequence.mjs';
 import { build as tables } from './builders/tables.mjs';
@@ -25,24 +26,24 @@ export const TYPES = [
   T('customer-journey', 'Discover', 'journey', journey, 'What does a persona do, think and feel at each stage, and where are the pain points?', {}, ['journey-map', 'user-journey']),
   T('service-blueprint', 'Discover', 'journey', journey, 'How do front-stage, back-stage and systems line up behind each customer step?', {}, []),
   T('user-story-map', 'Discover', 'matrix', matrix, 'Which stories sit under each activity and in which release slice?', { mode: 'board' }, ['story-map', 'moscow', 'board', 'swot', 'kanban']),
-  T('system-context', 'Discover', 'blocks', blocks, 'Which people and systems surround the solution and what flows between them?', {}, ['context-diagram']),
+  T('system-context', 'Discover', 'canvas', canvas, 'Which people and systems surround the solution and what flows between them?', {}, ['context-diagram']),
   T('fit-gap-analysis', 'Discover', 'matrix', matrix, 'Which requirements are met out of the box, by configuration, by custom build, or not at all?', { mode: 'table' }, ['fit-gap']),
   T('prioritization-matrix', 'Discover', 'matrix', matrix, 'Which backlog items give the most value for the least effort?', { mode: 'quadrant' }, ['value-effort-matrix', 'quadrant']),
   T('persona-map', 'Discover', 'matrix', matrix, 'Who are the personas, what do they need to get done, what frustrates them and what must Salesforce do for each?', { mode: 'table' }, ['persona', 'personas', 'user-personas']),
   T('process-hierarchy', 'Discover', 'tree', tree, 'How does the value chain break down into processes and sub-processes (L0 to L2), and which are in scope?', {}, ['process-decomposition', 'l0-l1-process-map', 'value-chain']),
   T('value-stream-map', 'Discover', 'flow', flow, 'Where does time go from trigger to outcome: cycle time, wait time, hand-offs and bottlenecks?', { direction: 'LR' }, ['vsm', 'value-stream']),
-  T('current-future-state', 'Discover', 'blocks', blocks, 'What does the current landscape look like, what does the Salesforce-based future look like, and what replaces what?', { legendLabels: { sync: 'Replaces / changes to' } }, ['as-is-to-be', 'current-vs-future', 'gap-overview']),
+  T('current-future-state', 'Discover', 'canvas', canvas, 'What does the current landscape look like, what does the Salesforce-based future look like, and what replaces what?', {}, ['as-is-to-be', 'current-vs-future', 'gap-overview']),
   T('discovery-mind-map', 'Discover', 'tree', tree, 'What is in the discovery scope: context, objectives, stakeholders, current state, pain points, constraints and open questions?', { stackAt: 2 }, ['mind-map', 'workshop-map', 'scope-map']),
   T('workshop-plan', 'Discover', 'matrix', matrix, 'Which discovery sessions run when, on what topic, with whom and with what output?', { mode: 'table' }, ['workshop-agenda', 'discovery-plan']),
   // ---- Architect: landscape, integration, data, security
-  T('system-landscape', 'Architect', 'blocks', blocks, 'Which systems exist across the enterprise and how are they grouped and connected?', {}, ['landscape', 'architecture', 'org-strategy']),
-  T('solution-architecture', 'Architect', 'blocks', blocks, 'Which products and components make up this solution and how do they interact?', {}, ['solution', 'architecture-diagram']),
-  T('integration-architecture', 'Architect', 'blocks', blocks, 'Which integrations exist, with what pattern, protocol, direction and frequency?', {}, ['integration-landscape', 'integration']),
+  T('system-landscape', 'Architect', 'canvas', canvas, 'Which systems exist across the enterprise and how are they grouped and connected?', {}, ['landscape', 'architecture', 'org-strategy']),
+  T('solution-architecture', 'Architect', 'canvas', canvas, 'Which products and components make up this solution and how do they interact?', {}, ['solution', 'architecture-diagram']),
+  T('integration-architecture', 'Architect', 'canvas', canvas, 'Which integrations exist, with what pattern, protocol, direction and frequency?', {}, ['integration-landscape', 'integration']),
   T('sequence', 'Architect', 'sequence', sequence, 'In what order do systems and people message each other?', {}, ['integration-sequence', 'sequence-diagram']),
   T('oauth-flow', 'Architect', 'sequence', sequence, 'How does this OAuth / SSO flow authenticate and authorise step by step?', {}, ['sso-flow', 'auth-flow']),
   T('data-model', 'Architect', 'tables', tables, 'Which objects and fields exist and how are they related? (Salesforce ERD notation)', {}, ['erd', 'object-model', 'datamodel']),
-  T('data-flow', 'Architect', 'blocks', blocks, 'Where does data originate, how is it transformed and where does it land?', {}, ['data-lineage', 'data-migration-flow']),
-  T('data-cloud-architecture', 'Architect', 'blocks', blocks, 'How does data move through Data Cloud: ingest, harmonise, unify, analyse and activate?', {}, ['data-360-architecture']),
+  T('data-flow', 'Architect', 'canvas', canvas, 'Where does data originate, how is it transformed and where does it land?', {}, ['data-lineage', 'data-migration-flow']),
+  T('data-cloud-architecture', 'Architect', 'canvas', canvas, 'How does data move through Data Cloud: ingest, harmonise, unify, analyse and activate?', {}, ['data-360-architecture']),
   T('data-cloud-mapping', 'Architect', 'mapping', mapping, 'Which source fields map to which DLO and DMO fields, with what transformation?', {}, ['field-mapping', 'data-mapping', 'datamapping', 'data-migration-mapping']),
   T('sharing-model', 'Architect', 'blocks', blocks, 'How is record access opened up, layer by layer, from org-wide defaults to manual sharing?', { compact: true }, ['security-model', 'sharing-architecture']),
   T('role-hierarchy', 'Architect', 'tree', tree, 'How does the role hierarchy roll record visibility upward?', {}, ['territory-hierarchy']),
@@ -59,7 +60,7 @@ export const TYPES = [
   T('agent-interaction-map', 'Agentforce', 'aim', aim, 'How is an AI agent orchestrated: channels, reasoning, topics (jobs to be done), actions and grounding?', {}, ['aim', 'agent-map', 'agentforce-architecture']),
   T('agent-instruction-diagram', 'Agentforce', 'flow', buildAid, 'Inside one topic: which instruction steps, actions, prompts and guardrails does the agent follow?', {}, ['aid', 'agent-instruction-design', 'agent-interaction-design', 'topic-design']),
   // ---- Build
-  T('environment-strategy', 'Build', 'blocks', blocks, 'Which orgs and sandboxes exist and how do changes move between them?', {}, ['sandbox-strategy', 'org-strategy-environments']),
+  T('environment-strategy', 'Build', 'canvas', canvas, 'Which orgs and sandboxes exist and how do changes move between them?', {}, ['sandbox-strategy', 'org-strategy-environments']),
   T('devops-pipeline', 'Build', 'flow', flow, 'What happens from commit to production, with which gates and checks?', { direction: 'LR' }, ['ci-cd', 'release-pipeline']),
   T('branching-strategy', 'Build', 'flow', flow, 'Which branches exist and how do changes merge between them?', { direction: 'LR' }, ['git-flow']),
   T('flow-logic', 'Build', 'flow', flow, 'What does this Salesforce Flow or Apex trigger do, element by element?', { direction: 'TB' }, ['salesforce-flow', 'automation-logic']),

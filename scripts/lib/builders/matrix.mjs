@@ -1,7 +1,9 @@
-// matrix.mjs — grids: table (RACI, fit-gap, traceability, permission matrix, test strategy),
-// quadrant (prioritisation, stakeholder map), heat grid (risk matrix) and board (MoSCoW, story map, SWOT).
-import { Diagram, finishPage, measure, h, small, up10, up20, snap10, clamp, textWidth } from '../dsl.mjs';
+// matrix.mjs — grids in the golden look: table (RACI, fit-gap, traceability, permission matrix, test strategy, persona map,
+// workshop plan), quadrant (prioritisation, stakeholder map), heat grid (risk matrix) and board (story map, MoSCoW, SWOT).
+// Headers are mono UPPERCASE on a soft wash, body cells white with a hairline, values are small chips in the kind colour.
+import { Diagram, finishPage, measure, h, small, up10, up20, snap10, clamp, textWidth, mixHex, drawCard, measureCard } from '../dsl.mjs';
 
+const ACCENT = '#c2410c';
 const VALUE_PRESETS = {
   raci: { kinds: { R: 'salesforce', A: 'danger', C: 'warning', I: 'external', S: 'purple' }, labels: { R: 'Responsible', A: 'Accountable', C: 'Consulted', I: 'Informed', S: 'Supports' }, solid: true },
   'fit-gap-analysis': { kinds: { Fit: 'success', Standard: 'success', OOTB: 'success', Config: 'salesforce', Configure: 'salesforce', Custom: 'warning', Customise: 'warning', AppExchange: 'purple', Gap: 'danger', Partial: 'warning', 'N/A': 'muted' }, labels: {} },
@@ -10,7 +12,16 @@ const VALUE_PRESETS = {
   'test-strategy': { kinds: {}, labels: {} },
 };
 
+const GAP = 4; // hairline gap between table cells
 function cellText(v) { return v === null || v === undefined ? '' : typeof v === 'object' ? String(v.text === undefined ? '' : v.text) : String(v); }
+const strongOf = (k) => k.strong || k.stroke;
+const upper = (s) => String(s === undefined || s === null ? '' : s).toUpperCase();
+const monoW = (d, t, size) => textWidth(upper(t), size, false, d.skin.mono) + String(t).length + 2;
+// mono UPPERCASE caption (column / row / zone titles)
+const MONO = (d, color, size = 9, extra = {}) => Object.assign({ fontFamily: d.skin.mono, fontSize: size, fontColor: color, letterSpacing: 1 }, extra);
+const wash = (d, k) => (k ? k.fill : mixHex(d.palette.kinds.salesforce.strong, 0.05));
+const washStroke = (d, k) => (k ? k.stroke : d.ink.border);
+const chipStyle = (d, k, solid, size = 10) => ({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: solid ? mixHex(strongOf(k), 0.16) : k.fill, strokeColor: strongOf(k), strokeWidth: 1.2, fontFamily: d.skin.mono, fontColor: solid ? strongOf(k) : d.ink.text, fontSize: size, whiteSpace: undefined, part: '1' });
 
 function buildTable(d, spec) {
   const preset = VALUE_PRESETS[spec.type] || { kinds: {}, labels: {} };
@@ -20,117 +31,124 @@ function buildTable(d, spec) {
   const cols = (spec.columns || spec.roles || []).map((c) => (typeof c === 'string' ? { label: c } : c));
   const rows = spec.rows || [];
   if (!cols.length || !rows.length) throw new Error('a table needs "columns" and "rows"');
-  const headFS = 12;
-  const firstW = clamp(up20(Math.max(...rows.map((r) => textWidth(r.label || r.section || '', 12, !!r.section)), textWidth(spec.rowHeader || '', 12, true)) + 30), 160, spec.rowHeaderWidth || 320);
+  const rowText = (r) => (r.bold ? upper(r.label || '') : r.label || '');
+  const firstW = clamp(up20(Math.max(...rows.filter((r) => !r.section).map((r) => r.bold ? monoW(d, r.label || '', 9) : textWidth(r.label || '', 11)), monoW(d, spec.rowHeader || '', 9), 0) + 30), 140, spec.rowHeaderWidth || 320);
   const colW = cols.map((c, i) => {
     if (c.width) return up20(c.width);
     const texts = rows.filter((r) => !r.section).map((r) => cellText((r.cells || r.values || [])[i]));
-    const mx = Math.max(textWidth(c.label, headFS, true) + 24, ...texts.map((t) => Math.min(textWidth(t, 11) + 30, spec.maxColWidth || 220)));
+    const mx = Math.max(monoW(d, c.label, 9) + 24, ...texts.map((t) => Math.min(textWidth(t, 11) + 28, spec.maxColWidth || 220)));
     return clamp(up20(mx), 80, spec.maxColWidth || 220);
   });
-  const headH = up10(Math.max(40, ...cols.map((c, i) => measure(`<b>${h(c.label)}</b>${c.sub ? '<br>' + small(h(c.sub), '#d8e6fe', 10) : ''}`, { fontSize: headFS }, colW[i] - 12).h + 16)));
+  const headH = up10(Math.max(32, ...cols.map((c, i) => (c.sub ? 44 : 32))));
   const totalW = firstW + colW.reduce((s, v) => s + v, 0);
   let y = 0;
-  // header row
-  d.node({ id: d.uid('th_rows'), x: 0, y, w: firstW, h: headH, value: spec.rowHeader ? `<b>${h(spec.rowHeader)}</b>` : '', connectable: '0', style: { fillColor: '#032d60', strokeColor: '#ffffff', fontColor: '#ffffff', fontSize: headFS, align: 'left', spacingLeft: 12 } });
+  const hdr = (x, w, k, value, align) => d.node({ id: d.uid('th'), x, y, w: w - GAP, h: headH - GAP, value, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: wash(d, k), strokeColor: washStroke(d, k), strokeWidth: 1, align, verticalAlign: 'middle', spacingLeft: 10, spacingRight: 6 }, MONO(d, d.ink.sub, 9)) });
+  hdr(0, firstW, null, upper(spec.rowHeader || ''), 'left');
   let x = firstW;
   cols.forEach((c, i) => {
     const k = c.kind ? d.kind(c.kind, false) : null;
-    d.node({ id: d.uid('th_' + c.label), x, y, w: colW[i], h: headH, value: `<b>${h(c.label)}</b>${c.sub ? '<br>' + small(h(c.sub), k ? d.ink.sub : '#d8e6fe', 10) : ''}`, connectable: '0', style: { fillColor: k ? k.fill : '#032d60', strokeColor: '#ffffff', fontColor: k ? d.ink.text : '#ffffff', fontSize: headFS } });
+    hdr(x, colW[i], k, `${h(upper(c.label))}${c.sub ? '<br>' + small(h(c.sub), d.ink.sub, 8) : ''}`, 'center');
     x += colW[i];
   });
   y += headH;
   const used = new Set();
-  let stripe = 0;
   for (const r of rows) {
     if (r.section) {
-      d.node({ id: d.uid('sec_' + r.section), x: 0, y, w: totalW, h: 30, value: `<b>${h(r.section)}</b>`, connectable: '0', style: { fillColor: '#eaf5fe', strokeColor: '#ffffff', fontColor: d.ink.text, fontSize: 12, align: 'left', spacingLeft: 12 } });
-      y += 30; stripe = 0; continue;
+      d.node({ id: d.uid('sec'), x: 0, y, w: totalW - GAP, h: 24, value: h(upper(r.section)), connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: wash(d, null), strokeColor: 'none', align: 'left', verticalAlign: 'middle', spacingLeft: 10 }, MONO(d, d.ink.text, 9)) });
+      y += 24 + GAP; continue;
     }
     const vals = r.cells || r.values || [];
-    let rh = measure(`${h(r.label || '')}${r.sub ? '<br>' + small(h(r.sub), d.ink.sub, 10) : ''}`, { fontSize: 12 }, firstW - 24).h + 16;
-    vals.forEach((v, i) => { if (i < cols.length && !(cellText(v) in valueKinds)) rh = Math.max(rh, measure(h(cellText(v)), { fontSize: 11 }, colW[i] - 16).h + 14); });
-    rh = up10(Math.max(36, rh));
-    const bg = stripe++ % 2 ? '#fafaf9' : '#ffffff';
-    d.node({ id: d.uid('rh_' + (r.id || r.label)), x: 0, y, w: firstW, h: rh, value: `${r.bold ? '<b>' + h(r.label || '') + '</b>' : h(r.label || '')}${r.sub ? '<br>' + small(h(r.sub), d.ink.sub, 10) : ''}`, connectable: '0', style: { fillColor: bg, strokeColor: '#e5e5e5', fontColor: d.ink.text, fontSize: 12, align: 'left', spacingLeft: 12, spacingRight: 6 }, tooltip: r.note });
+    let rh = measure(`${h(rowText(r))}${r.sub ? '<br>' + small(h(r.sub), d.ink.sub, 8) : ''}`, { fontSize: 11 }, firstW - 22).h + 14;
+    vals.forEach((v, i) => { if (i < cols.length && !(cellText(v) in valueKinds) && !(v && typeof v === 'object' && v.kind)) rh = Math.max(rh, measure(h(cellText(v)), { fontSize: 11 }, colW[i] - 22).h + 14); });
+    rh = up10(Math.max(32, rh));
+    const lbl = r.bold
+      ? d.node({ id: d.uid('rh'), x: 0, y, w: firstW - GAP, h: rh - GAP, value: `${h(rowText(r))}${r.sub ? '<br>' + small(h(r.sub), d.ink.sub, 8) : ''}`, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: wash(d, null), strokeColor: d.ink.border, strokeWidth: 1, align: 'left', verticalAlign: 'middle', spacingLeft: 10, spacingRight: 6 }, MONO(d, d.ink.sub, 9)), tooltip: r.note })
+      : d.node({ id: d.uid('rh'), x: 0, y, w: firstW - GAP, h: rh - GAP, value: `<b>${h(r.label || '')}</b>${r.sub ? '<br>' + small(h(r.sub), d.ink.sub, 8) : ''}`, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: d.ink.border, strokeWidth: 1, fontColor: d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'middle', spacingLeft: 10, spacingRight: 6 }, tooltip: r.note });
+    void lbl;
     x = firstW;
     cols.forEach((c, i) => {
       const v = vals[i];
       const t = cellText(v);
       const explicitKind = v && typeof v === 'object' ? v.kind : null;
       const vk = explicitKind || valueKinds[t];
-      const cell = d.node({ id: d.uid('c'), x, y, w: colW[i], h: rh, value: vk ? '' : h(t), connectable: '0', style: { fillColor: bg, strokeColor: '#e5e5e5', fontColor: d.ink.text, fontSize: 11, container: vk ? '1' : undefined, collapsible: vk ? '0' : undefined } });
+      const cell = d.node({ id: d.uid('c'), x, y, w: colW[i] - GAP, h: rh - GAP, value: vk ? '' : h(t), connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: d.ink.border, strokeWidth: 1, fontColor: d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'middle', spacingLeft: 10, spacingRight: 6, container: vk ? '1' : undefined, collapsible: vk ? '0' : undefined } });
       if (vk && t) {
         used.add(t);
         const k = d.kind(vk, false);
-        const cw = clamp(up10(textWidth(t, 11, true) + 18), 30, colW[i] - 12);
-        d.node({ id: d.uid('chip'), x: snap10((colW[i] - cw) / 2), y: Math.round((rh - 22) / 2), w: cw, h: 22, value: `<b>${h(t)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 22, absoluteArcSize: '1', fillColor: solid ? k.stroke : k.fill, strokeColor: k.stroke, fontColor: solid ? '#ffffff' : d.ink.text, fontSize: 11, whiteSpace: undefined, part: '1' } });
+        const cw = clamp(up10(textWidth(t, 10, true, d.skin.mono) + 18), 28, colW[i] - GAP - 12);
+        d.node({ id: d.uid('chip'), x: Math.round((colW[i] - GAP - cw) / 2), y: Math.round((rh - GAP - 20) / 2), w: cw, h: 20, value: h(t), parent: cell.id, connectable: '0', style: chipStyle(d, k, solid && !explicitKind) });
       }
       x += colW[i];
     });
     y += rh;
   }
-  d.node({ id: d.uid('frame'), x: 0, y: 0, w: totalW, h: y, value: '', connectable: '0', style: { fillColor: 'none', strokeColor: d.ink.border, strokeWidth: 1.5, rounded: '0', pointerEvents: '0' } });
-  for (const t of Object.keys(valueKinds)) if (used.has(t)) { const k = d.kind(valueKinds[t], false); d.legendExtra.push({ swatch: { text: t.length <= 2 ? t : '', style: { fillColor: solid ? k.stroke : k.fill, strokeColor: k.stroke, fontColor: solid ? '#ffffff' : d.ink.text } }, label: valueLabels[t] || t }); }
+  for (const t of Object.keys(valueKinds)) if (used.has(t)) { const k = d.kind(valueKinds[t], false); d.legendExtra.push({ swatch: { text: t.length <= 2 ? t : '', style: { fillColor: solid ? mixHex(strongOf(k), 0.16) : k.fill, strokeColor: strongOf(k), fontColor: solid ? strongOf(k) : d.ink.text } }, label: valueLabels[t] || t }); }
 }
 
 function buildQuadrant(d, spec) {
   const n = spec.grid || 2;
   const heat = n > 2 || spec.heat;
   const CW = spec.cellWidth || (n === 2 ? 340 : 170), CH = spec.cellHeight || (n === 2 ? 240 : 100);
+  const ZG = n === 2 ? 8 : GAP; // gap between zones
   const W = CW * n, H = CH * n;
   const xa = spec.xAxis || {}, ya = spec.yAxis || {};
-  const AX = up10(Math.max(70, 46 + Math.max(0, ...(ya.labels || [ya.low || 'Low', ya.high || 'High']).map((t) => textWidth(String(t), 11)))));
-  // cells
+  const xl = xa.labels || (n === 2 ? [xa.low || 'Low', xa.high || 'High'] : []), yl = ya.labels || (n === 2 ? [ya.low || 'Low', ya.high || 'High'] : []);
+  const AX = up10(Math.max(70, 44 + Math.max(0, ...yl.map((t) => monoW(d, String(t), 8)))));
   const q = spec.quadrants || [];
   const heatKind = (i, j) => { const s = (i + (n - 1 - j)) / (2 * (n - 1)); return s < 0.34 ? 'success' : s < 0.67 ? 'warning' : 'danger'; };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    let k, label = '';
+    let k, title = '', sub = '';
     if (heat) k = d.kind(heatKind(i, j), false);
-    else { const qi = j * 2 + i; const qd = q[qi] || {}; k = d.kind(typeof qd === 'object' && qd.kind ? qd.kind : ['warning', 'success', 'muted', 'salesforce'][qi], false); label = typeof qd === 'string' ? qd : qd.label || ''; if (qd.sub) label = `<b>${h(label)}</b><br>${small(h(qd.sub), d.ink.sub, 10)}`; else label = `<b>${h(label)}</b>`; }
-    d.node({ id: d.uid(`q_${i}_${j}`), x: AX + i * CW, y: j * CH, w: CW, h: CH, value: label, connectable: '0', style: { fillColor: k.fill, strokeColor: '#ffffff', strokeWidth: 2, fontColor: d.ink.text, fontSize: 12, align: 'left', verticalAlign: 'top', spacingLeft: 10, spacingTop: 8 } });
+    else { const qi = j * 2 + i; const qd = q[qi] || {}; k = d.kind(typeof qd === 'object' && qd.kind ? qd.kind : ['warning', 'success', 'muted', 'salesforce'][qi], false); title = typeof qd === 'string' ? qd : qd.label || ''; sub = typeof qd === 'object' ? qd.sub || '' : ''; }
+    const fill = heat ? mixHex(strongOf(k), 0.1) : k.fill;
+    const zone = d.node({ id: d.uid(`q_${i}_${j}`), x: AX + i * CW, y: j * CH, w: CW - ZG, h: CH - ZG, value: '', connectable: '0', style: { rounded: '1', arcSize: heat ? 6 : 8, absoluteArcSize: '1', fillColor: fill, strokeColor: heat ? mixHex(strongOf(k), 0.35) : k.stroke, strokeWidth: 1, container: '1', collapsible: '0' } });
+    if (title) d.node({ id: d.uid(zone.id + '_t'), x: 6, y: 6, w: CW - ZG - 12, h: 16, value: h(upper(title)), parent: zone.id, connectable: '0', style: Object.assign({ fillColor: 'none', strokeColor: 'none', align: 'left', verticalAlign: 'middle', spacingLeft: 6, part: '1' }, MONO(d, strongOf(k) === d.palette.kinds.muted.strong ? d.ink.sub : strongOf(k), 9)) });
+    if (sub) d.node({ id: d.uid(zone.id + '_s'), x: 6, y: 22, w: CW - ZG - 12, h: 16, value: h(sub), parent: zone.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 9, fontColor: d.ink.sub, align: 'left', verticalAlign: 'middle', spacingLeft: 6, part: '1' } });
   }
-  d.node({ id: d.uid('qframe'), x: AX, y: 0, w: W, h: H, value: '', connectable: '0', style: { fillColor: 'none', strokeColor: d.ink.border, strokeWidth: 1.5, pointerEvents: '0' } });
-  // axes
-  d.node({ id: d.uid('yaxis'), x: 0, y: 0, w: 30, h: H, value: `<b>${h(ya.label || '')}</b>`, connectable: '0', style: { text: '', fillColor: 'none', strokeColor: 'none', horizontal: '0', fontColor: d.ink.text, fontSize: 13, whiteSpace: undefined } });
-  d.text(AX, H + 34, W, 22, `<b>${h(xa.label || '')}</b>`, { align: 'center', fontSize: 13, whiteSpace: undefined });
-  const xl = xa.labels || (n === 2 ? [xa.low || 'Low', xa.high || 'High'] : []), yl = ya.labels || (n === 2 ? [ya.low || 'Low', ya.high || 'High'] : []);
+  // axes: mono captions
+  if (ya.label) d.node({ id: d.uid('yaxis'), x: 0, y: 0, w: 22, h: H - ZG, value: h(upper(ya.label)), connectable: '0', style: Object.assign({ text: '', fillColor: 'none', strokeColor: 'none', horizontal: '0', whiteSpace: undefined }, MONO(d, d.ink.text, 9)) });
+  if (xa.label) d.text(AX, H + 22, W - ZG, 18, h(upper(xa.label)), Object.assign({ align: 'center', whiteSpace: undefined }, MONO(d, d.ink.text, 9)));
   for (let i = 0; i < n; i++) {
-    if (xl[i] !== undefined) d.text(AX + i * CW, H + 8, CW, 20, small(h(xl[i]), d.ink.sub, 11), { align: 'center', whiteSpace: undefined });
-    if (yl[i] !== undefined) d.text(30, (n - 1 - i) * CH, AX - 36, CH, small(h(yl[i]), d.ink.sub, 11), { align: 'right', verticalAlign: 'middle' });
+    if (xl[i] !== undefined) d.text(AX + i * CW, H - ZG + 6, CW - ZG, 16, h(upper(xl[i])), Object.assign({ align: 'center', whiteSpace: undefined }, MONO(d, d.ink.sub, 8)));
+    if (yl[i] !== undefined) d.text(24, (n - 1 - i) * CH, AX - 30, CH - ZG, h(upper(yl[i])), Object.assign({ align: 'right', verticalAlign: 'middle' }, MONO(d, d.ink.sub, 8)));
   }
   // items
   const placed = [];
-  if (!heat) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) placed.push({ x: AX + i * CW, y: j * CH, w: 190, h: 34 });
+  if (!heat) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) placed.push({ x: AX + i * CW, y: j * CH, w: 190, h: 40 });
   const items = (spec.items || []).map((it, i) => Object.assign({ _i: i }, it));
+  const useCell = (it) => heat || (Number.isInteger(it.x) && Number.isInteger(it.y) && it.x >= 1 && it.y >= 1 && n > 2);
+  let top = null; // the single highest heat score gets the terracotta accent
+  if (heat) for (const it of items) { const s = clamp(it.x, 1, n) * clamp(it.y, 1, n); if (!top || s > top.s) top = { it, s }; }
   const perCell = new Map();
   for (const it of items) {
     const label = it.label || it.id || '';
-    const w = clamp(up10(textWidth(label, 11, true) + 22), 60, heat ? CW - 16 : 180);
-    const m = measure(`<b>${h(label)}</b>`, { fontSize: 11 }, w - 14);
+    const w = clamp(up10(textWidth(label, 10, true) + 22), 60, heat ? CW - 16 : 180);
+    const m = measure(`<b>${h(label)}</b>`, { fontSize: 10 }, w - 14);
     const hh = up10(m.h + 10);
     let px, py;
-    if (heat || (Number.isInteger(it.x) && Number.isInteger(it.y) && it.x >= 1 && it.y >= 1 && n > 2)) {
+    if (useCell(it)) {
       const ci = clamp(it.x, 1, n) - 1, cj = n - clamp(it.y, 1, n);
       const key = ci + ',' + cj;
       const cnt = perCell.get(key) || 0;
       perCell.set(key, cnt + 1);
       px = AX + ci * CW + 8; py = cj * CH + 8 + cnt * (hh + 4);
-      if (py + hh > (cj + 1) * CH - 2) { d.warnings.push(`risk grid cell (${it.x},${it.y}) is crowded — "${label}" may overlap`); }
+      if (py + hh > (cj + 1) * CH - ZG - 2) d.warnings.push(`risk grid cell (${it.x},${it.y}) is crowded — "${label}" may overlap`);
     } else {
       const fx = clamp(it.x === undefined ? 0.5 : it.x, 0, 1), fy = clamp(it.y === undefined ? 0.5 : it.y, 0, 1);
       px = snap10(AX + fx * W - w / 2); py = snap10((1 - fy) * H - hh / 2);
-      if (n === 2) { const qi = fx >= 0.5 ? 1 : 0, qj = fy >= 0.5 ? 0 : 1; px = clamp(px, AX + qi * CW + 8, AX + (qi + 1) * CW - w - 8); py = clamp(py, qj * CH + 40, (qj + 1) * CH - hh - 8); }
+      if (n === 2) { const qi = fx >= 0.5 ? 1 : 0, qj = fy >= 0.5 ? 0 : 1; px = clamp(px, AX + qi * CW + 8, AX + (qi + 1) * CW - ZG - w - 8); py = clamp(py, qj * CH + 44, (qj + 1) * CH - ZG - hh - 8); }
       else { px = clamp(px, AX + 6, AX + W - w - 6); py = clamp(py, 30, H - hh - 6); }
       let guard = 0;
       const clash = () => placed.some((p) => px < p.x + p.w + 6 && p.x < px + w + 6 && py < p.y + p.h + 6 && p.y < py + hh + 6);
-      while (clash() && guard++ < 40) { py += 10; if (py > H - hh - 6) { py = 30; px = clamp(px + 20, AX + 6, AX + W - w - 6); } }
+      while (clash() && guard++ < 40) { py += 10; if (py > H - hh - 10) { py = 44; px = clamp(px + 20, AX + 6, AX + W - w - 6); } }
     }
     placed.push({ x: px, y: py, w, h: hh });
     const k = d.kind(it.kind || 'neutral', !heat && !!it.kind);
-    d.node({ id: d.uid('item_' + (it.id || label)), x: px, y: py, w, h: hh, value: `<b>${h(label)}</b>`, style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: it.kind ? k.fill : '#ffffff', strokeColor: it.kind ? k.stroke : d.ink.text, strokeWidth: 1.5, fontColor: d.ink.text, fontSize: 11, shadow: '1' }, tooltip: it.note });
+    const isTop = top && top.it === it;
+    const stroke = isTop ? ACCENT : it.kind ? strongOf(k) : d.ink.border;
+    d.node({ id: d.uid('item_' + (it.id || label)), x: px, y: py, w, h: hh, value: `<b>${h(label)}</b>`, style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: stroke, strokeWidth: 1.2, fontColor: isTop ? ACCENT : d.ink.text, fontSize: 10 }, tooltip: it.note });
   }
-  if (heat) for (const [kind, label] of [['success', 'Low'], ['warning', 'Medium'], ['danger', 'High']]) { const k = d.kind(kind, false); d.legendExtra.push({ swatch: { style: { fillColor: k.fill, strokeColor: k.stroke } }, label: (spec.heatLabels && spec.heatLabels[kind]) || label }); }
+  if (heat) for (const [kind, label] of [['success', 'Low'], ['warning', 'Medium'], ['danger', 'High']]) { const k = d.kind(kind, false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(strongOf(k), 0.1), strokeColor: strongOf(k) } }, label: (spec.heatLabels && spec.heatLabels[kind]) || label }); }
 }
 
 function buildBoard(d, spec) {
@@ -138,45 +156,44 @@ function buildBoard(d, spec) {
   if (!cols.length) throw new Error('a board needs "columns"');
   const rows = spec.rows && spec.rows.length ? spec.rows : [{ label: '', cells: cols.map((c) => c.cards || []) }];
   const hasRowLabels = rows.some((r) => r.label);
-  const CW = spec.cardWidth || 180, PAD = 14, GAP = 10;
+  const CW = spec.cardWidth || 200, PAD = 12, GP = 12;
   const perRow = spec.cardsPerRow || 1;
-  const colW = PAD * 2 + CW * perRow + GAP * (perRow - 1);
-  const LW = hasRowLabels ? 130 : 0;
-  const HEADH = 46;
+  const colW = PAD * 2 + CW * perRow + GP * (perRow - 1);
+  const CG = 8; // gap between columns / rows
+  const LW = hasRowLabels ? Math.max(110, up10(Math.max(0, ...rows.map((r) => monoW(d, r.label || '', 9))) + 28)) : 0;
+  const HEADH = Math.max(32, cols.some((c) => c.sub) ? 44 : 32);
   const norm = (c) => (typeof c === 'string' ? { label: c } : c);
-  const cardH = (c) => { let v = `<b>${h(c.label || '')}</b>`; if (c.sub) v += `<br>${small(h(c.sub), d.ink.sub, 10)}`; return Math.max(40, up10(measure(v, { fontSize: 11 }, CW - 20).h + 16)); };
-  // header
+  const cardOf = (c, colKind) => ({ id: undefined, label: c.label || '', lines: c.sub ? String(c.sub).split('\n') : c.lines, items: c.items, icon: c.icon, kind: c.kind || colKind, tooltip: c.note || c.tooltip, link: c.link });
   cols.forEach((c, i) => {
     const k = d.kind(c.kind || 'salesforce', false);
-    d.node({ id: d.uid('bh_' + c.label), x: LW + i * colW, y: 0, w: colW, h: HEADH, value: `<b>${h(c.label)}</b>${c.sub ? '<br>' + small(h(c.sub), '#ffffff', 10) : ''}`, connectable: '0', style: { fillColor: k.stroke, strokeColor: '#ffffff', strokeWidth: 2, fontColor: '#ffffff', fontSize: 13, rounded: '1', arcSize: 12, absoluteArcSize: '1' } });
+    d.node({ id: d.uid('bh'), x: LW + i * colW, y: 0, w: colW - CG, h: HEADH, value: `${h(upper(c.label))}${c.sub ? '<br>' + small(h(c.sub), d.ink.sub, 8) : ''}`, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strongOf(k), strokeWidth: 1.2, align: 'center', verticalAlign: 'middle' }, MONO(d, d.ink.text, 9)) });
   });
-  let y = HEADH + 6;
+  let y = HEADH + CG;
   for (const r of rows) {
     const cells = (r.cells || []).map((list) => (list || []).map(norm));
-    let rh = 60;
-    cells.forEach((list) => {
+    let rh = 56;
+    cells.forEach((list, ci) => {
+      const ck = cols[ci] && cols[ci].kind || 'salesforce';
       let colH = PAD, lineH = 0;
-      list.forEach((c, i) => { c._h = cardH(c); lineH = Math.max(lineH, c._h); if (i % perRow === perRow - 1 || i === list.length - 1) { colH += lineH + GAP; lineH = 0; } });
-      rh = Math.max(rh, colH + PAD - GAP);
+      list.forEach((c, i) => { const cd = cardOf(c, ck); c._h = measureCard(d, cd, { minW: CW, maxW: CW, minH: 44 }).h + (textWidth(cd.label, 12, true) * 1.04 + (cd.icon ? 30 : 0) > CW - 20 ? 16 : 0); lineH = Math.max(lineH, c._h); if (i % perRow === perRow - 1 || i === list.length - 1) { colH += lineH + GP; lineH = 0; } });
+      rh = Math.max(rh, colH + PAD - GP);
     });
     rh = up10(rh);
-    if (hasRowLabels) { const rk = d.kind(r.kind || 'external', false); d.node({ id: d.uid('br_' + r.label), x: 0, y, w: LW - 6, h: rh, value: `<b>${h(r.label || '')}</b>${r.sub ? '<br>' + small(h(r.sub), d.ink.sub, 10) : ''}`, connectable: '0', style: { fillColor: rk.fill, strokeColor: rk.stroke, fontColor: d.ink.text, fontSize: 12, rounded: '1', arcSize: 12, absoluteArcSize: '1' } }); }
+    if (hasRowLabels) { const rk = d.kind(r.kind || 'external', false); d.node({ id: d.uid('br'), x: 0, y, w: LW - CG, h: rh, value: `${h(upper(r.label || ''))}${r.sub ? '<br>' + small(h(r.sub), d.ink.sub, 8) : ''}`, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: rk.fill, strokeColor: rk.stroke, strokeWidth: 1, align: 'left', verticalAlign: 'middle', spacingLeft: 10 }, MONO(d, d.ink.text, 9)) }); }
     cols.forEach((c, i) => {
       const k = d.kind(c.kind || 'salesforce', false);
-      const zone = d.node({ id: d.uid('bz'), x: LW + i * colW, y, w: colW, h: rh, value: '', connectable: '0', style: { fillColor: k.fill, strokeColor: '#ffffff', strokeWidth: 2, rounded: '1', arcSize: 12, absoluteArcSize: '1', container: '1', collapsible: '0', fillOpacity: 55 } });
+      const zone = d.node({ id: d.uid('bz'), x: LW + i * colW, y, w: colW - CG, h: rh, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 1, container: '1', collapsible: '0' } });
       let cy = PAD, lineH = 0;
       (cells[i] || []).forEach((card, ci) => {
         const col = ci % perRow;
-        const ck = card.kind ? d.kind(card.kind, false) : null;
-        let v = `<b>${h(card.label || '')}</b>`;
-        if (card.sub) v += `<br>${small(h(card.sub), d.ink.sub, 10)}`;
-        const cc = d.node({ id: d.uid('card_' + (card.id || card.label)), x: PAD + col * (CW + GAP), y: cy, w: CW, h: card._h, value: v, parent: zone.id, style: { rounded: '1', arcSize: 10, absoluteArcSize: '1', fillColor: ck ? ck.fill : '#ffffff', strokeColor: ck ? ck.stroke : k.stroke, strokeWidth: 1.2, fontColor: d.ink.text, fontSize: 11, align: 'left', spacingLeft: 8, spacingRight: card.badge ? 34 : 6, container: card.badge ? '1' : undefined, collapsible: card.badge ? '0' : undefined }, tooltip: card.note });
-        if (card.badge) { const bw = up10(textWidth(String(card.badge), 9, true) + 12); d.node({ id: d.uid('bb'), x: CW - bw - 6, y: 6, w: bw, h: 16, value: `<b>${h(card.badge)}</b>`, parent: cc.id, connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: k.stroke, strokeColor: 'none', fontColor: '#ffffff', fontSize: 9, whiteSpace: undefined, part: '1' } }); }
+        const box = { x: PAD + col * (CW + GP), y: cy, w: CW, h: card._h };
+        const cc = drawCard(d, cardOf(card, c.kind || 'salesforce'), box, zone.id);
+        if (card.badge) { const bw = up10(textWidth(String(card.badge), 8, true, d.skin.mono) + 14); const bk = d.kind(card.kind || c.kind || 'salesforce', false); d.node({ id: d.uid('bb'), x: CW - bw - 8, y: -8, w: bw, h: 16, value: h(card.badge), parent: cc.id, connectable: '0', style: chipStyle(d, bk, false, 8) }); }
         lineH = Math.max(lineH, card._h);
-        if (col === perRow - 1) { cy += lineH + GAP; lineH = 0; }
+        if (col === perRow - 1) { cy += lineH + GP; lineH = 0; }
       });
     });
-    y += rh + 6;
+    y += rh + CG;
   }
 }
 

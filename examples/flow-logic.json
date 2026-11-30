@@ -9,7 +9,7 @@
     {
       "id": "isHigh",
       "kind": "gateway",
-      "label": "Priority = High and not Closed?"
+      "label": "High priority, still open?"
     },
     {
       "id": "getEnt",

@@ -52,7 +52,7 @@ own step kinds; see [aim.md](aim.md).
 | `direction`      | `LR` (default for processes, lifecycles, pipelines) or `TB` (default for `flowchart` and `flow-logic`) |
 | `lanes`          | Optional swimlanes: `{ id, label, kind }`. With lanes, every node needs `lane`                         |
 | `nodes`          | `{ id, kind, label, sub, lane, icon, color, note, link }`                                              |
-| `edges`          | `{ from, to, label, kind }`                                                                            |
+| `edges`          | `{ from, to, label, kind, main }`                                                                            |
 | `wrap`           | Without lanes: continue on a new row after this many columns (long linear flows)                       |
 | `gap`, `spacing` | Override column gap and sibling spacing in px                                                          |
 
@@ -64,7 +64,7 @@ without a matching node are created as plain terminals.
 
 | `kind`                        | Shape                          | Use for                                                                                    |
 | ----------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
-| `start`, `end`                | green pill, bold-bordered pill | Trigger and outcome. Label them ("Order placed", "Case closed")                            |
+| `start`, `end`                | soft pill (green start, grey end; a small circle when unlabelled) | Trigger and outcome. Label them ("Order placed", "Case closed")                            |
 | `task` (default)              | white card, blue border        | A step                                                                                     |
 | `user`                        | card                           | Manual step by a person; add `"icon": "utility/user"`                                      |
 | `system`, `service`, `script` | blue tinted card               | Automated step; `sub` names the automation ("Record-triggered Flow", "Apex: OrderService") |
@@ -89,10 +89,14 @@ the node.
 | `exception` / `error` | red arrow: rejection, fault path                 |
 | `message` / `async`   | dashed, open arrow: message between participants |
 | `optional`            | dashed arrow                                     |
+| `api` / `integration` | link-blue arrow                                  |
+| `main: true`         | terracotta arrow: the one main path (use sparingly) |
 | `note`                | dotted line, no arrow                            |
 
 Label every edge that leaves a gateway ("Yes", "No", "> 15%"). Keep labels to a
 few words; long labels wrap at about 150px.
+
+Lanes are soft zones with a small mono title. Steps are golden cards (icon beside the title, `sub` as the mono detail line); decisions are white diamonds with a hairline.
 
 ## Notation by type
 

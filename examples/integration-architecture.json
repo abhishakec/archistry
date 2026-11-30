@@ -1,112 +1,51 @@
 {
   "type": "integration-architecture",
-  "title": "Order-to-Cash — Integration Architecture",
-  "subtitle": "API-led integration between Salesforce and back-office systems, with pattern, protocol and timing on every interface",
+  "title": "Order-to-Cash Integration",
+  "subtitle": "How an order captured in Salesforce flows through MuleSoft to the ERP, billing, tax, payment and warehouse systems, how fulfilment and payment status flow back, and which controls govern every interface.",
   "illustrative": true,
-  "layout": "row",
-  "children": [
-    {
-      "zone": "Salesforce",
-      "kind": "salesforce",
-      "children": [
-        {
-          "id": "sales",
-          "label": "Sales Cloud",
-          "sub": "Opportunity, Quote, Order",
-          "icon": "product/sales_cloud"
-        },
-        {
-          "id": "pe",
-          "label": "Platform Events",
-          "sub": "Order_Activated__e",
-          "icon": "standard/event"
-        },
-        {
-          "id": "ext",
-          "label": "External Services",
-          "sub": "Named credential + OpenAPI",
-          "icon": "standard/connected_apps"
-        }
-      ]
-    },
-    {
-      "zone": "MuleSoft Anypoint",
-      "kind": "integration",
-      "layout": "column",
-      "children": [
-        {
-          "id": "xapi",
-          "label": "Experience API",
-          "sub": "salesforce-orders-xapi",
-          "icon": "product/mulesoft"
-        },
-        {
-          "id": "papi",
-          "label": "Process API",
-          "sub": "order-fulfilment-papi",
-          "icon": "product/mulesoft"
-        },
-        {
-          "id": "sapi",
-          "label": "System APIs",
-          "sub": "sap-sapi · tax-sapi · carrier-sapi",
-          "icon": "product/mulesoft"
-        }
-      ]
-    },
-    {
-      "zone": "Back office",
-      "kind": "external",
-      "children": [
-        {
-          "id": "sap",
-          "label": "SAP S/4HANA",
-          "sub": "Orders, invoices",
-          "icon": "utility/database"
-        },
-        {
-          "id": "tax",
-          "label": "Tax engine",
-          "sub": "Vertex",
-          "icon": "utility/integration"
-        },
-        {
-          "id": "carrier",
-          "label": "Carrier hub",
-          "sub": "Shipment tracking",
-          "icon": "utility/integration"
-        }
-      ]
-    }
+  "layout": "canvas",
+  "lineLabels": { "main": "Order path", "api": "REST / SOAP call", "data": "Data feed / read", "dashed": "Event / status return" },
+  "zones": [
+    { "id": "ch", "label": "Order capture", "kind": "user", "rows": [0,5.2] },
+    { "id": "sf", "label": "Salesforce", "kind": "salesforce", "rows": [0,5.2] },
+    { "id": "mw", "label": "Middleware", "kind": "integration", "rows": [0,5.2] },
+    { "id": "erp", "label": "Finance and fulfilment", "kind": "external", "rows": [0,5.2] },
+    { "id": "gov", "label": "Security and operations", "kind": "security", "rows": [5.9,7.1], "padRight": 40 }
+  ],
+  "cards": [
+    { "id": "store", "zone": "ch", "col": 0, "row": 0, "label": "Online store", "icon": "generic/shopping_cart", "role": "channel", "w": 160 },
+    { "id": "rep", "zone": "ch", "col": 0, "row": 2, "label": "Sales rep", "icon": "utility/user", "role": "channel", "w": 160 },
+    { "id": "partner", "zone": "ch", "col": 0, "row": 3.5, "label": "Partner users", "icon": "product/partners", "role": "channel", "w": 160 },
+    { "id": "comm", "zone": "sf", "col": 1, "row": 0, "label": "Commerce Cloud", "lines": ["baskets, checkout"], "icon": "product/commerce_cloud", "kind": "engagement", "w": 180 },
+    { "id": "sales", "zone": "sf", "col": 1, "row": 2, "label": "Sales Cloud", "lines": ["quotes, orders"], "icon": "product/sales_cloud", "w": 180 },
+    { "id": "xc", "zone": "sf", "col": 1, "row": 3.5, "label": "Experience Cloud", "lines": ["partner portal"], "icon": "product/experience_cloud", "w": 180 },
+    { "id": "oms", "zone": "sf", "col": 2, "row": 0, "rows": 5, "label": "Order Management", "lines": ["order lifecycle", "fulfilment orders", "returns"], "icon": "standard/orders", "role": "focal", "w": 180 },
+    { "id": "mule", "zone": "mw", "col": 3, "row": 0, "rows": 5, "label": "MuleSoft", "lines": ["Anypoint Platform", "order and finance APIs"], "icon": "product/mulesoft", "kind": "integration", "role": "focal", "w": 180 },
+    { "id": "sap", "zone": "erp", "col": 4, "row": 0, "label": "SAP S/4HANA", "lines": ["orders, stock"], "icon": "brand/sap", "role": "external", "w": 200 },
+    { "id": "bill", "zone": "erp", "col": 4, "row": 1, "label": "Billing", "lines": ["invoices"], "icon": "generic/receipt", "role": "external", "w": 200 },
+    { "id": "tax", "zone": "erp", "col": 4, "row": 2, "label": "Tax engine", "icon": "generic/calculator", "role": "external", "w": 200 },
+    { "id": "pay", "zone": "erp", "col": 4, "row": 3, "label": "Payment gateway", "lines": ["authorise, capture"], "icon": "brand/stripe", "role": "external", "w": 200 },
+    { "id": "wh", "zone": "erp", "col": 4, "row": 4, "label": "Warehouse system", "lines": ["pick, ship"], "icon": "generic/warehouse", "role": "external", "w": 200 },
+    { "id": "idp", "zone": "gov", "col": 2, "row": 6, "label": "Identity provider", "lines": ["OAuth 2.0 tokens"], "icon": "brand/okta", "kind": "security", "w": 180 },
+    { "id": "apim", "zone": "gov", "col": 3, "row": 6, "label": "API Manager", "lines": ["policies, rate limits"], "icon": "generic/shield_check", "kind": "security", "w": 180 },
+    { "id": "mon", "zone": "gov", "col": 4, "row": 6, "label": "Monitoring", "lines": ["alerts, replay"], "icon": "brand/splunk", "kind": "analytics", "w": 200 }
   ],
   "links": [
-    {
-      "from": "ext",
-      "to": "xapi",
-      "label": "Request-reply · REST",
-      "note": "Price and tax quote, < 2 s",
-      "step": 1
-    },
-    {
-      "from": "pe",
-      "to": "xapi",
-      "label": "Fire-and-forget · Pub/Sub API",
-      "note": "On order activation",
-      "style": "async",
-      "step": 2
-    },
-    { "from": "xapi", "to": "papi", "label": "REST", "step": 3 },
-    { "from": "papi", "to": "sapi", "label": "REST", "step": 4 },
-    { "from": "sapi", "to": "sap", "label": "OData / IDoc", "step": 5 },
-    { "from": "sapi", "to": "tax", "label": "REST" },
-    { "from": "sapi", "to": "carrier", "label": "REST" },
-    {
-      "from": "sap",
-      "to": "sales",
-      "label": "Batch sync · Bulk API 2.0",
-      "note": "Invoices nightly",
-      "style": "batch",
-      "step": 6
-    }
+    { "from": "store", "to": "comm", "label": "Checkout" },
+    { "from": "rep", "to": "sales", "label": "Quote" },
+    { "from": "partner", "to": "xc", "label": "HTTPS" },
+    { "from": "xc", "to": "oms", "label": "Order", "role": "main" },
+    { "from": "comm", "to": "oms", "label": "Order", "role": "main" },
+    { "from": "sales", "to": "oms", "label": "Order", "role": "main" },
+    { "from": "oms", "to": "mule", "label": "Order events", "role": "main" },
+    { "from": "mule", "to": "sap", "label": "Create order", "role": "api" },
+    { "from": "mule", "to": "bill", "label": "Invoice", "role": "api" },
+    { "from": "mule", "to": "tax", "label": "Calculate", "role": "api" },
+    { "from": "mule", "to": "pay", "label": "Capture", "role": "api" },
+    { "from": "wh", "to": "mule", "label": "Shipment status", "role": "dashed" },
+    { "from": "mule", "to": "oms", "label": "Status updates", "role": "dashed" },
+    { "from": "idp", "to": "mule", "label": "Tokens", "role": "api" },
+    { "from": "apim", "to": "mule", "label": "Policies", "role": "api" },
+    { "from": "mule", "to": "mon", "label": "Logs and metrics" }
   ]
 }

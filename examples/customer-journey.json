@@ -44,15 +44,34 @@
       "label": "Touchpoints",
       "style": "chips",
       "cells": [
-        ["Router app", "Status page"],
-        ["IVR", "Phone"],
-        ["Phone", "SMS"],
-        ["SMS", "Engineer"],
-        ["Engineer", "Email"],
-        ["Email survey"]
+        [
+          "Router app",
+          "Status page"
+        ],
+        [
+          "IVR",
+          "Phone"
+        ],
+        [
+          "Phone",
+          "SMS"
+        ],
+        [
+          "SMS",
+          "Engineer"
+        ],
+        [
+          "Engineer",
+          "Email"
+        ],
+        [
+          "Email survey"
+        ]
       ]
     },
-    { "emotion": true },
+    {
+      "emotion": true
+    },
     {
       "label": "Pain points",
       "kind": "danger",
@@ -61,7 +80,7 @@
         "22 min average wait",
         "No shared case history",
         "4-hour arrival window",
-        "",
+        "No status update on the repair",
         "No follow-up on root cause"
       ]
     },
@@ -82,21 +101,56 @@
       "style": "chips",
       "chipKind": "salesforce",
       "cells": [
-        ["Data Cloud", "Marketing Cloud"],
-        ["Agentforce", "Experience Cloud"],
-        ["Service Cloud", "Knowledge"],
-        ["Field Service"],
-        ["Flow", "Billing API"],
-        ["Data Cloud", "Surveys"]
+        [
+          "Data Cloud",
+          "Marketing Cloud"
+        ],
+        [
+          "Agentforce",
+          "Experience Cloud"
+        ],
+        [
+          "Service Cloud",
+          "Knowledge"
+        ],
+        [
+          "Field Service"
+        ],
+        [
+          "Flow",
+          "Billing API"
+        ],
+        [
+          "Data Cloud",
+          "Surveys"
+        ]
       ]
     }
   ],
   "emotion": [
-    { "score": -1, "label": "Worried" },
-    { "score": -2, "label": "Frustrated" },
-    { "score": -2, "label": "Angry" },
-    { "score": -1, "label": "Anxious" },
-    { "score": 1, "label": "Relieved" },
-    { "score": 0, "label": "Indifferent" }
+    {
+      "score": -1,
+      "label": "Worried"
+    },
+    {
+      "score": -2,
+      "label": "Frustrated"
+    },
+    {
+      "score": -2,
+      "label": "Angry"
+    },
+    {
+      "score": -1,
+      "label": "Anxious"
+    },
+    {
+      "score": 1,
+      "label": "Relieved"
+    },
+    {
+      "score": 0,
+      "label": "Indifferent"
+    }
   ]
 }

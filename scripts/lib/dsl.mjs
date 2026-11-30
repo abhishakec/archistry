@@ -204,7 +204,6 @@ export class Diagram {
     const st = Object.assign(base, { fontFamily: this.skin.sans }, style);
     if (exit) { st.exitX = round4(exit.fx); st.exitY = round4(exit.fy); st.exitDx = exit.dx || 0; st.exitDy = exit.dy || 0; }
     if (entry) { st.entryX = round4(entry.fx); st.entryY = round4(entry.fy); st.entryDx = entry.dx || 0; st.entryDy = entry.dy || 0; }
-    if (value && st.labelBackgroundColor === undefined) st.labelBackgroundColor = this.ink.canvas;
     const geo = { x: 0, y: 0, w: 0, h: 0, relative: true };
     if (labelT !== undefined && labelT !== null) geo.x = Math.round((labelT * 2 - 1) * 1000) / 1000;
     if (points && points.length) geo.points = points.map((p) => ({ x: p.x, y: p.y }));
@@ -235,10 +234,21 @@ export class Diagram {
       l._id = l.id || this.uid(`e_${l.from}_${l.to}`);
       const fs = (l.style && l.style.fontSize) || 11;
       const m = l.label ? measure(l.label, { fontSize: fs }, 0) : null;
+      l._lm = m;
       req.push({ id: l._id, from: l.from, to: l.to, fromSides: l.fromSides, toSides: l.toSides, labelW: m ? m.w + 8 : 0, labelH: m ? m.h + 4 : 0 });
     }
     const res = route({ nodes, edges: req, soft: (opts.soft || []).concat(this.soft), bendCost: opts.bendCost, bounds: opts.bounds, align: true });
     const made = [];
+    // beside the line, never on it: above a horizontal segment, to the right of a vertical one
+    const lift = (r, l) => {
+      if (!r.label || !l.label || !l._lm || !r.path) return undefined;
+      for (let i = 1; i < r.path.length; i++) {
+        const a = r.path[i - 1], b = r.path[i];
+        const onSeg = a.y === b.y ? Math.abs(r.label.y - a.y) < 1 && r.label.x >= Math.min(a.x, b.x) - 1 && r.label.x <= Math.max(a.x, b.x) + 1 : Math.abs(r.label.x - a.x) < 1 && r.label.y >= Math.min(a.y, b.y) - 1 && r.label.y <= Math.max(a.y, b.y) + 1;
+        if (onSeg) return a.y === b.y ? { x: 0, y: -Math.round(l._lm.h / 2 + 6) } : { x: Math.round(l._lm.w / 2 + 8), y: 0 };
+      }
+      return undefined;
+    };
     for (const l of links) {
       if (!l._id) continue;
       const r = res.get(l._id);
@@ -247,7 +257,7 @@ export class Diagram {
         made.push(this.edge({ id: l._id, source: l.from, target: l.to, value: l.label || '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, l.style), tooltip: l.tooltip }));
         continue;
       }
-      made.push(this.edge({ id: l._id, source: l.from, target: l.to, value: l.label || '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, l.style), points: r.points, exit: r.exit, entry: r.entry, labelT: r.label ? r.label.t : undefined, tooltip: l.tooltip }));
+      made.push(this.edge({ id: l._id, source: l.from, target: l.to, value: l.label || '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, l.style), points: r.points, exit: r.exit, entry: r.entry, labelT: r.label ? r.label.t : undefined, labelOffset: lift(r, l), tooltip: l.tooltip }));
     }
     return made;
   }
@@ -434,13 +444,13 @@ function headerCard(d, M, width, contentH, metaLine) {
   const bulgeGuess = 36;
   const lw0 = (w) => clamp(Math.round(w * 0.5), 560, 1100);
   const keyFit = (w) => keyGrid(items, w - (lw0(w) + bulgeGuess + 24) - 52);
-  while (items.length && keyFit(W).rows > 4 && W < 1800) W += 40;
+  while (items.length && keyFit(W).rows > 6 && W < 1800) W += 40;
   const leftW = clamp(Math.round(W * 0.5), 560, 1100);
   const textPadL = CARD.pad + (logo ? 56 : 0);
   let v = '';
   {
     const eyebrow = String(spec.eyebrow || String(spec.type || '').replace(/[-_]+/g, ' ')).trim();
-    if (eyebrow) v += `<font style="font-family:${d.skin.mono};font-size:11px" color="${d.ink.sub}">${h(eyebrow.toUpperCase())}</font><br><font style="font-size:6px"> </font><br>`;
+    if (eyebrow) v += `<font style="font-family:${d.skin.mono};font-size:11px" color="${d.ink.sub}">${h(eyebrow.toUpperCase())}</font><br><font style="font-size:12px"> </font><br>`;
   }
   v += `<font style="font-size:${CARD.title}px">${h(spec.title)}</font>`;
   if (desc) v += `<br><font style="font-size:4px"> </font><br>${small(h(desc), d.ink.text, CARD.desc)}`;
@@ -453,7 +463,7 @@ function headerCard(d, M, width, contentH, metaLine) {
   let grid = keyGrid(items, keyInnerW);
   if (items.length && grid.w > keyInnerW) { W = keyX + grid.w + 52; keyInnerW = grid.w; }
   const keyH = items.length ? grid.h + 44 : keyLines ? keyLines.length * 18 + 40 : 0;
-  const H = up10(Math.max(CARD.minH, tm.h + 56, keyH + 40, contentH / 9));
+  const H = up10(Math.max(CARD.minH, tm.h + 80, keyH + 40, contentH / 9));
   const bulge = Math.round(clamp(H * 0.2, 24, 60));
   const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: Object.assign({ rounded: '0', fillColor: d.skin ? '#f2f4f8' : CARD.band, strokeColor: d.skin ? '#dce1ea' : CARD.frame, strokeWidth: d.skin ? 1 : 3, container: '1', collapsible: '0', recursiveResize: '0' }, d.skin ? { rounded: '1', arcSize: 18, absoluteArcSize: '1' } : {}) });
   const panel = { fillColor: d.ink.canvas, strokeColor: 'none', connectable: '0' };
@@ -462,9 +472,10 @@ function headerCard(d, M, width, contentH, metaLine) {
   d.node({ id: d.uid('hdr_title'), x: 2, y: 2, w: leftW - 2, h: H - 4, value: v, parent: frame.id, connectable: '0', style: Object.assign({ fillColor: panel.fillColor, strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'middle', spacingLeft: textPadL, spacingRight: 8, part: '1' }, d.skin ? { rounded: '1', arcSize: 16, absoluteArcSize: '1' } : {}) });
   if (logo) d.icon(logo.key, CARD.pad, Math.round((H - 40) / 2), 40, frame.id);
   if (keyH) {
-    const kx = leftW + bulge + 24, kw = W - kx - 20;
-    const kp = d.node({ id: d.uid('hdr_key'), x: kx, y: 20, w: kw, h: H - 40, value: '', parent: frame.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: panel.fillColor, strokeColor: 'none', container: '1', collapsible: '0', recursiveResize: '0' } });
-    const top = Math.max(12, Math.round((H - 40 - keyH) / 2) + 8);
+    const kw = Math.min(W - (leftW + bulge + 24) - 20, items.length ? grid.w + 64 : W), kx = W - 20 - kw;
+    const ph = Math.min(H - 40, Math.max(keyH + 28, 84)), py = Math.round((H - ph) / 2);
+    const kp = d.node({ id: d.uid('hdr_key'), x: kx, y: py, w: kw, h: ph, value: '', parent: frame.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: panel.fillColor, strokeColor: 'none', container: '1', collapsible: '0', recursiveResize: '0' } });
+    const top = Math.max(12, Math.round((ph - keyH) / 2) + 4);
     d.text(16, top, 60, 18, '<b>Key</b>', { fontSize: d.skin ? 9 : 11, fontColor: d.ink.sub }, kp.id);
     if (items.length) drawKeyItems(d, items, grid, 16, top + 22, kp.id);
     else d.text(16, top + 22, kw - 32, keyLines.length * 18, keyLines.map((t) => h(t)).join('<br>'), { fontSize: CARD.meta, fontColor: d.ink.sub }, kp.id);

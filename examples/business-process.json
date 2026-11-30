@@ -5,10 +5,26 @@
   "illustrative": true,
   "direction": "LR",
   "lanes": [
-    { "id": "rep", "label": "Sales Rep", "kind": "user" },
-    { "id": "mgr", "label": "Sales Manager", "kind": "user" },
-    { "id": "sf", "label": "Salesforce (automation)", "kind": "salesforce" },
-    { "id": "erp", "label": "ERP", "kind": "external" }
+    {
+      "id": "rep",
+      "label": "Sales Rep",
+      "kind": "user"
+    },
+    {
+      "id": "mgr",
+      "label": "Sales Manager",
+      "kind": "user"
+    },
+    {
+      "id": "sf",
+      "label": "Salesforce (automation)",
+      "kind": "salesforce"
+    },
+    {
+      "id": "erp",
+      "label": "ERP",
+      "kind": "external"
+    }
   ],
   "nodes": [
     {
@@ -46,7 +62,12 @@
       "lane": "mgr",
       "icon": "utility/user"
     },
-    { "id": "ok", "kind": "gateway", "label": "Approved?", "lane": "mgr" },
+    {
+      "id": "ok",
+      "kind": "gateway",
+      "label": "Approved?",
+      "lane": "mgr"
+    },
     {
       "id": "rework",
       "kind": "user",
@@ -77,25 +98,77 @@
       "lane": "erp",
       "color": "external"
     },
-    { "id": "end", "kind": "end", "label": "Closed Won", "lane": "rep" }
+    {
+      "id": "end",
+      "kind": "end",
+      "label": "Closed Won",
+      "lane": "rep"
+    }
   ],
   "edges": [
-    { "from": "start", "to": "quote" },
-    { "from": "quote", "to": "check" },
-    { "from": "check", "to": "submit", "label": "Yes" },
-    { "from": "check", "to": "send", "label": "No" },
-    { "from": "submit", "to": "review" },
-    { "from": "review", "to": "ok" },
-    { "from": "ok", "to": "send", "label": "Yes" },
-    { "from": "ok", "to": "rework", "label": "No", "kind": "exception" },
-    { "from": "rework", "to": "check" },
-    { "from": "send", "to": "order", "label": "Customer accepts" },
+    {
+      "from": "start",
+      "to": "quote",
+      "main": true
+    },
+    {
+      "from": "quote",
+      "to": "check",
+      "main": true
+    },
+    {
+      "from": "check",
+      "to": "submit",
+      "label": "Yes",
+      "main": true
+    },
+    {
+      "from": "check",
+      "to": "send",
+      "label": "No"
+    },
+    {
+      "from": "submit",
+      "to": "review",
+      "main": true
+    },
+    {
+      "from": "review",
+      "to": "ok",
+      "main": true
+    },
+    {
+      "from": "ok",
+      "to": "send",
+      "label": "Yes",
+      "main": true
+    },
+    {
+      "from": "ok",
+      "to": "rework",
+      "label": "No",
+      "kind": "exception"
+    },
+    {
+      "from": "rework",
+      "to": "check"
+    },
+    {
+      "from": "send",
+      "to": "order",
+      "label": "Customer accepts",
+      "main": true
+    },
     {
       "from": "order",
       "to": "fulfil",
       "label": "Platform Event",
       "kind": "message"
     },
-    { "from": "order", "to": "end" }
+    {
+      "from": "order",
+      "to": "end",
+      "main": true
+    }
   ]
 }

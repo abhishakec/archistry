@@ -1,84 +1,91 @@
-// flow.mjs — ranked flows with optional swimlanes.
+// flow.mjs — ranked flows with optional swimlanes, drawn in the golden look.
 // Powers: business-process (BPMN-style swimlanes), flowchart, decision-tree, state-lifecycle, approval flows,
 // devops-pipeline, branching-strategy, flow-logic, and the Agent Instruction Diagram (UPN-style).
-import { Diagram, finishPage, measureCard, drawCard, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, cardLabel, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon } from '../dsl.mjs';
 
-const TASK_KINDS = new Set(['task', 'user', 'system', 'manual', 'service', 'script', 'ai']);
+const ACCENT = '#c2410c', LINK = '#0176d3';
 const UPN_KINDS = { instruction: { color: 'ai', res: 'AI Agent', icon: 'standard/agent_astro' }, action: { color: 'salesforce', res: 'Action', icon: 'standard/flow' }, prompt: { color: 'data', res: 'Prompt Template', icon: 'standard/prompt_builder' }, handoff: { color: 'warning', res: 'Human handoff', icon: 'utility/user' } };
+const DEFAULT_ICON = { user: 'utility/user', ai: 'standard/agent_astro', data: 'utility/database', document: 'standard/document', subprocess: 'standard/flow' };
+const LANE_TITLE = 20;
+const NL = String.fromCharCode(10);
+
+// the card a node draws as (task family, states, stores, documents, agent steps)
+function cardSpec(n) {
+  const k = n.kind || 'task';
+  if (UPN_KINDS[k]) {
+    const u = UPN_KINDS[k];
+    let res = n.resource || u.res;
+    if (!/:/.test(res) && n.resource && k !== 'instruction') res = `${u.res}: ${res}`;
+    let ic = u.icon;
+    if (k === 'action' && /apex/i.test(res)) ic = 'standard/apex';
+    if (k === 'action' && /api|mule|http|rest/i.test(res)) ic = 'utility/integration';
+    return Object.assign({}, n, { kind: n.color || u.color, icon: n.icon || ic, lines: [res].concat(n.lines || (n.sub ? String(n.sub).split(NL) : [])), badge: n.number !== undefined ? String(n.number) : undefined, role: 'card' });
+  }
+  const dflt = { system: 'salesforce', service: 'salesforce', script: 'salesforce', ai: 'ai', manual: 'external', user: 'user', state: 'salesforce', subprocess: 'salesforce', data: 'data', document: 'neutral' }[k] || 'salesforce';
+  return Object.assign({}, n, { kind: n.color || dflt, icon: n.icon || DEFAULT_ICON[k], role: k === 'data' ? 'store' : k === 'manual' ? 'external' : n.role || 'card' });
+}
 
 function sizeNode(d, n) {
   const k = n.kind || 'task';
   const label = n.label || '';
   if (k === 'start' || k === 'end') {
-    if (!label) return { w: 40, h: 40 };
-    const w = clamp(up20(textWidth(label, 12, true) + 36), 80, 180);
-    const m = measure(`<b>${h(label)}</b>`, { fontSize: 12 }, w - 24);
-    return { w, h: Math.max(40, up20(m.h + 14)) };
+    if (!label) return { w: 28, h: 28 };
+    const w = clamp(up20(textWidth(label, 12, false, d.skin.sans) + 40), 80, 180);
+    const m = measure(h(label), { fontSize: 12 }, w - 24);
+    return { w, h: Math.max(32, up20(m.h + 12)) };
   }
   if (k === 'gateway' || k === 'decision') {
-    if (label.length <= 2) return { w: 60, h: 60 };
-    let w = 140, hh = 80;
-    let m = measure(h(label), { fontSize: 12 }, w * 0.62);
-    if (m.h > 30) { w = 180; hh = 100; m = measure(h(label), { fontSize: 12 }, w * 0.62); }
-    if (m.h > 46) { w = 220; hh = 120; }
-    return { w, h: hh };
+    if (label.length <= 2) return { w: 48, h: 48 };
+    for (const [w, hh] of [[128, 72], [168, 88], [208, 108], [248, 128], [288, 148]]) {
+      const m = measure(h(label), { fontSize: 12 }, w * 0.52);
+      if (m.h <= hh * 0.46 || w === 288) return { w, h: hh };
+    }
   }
-  if (k === 'event') return { w: 60, h: 60 };
-  if (k === 'commit') return { w: 20, h: 20 };
-  if (k === 'data') { const m = measure(h(label), { fontSize: 12 }, 104); return { w: 120, h: Math.max(80, up20(m.h + 44)) }; }
-  if (k === 'document') { const m = measure(h(label), { fontSize: 12 }, 124); return { w: 140, h: Math.max(80, up20(m.h + 40)) }; }
-  if (k === 'note') { const m = measure(h(label), { fontSize: 11 }, 150); return { w: 180, h: Math.max(60, up20(m.h + 20)) }; }
-  if (k === 'state') {
-    const w = clamp(up20(textWidth(label, 13, true) + 44), 120, 220);
-    const m = measure(`<b>${h(label)}</b>${n.sub ? '<br>' + small(h(n.sub), '#5c5c5c', 11) : ''}`, { fontSize: 13 }, w - 28);
-    return { w, h: Math.max(40, up20(m.h + 16)) };
-  }
-  if (UPN_KINDS[k]) {
-    const w = n.width ? up20(n.width) : 200;
-    const m = measure(h(label), { fontSize: 13 }, w - 28);
-    return { w, h: Math.max(60, up20(m.h + 22)) + 20 };
-  }
-  const o = { minW: 160, maxW: 220, minH: 60 };
-  return measureCard(d, n, o);
+  if (k === 'event') return { w: 56, h: 56 };
+  if (k === 'commit') return { w: 16, h: 16 };
+  if (k === 'note') { const m = measure(h(label), { fontSize: 11 }, 150); return { w: 180, h: Math.max(48, up20(m.h + 20)) }; }
+  const c = cardSpec(n);
+  const o = UPN_KINDS[k] ? { minW: n.width ? up20(n.width) : 200, maxW: n.width ? up20(n.width) : 220, minH: 56 } : { minW: 160, maxW: 280, minH: 48 };
+  const sz = measureCard(d, c, o);
+  const icon = c.icon && resolveIcon(c.icon) ? 30 : 8;
+  const tw = textWidth(String(c.label || c.id || ''), 12, true, d.skin.sans) * 1.04 + (c.icon && resolveIcon(c.icon) ? 30 : 0);
+  if (tw > sz.w - 12) { const m = measure(cardLabel(d, c), { fontSize: 12 }, sz.w - 8 - icon); sz.h = Math.max(sz.h, Math.ceil((m.h + 18) / 4) * 4); }
+  return sz;
 }
 
 function drawNode(d, n, box, parent) {
   const k = n.kind || 'task';
   const col = n.color ? d.kind(n.color) : null;
   const id = d.uid(n.id);
-  const base = { fontColor: d.ink.text, fontSize: 12, strokeWidth: 1.5 };
+  const base = { fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, strokeWidth: 1.2 };
   const mk = (style, value) => d.node({ id, x: box.x, y: box.y, w: box.w, h: box.h, value: value === undefined ? h(n.label || '') : value, parent, style: Object.assign({}, base, style, n.style || {}), link: n.link, tooltip: n.tooltip || n.note });
-  if (k === 'start') { const c = col || d.kind('success', false); return mk({ rounded: '1', arcSize: 100, absoluteArcSize: '1', fillColor: c.fill, strokeColor: c.stroke, strokeWidth: 2 }, n.label ? `<b>${h(n.label)}</b>` : ''); }
-  if (k === 'end') { const c = col || { fill: '#f3f3f3', stroke: d.ink.text }; return mk({ rounded: '1', arcSize: 100, absoluteArcSize: '1', fillColor: c.fill, strokeColor: c.stroke, strokeWidth: 3 }, n.label ? `<b>${h(n.label)}</b>` : ''); }
-  if (k === 'gateway' || k === 'decision') { const c = col || d.kind('warning', false); return mk({ rhombus: '', fillColor: c.fill, strokeColor: c.stroke, fontSize: (n.label || '').length <= 2 ? 18 : 12, fontStyle: (n.label || '').length <= 2 ? 1 : 0 }); }
-  if (k === 'event') { const c = col || d.kind('purple', false); return mk({ shape: 'doubleEllipse', perimeter: 'ellipsePerimeter', fillColor: c.fill, strokeColor: c.stroke, fontSize: 10 }); }
-  if (k === 'commit') { const c = col || d.kind('salesforce', false); return mk({ ellipse: '', fillColor: c.stroke, strokeColor: c.stroke, noLabel: '1' }, ''); }
-  if (k === 'data') { const c = col || d.kind('data', false); return mk({ shape: 'cylinder3', size: 12, boundedLbl: '1', fillColor: c.fill, strokeColor: c.stroke, spacingTop: 14 }); }
-  if (k === 'document') { const c = col || d.kind('neutral', false); return mk({ shape: 'document', size: 0.25, boundedLbl: '1', fillColor: c.fill, strokeColor: c.stroke, spacingBottom: 12 }); }
-  if (k === 'note') return mk({ shape: 'note', size: 14, fillColor: '#fff8dc', strokeColor: '#ca8501', fontSize: 11, align: 'left', spacingLeft: 8, spacingRight: 12, strokeWidth: 1 });
-  if (k === 'state') { const c = col || d.kind('salesforce', false); return mk({ rounded: '1', arcSize: 100, absoluteArcSize: '1', fillColor: c.fill, strokeColor: c.stroke, fontSize: 13 }, `<b>${h(n.label || '')}</b>${n.sub ? '<br>' + small(h(n.sub), d.ink.sub, 11) : ''}`); }
-  if (k === 'subprocess') { const c = col || d.kind('salesforce', false); return mk({ shape: 'process', size: 0.06, rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: c.fill, strokeColor: c.stroke, spacingLeft: 14, spacingRight: 14 }, `<b>${h(n.label || '')}</b>${n.sub ? '<br>' + small(h(n.sub), d.ink.sub, 11) : ''}`); }
-  if (UPN_KINDS[k]) {
-    const u = UPN_KINDS[k];
-    const c = d.kind(n.color || u.color, false);
-    const cell = mk({ rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: c.stroke, fontSize: 13, verticalAlign: 'top', spacingTop: 8, spacingLeft: 8, spacingRight: 8, spacingBottom: 24, container: '1', collapsible: '0', recursiveResize: '0' });
-    let res = n.resource || u.res;
-    if (!/:/.test(res) && n.resource && k !== 'instruction') res = `${u.res}: ${res}`;
-    d.node({ id: d.uid(id + '_res'), x: 0, y: box.h - 20, w: box.w, h: 20, value: h(res), parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: c.fill, strokeColor: c.stroke, strokeWidth: 1.5, fontSize: 10, fontColor: d.ink.text, align: 'left', spacingLeft: 26, whiteSpace: undefined, part: '1' } });
-    let ic = u.icon;
-    if (k === 'action' && /apex/i.test(res)) ic = 'standard/apex';
-    if (k === 'action' && /api|mule|http|rest/i.test(res)) ic = 'utility/integration';
-    d.icon(n.icon || ic, 6, box.h - 18, 16, cell.id);
-    if (n.number !== undefined) d.node({ id: d.uid(id + '_num'), x: box.w - 24, y: -8, w: 20, h: 16, value: `<b>${h(n.number)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: c.stroke, strokeColor: 'none', fontColor: '#ffffff', fontSize: 9, whiteSpace: undefined, part: '1' } });
-    return cell;
+  const rnd = { rounded: '1', arcSize: 100, absoluteArcSize: '1' };
+  if (k === 'start') { const c = col || d.kind('success'); return mk(Object.assign({}, rnd, { fillColor: c.fill, strokeColor: c.strong || c.stroke }), n.label ? h(n.label) : ''); }
+  if (k === 'end') { const c = col || { fill: d.ink.muted, strong: d.ink.text }; return mk(Object.assign({}, rnd, { fillColor: c.fill, strokeColor: c.strong || c.stroke, strokeWidth: 1.6 }), n.label ? h(n.label) : ''); }
+  if (k === 'gateway' || k === 'decision') { const c = col || d.kind('warning'); const small2 = (n.label || '').length <= 2; return mk({ rhombus: '', fillColor: '#ffffff', strokeColor: c.strong || c.stroke, fontSize: small2 ? 14 : 12, fontStyle: small2 ? 1 : 0 }); }
+  if (k === 'event') { const c = col || d.kind('purple'); return mk({ shape: 'doubleEllipse', perimeter: 'ellipsePerimeter', fillColor: '#ffffff', strokeColor: c.strong || c.stroke, fontSize: 10 }); }
+  if (k === 'commit') { const c = col || d.kind('salesforce'); return mk({ ellipse: '', fillColor: c.strong || c.stroke, strokeColor: c.strong || c.stroke, noLabel: '1' }, ''); }
+  if (k === 'note') { const c = d.kind('warning', false); return mk({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: c.fill, strokeColor: c.stroke, strokeWidth: 1, fontSize: 11, fontColor: d.ink.sub, align: 'left', spacingLeft: 8, spacingRight: 8 }); }
+  return drawCard(d, Object.assign(cardSpec(n), { id: n.id }), box, parent, {});
+}
+
+// golden connector labels: 6px above a horizontal segment, 8px beside a vertical one (draw.io centres them on the line)
+function placeLabelsAbove(d, made) {
+  const byId = new Map(d.cells.map((c) => [c.id, c]));
+  for (const e of made) {
+    if (!e.value || !byId.get(e.source) || !byId.get(e.target)) continue;
+    const st = e.style, A = d.abs(byId.get(e.source)), B = d.abs(byId.get(e.target));
+    if (st.exitX === undefined || st.entryX === undefined) continue;
+    const path = [{ x: A.x + st.exitX * A.w + (st.exitDx || 0), y: A.y + st.exitY * A.h + (st.exitDy || 0) }, ...(e.geo.points || []), { x: B.x + st.entryX * B.w + (st.entryDx || 0), y: B.y + st.entryY * B.h + (st.entryDy || 0) }];
+    let total = 0; const segs = [];
+    for (let i = 0; i + 1 < path.length; i++) { const l = Math.abs(path[i + 1].x - path[i].x) + Math.abs(path[i + 1].y - path[i].y); segs.push(l); total += l; }
+    let at = ((e.geo.x + 1) / 2) * total, k = 0;
+    while (k < segs.length - 1 && at > segs[k]) { at -= segs[k]; k++; }
+    const horiz = Math.abs(path[k + 1].y - path[k].y) <= Math.abs(path[k + 1].x - path[k].x);
+    const lines = String(e.value).split('<br>');
+    const lw = Math.max(...lines.map((t) => textWidth(t.replace(/<[^>]*>/g, ''), 9, false, d.skin.sans)));
+    e.geo.offset = horiz ? { x: 0, y: -(5 + lines.length * 6) } : { x: Math.round(lw / 2) + 8, y: 0 };
   }
-  // task family
-  const dflt = k === 'system' || k === 'service' || k === 'script' ? 'salesforce' : k === 'ai' ? 'ai' : k === 'manual' ? 'external' : null;
-  const o = { minW: 160, maxW: 220, minH: 60 };
-  const spec = Object.assign({}, n, { kind: n.color || dflt || 'neutral' });
-  if (!n.color && !dflt) o.style = { fillColor: '#ffffff', strokeColor: d.kind('salesforce', false).stroke };
-  const cell = drawCard(d, Object.assign(spec, { id: n.id }), box, parent, o);
-  return cell;
 }
 
 /** Lays out and draws a flow into diagram d. Returns { cells: Map(id->cell) }. */
@@ -136,25 +143,25 @@ export function drawFlow(d, spec, opts = {}) {
   // ---- main axis
   const colMain = new Array(nCols).fill(0);
   for (const n of nodes) colMain[colOf(n._r)] = Math.max(colMain[colOf(n._r)], mainSize(n));
-  const gapAfter = new Array(nCols).fill(spec.gap || (LR ? 60 : 60));
+  const gapAfter = new Array(nCols).fill(spec.gap || 64);
   for (const e of fwd) {
     if (!e.label) continue;
-    const lines = wrapPlain(e.label, 150, 11);
+    const lines = wrapPlain(e.label, 150, 9);
     e._lines = lines;
-    const lw = Math.max(...lines.map((t) => textWidth(t, 11))), lh = lines.length * 13.2;
+    const lw = Math.max(...lines.map((t) => textWidth(t, 9, false, d.skin.sans))), lh = lines.length * 11;
     const a = byId.get(e.from), b = byId.get(e.to);
     if (b._r <= a._r) continue;
-    const need = LR ? up20(lw + 56) : up20(lh + 46);
+    const need = LR ? up20(lw + 36) : up20(lh + 36);
     for (let r = a._r; r < b._r; r++) { const c = colOf(r); if (b._r - a._r === 1 || r === a._r) gapAfter[c] = Math.max(gapAfter[c], need); }
   }
-  for (const e of edges) if (e.label && !e._lines) e._lines = wrapPlain(e.label, 150, 11);
+  for (const e of edges) if (e.label && !e._lines) e._lines = wrapPlain(e.label, 150, 9);
   const colPos = [];
   let acc = 0;
   for (let c = 0; c < nCols; c++) { colPos.push(acc); acc += colMain[c] + gapAfter[c]; }
   const mainTotal = acc - gapAfter[nCols - 1];
 
   // ---- cross axis
-  const sep = spec.spacing || (LR ? 40 : 60);
+  const sep = spec.spacing || (LR ? 24 : 40);
   const pos = new Map(); // id -> {m, c} top-left in abstract axes
   const laneBox = new Map();
   if (lanes.length) {
@@ -164,14 +171,14 @@ export function drawFlow(d, spec, opts = {}) {
       for (const n of nodes) if (n.lane === L.id) { if (!stacks.has(n._r)) stacks.set(n._r, []); stacks.get(n._r).push(n); }
       let maxStack = 0;
       for (const st of stacks.values()) maxStack = Math.max(maxStack, st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1));
-      const size = Math.max(L.size || 0, up20(maxStack + 60), 120);
+      const size = Math.max(L.size || 0, up20(maxStack + 44 + (LR ? LANE_TITLE : 0)), 88);
       for (const [r, st] of stacks) {
         const total = st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1);
-        let c = off + snap10((size - total) / 2);
+        let c = off + (LR ? LANE_TITLE : 0) + snap10((size - (LR ? LANE_TITLE : 0) - total) / 2);
         for (const n of st) { pos.set(n.id, { m: colPos[r] + snap10((colMain[r] - mainSize(n)) / 2), c }); c += crossSize(n) + sep; }
       }
       laneBox.set(L.id, { off, size });
-      off += size;
+      off += size + 10;
     }
   } else {
     const preds = new Map(nodes.map((n) => [n.id, []]));
@@ -212,16 +219,17 @@ export function drawFlow(d, spec, opts = {}) {
   // ---- draw
   const cells = new Map();
   const laneCells = new Map();
-  const HEAD = 40;
   if (lanes.length) {
-    const pad = 30;
+    const pad = 24;
     for (const L of lanes) {
       const lb = laneBox.get(L.id);
       const k = d.kind(L.kind || 'neutral', !!L.kind);
-      const geo = LR ? { x: -HEAD - pad, y: lb.off, w: mainTotal + HEAD + pad * 2, h: lb.size } : { x: lb.off, y: -HEAD - pad, w: lb.size, h: mainTotal + HEAD + pad * 2 };
-      const cell = d.node({ id: d.uid('lane_' + L.id), x: geo.x, y: geo.y, w: geo.w, h: geo.h, value: `<b>${h(L.label || L.id)}</b>`, style: { swimlane: '', startSize: HEAD, horizontal: LR ? '0' : '1', fillColor: L.kind ? k.fill : '#f3f3f3', swimlaneFillColor: '#ffffff', strokeColor: L.kind ? k.stroke : d.ink.border, strokeWidth: 1.5, fontColor: d.ink.text, fontSize: 13, collapsible: '0', whiteSpace: 'wrap', recursiveResize: '0' }, connectable: '0' });
+      const geo = LR ? { x: -pad, y: lb.off, w: mainTotal + pad * 2, h: lb.size } : { x: lb.off, y: -pad - LANE_TITLE, w: lb.size, h: mainTotal + pad * 2 + LANE_TITLE };
+      const cell = d.node({ id: d.uid('lane_' + L.id), x: geo.x, y: geo.y, w: geo.w, h: geo.h, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: L.kind ? k.fill : '#fafaf9', strokeColor: L.kind ? k.stroke : d.ink.border, strokeWidth: 0.8, container: '1', collapsible: '0', recursiveResize: '0' } });
+      const title = String(L.label || L.id).toUpperCase();
+      d.node({ id: d.uid('lane_' + L.id + '_t'), x: 0, y: 2, w: Math.min(geo.w, Math.ceil(textWidth(title, 7, false, d.skin.mono)) + title.length + 30), h: 16, value: h(title), parent: cell.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.mono, fontSize: 7, fontColor: d.ink.sub, letterSpacing: 1, align: 'left', verticalAlign: 'middle', spacingLeft: 10, spacingRight: 0, part: '1', whiteSpace: undefined } });
       laneCells.set(L.id, { cell, geo });
-      d.soft.push(LR ? { x: geo.x, y: geo.y, w: HEAD, h: geo.h, cost: 40 } : { x: geo.x, y: geo.y, w: geo.w, h: HEAD, cost: 40 });
+      d.soft.push({ x: geo.x, y: geo.y, w: Math.min(geo.w, 150), h: LANE_TITLE, cost: 40 });
     }
   }
   for (const n of nodes) {
@@ -235,12 +243,14 @@ export function drawFlow(d, spec, opts = {}) {
   const links = [];
   for (const e of edges) {
     const a = byId.get(e.from), b = byId.get(e.to);
-    const st = {};
-    if (e.kind === 'note') Object.assign(st, { endArrow: 'none', dashed: '1', dashPattern: '2 3', strokeColor: '#ca8501', strokeWidth: 1 });
-    else if (e.kind === 'exception' || e.kind === 'error') Object.assign(st, { strokeColor: d.kind('danger', false).stroke });
+    const st = { fontSize: 9, labelBackgroundColor: 'none' };
+    if (e.kind === 'note') Object.assign(st, { endArrow: 'none', dashed: '1', dashPattern: '2 3', strokeWidth: 1 });
+    else if (e.kind === 'exception' || e.kind === 'error') Object.assign(st, { strokeColor: d.kind('danger', false).strong, fontColor: d.kind('danger', false).strong });
     else if (e.kind === 'message' || e.kind === 'async') Object.assign(st, { dashed: '1', dashPattern: '6 4', endArrow: 'open' });
     else if (e.kind === 'optional') Object.assign(st, { dashed: '1', dashPattern: '4 4' });
-    if (e.color) st.strokeColor = d.kind(e.color, false).stroke;
+    else if (e.kind === 'api' || e.kind === 'integration') Object.assign(st, { strokeColor: LINK, fontColor: LINK });
+    if (e.main) Object.assign(st, { strokeColor: ACCENT, fontColor: ACCENT });
+    if (e.color) st.strokeColor = d.kind(e.color, false).strong;
     let fromSides, toSides;
     const isBack = back.has(e) || b._r < a._r;
     const gw = a.kind === 'gateway' || a.kind === 'decision';
@@ -257,7 +267,7 @@ export function drawFlow(d, spec, opts = {}) {
     }
     links.push({ from: cells.get(e.from).id, to: cells.get(e.to).id, label: e._lines ? e._lines.map(h).join('<br>') : '', style: st, fromSides, toSides, tooltip: e.tooltip });
   }
-  if (links.length) d.routeEdges(links, [...cells.values()]);
+  if (links.length) placeLabelsAbove(d, d.routeEdges(links, [...cells.values()]));
   return { cells, LR };
 }
 
@@ -273,43 +283,44 @@ export function build(spec, ctx) {
 export function drawAid(d, spec) {
   const steps = (spec.steps || spec.nodes || []).map((s, i) => Object.assign({ kind: 'instruction' }, s, { number: s.number !== undefined ? s.number : i + 1 }));
   for (const s of steps) if (['start', 'end', 'gateway', 'decision', 'note'].includes(s.kind)) delete s.number;
-  const flowSpec = { direction: spec.direction || 'LR', nodes: steps, edges: spec.flows || spec.edges || [], wrap: spec.wrap === undefined ? 4 : spec.wrap, gap: spec.gap, bandGap: 110 };
+  const flowSpec = { direction: spec.direction || 'LR', nodes: steps, edges: spec.flows || spec.edges || [], wrap: spec.wrap === undefined ? 4 : spec.wrap, gap: spec.gap, bandGap: 80 };
   drawFlow(d, flowSpec);
   // bounding box of what we just drew
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity;
   for (const c of d.cells) { if (c.vertex && c.parent === '1') { x0 = Math.min(x0, c.geo.x); y0 = Math.min(y0, c.geo.y); x1 = Math.max(x1, c.geo.x + c.geo.w); } if (c.edge) for (const p of c.geo.points || []) { y0 = Math.min(y0, p.y); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); } }
   const t = spec.topic || {};
   const panels = [];
+  const cap = (txt) => `<font style="font-family:${d.skin.mono};font-size:8px;letter-spacing:1px" color="${d.ink.sub}">${h(txt)}</font>`;
   if (t.name || t.classification || t.scope) {
-    let v = `${small('TOPIC · JOB TO BE DONE', d.ink.sub, 10)}<br><b><font style="font-size:15px">${h(t.name || spec.title || 'Topic')}</font></b>`;
+    let v = `${cap('TOPIC · JOB TO BE DONE')}<br><b><font style="font-size:14px">${h(t.name || spec.title || 'Topic')}</font></b>`;
     if (t.classification) v += `<br>${small('<b>Classification description</b>', d.ink.sub, 10)}<br>${small(h(t.classification), d.ink.text, 11)}`;
     if (t.scope) v += `<br>${small('<b>Scope</b>', d.ink.sub, 10)}<br>${small(h(t.scope), d.ink.text, 11)}`;
     panels.push({ v, w: 440, kind: 'ai', icon: 'standard/agent_astro' });
   }
   const guard = spec.guardrails || [];
   if (guard.length) {
-    const v = `${small('GUARDRAILS · ALWAYS / NEVER', d.ink.sub, 10)}` + guard.map((g) => `<br>${small('• ' + h(g), d.ink.text, 11)}`).join('');
+    const v = `${cap('GUARDRAILS · ALWAYS / NEVER')}` + guard.map((g) => `<br>${small('• ' + h(g), d.ink.text, 11)}`).join('');
     panels.push({ v, w: 380, kind: 'security', icon: 'utility/lock' });
   }
   const io = [];
   if (spec.inputs && spec.inputs.length) io.push(`${small('<b>Variables / inputs</b>', d.ink.sub, 10)}<br>${small(spec.inputs.map(h).join(' · '), d.ink.text, 11)}`);
   if (spec.data && spec.data.length) io.push(`${small('<b>Grounding data</b>', d.ink.sub, 10)}<br>${small(spec.data.map(h).join(' · '), d.ink.text, 11)}`);
-  if (io.length) panels.push({ v: `${small('CONTEXT', d.ink.sub, 10)}<br>` + io.join('<br>'), w: 300, kind: 'data', icon: 'standard/data_cloud' });
+  if (io.length) panels.push({ v: `${cap('CONTEXT')}<br>` + io.join('<br>'), w: 300, kind: 'data', icon: 'standard/data_cloud' });
   if (panels.length) {
-    for (const p of panels) p.h = up20(measure(p.v, { fontSize: 12 }, p.w - 62).h + 24);
+    for (const p of panels) p.h = up20(measure(p.v, { fontSize: 11 }, p.w - 62).h * 1.12 + 30);
     const ph = Math.max(...panels.map((p) => p.h));
     let px = snap10(x0);
-    const py = snap10(y0) - ph - 50;
+    const py = snap10(y0) - ph - 40;
     for (const p of panels) {
       const k = d.kind(p.kind, false);
-      const cell = d.node({ id: d.uid('panel'), x: px, y: py, w: p.w, h: ph, value: p.v, connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 1.5, fontColor: d.ink.text, fontSize: 12, align: 'left', verticalAlign: 'top', spacingLeft: 48, spacingTop: 8, spacingRight: 10, container: '1', collapsible: '0' } });
-      d.icon(p.icon, 12, 12, 26, cell.id);
-      px += p.w + 30;
+      const cell = d.node({ id: d.uid('panel'), x: px, y: py, w: p.w, h: ph, value: p.v, connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 0.8, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'top', spacingLeft: 44, spacingTop: 8, spacingRight: 10, container: '1', collapsible: '0' } });
+      d.icon(p.icon, 12, 12, 22, cell.id);
+      px += p.w + 24;
     }
   }
   const used = new Set(steps.map((s) => s.kind));
-  for (const k of ['instruction', 'action', 'prompt', 'handoff']) if (used.has(k)) { const c = d.kind(UPN_KINDS[k].color, false); d.legendExtra.push({ swatch: { style: { fillColor: c.fill, strokeColor: c.stroke, strokeWidth: 1.5 } }, label: { instruction: 'Agent instruction step (LLM reasoning)', action: 'Agent action (deterministic: Flow / Apex / API)', prompt: 'Prompt template', handoff: 'Human handoff' }[k] }); }
-  void x1; void resolveIcon;
+  for (const k of ['instruction', 'action', 'prompt', 'handoff']) if (used.has(k)) { const c = d.kind(UPN_KINDS[k].color, false); d.legendExtra.push({ swatch: { style: { fillColor: '#ffffff', strokeColor: c.strong || c.stroke, strokeWidth: 1.2 } }, label: { instruction: 'Agent instruction step (LLM reasoning)', action: 'Agent action (deterministic: Flow / Apex / API)', prompt: 'Prompt template', handoff: 'Human handoff' }[k] }); }
+  void x1;
 }
 export function buildAid(spec, ctx) {
   const d = new Diagram(spec, ctx);

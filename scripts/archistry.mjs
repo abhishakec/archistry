@@ -224,9 +224,7 @@ const commands = {
   init(pos, opt) {
     const t = resolveType(pos[0]);
     if (!t) fail(`unknown type "${pos[0] || ''}". Run "archistry types".`);
-    // the architecture family starts as a grid (canvas layout) when a starter exists; --classic keeps the older nested layout
-    const canvasEx = path.join(SKILL_ROOT, 'examples', t.name + '.canvas.json');
-    const ex = !opt.classic && fs.existsSync(canvasEx) ? canvasEx : path.join(SKILL_ROOT, 'examples', t.name + '.json');
+    const ex = path.join(SKILL_ROOT, 'examples', t.name + '.json');
     if (!fs.existsSync(ex)) fail(`no starter spec for ${t.name}`);
     let text = fs.readFileSync(ex, 'utf8');
     // Starters always use the default Salesforce header card, whatever header the example shows.
@@ -301,7 +299,7 @@ const commands = {
     console.log(`  browser (PNG/JPG export)   ${b || 'not found — install Chrome/Edge/Chromium or set ARCHISTRY_BROWSER; draw.io, HTML and SVG output still work'}`);
     console.log(`  draw.io desktop (optional) ${dcli || 'not found — only needed for pixel-exact export of hand-edited files with exotic stencils'}`);
     let okAll = major >= 18;
-    try { const r = buildSpec({ type: 'solution-architecture', title: 'Self-test', children: [{ zone: 'A', kind: 'salesforce', children: [{ id: 'a', label: 'One' }] }, { zone: 'B', kind: 'external', children: [{ id: 'b', label: 'Two' }] }], links: [{ from: 'a', to: 'b', label: 'API' }] }); const v = validateFile(r.model); console.log(`  self-test       ${v.ok ? 'ok' : 'FAILED'} (${v.stats[0].nodes} boxes, ${v.stats[0].edges} connector)`); okAll = okAll && v.ok; } catch (e) { console.log('  self-test       FAILED: ' + e.message); okAll = false; }
+    try { const r = buildSpec({ type: 'solution-architecture', title: 'Self-test', illustrative: true, layout: 'canvas', zones: [{ id: 'A', label: 'A', kind: 'salesforce' }, { id: 'B', label: 'B', kind: 'external' }], cards: [{ id: 'a', zone: 'A', col: 0, row: 0, label: 'One' }, { id: 'b', zone: 'B', col: 1, row: 0, label: 'Two', role: 'external' }], links: [{ from: 'a', to: 'b', label: 'API' }] }); const v = validateFile(r.model); console.log(`  self-test       ${v.ok ? 'ok' : 'FAILED'} (${v.stats[0].nodes} boxes, ${v.stats[0].edges} connector)`); okAll = okAll && v.ok; } catch (e) { console.log('  self-test       FAILED: ' + e.message); okAll = false; }
     process.exit(okAll ? 0 : 1);
   },
 

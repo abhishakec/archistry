@@ -1,93 +1,42 @@
 {
   "type": "current-future-state",
-  "title": "Customer Service — Current vs Future State",
-  "subtitle": "What exists today, what the Salesforce target looks like and what replaces what (illustrative)",
+  "title": "Service: Current vs Future State",
+  "subtitle": "What exists today, what the Salesforce target looks like and what replaces what. Each card carries its status: new, keep, retire or gap.",
   "illustrative": true,
-  "layout": "row",
-  "children": [
-    {
-      "zone": "Current state",
-      "sub": "Pain points in red",
-      "kind": "external",
-      "layout": "column",
-      "children": [
-        {
-          "id": "c1",
-          "label": "Legacy CRM",
-          "sub": "Customer and case records",
-          "kind": "external"
-        },
-        {
-          "id": "c2",
-          "label": "Shared mailbox",
-          "sub": "No SLA tracking, 2 day lag",
-          "kind": "danger"
-        },
-        {
-          "id": "c3",
-          "label": "Excel dispatch sheet",
-          "sub": "Manual job allocation",
-          "kind": "danger"
-        },
-        {
-          "id": "c4",
-          "label": "Intranet FAQ",
-          "sub": "Out of date",
-          "kind": "warning"
-        },
-        {
-          "id": "c5",
-          "label": "Billing system",
-          "sub": "Oracle, stays",
-          "kind": "external"
-        }
-      ]
-    },
-    {
-      "zone": "Future state",
-      "sub": "Salesforce-based target",
-      "kind": "salesforce",
-      "layout": "column",
-      "children": [
-        {
-          "id": "f1",
-          "label": "Service Cloud",
-          "sub": "Cases, Omni-Channel, entitlements",
-          "icon": "product/service_cloud"
-        },
-        {
-          "id": "f2",
-          "label": "Email-to-Case",
-          "sub": "Routed by skill, SLA clock",
-          "icon": "standard/case"
-        },
-        {
-          "id": "f3",
-          "label": "Field Service",
-          "sub": "Scheduling and mobile app",
-          "icon": "cloud/field_service"
-        },
-        {
-          "id": "f4",
-          "label": "Knowledge",
-          "sub": "Single source of answers",
-          "icon": "standard/knowledge"
-        },
-        {
-          "id": "f5",
-          "label": "MuleSoft",
-          "sub": "Billing integration",
-          "icon": "product/mulesoft",
-          "kind": "data"
-        }
-      ]
-    }
+  "layout": "canvas",
+  "lineLabels": { "main": "Replaced by", "api": "Integrated with", "data": "Feeds", "dashed": "Open need" },
+  "zones": [
+    { "id": "cur", "label": "Current state", "kind": "external", "rows": [0, 5.2] },
+    { "id": "fut", "label": "Future state: Salesforce", "kind": "salesforce", "rows": [0, 5.2] },
+    { "id": "ret", "label": "Retained and open", "kind": "neutral", "rows": [0, 5.2] }
+  ],
+  "cards": [
+    { "id": "crm", "zone": "cur", "col": 0, "row": 0, "label": "Legacy CRM", "lines": ["customer and case records"], "icon": "generic/database", "status": "retire", "role": "external", "w": 200 },
+    { "id": "mbox", "zone": "cur", "col": 0, "row": 1, "label": "Shared mailbox", "lines": ["no SLA, 2 day lag"], "icon": "generic/mail", "status": "retire", "role": "external", "w": 200 },
+    { "id": "xl", "zone": "cur", "col": 0, "row": 2, "label": "Excel dispatch sheet", "lines": ["manual job allocation"], "icon": "generic/sheet", "status": "retire", "role": "external", "w": 200 },
+    { "id": "faq", "zone": "cur", "col": 0, "row": 3, "label": "Intranet FAQ", "lines": ["out of date"], "icon": "generic/book_open", "status": "retire", "role": "external", "w": 200 },
+    { "id": "pbx", "zone": "cur", "col": 0, "row": 4, "label": "Phone system", "lines": ["contact centre PBX"], "icon": "generic/phone", "status": "keep", "role": "external", "w": 200 },
+    { "id": "omni", "zone": "fut", "col": 1, "row": 1, "label": "Email-to-Case", "lines": ["Omni-Channel routing"], "icon": "standard/omni_channel", "status": "new", "w": 200 },
+    { "id": "fsl", "zone": "fut", "col": 1, "row": 2, "label": "Field Service", "lines": ["scheduling, mobile app"], "icon": "cloud/field_service", "status": "new", "w": 200 },
+    { "id": "kb", "zone": "fut", "col": 1, "row": 3, "label": "Knowledge", "lines": ["one source of answers"], "icon": "standard/knowledge", "status": "new", "w": 200 },
+    { "id": "voice", "zone": "fut", "col": 1, "row": 4, "label": "Service Cloud Voice", "lines": ["CTI on the existing PBX"], "icon": "generic/headset", "status": "new", "w": 200 },
+    { "id": "sc", "zone": "fut", "col": 2, "row": 0, "rows": 5, "label": "Service Cloud", "lines": ["cases, entitlements", "SLAs, console"], "icon": "product/service_cloud", "status": "new", "role": "focal", "w": 200 },
+    { "id": "mule", "zone": "ret", "col": 3, "row": 0, "label": "MuleSoft", "lines": ["billing API"], "icon": "product/mulesoft", "status": "new", "kind": "integration", "w": 200 },
+    { "id": "bill", "zone": "ret", "col": 3, "row": 1, "label": "Billing system", "lines": ["Oracle, stays"], "icon": "brand/oracle", "status": "keep", "role": "external", "w": 200 },
+    { "id": "alerts", "zone": "ret", "col": 3, "row": 3.5, "label": "Proactive alerts", "lines": ["no tool chosen yet"], "icon": "generic/bell", "status": "gap", "role": "external", "w": 200 }
   ],
   "links": [
-    { "from": "c1", "to": "f1", "label": "replaces" },
-    { "from": "c2", "to": "f2", "label": "retired" },
-    { "from": "c3", "to": "f3", "label": "replaces" },
-    { "from": "c4", "to": "f4", "label": "replaces" },
-    { "from": "c5", "to": "f5", "label": "integrated" }
+    { "from": "crm", "to": "sc", "label": "Cases and accounts", "role": "main" },
+    { "from": "mbox", "to": "omni", "label": "Email-to-case", "role": "main" },
+    { "from": "xl", "to": "fsl", "label": "Scheduling", "role": "main" },
+    { "from": "faq", "to": "kb", "label": "Articles", "role": "main" },
+    { "from": "pbx", "to": "voice", "label": "CTI", "role": "api" },
+    { "from": "omni", "to": "sc", "label": "Cases" },
+    { "from": "fsl", "to": "sc", "label": "Work orders" },
+    { "from": "kb", "to": "sc", "label": "Answers" },
+    { "from": "voice", "to": "sc", "label": "Calls" },
+    { "from": "sc", "to": "mule", "label": "Billing API", "role": "api" },
+    { "from": "mule", "to": "bill", "label": "Invoices", "role": "api" },
+    { "from": "alerts", "to": "sc", "label": "Needs case data", "role": "dashed" }
   ]
 }

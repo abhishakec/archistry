@@ -1,7 +1,8 @@
-// timeline.mjs — time-accurate plans: roadmap, project-plan (gantt), release-plan, cutover-plan.
-import { Diagram, finishPage, h, small, up10, snap10, clamp, textWidth } from '../dsl.mjs';
+// timeline.mjs (golden look) — time-accurate plans: roadmap, project-plan (gantt), release-plan, cutover-plan.
+import { Diagram, finishPage, h, up10, snap10, clamp, textWidth, mixHex, GOLDEN } from '../dsl.mjs';
 
 const DAY = 86400000;
+const mono = (t, size, color) => `<font style="font-family:${GOLDEN.mono};font-size:${size}px" color="${color}">${t}</font>`;
 const parseDate = (s) => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) throw new Error(`invalid date "${s}" — use YYYY-MM-DD`); return Date.UTC(+m[1], +m[2] - 1, +m[3]); };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const STATUS_KIND = { done: 'success', complete: 'success', 'in progress': 'salesforce', active: 'salesforce', planned: 'external', 'at risk': 'warning', risk: 'warning', blocked: 'danger', late: 'danger' };
@@ -11,7 +12,7 @@ export function build(spec, ctx) {
   const lanes = spec.lanes || [];
   if (!lanes.length) throw new Error('a timeline needs "lanes"');
   const stepAxis = Array.isArray(spec.axis) ? spec.axis : null;
-  const LW = spec.laneWidth || 180, ROWH = 30, ROWGAP = 10, LPAD = 15;
+  const LW = spec.laneWidth || 180, ROWH = 28, ROWGAP = 10, LPAD = 14;
   let X, totalW, headerRows = [];
   if (stepAxis) {
     const cw = spec.columnWidth || 120;
@@ -58,20 +59,28 @@ export function build(spec, ctx) {
       headerRows.push(row);
     }
   }
-  const HROW = 30;
+  const HROW = 22;
   const headH = headerRows.length * HROW;
-  // header cells
+  const SOFT = GOLDEN.soft, ACCENT = GOLDEN.accent;
+  const monoStyle = (size, color, extra = {}) => Object.assign({ fillColor: 'none', strokeColor: 'none', fontFamily: GOLDEN.mono, fontSize: size, fontColor: color, letterSpacing: 1, whiteSpace: undefined }, extra);
+  // time axis: mono caps, small type, a hairline under each row; no filled header blocks
   headerRows.forEach((row, ri) => {
-    for (const c of row) d.node({ id: d.uid('hd'), x: LW + c.x, y: ri * HROW, w: c.w, h: HROW, value: c.group ? `<b>${h(c.label)}</b>` : h(c.label), connectable: '0', style: { fillColor: c.group ? '#032d60' : c.sprint ? '#fafaf9' : '#eaf5fe', strokeColor: '#ffffff', fontColor: c.group ? '#ffffff' : d.ink.text, fontSize: c.sprint ? 10 : 11, whiteSpace: undefined } });
+    for (const c of row) {
+      const t = String(c.label).toUpperCase();
+      d.node({ id: d.uid('hd'), x: LW + c.x, y: ri * HROW, w: c.w, h: HROW, value: mono(h(t), c.group ? 8 : 7, c.group ? d.ink.text : SOFT), connectable: '0', style: monoStyle(c.group ? 8 : 7, c.group ? d.ink.text : SOFT, { align: c.group ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: c.group ? 6 : 0 }) });
+    }
+    d.edge({ id: d.uid('hd_rule'), style: { endArrow: 'none', strokeColor: d.ink.border, strokeWidth: 0.6, rounded: '0' }, sourcePoint: { x: LW, y: (ri + 1) * HROW }, targetPoint: { x: LW + totalW, y: (ri + 1) * HROW } });
+    if (row[0] && row[0].group) for (const c of row.slice(1)) d.edge({ id: d.uid('hd_tick'), style: { endArrow: 'none', strokeColor: d.ink.border, strokeWidth: 0.6, rounded: '0' }, sourcePoint: { x: LW + c.x, y: ri * HROW + 4 }, targetPoint: { x: LW + c.x, y: (ri + 1) * HROW } });
   });
-  // lanes
-  let y = headH;
+  // lanes: soft zones, the lane title in mono caps at the left
+  const LGAP = 8;
+  let y = headH + 8;
   const barCells = new Map();
-  const laneBoxes = [];
   const deferred = [];
   const allBars = [];
   const labelCells = []; // labels drawn outside bars / beside milestones: dependency lines must avoid them
   const grid = headerRows[headerRows.length - 1] || [];
+  const gridTop = y;
   lanes.forEach((lane, li) => {
     const k = d.kind(lane.kind || 'salesforce', false);
     // pack bars into sub-rows
@@ -99,83 +108,81 @@ export function build(spec, ctx) {
     const ms = [];
     for (const m of lane.milestones || []) {
       const mx = X.point(m.date !== undefined ? m.date : m.at);
-      const lw = textWidth(m.label || '', 10, true) + 12;
+      const lw = textWidth(m.label || '', 10) + 12;
       // label right of the diamond, or left of it when it would run past the end of the grid
-      const left = mx + 14 + lw > totalW && mx - 14 - lw >= 0;
-      const extL = left ? mx - 14 - lw : mx - 14;
+      const left = mx + 12 + lw > totalW && mx - 12 - lw >= 0;
+      const extL = left ? mx - 12 - lw : mx - 12;
       let r = subs.findIndex((end) => end <= extL - 4);
       if (r < 0) { r = subs.length; subs.push(0); }
-      subs[r] = Math.max(subs[r], left ? mx + 14 : mx + 14 + lw);
+      subs[r] = Math.max(subs[r], left ? mx + 12 : mx + 12 + lw);
       ms.push({ m, mx, r, left, lw });
     }
     const rowsN = Math.max(1, subs.length);
     const lh = LPAD * 2 + rowsN * ROWH + (rowsN - 1) * ROWGAP;
-    const bg = li % 2 ? '#fafaf9' : '#ffffff';
-    d.node({ id: d.uid('lane_bg'), x: LW, y, w: totalW, h: lh, value: '', connectable: '0', style: { fillColor: bg, strokeColor: '#e5e5e5', pointerEvents: '0' } });
-    d.node({ id: d.uid('lane_' + (lane.label || li)), x: 0, y, w: LW, h: lh, value: `<b>${h(lane.label || '')}</b>${lane.sub ? '<br>' + small(h(lane.sub), d.ink.sub, 10) : ''}`, connectable: '0', style: { fillColor: k.fill, strokeColor: k.stroke, fontColor: d.ink.text, fontSize: 12, align: 'left', spacingLeft: 12, spacingRight: 6 } });
-    laneBoxes.push({ y, h: lh });
+    d.node({ id: d.uid('lane_' + (lane.label || li)), x: 0, y, w: LW + totalW, h: lh, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 0.8, pointerEvents: '0' } });
+    const lt = String(lane.label || '').toUpperCase();
+    d.node({ id: d.uid('lane_title'), x: 8, y, w: LW - 16, h: lh, value: mono(h(lt), 8, d.ink.text) + (lane.sub ? '<br>' + `<font style="font-family:${GOLDEN.sans};font-size:9px" color="${d.ink.sub}">${h(lane.sub)}</font>` : ''), connectable: '0', style: monoStyle(8, d.ink.text, { align: 'left', verticalAlign: 'middle', spacingLeft: 6, spacingRight: 4 }) });
     const y0 = y;
     deferred.push(() => { const y = y0;
     for (const it of items) {
       const b = it.b;
       const bk = d.kind(b.kind || (b.status && STATUS_KIND[String(b.status).toLowerCase()]) || lane.kind || 'salesforce', false);
+      const strong = bk.strong || bk.stroke;
       const by = y + LPAD + it.r * (ROWH + ROWGAP);
       const w = it.x1 - it.x0;
       const value = it.mode === 'inside' ? `<b>${h(b.label || '')}</b>` : it.mode === 'wrap' ? `<b>${it.lines.map(h).join('<br>')}</b>` : '';
-      const cell = d.node({ id: d.uid(b.id || 'bar_' + (b.label || '')), x: LW + it.x0, y: by, w, h: ROWH, value, style: { rounded: '1', arcSize: 10, absoluteArcSize: '1', fillColor: bk.fill, strokeColor: bk.stroke, strokeWidth: 1.5, fontColor: d.ink.text, fontSize: it.mode === 'wrap' ? 10 : 11, whiteSpace: undefined, spacing: it.mode === 'wrap' ? 0 : undefined, container: b.progress ? '1' : undefined, collapsible: b.progress ? '0' : undefined }, tooltip: b.note });
-      if (b.progress) d.node({ id: d.uid('prog'), x: 0, y: ROWH - 6, w: Math.max(4, w * clamp(b.progress, 0, 1)), h: 6, value: '', parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: bk.stroke, strokeColor: 'none', part: '1' } });
-      if (it.mode === 'right') labelCells.push(d.text(LW + it.x1 + 6, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontSize: 11, verticalAlign: 'middle', whiteSpace: undefined }));
-      if (it.mode === 'left') labelCells.push(d.text(LW + it.x0 - it.lw - 2, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontSize: 11, verticalAlign: 'middle', align: 'right', whiteSpace: undefined }));
+      const cell = d.node({ id: d.uid(b.id || 'bar_' + (b.label || '')), x: LW + it.x0, y: by, w, h: ROWH, value, style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: mixHex(strong, 0.13), strokeColor: strong, strokeWidth: 1.2, fontFamily: GOLDEN.sans, fontColor: d.ink.text, fontSize: it.mode === 'wrap' ? 10 : 11, whiteSpace: undefined, spacing: it.mode === 'wrap' ? 0 : undefined, container: b.progress ? '1' : undefined, collapsible: b.progress ? '0' : undefined }, tooltip: b.note });
+      if (b.progress) d.node({ id: d.uid('prog'), x: 4, y: ROWH - 6, w: Math.max(4, (w - 8) * clamp(b.progress, 0, 1)), h: 3, value: '', parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: strong, strokeColor: 'none', part: '1' } });
+      if (it.mode === 'right') labelCells.push(d.text(LW + it.x1 + 6, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontFamily: GOLDEN.sans, fontSize: 11, verticalAlign: 'middle', whiteSpace: undefined }));
+      if (it.mode === 'left') labelCells.push(d.text(LW + it.x0 - it.lw - 2, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontFamily: GOLDEN.sans, fontSize: 11, verticalAlign: 'middle', align: 'right', whiteSpace: undefined }));
       if (b.id) barCells.set(b.id, cell);
       allBars.push(cell);
     }
     for (const it of ms) {
-      const mk = d.kind(it.m.kind || 'danger', false);
+      const mk = d.kind(it.m.kind || lane.kind || 'neutral', false);
       const by = y + LPAD + it.r * (ROWH + ROWGAP);
-      const c = d.node({ id: d.uid(it.m.id || 'ms_' + (it.m.label || '')), x: LW + it.mx - 11, y: by + 4, w: 22, h: 22, value: '', style: { rhombus: '', fillColor: mk.stroke, strokeColor: mk.stroke }, tooltip: it.m.note });
+      const c = d.node({ id: d.uid(it.m.id || 'ms_' + (it.m.label || '')), x: LW + it.mx - 8, y: by + (ROWH - 16) / 2, w: 16, h: 16, value: '', style: { rhombus: '', fillColor: '#ffffff', strokeColor: mk.strong || mk.stroke, strokeWidth: 1.2 }, tooltip: it.m.note });
       if (it.m.id) barCells.set(it.m.id, c);
       allBars.push(c);
       labelCells.push(it.left
-        ? d.text(LW + it.mx - 14 - it.lw, by, it.lw, ROWH, `<b>${h(it.m.label || '')}</b>`, { fontSize: 10, verticalAlign: 'middle', align: 'right', whiteSpace: undefined })
-        : d.text(LW + it.mx + 14, by, it.lw, ROWH, `<b>${h(it.m.label || '')}</b>`, { fontSize: 10, verticalAlign: 'middle', whiteSpace: undefined }));
+        ? d.text(LW + it.mx - 12 - it.lw, by, it.lw, ROWH, h(it.m.label || ''), { fontFamily: GOLDEN.sans, fontSize: 10, verticalAlign: 'middle', align: 'right', whiteSpace: undefined })
+        : d.text(LW + it.mx + 12, by, it.lw, ROWH, h(it.m.label || ''), { fontFamily: GOLDEN.sans, fontSize: 10, verticalAlign: 'middle', whiteSpace: undefined }));
     }
     });
-    y += lh;
+    y += lh + LGAP;
   });
-  const bottom = y;
-  // grid lines for the finest header row
-  for (const c of grid.slice(1)) d.edge({ id: d.uid('gl'), style: { endArrow: 'none', strokeColor: '#e5e5e5', strokeWidth: 1, dashed: '1', dashPattern: '2 3', rounded: '0' }, sourcePoint: { x: LW + c.x, y: headH }, targetPoint: { x: LW + c.x, y: bottom } });
-  for (const fn of deferred) fn();
-  // phases band (above header)
+  const bottom = y - LGAP;
+  // hairline grid for the finest header row
+  for (const c of grid.slice(1)) d.edge({ id: d.uid('gl'), style: { endArrow: 'none', strokeColor: d.ink.border, strokeWidth: 0.5, dashed: '1', dashPattern: '2 4', rounded: '0', opacity: 60 }, sourcePoint: { x: LW + c.x, y: gridTop }, targetPoint: { x: LW + c.x, y: bottom } });
+  // global milestones + today
+  const vline = (x, label, color, dashed) => {
+    d.edge({ id: d.uid('vl'), style: { endArrow: 'none', strokeColor: color, strokeWidth: 1.2, dashed: dashed ? '1' : '0', dashPattern: '4 3', rounded: '0' }, sourcePoint: { x: LW + x, y: headH - 4 }, targetPoint: { x: LW + x, y: bottom + 8 } });
+    const t = String(label).toUpperCase(), w = up10(textWidth(t, 8, false, GOLDEN.mono) + t.length * 1.2 + 20);
+    d.node({ id: d.uid('vl_tag'), x: snap10(LW + x - w / 2), y: bottom + 8, w, h: 16, value: mono(h(t), 8, color), connectable: '0', style: monoStyle(8, color, { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: color, strokeWidth: 1 }) });
+  };
+  for (const m of spec.milestones || []) vline(X.point(m.date !== undefined ? m.date : m.at), m.label || '', d.kind(m.kind || 'external', false).strong, true);
+  if (spec.today) vline(X.point(spec.today), spec.todayLabel || 'Today', ACCENT, false);
+  for (const fn of deferred) fn(); // bars last, so they sit over the today line
+  // phases band (above the axis): soft zones with mono caps titles
   if (spec.phases && spec.phases.length) {
     for (const p of spec.phases) {
       const k = d.kind(p.kind || 'purple', false);
       const x0 = X.start(p.start), x1 = X.end(p.end);
-      d.node({ id: d.uid('phase_' + p.label), x: LW + x0, y: -30, w: x1 - x0, h: 24, value: `<b>${h(p.label)}</b>`, connectable: '0', style: { shape: 'step', size: 10, fixedSize: '1', perimeter: 'stepPerimeter', fillColor: k.fill, strokeColor: k.stroke, fontColor: d.ink.text, fontSize: 11, whiteSpace: undefined } });
+      d.node({ id: d.uid('phase_' + p.label), x: LW + x0, y: -30, w: x1 - x0, h: 22, value: mono(h(String(p.label).toUpperCase()), 8, d.ink.text), connectable: '0', style: monoStyle(8, d.ink.text, { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 0.8, align: 'left', verticalAlign: 'middle', spacingLeft: 10 }) });
     }
   }
-  // global milestones + today
-  const vline = (x, label, color, dashed) => {
-    d.edge({ id: d.uid('vl'), style: { endArrow: 'none', strokeColor: color, strokeWidth: 1.5, dashed: dashed ? '1' : '0', dashPattern: '5 4', rounded: '0' }, sourcePoint: { x: LW + x, y: headH - 4 }, targetPoint: { x: LW + x, y: bottom + 8 } });
-    const w = up10(textWidth(label, 10, true) + 16);
-    d.node({ id: d.uid('vl_tag'), x: snap10(LW + x - w / 2), y: bottom + 8, w, h: 20, value: `<b>${h(label)}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: color, strokeColor: 'none', fontColor: '#ffffff', fontSize: 10, whiteSpace: undefined } });
-  };
-  for (const m of spec.milestones || []) vline(X.point(m.date !== undefined ? m.date : m.at), m.label || '', d.kind(m.kind || 'danger', false).stroke, true);
-  if (spec.today) vline(X.point(spec.today), spec.todayLabel || 'Today', '#032d60', false);
   // dependencies: routed around the bars
   const deps = [];
   for (const dep of spec.dependencies || []) {
     const a = barCells.get(dep.from), b = barCells.get(dep.to);
     if (!a || !b) { d.warnings.push(`dependency skipped — unknown bar id: ${!a ? dep.from : dep.to}`); continue; }
-    deps.push({ from: a.id, to: b.id, fromSides: { E: 0, S: 6, N: 6 }, toSides: { W: 0, N: 6, S: 6 }, style: { strokeColor: '#747474', strokeWidth: 1, endArrow: 'block', endSize: 4, arcSize: 8 } });
+    deps.push({ from: a.id, to: b.id, fromSides: { E: 0, S: 6, N: 6 }, toSides: { W: 0, N: 6, S: 6 }, style: { strokeColor: d.ink.line, strokeWidth: 1.2, endArrow: 'block', endSize: 5, arcSize: 8 } });
   }
   if (deps.length) d.routeEdges(deps, allBars.concat(labelCells), { bendCost: 8, soft: [{ x: 0, y: 0, w: LW + totalW, h: headH, cost: 60 }, { x: 0, y: 0, w: LW, h: bottom, cost: 60 }] });
-  d.node({ id: d.uid('frame'), x: 0, y: 0, w: LW + totalW, h: bottom, value: '', connectable: '0', style: { fillColor: 'none', strokeColor: d.ink.border, strokeWidth: 1.5, pointerEvents: '0' } });
   const statuses = new Set();
   for (const l of lanes) for (const b of l.bars || []) if (b.status && STATUS_KIND[String(b.status).toLowerCase()]) statuses.add(String(b.status).toLowerCase());
-  for (const s of statuses) { const k = d.kind(STATUS_KIND[s], false); d.legendExtra.push({ swatch: { style: { fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 1.5 } }, label: s.charAt(0).toUpperCase() + s.slice(1) }); }
-  if (lanes.some((l) => (l.milestones || []).length)) d.legendExtra.push({ swatch: { style: { rhombus: '', rounded: '0', fillColor: d.kind('danger', false).stroke, strokeColor: d.kind('danger', false).stroke } }, label: 'Milestone' });
-  void up10;
+  for (const s of statuses) { const k = d.kind(STATUS_KIND[s], false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(k.strong || k.stroke, 0.13), strokeColor: k.strong || k.stroke, strokeWidth: 1.2 } }, label: s.charAt(0).toUpperCase() + s.slice(1) }); }
+  if (lanes.some((l) => (l.milestones || []).length)) d.legendExtra.push({ swatch: { style: { rhombus: '', rounded: '0', fillColor: '#ffffff', strokeColor: d.ink.line, strokeWidth: 1.2 } }, label: 'Milestone' });
   return [finishPage(d)];
 }
 

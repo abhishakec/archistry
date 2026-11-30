@@ -91,7 +91,7 @@ Hand-written:
 | `tables` | `{ id, label, api, icon, fields }`. `api` is a small second line (system, API name, DMO category) |
 | `fields` | Strings or `{ name, type, key }`. Every field is a row that a map can attach to                   |
 | `maps`   | `{ from: "<tableId>.<field name>", to: "<tableId>.<field name>", label, kind, note }`             |
-| `gap`    | Space between stages (default 200)                                                                |
+| `gap`    | Space between stages (default 96, or 150 when maps carry labels)                                                                |
 
 | Map `kind`              | Drawn as                                  | Use for                                                                |
 | ----------------------- | ----------------------------------------- | ---------------------------------------------------------------------- |

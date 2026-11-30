@@ -37,7 +37,7 @@ Presets:
 
 | Type                  | Values that become chips                                                                                                         |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `raci`                | `R`, `A`, `C`, `I`, `S` (solid chips; key spells them out)                                                                       |
+| `raci`                | `R`, `A`, `C`, `I`, `S` (stronger-wash chips; key spells them out)                                                                       |
 | `fit-gap-analysis`    | `Fit` / `Standard` / `OOTB`, `Config`, `Custom`, `AppExchange`, `Partial`, `Gap`, `N/A`                                          |
 | `traceability-matrix` | `Pass`, `Fail`, `Blocked`, `In progress`, `Not run`, `Planned`, `✓`, `—`                                                         |
 | `permission-matrix`   | `CRUD`, `CRU`, `CR`, `RU`, `R`, `—`, and OWD values (`Private`, `Public Read Only`, `Public Read/Write`, `Controlled by Parent`) |
@@ -100,8 +100,8 @@ informed".
 }
 ```
 
-`x` and `y` are whole numbers from 1 to `grid`. Cells shade green → amber → red
-toward the top-right. Give each risk a short id in its label and keep the detail
+`x` and `y` are whole numbers from 1 to `grid`. Cells wash green → amber → red
+toward the top-right; the single highest-scoring risk gets the terracotta accent. Give each risk a short id in its label and keep the detail
 in the RAID log. Three items fit in one cell.
 
 ## Board

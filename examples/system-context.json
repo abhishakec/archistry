@@ -1,97 +1,42 @@
 {
   "type": "system-context",
-  "title": "Partner Portal — System Context",
-  "subtitle": "Who uses the portal and which systems it depends on (level 1, scope agreed in discovery)",
+  "title": "Partner Portal: System Context",
+  "subtitle": "Who uses the partner portal and which systems it depends on: people on the left, the portal in scope in the middle and the platforms it exchanges data with on the right (level 1, scope agreed in discovery).",
   "illustrative": true,
-  "layout": "row",
-  "children": [
-    {
-      "zone": "People",
-      "kind": "user",
-      "children": [
-        {
-          "id": "partner",
-          "label": "Partner sales rep",
-          "sub": "Registers deals, tracks leads",
-          "icon": "utility/user"
-        },
-        {
-          "id": "pam",
-          "label": "Partner account manager",
-          "sub": "Approves deals, runs MDF",
-          "icon": "utility/user"
-        },
-        {
-          "id": "admin",
-          "label": "Channel operations",
-          "sub": "Onboards partners",
-          "icon": "utility/groups"
-        }
-      ]
-    },
-    {
-      "zone": "In scope",
-      "kind": "salesforce",
-      "children": [
-        {
-          "id": "portal",
-          "label": "Partner Portal",
-          "sub": "Experience Cloud + PRM",
-          "icon": "product/experience_cloud",
-          "items": [
-            "Deal registration",
-            "Lead distribution",
-            "Market development funds",
-            "Training and certification"
-          ]
-        }
-      ]
-    },
-    {
-      "zone": "Depends on",
-      "kind": "external",
-      "children": [
-        {
-          "id": "crm",
-          "label": "Sales Cloud",
-          "sub": "Accounts, opportunities",
-          "icon": "product/sales_cloud",
-          "kind": "salesforce"
-        },
-        {
-          "id": "idp",
-          "label": "Identity provider",
-          "sub": "Okta — SAML SSO",
-          "icon": "utility/lock",
-          "kind": "security"
-        },
-        {
-          "id": "erp",
-          "label": "ERP",
-          "sub": "Pricing, orders, rebates",
-          "icon": "utility/database"
-        },
-        {
-          "id": "lms",
-          "label": "Learning platform",
-          "sub": "Courses, certifications",
-          "icon": "cloud/learning"
-        }
-      ]
-    }
+  "layout": "canvas",
+  "lineLabels": { "main": "Main user journey", "api": "System interface", "dashed": "Batch return", "data": "Use / read" },
+  "zones": [
+    { "id": "people", "label": "People", "kind": "user", "rows": [0,7.2] },
+    { "id": "scope", "label": "In scope", "kind": "salesforce", "rows": [0,7.2], "pad": 24 },
+    { "id": "ext", "label": "Depends on", "kind": "external", "rows": [0,7.2] }
+  ],
+  "cards": [
+    { "id": "rep", "zone": "people", "col": 0, "row": 0, "label": "Partner sales rep", "lines": ["registers deals"], "icon": "utility/user", "role": "channel", "w": 200 },
+    { "id": "pam", "zone": "people", "col": 0, "row": 1.5, "label": "Account manager", "lines": ["approves deals, MDF"], "icon": "utility/user", "role": "channel", "w": 200 },
+    { "id": "ops", "zone": "people", "col": 0, "row": 3, "label": "Channel operations", "lines": ["onboards partners"], "icon": "utility/groups", "role": "channel", "w": 200 },
+    { "id": "sup", "zone": "people", "col": 0, "row": 4.5, "label": "Support agent", "lines": ["partner cases"], "icon": "generic/headset", "role": "channel", "w": 200 },
+    { "id": "dist", "zone": "people", "col": 0, "row": 6, "label": "Distributor admin", "lines": ["manages sub-partners"], "icon": "generic/building_2", "role": "channel", "w": 200 },
+    { "id": "portal", "zone": "scope", "col": 1, "row": 0, "rows": 7, "label": "Partner Portal", "lines": ["Experience Cloud and PRM", "Deal registration", "Lead distribution", "Market development funds", "Training and certification"], "icon": "product/experience_cloud", "role": "focal", "w": 220 },
+    { "id": "crm", "zone": "ext", "col": 2, "row": 0, "label": "Sales Cloud", "lines": ["accounts, opportunities"], "icon": "product/sales_cloud", "role": "external", "kind": "salesforce", "w": 200 },
+    { "id": "idp", "zone": "ext", "col": 2, "row": 1, "label": "Identity provider", "lines": ["Okta, SAML SSO"], "icon": "brand/okta", "role": "external", "kind": "security", "w": 200 },
+    { "id": "erp", "zone": "ext", "col": 2, "row": 2, "label": "ERP", "lines": ["pricing, orders, rebates"], "icon": "brand/sap", "role": "external", "w": 200 },
+    { "id": "lms", "zone": "ext", "col": 2, "row": 3, "label": "Learning platform", "lines": ["courses, certifications"], "icon": "cloud/learning", "role": "external", "w": 200 },
+    { "id": "mc", "zone": "ext", "col": 2, "row": 4, "label": "Marketing Cloud", "lines": ["partner communications"], "icon": "product/marketing_cloud", "role": "external", "kind": "engagement", "w": 200 },
+    { "id": "sign", "zone": "ext", "col": 2, "row": 5, "label": "E-signature", "lines": ["partner agreements"], "icon": "generic/file_check", "role": "external", "w": 200 },
+    { "id": "dc", "zone": "ext", "col": 2, "row": 6, "label": "Data Cloud", "lines": ["partner activity profile"], "icon": "standard/data_cloud", "role": "external", "kind": "data", "w": 200 }
   ],
   "links": [
-    { "from": "partner", "to": "portal", "label": "Uses" },
+    { "from": "rep", "to": "portal", "label": "Registers deals", "role": "main" },
     { "from": "pam", "to": "portal", "label": "Approves" },
-    { "from": "admin", "to": "portal", "label": "Administers" },
-    {
-      "from": "portal",
-      "to": "crm",
-      "label": "Shares records",
-      "style": "bidirectional"
-    },
-    { "from": "portal", "to": "idp", "label": "Authenticates" },
-    { "from": "portal", "to": "erp", "label": "Price lookup" },
-    { "from": "portal", "to": "lms", "label": "Completions", "style": "batch" }
+    { "from": "ops", "to": "portal", "label": "Administers" },
+    { "from": "sup", "to": "portal", "label": "Supports" },
+    { "from": "dist", "to": "portal", "label": "Manages" },
+    { "from": "portal", "to": "crm", "label": "Syncs records", "role": "api" },
+    { "from": "portal", "to": "idp", "label": "Authenticates", "role": "api" },
+    { "from": "portal", "to": "erp", "label": "Price lookup", "role": "api" },
+    { "from": "portal", "to": "lms", "label": "Completions", "role": "dashed" },
+    { "from": "portal", "to": "mc", "label": "Notifications", "role": "api" },
+    { "from": "portal", "to": "dc", "label": "Activity events", "role": "api" },
+    { "from": "portal", "to": "sign", "label": "Agreements", "role": "api" }
   ]
 }

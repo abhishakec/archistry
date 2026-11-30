@@ -1,150 +1,50 @@
 {
   "type": "data-cloud-architecture",
-  "title": "Data Cloud — Reference Architecture",
-  "subtitle": "From ingestion to activation: how customer data becomes a unified, actionable profile",
+  "title": "Customer 360 on Data Cloud",
+  "subtitle": "How customer data from CRM, marketing, web, storage and the warehouse is ingested or federated, unified into one profile and activated in segments, channels, flows and Agentforce, under consent and data-space controls.",
   "illustrative": true,
-  "layout": "row",
-  "children": [
-    {
-      "zone": "Connect",
-      "sub": "Data sources",
-      "kind": "external",
-      "children": [
-        {
-          "id": "crm",
-          "label": "Salesforce CRM",
-          "sub": "CRM connector",
-          "icon": "product/sales_cloud",
-          "kind": "salesforce"
-        },
-        {
-          "id": "mc",
-          "label": "Marketing Cloud",
-          "sub": "Engagement data",
-          "icon": "product/marketing_cloud",
-          "kind": "engagement"
-        },
-        {
-          "id": "web",
-          "label": "Web & mobile",
-          "sub": "Web SDK events",
-          "icon": "platform/web"
-        },
-        {
-          "id": "lake",
-          "label": "Snowflake",
-          "sub": "Zero copy federation",
-          "icon": "utility/database"
-        }
-      ]
-    },
-    {
-      "zone": "Ingest",
-      "sub": "Data streams",
-      "kind": "data",
-      "children": [
-        {
-          "id": "streams",
-          "label": "Data Streams",
-          "sub": "Batch and streaming",
-          "icon": "standard/data_streams"
-        },
-        {
-          "id": "dlo",
-          "label": "Data Lake Objects",
-          "sub": "Raw, as ingested",
-          "icon": "standard/dataset"
-        }
-      ]
-    },
-    {
-      "zone": "Harmonise & Unify",
-      "kind": "data",
-      "children": [
-        {
-          "id": "dmo",
-          "label": "Data Model Objects",
-          "sub": "Customer 360 data model",
-          "icon": "standard/entity"
-        },
-        {
-          "id": "ir",
-          "label": "Identity Resolution",
-          "sub": "Match and reconciliation rules",
-          "icon": "standard/individual"
-        },
-        {
-          "id": "profile",
-          "label": "Unified Profile",
-          "sub": "Unified Individual",
-          "icon": "standard/customer_360"
-        }
-      ]
-    },
-    {
-      "zone": "Analyse & Predict",
-      "kind": "ai",
-      "children": [
-        {
-          "id": "ci",
-          "label": "Calculated Insights",
-          "sub": "Lifetime value, RFM",
-          "icon": "standard/report"
-        },
-        {
-          "id": "seg",
-          "label": "Segments",
-          "sub": "Audience builder",
-          "icon": "standard/segments"
-        },
-        {
-          "id": "ai",
-          "label": "Einstein & Agentforce",
-          "sub": "Grounding via retrievers",
-          "icon": "standard/agent_astro"
-        }
-      ]
-    },
-    {
-      "zone": "Act",
-      "sub": "Activation",
-      "kind": "salesforce",
-      "children": [
-        {
-          "id": "act",
-          "label": "Activation Targets",
-          "sub": "Marketing, ads, files",
-          "icon": "utility/sync"
-        },
-        {
-          "id": "da",
-          "label": "Data Actions",
-          "sub": "Platform events, webhooks",
-          "icon": "standard/event"
-        },
-        {
-          "id": "crmout",
-          "label": "CRM Enrichment",
-          "sub": "Related lists, copy fields",
-          "icon": "product/sales_cloud"
-        }
-      ]
-    }
+  "layout": "canvas",
+  "lineLabels": { "main": "Main data path", "data": "Data feed / read", "dashed": "Governs" },
+  "zones": [
+    { "id": "src", "label": "Sources", "kind": "external", "rows": [0,5.5] },
+    { "id": "ingest", "label": "Ingest and federate", "kind": "data", "rows": [0,5.5] },
+    { "id": "unify", "label": "Harmonize and unify", "kind": "data", "rows": [0,5.5] },
+    { "id": "act", "label": "Activate", "kind": "engagement", "rows": [0,5.5] },
+    { "id": "gov", "label": "Governance", "kind": "security", "rows": [6.2,7.4] }
+  ],
+  "cards": [
+    { "id": "crm", "zone": "src", "col": 0, "row": 0, "label": "Sales and Service Cloud", "icon": "product/service_cloud", "kind": "salesforce", "role": "card", "w": 200 },
+    { "id": "mc", "zone": "src", "col": 0, "row": 1, "label": "Marketing Cloud", "icon": "product/marketing_cloud", "kind": "engagement", "role": "card", "w": 200 },
+    { "id": "web", "zone": "src", "col": 0, "row": 2, "label": "Web and mobile SDK", "icon": "generic/smartphone", "role": "external", "w": 200 },
+    { "id": "s3", "zone": "src", "col": 0, "row": 3, "label": "Cloud storage", "lines": ["S3 files"], "icon": "generic/cloud", "role": "external", "w": 200 },
+    { "id": "snow", "zone": "src", "col": 0, "row": 4.4, "label": "Data warehouse", "lines": ["Snowflake"], "icon": "brand/snowflake", "role": "external", "w": 200 },
+    { "id": "streams", "zone": "ingest", "col": 1, "row": 0, "rows": 4.2, "label": "Data streams", "lines": ["connectors", "batch and streaming"], "icon": "standard/data_streams", "role": "store", "w": 180 },
+    { "id": "fed", "zone": "ingest", "col": 1, "row": 4.4, "label": "Zero-copy federation", "lines": ["query in place"], "icon": "generic/arrow_left_right", "role": "store", "w": 180 },
+    { "id": "dlo", "zone": "unify", "col": 2, "row": 0, "rows": 2, "label": "Data lake objects", "lines": ["raw, mapped"], "icon": "standard/dataset", "role": "store", "w": 180 },
+    { "id": "dmo", "zone": "unify", "col": 2, "row": 2, "rows": 3.4, "label": "Data model objects", "lines": ["Individual, Account, Order"], "icon": "standard/data_cloud", "role": "store", "w": 200 },
+    { "id": "idr", "zone": "unify", "col": 3, "row": 1.25, "rows": 3.5, "label": "Identity resolution", "lines": ["match and merge rules", "unified individual"], "icon": "standard/data_cloud", "role": "focal", "kind": "data", "w": 200 },
+    { "id": "seg", "zone": "act", "col": 4, "row": 0, "label": "Segments", "lines": ["calculated insights"], "icon": "standard/segments", "w": 200 },
+    { "id": "agent", "zone": "act", "col": 4, "row": 2, "rows": 2, "label": "Agentforce", "lines": ["grounded in the unified profile"], "icon": "standard/agent_astro", "kind": "ai", "w": 200 },
+    { "id": "flow", "zone": "act", "col": 4, "row": 4.4, "label": "Flow and data actions", "icon": "standard/flow", "w": 200 },
+    { "id": "ads", "zone": "act", "col": 4, "row": 1, "label": "Ad and email channels", "icon": "generic/megaphone", "role": "external", "w": 200 },
+    { "id": "spaces", "zone": "gov", "col": 2, "row": 6.3, "label": "Data spaces", "lines": ["brands, regions"], "icon": "generic/layers", "kind": "security", "w": 200 },
+    { "id": "consent", "zone": "gov", "col": 3, "row": 6.3, "label": "Consent and policies", "lines": ["masking, retention"], "icon": "generic/shield_check", "kind": "security", "w": 200 }
   ],
   "links": [
-    { "from": "crm", "to": "streams", "label": "Hourly", "style": "batch" },
-    { "from": "mc", "to": "streams", "style": "batch" },
-    { "from": "web", "to": "streams", "label": "Streaming", "style": "async" },
-    { "from": "lake", "to": "dlo", "label": "Federated", "style": "reference" },
-    { "from": "streams", "to": "dlo" },
-    { "from": "dlo", "to": "dmo", "label": "Mapping" },
-    { "from": "dmo", "to": "ir" },
-    { "from": "ir", "to": "profile" },
-    { "from": "profile", "to": "ci" },
-    { "from": "profile", "to": "seg" },
-    { "from": "profile", "to": "ai", "style": "reference" },
-    { "from": "seg", "to": "act", "label": "Publish" },
-    { "from": "ci", "to": "da", "style": "async" },
-    { "from": "profile", "to": "crmout" }
+    { "from": "crm", "to": "streams", "label": "Objects" },
+    { "from": "mc", "to": "streams", "label": "Engagement" },
+    { "from": "web", "to": "streams", "label": "Events" },
+    { "from": "s3", "to": "streams", "label": "Files" },
+    { "from": "snow", "to": "fed", "label": "Tables" },
+    { "from": "streams", "to": "dlo", "label": "Ingests", "role": "main" },
+    { "from": "dlo", "to": "dmo", "label": "Maps to", "role": "main" },
+    { "from": "fed", "to": "dmo", "label": "Virtual tables" },
+    { "from": "dmo", "to": "idr", "label": "Matches", "role": "main" },
+    { "from": "idr", "to": "seg", "label": "Profiles", "role": "main" },
+    { "from": "idr", "to": "agent", "label": "Grounds", "role": "main" },
+    { "from": "idr", "to": "flow", "label": "Triggers" },
+    { "from": "seg", "to": "ads", "label": "Activates" },
+    { "from": "spaces", "to": "dmo", "label": "Scopes", "role": "dashed" },
+    { "from": "consent", "to": "idr", "label": "Governs", "role": "dashed" }
   ]
 }

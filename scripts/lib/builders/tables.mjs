@@ -1,6 +1,9 @@
-// tables.mjs — entity boxes + notated relationships.
+// tables.mjs — golden card-tables + notated relationships.
 // Powers: data-model (Salesforce ERD notation) and class-diagram (UML, for Apex).
-import { Diagram, finishPage, measure, h, small, up20, snap10, clamp, textWidth, resolveIcon } from '../dsl.mjs';
+import { Diagram, finishPage, h, small, snap10, clamp, textWidth, resolveIcon, GOLDEN } from '../dsl.mjs';
+
+const MONO = GOLDEN.mono, SANS = GOLDEN.sans;
+const up4 = (v) => Math.ceil(v / 4 - 1e-9) * 4;
 
 const ENTITY_KINDS = {
   standard: { kind: 'salesforce', label: 'Standard object' },
@@ -31,12 +34,12 @@ const REL = {
   external: { style: { startArrow: 'ERzeroToMany', startFill: '0', endArrow: 'ERzeroToOne', endFill: '0', dashed: '1', dashPattern: '6 4' }, label: 'External / indirect lookup' },
   hierarchy: { style: { startArrow: 'ERzeroToMany', startFill: '0', endArrow: 'ERzeroToOne', endFill: '0' }, label: 'Lookup (optional parent)' },
   // UML
-  extends: { style: { endArrow: 'block', endFill: '0', endSize: 10, startArrow: 'none' }, label: 'Extends' },
-  implements: { style: { endArrow: 'block', endFill: '0', endSize: 10, startArrow: 'none', dashed: '1', dashPattern: '6 4' }, label: 'Implements' },
-  uses: { style: { endArrow: 'open', endSize: 8, startArrow: 'none', dashed: '1', dashPattern: '6 4' }, label: 'Uses / depends on' },
-  association: { style: { endArrow: 'open', endSize: 8, startArrow: 'none' }, label: 'Association' },
-  composition: { style: { startArrow: 'diamond', startFill: '1', endArrow: 'open', endSize: 8 }, label: 'Composition (owns)' },
-  aggregation: { style: { startArrow: 'diamond', startFill: '0', endArrow: 'open', endSize: 8 }, label: 'Aggregation' },
+  extends: { style: { endArrow: 'block', endFill: '0', startArrow: 'none' }, label: 'Extends' },
+  implements: { style: { endArrow: 'block', endFill: '0', startArrow: 'none', dashed: '1', dashPattern: '6 4' }, label: 'Implements' },
+  uses: { style: { endArrow: 'open', startArrow: 'none', dashed: '1', dashPattern: '6 4' }, label: 'Uses / depends on' },
+  association: { style: { endArrow: 'open', startArrow: 'none' }, label: 'Association' },
+  composition: { style: { startArrow: 'diamond', startFill: '1', endArrow: 'open' }, label: 'Composition (owns)' },
+  aggregation: { style: { startArrow: 'diamond', startFill: '0', endArrow: 'open' }, label: 'Aggregation' },
 };
 const REL_ALIAS = { md: 'master-detail', masterdetail: 'master-detail', lk: 'lookup', 'm:n': 'many-to-many', junction: 'many-to-many', '1:1': 'one-to-one', required: 'required-lookup', dependency: 'uses', inherits: 'extends', realizes: 'implements', 'external-lookup': 'external', 'indirect-lookup': 'external', self: 'hierarchy' };
 
@@ -47,8 +50,8 @@ const REL_ALIAS = { md: 'master-detail', masterdetail: 'master-detail', lk: 'loo
 // no border = virtual (external API / Salesforce Connect); dashed = record type; dotted = virtual subtype.
 const LICENSE = {
   focus: null,
-  other: { fill: '#ffffff', stroke: '#2b2826', label: 'Object from another licence (not extended)' },
-  extended: { fill: '#e5e5e5', stroke: '#2b2826', label: 'Object from another licence, extended here' },
+  other: { head: '#ffffff', stroke: '#032d60', label: 'Object from another licence (not extended)' },
+  extended: { head: '#e5e5e5', stroke: '#032d60', label: 'Object from another licence, extended here' },
 };
 const LICENSE_ALIAS = { platform: 'other', 'other-license': 'other', 'other-licence': 'other', extends: 'extended', extend: 'extended' };
 const MODELED = {
@@ -59,21 +62,42 @@ const MODELED = {
 };
 const MODELED_ALIAS = { recordtype: 'record-type', 'record type': 'record-type', rt: 'record-type', external: 'virtual', connect: 'virtual', subtype: 'virtual-subtype' };
 
-function fieldLine(d, f, isClass) {
+const MONO_SZ = 9.5, ROW_H = 15, HEAD_ICON = 20;
+const STD_ICON = (api) => { const r = resolveIcon('standard/' + String(api).replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()); return r ? r.key : null; };
+
+// Row model: { mark, markType: 'key' | 'dot' | 'vis' | '', name, type, req, bold }
+function fieldRow(f, isClass) {
   if (typeof f === 'string') {
     const m = f.match(/^([#+*~•-])\s*(.*)$/);
     let mark = m ? m[1] : (isClass ? '' : '•');
     if (!isClass && mark !== '#') mark = '•';
     const body = m ? m[2] : f;
     const parts = body.split(/\s*:\s*/);
-    return `${mark ? h(mark) + ' ' : ''}${h(parts[0])}${parts.length > 1 ? small(' : ' + h(parts.slice(1).join(': ')), d.ink.sub, 11) : ''}`;
+    return { mark, markType: isClass ? (mark ? 'vis' : '') : mark === '#' ? 'key' : 'dot', name: parts[0], type: parts.slice(1).join(': '), bold: mark === '#' && !isClass };
   }
   const key = f.key === true || ['pk', 'ext', 'id', 'key', 'unique'].includes(String(f.key || '').toLowerCase());
-  const mark = isClass ? (f.visibility === 'private' ? '-' : f.visibility === 'protected' ? '#' : '+') : (key ? '#' : '•');
-  let s = `${h(mark)} ${key && !isClass ? '<b>' + h(f.name) + '</b>' : h(f.name)}`;
-  if (f.type) s += small(' : ' + h(f.type), d.ink.sub, 11);
-  if (f.required && !isClass) s += small(' *', d.kind('danger', false).stroke, 11);
-  return s;
+  if (isClass) return { mark: f.visibility === 'private' ? '-' : f.visibility === 'protected' ? '#' : '+', markType: 'vis', name: f.name, type: f.type || '' };
+  return { mark: key ? '#' : '•', markType: key ? 'key' : 'dot', name: f.name, type: f.type || '', req: !!f.required, bold: key };
+}
+
+// Golden label placement: sentence case, no background; 6px above a horizontal segment, 8px beside a vertical one.
+function liftLabel(d, ed, cells) {
+  if (!ed.value || !ed.geo.points || !ed.geo.points.length) return;
+  const src = [...cells.values()].find((c) => c.id === ed.source), tgt = [...cells.values()].find((c) => c.id === ed.target);
+  if (!src || !tgt) return;
+  const st = ed.style, a = d.abs(src), b = d.abs(tgt);
+  const at = (c, fx, fy, dx = 0, dy = 0) => ({ x: c.x + c.w * fx + dx, y: c.y + c.h * fy + dy });
+  const pts = [at(a, st.exitX, st.exitY, st.exitDx, st.exitDy), ...ed.geo.points, at(b, st.entryX, st.entryY, st.entryDx, st.entryDy)];
+  if (pts.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y))) return;
+  const segs = [];
+  let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const l = Math.abs(pts[i + 1].x - pts[i].x) + Math.abs(pts[i + 1].y - pts[i].y); segs.push({ p: pts[i], q: pts[i + 1], l }); total += l; }
+  const t = ((ed.geo.x || 0) + 1) / 2;
+  let pos = t * total, seg = segs[0];
+  for (const s of segs) { seg = s; if (pos <= s.l) break; pos -= s.l; }
+  const horizontal = Math.abs(seg.q.x - seg.p.x) >= Math.abs(seg.q.y - seg.p.y);
+  const lw = textWidth(String(ed.value).replace(/&[a-z]+;/g, 'x'), 9, false, SANS);
+  ed.geo.offset = horizontal ? { x: 0, y: -10 } : { x: Math.round(lw / 2) + 8, y: 0 };
 }
 
 export function build(spec, ctx) {
@@ -102,29 +126,26 @@ export function build(spec, ctx) {
     }
     if (e._lic) kindsSeen.set(e._lic.label, e._lic); else kindsSeen.set(e._ek.label, e._ek.kind);
     if (e._mod) modsSeen.set(e._mod.label, e._mod.style);
-    // header + body text
-    const api = e.api && e.api !== e.label ? e.api : null;
-    let head = '';
-    const stereo = e.stereotype || (isClass && ['interface', 'abstract', 'enum', 'trigger', 'test'].includes(kind) ? kind : null);
-    if (stereo) head += small('«' + h(stereo) + '»', d.ink.sub, 10) + '<br>';
-    head += `<b>${h(e.label)}</b>`;
-    if (api) head += `<br><i>${small(h(api), d.ink.sub, 11)}</i>`;
-    e._head = head;
+    // header + body rows
+    e._api = e.api && e.api !== e.label ? e.api : null;
+    e._stereo = e.stereotype || (isClass && ['interface', 'abstract', 'enum', 'trigger', 'test'].includes(kind) ? kind : null);
     const fields = (e.fields || []).slice(0, maxFields);
     const hidden = (e.fields || []).length - fields.length + (e.more || 0);
-    const lines = fields.map((f) => fieldLine(d, f, isClass));
-    if (hidden > 0) lines.push(small(`… +${hidden} more`, d.ink.sub, 11));
-    let body = lines.join('<br>');
-    if (isClass && e.methods && e.methods.length) body += (body ? '<hr>' : '') + e.methods.slice(0, maxFields).map((f) => fieldLine(d, typeof f === 'string' ? f : Object.assign({}, f, { name: f.name + (/\)$/.test(f.name) ? '' : '()') }), true)).join('<br>');
-    e._body = body;
-    const hm = measure(head, { fontSize: 13 }, 0), bm = body ? measure(body, { fontSize: 12 }, 0) : { w: 0, h: 0 };
-    const iconR = e.icon ? resolveIcon(e.icon) : null;
-    e._icon = iconR;
-    e._w = clamp(up20(Math.max(hm.w + (iconR ? 60 : 28), bm.w + 28)), 180, 320);
-    e._hh = up20(hm.h + 14);
-    if (e._hh < 40) e._hh = 40;
-    e._bh = body ? up20(bm.h + 14) : 0;
-    e._h = e._hh + e._bh;
+    e._rows = fields.map((f) => fieldRow(f, isClass));
+    if (hidden > 0) e._rows.push({ mark: '', markType: '', name: '… +' + hidden + ' more', type: '', muted: true });
+    e._methods = isClass && e.methods && e.methods.length ? e.methods.slice(0, maxFields).map((m) => fieldRow(typeof m === 'string' ? m : Object.assign({}, m, { name: m.name + (/\)$/.test(m.name) ? '' : '()') }), true)) : [];
+    const autoIcon = isClass ? 'standard/apex' : (kind === 'custom' || kind === 'junction') ? 'standard/custom' : kind === 'standard' ? STD_ICON(e.api || e.id) : null;
+    e._icon = (e.icon ? resolveIcon(e.icon) : null) || (autoIcon ? resolveIcon(autoIcon) : null);
+    const rowW = (r) => (r.markType ? 16 : 0) + textWidth(r.name, MONO_SZ, !!r.bold, MONO) + (r.type ? 14 + textWidth(r.type, 9, false, MONO) : 0) + (r.req ? 20 : 0);
+    const bodyW = Math.max(0, ...[...e._rows, ...e._methods].map(rowW)) + 24;
+    const titleW = textWidth(e.label, 12, true, SANS) * 1.04 + (e._icon ? HEAD_ICON + 8 : 0) + 24;
+    const subT = e._stereo ? '«' + e._stereo + '»' : e._api;
+    const subW = (subT ? textWidth(subT, 8, false, MONO) : 0) + (e._icon ? HEAD_ICON + 8 : 0) + 24;
+    e._w = clamp(up4(Math.max(titleW, subW, bodyW)), 160, 340);
+    e._hh = subT ? 40 : 34;
+    const sec = (n) => (n ? n * ROW_H + 12 : 0);
+    e._bh = sec(e._rows.length) + sec(e._methods.length);
+    e._h = e._hh + (e._bh || 6);
   }
   const rels = (spec.relationships || spec.relations || []).map((r) => Object.assign({}, r)).filter((r) => {
     if (!byId.has(r.from) || !byId.has(r.to)) { d.warnings.push(`relationship skipped — unknown entity: ${r.from} -> ${r.to}`); return false; }
@@ -134,8 +155,8 @@ export function build(spec, ctx) {
   });
 
   // ---- placement
-  const labelNeed = Math.max(0, ...rels.map((r) => (r.label ? textWidth(r.label, 10) + 60 : 0)));
-  const gapX = up20(Math.max(spec.gapX || 100, labelNeed)), gapY = spec.gapY || 100;
+  const labelNeed = Math.max(0, ...rels.map((r) => (r.label ? textWidth(r.label, 9) + 44 : 0)));
+  const gapX = up4(Math.max(spec.gapX || 96, labelNeed)), gapY = spec.gapY || 72;
   const place = new Map();
   const groups = [...new Set(ents.map((e) => e.group).filter(Boolean))];
   const explicit = ents.every((e) => e.row !== undefined && e.col !== undefined);
@@ -150,7 +171,7 @@ export function build(spec, ctx) {
     for (let i = 0; i < rowH.length; i++) { rowY[i] = acc; acc += (rowH[i] || 0) + (rowH[i] ? gapY : 0); }
     for (const e of ents) place.set(e.id, { x: colX[e.col] + snap10((colW[e.col] - e._w) / 2), y: rowY[e.row] });
   } else if (groups.length > 1) {
-    // one framed column per domain
+    // one soft zone per domain
     let x = 0;
     const order = [...groups, null];
     for (const g of order) {
@@ -159,10 +180,10 @@ export function build(spec, ctx) {
       const cols = members.length > (spec.groupRows || 4) ? 2 : 1;
       const colW = [0, 0];
       members.forEach((e, i) => { colW[i % cols] = Math.max(colW[i % cols], e._w); });
-      const ys = [50, 50];
-      const inner = 60;
-      members.forEach((e, i) => { const c = i % cols; place.set(e.id, { x: x + 30 + (c ? colW[0] + inner : 0) + snap10((colW[c] - e._w) / 2), y: ys[c] + 10 }); ys[c] += e._h + 60; });
-      const w = 60 + colW[0] + (cols > 1 ? inner + colW[1] : 0), hh = Math.max(ys[0], ys[1]) - 20;
+      const ys = [34, 34];
+      const inner = 56;
+      members.forEach((e, i) => { const c = i % cols; place.set(e.id, { x: x + 24 + (c ? colW[0] + inner : 0) + snap10((colW[c] - e._w) / 2), y: ys[c] }); ys[c] += e._h + 48; });
+      const w = 48 + colW[0] + (cols > 1 ? inner + colW[1] : 0), hh = Math.max(ys[0], ys[1]) - 24;
       if (g) zoneFrames.push({ label: g, x, y: 0, w, h: hh });
       x += w + gapX;
     }
@@ -219,30 +240,68 @@ export function build(spec, ctx) {
   }
 
   // ---- draw
+  const zk = d.kind('external', false);
   for (const z of zoneFrames) {
-    d.node({ id: d.uid('domain_' + z.label), x: z.x, y: z.y, w: z.w, h: z.h, value: `<b>${h(z.label)}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#fafaf9', strokeColor: '#c9c7c5', dashed: '1', dashPattern: '6 4', fontColor: d.ink.sub, fontSize: 13, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 10 } });
-    d.soft.push({ x: z.x, y: z.y, w: Math.min(z.w, textWidth(z.label, 13, true) + 30), h: 36, cost: 14 });
+    const zc = d.node({ id: d.uid('domain_' + z.label), x: z.x, y: z.y, w: z.w, h: z.h, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: zk.fill, strokeColor: zk.stroke, strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0' } });
+    const lw = up4(textWidth(String(z.label).toUpperCase(), 7, false, MONO) + String(z.label).length + 14);
+    d.node({ id: d.uid(zc.id + '_label'), x: 10, y: 4, w: lw, h: 12, value: h(String(z.label).toUpperCase()), parent: zc.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: MONO, fontSize: 7, fontColor: d.ink.sub, letterSpacing: 1, align: 'left', verticalAlign: 'middle', spacingLeft: 6, part: '1', whiteSpace: undefined } });
+    d.soft.push({ x: z.x, y: z.y, w: Math.min(z.w, lw + 20), h: 24, cost: 14 });
   }
+  const part = (extra) => Object.assign({ fillColor: 'none', strokeColor: 'none', part: '1', whiteSpace: undefined, spacingLeft: 0, spacingRight: 0 }, extra);
   const cells = new Map();
   for (const e of ents) {
     const p = place.get(e.id);
-    const k = e._lic || d.kind(e._ek.kind, false);
-    const cell = d.node({ id: d.uid(e.id), x: p.x, y: p.y, w: e._w, h: e._h, value: e._head, style: Object.assign({ swimlane: '', startSize: e._hh, horizontal: '1', rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: k.fill, swimlaneFillColor: '#ffffff', strokeColor: k.stroke, strokeWidth: 1.5, fontColor: d.ink.text, fontSize: 13, fontStyle: 0, align: e._icon ? 'left' : 'center', spacingLeft: e._icon ? 44 : 4, collapsible: '0', recursiveResize: '0', container: '1' }, e._mod ? e._mod.style : {}), link: e.link, tooltip: e.description || e.tooltip });
-    if (e._icon) d.icon(e._icon.key, 10, Math.round((e._hh - 26) / 2), 26, cell.id);
-    if (e._body) d.node({ id: d.uid(e.id + '_fields'), x: 0, y: e._hh, w: e._w, h: e._bh, value: e._body, parent: cell.id, connectable: '0', style: { text: '', fillColor: 'none', strokeColor: 'none', align: 'left', verticalAlign: 'top', spacingLeft: 10, spacingTop: 5, fontSize: 12, fontColor: d.ink.text, whiteSpace: undefined, part: '1', overflow: 'hidden' } });
+    const k = d.kind(e._ek.kind, false), strong = k.strong || k.stroke;
+    const stroke = e._lic ? e._lic.stroke : strong, headFill = e._lic ? e._lic.head : k.fill, ruleC = e._lic ? '#c9c7c5' : k.stroke;
+    const cell = d.node({ id: d.uid(e.id), x: p.x, y: p.y, w: e._w, h: e._h, value: '', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: stroke, strokeWidth: 1.2, container: '1', collapsible: '0', recursiveResize: '0' }, e._mod ? e._mod.style : {}), link: e.link, tooltip: e.description || e.tooltip });
+    // header: soft wash of the kind with the icon beside the title
+    d.node({ id: d.uid(e.id + '_head'), x: 1, y: 1, w: e._w - 2, h: e._hh - 1, value: '', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: 5, absoluteArcSize: '1', fillColor: headFill }) });
+    const half = Math.round(e._hh / 2);
+    d.node({ id: d.uid(e.id + '_head_sq'), x: 1, y: half, w: e._w - 2, h: e._hh - half, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: headFill }) });
+    d.node({ id: d.uid(e.id + '_rule'), x: 1, y: e._hh, w: e._w - 2, h: 1, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: ruleC }) });
+    const sub = e._stereo ? '«' + e._stereo + '»' : e._api;
+    const tx = e._icon ? 12 + HEAD_ICON + 8 : 12;
+    if (e._icon) d.icon(e._icon.key, 12, Math.round((e._hh - HEAD_ICON) / 2), HEAD_ICON, cell.id);
+    d.node({ id: d.uid(e.id + '_title'), x: tx, y: sub ? 4 : 0, w: e._w - tx - 8, h: sub ? 20 : e._hh, value: `<b>${h(e.label)}</b>`, parent: cell.id, connectable: '0', style: part({ fontFamily: SANS, fontSize: 12, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle' }) });
+    if (sub) d.node({ id: d.uid(e.id + '_sub'), x: tx, y: 24, w: e._w - tx - 8, h: 12, value: small(h(sub), d.ink.sub, 8), parent: cell.id, connectable: '0', style: part({ fontFamily: MONO, fontSize: 8, fontColor: d.ink.sub, align: 'left', verticalAlign: 'middle' }) });
+    // field rows: mono, type in the secondary colour, key and required markers as tiny chips
+    let ry = e._hh + 6;
+    const drawRows = (rows) => {
+      for (const r of rows) {
+        let nx = 12;
+        if (r.markType === 'key') d.node({ id: d.uid(e.id + '_key'), x: 10, y: ry + 2, w: 11, h: 11, value: '<b>#</b>', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: 2, absoluteArcSize: '1', fillColor: k.fill, strokeColor: strong, strokeWidth: 0.8, fontFamily: MONO, fontSize: 8, fontColor: strong, align: 'center', verticalAlign: 'middle' }) });
+        else if (r.markType) d.node({ id: d.uid(e.id + '_mk'), x: 10, y: ry, w: 11, h: ROW_H, value: h(r.mark), parent: cell.id, connectable: '0', style: part({ fontFamily: MONO, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle' }) });
+        if (r.markType) nx = 26;
+        const nw = Math.ceil(textWidth(r.name, MONO_SZ, !!r.bold, MONO)) + 4;
+        d.node({ id: d.uid(e.id + '_f'), x: nx, y: ry, w: nw, h: ROW_H, value: r.bold ? `<b>${h(r.name)}</b>` : h(r.name), parent: cell.id, connectable: '0', style: part({ fontFamily: MONO, fontSize: MONO_SZ, fontColor: r.muted ? d.ink.sub : d.ink.text, align: 'left', verticalAlign: 'middle' }) });
+        if (r.type) { const tx2 = nx + nw + 6; d.node({ id: d.uid(e.id + '_t'), x: tx2, y: ry, w: Math.max(20, e._w - tx2 - (r.req ? 24 : 10)), h: ROW_H, value: small(h(r.type), d.ink.sub, 9), parent: cell.id, connectable: '0', style: part({ fontFamily: MONO, fontSize: 9, fontColor: d.ink.sub, align: 'left', verticalAlign: 'middle' }) }); }
+        if (r.req) { const dk = d.kind('danger', false); d.node({ id: d.uid(e.id + '_req'), x: e._w - 22, y: ry + 3, w: 12, h: 10, value: '<b>*</b>', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: 2, absoluteArcSize: '1', fillColor: dk.fill, strokeColor: dk.strong, strokeWidth: 0.8, fontFamily: MONO, fontSize: 8, fontColor: dk.strong, align: 'center', verticalAlign: 'middle' }) }); }
+        ry += ROW_H;
+      }
+    };
+    drawRows(e._rows);
+    if (e._methods.length) {
+      if (e._rows.length) { ry += 6; d.node({ id: d.uid(e.id + '_sep'), x: 1, y: ry - 3, w: e._w - 2, h: 1, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: ruleC }) }); }
+      drawRows(e._methods);
+    }
     cells.set(e.id, cell);
   }
   const relSeen = new Map();
   const links = rels.map((r) => {
     relSeen.set(REL[r._t].label, REL[r._t].style);
-    const st = Object.assign({ strokeColor: d.ink.line, strokeWidth: 1.5, startSize: 10, endSize: 10, fontSize: 10, fontColor: d.ink.sub }, REL[r._t].style);
-    if (r._t === 'diamond') st.endSize = 9;
+    const st = Object.assign({ strokeColor: d.ink.line, strokeWidth: 1.2, startSize: 8, endSize: 8, fontSize: 9, fontColor: d.ink.sub, labelBackgroundColor: 'none' }, REL[r._t].style);
     return { from: cells.get(r.from).id, to: cells.get(r.to).id, label: r.label ? h(r.label) : '', style: st, tooltip: r.note };
   });
-  if (links.length) d.routeEdges(links, [...cells.values()], { bendCost: 18 });
-  for (const [label, kind] of kindsSeen) { const k = typeof kind === 'object' ? kind : d.palette.resolve(kind); d.legendExtra.push({ swatch: { style: { fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 1.5 } }, label }); }
-  for (const [label, style] of modsSeen) d.legendExtra.push({ swatch: { style: Object.assign({ fillColor: '#ffffff', strokeColor: d.ink.text, strokeWidth: 1.5 }, style, style.strokeColor === 'none' ? { fillColor: '#e5e5e5' } : {}) }, label });
-  for (const [label, style] of relSeen) d.legendExtra.push({ line: 'x', style: Object.assign({ startSize: 8, endSize: 8 }, style, { _legend: undefined }), label });
+  if (links.length) {
+    const made = d.routeEdges(links, [...cells.values()], { bendCost: 18 });
+    for (const ed of made) liftLabel(d, ed, cells);
+  }
+  for (const [label, kind] of kindsSeen) {
+    const sw = typeof kind === 'object' ? { fillColor: kind.head, strokeColor: kind.stroke } : (() => { const k = d.palette.resolve(kind); return { fillColor: k.fill, strokeColor: k.strong || k.stroke }; })();
+    d.legendExtra.push({ swatch: { style: Object.assign({ strokeWidth: 1.2 }, sw) }, label });
+  }
+  for (const [label, style] of modsSeen) d.legendExtra.push({ swatch: { style: Object.assign({ fillColor: '#ffffff', strokeColor: d.ink.text, strokeWidth: 1.2 }, style, style.strokeColor === 'none' ? { fillColor: '#e5e5e5' } : {}) }, label });
+  for (const [label, style] of relSeen) d.legendExtra.push({ line: 'x', style: Object.assign({ startSize: 6, endSize: 6 }, style), label });
   if (!isClass && ents.some((e) => (e.fields || []).length)) {
     d.legendExtra.push({ swatch: { text: '#', style: { fillColor: '#ffffff', strokeColor: d.ink.border, fontColor: d.ink.text } }, label: 'Logical unique key / external ID' });
     d.legendExtra.push({ swatch: { text: '•', style: { fillColor: '#ffffff', strokeColor: d.ink.border, fontColor: d.ink.text } }, label: 'Other attribute' });

@@ -12,11 +12,28 @@
       "kind": "security",
       "layout": "row",
       "children": [
-        { "label": "Profiles", "sub": "Minimum access baseline" },
-        { "label": "Permission Sets", "sub": "Additive, task-based" },
-        { "label": "Permission Set Groups", "sub": "Persona bundles + muting" },
-        { "label": "Field-Level Security", "sub": "Read / edit per field" }
-      ]
+        {
+          "label": "Profiles",
+          "icon": "generic/id_card",
+          "sub": "Minimum access baseline"
+        },
+        {
+          "label": "Permission Sets",
+          "icon": "generic/key_round",
+          "sub": "Additive, task-based"
+        },
+        {
+          "label": "Permission Set Groups",
+          "icon": "generic/layers",
+          "sub": "Persona bundles + muting"
+        },
+        {
+          "label": "Field-Level Security",
+          "icon": "generic/lock",
+          "sub": "Read / edit per field"
+        }
+      ],
+      "id": "layer0"
     },
     {
       "zone": "1 · Organization-wide defaults",
@@ -24,12 +41,33 @@
       "kind": "danger",
       "layout": "row",
       "children": [
-        { "label": "Account", "sub": "Private" },
-        { "label": "Opportunity", "sub": "Private" },
-        { "label": "Case", "sub": "Private" },
-        { "label": "Contact", "sub": "Controlled by Parent" },
-        { "label": "Knowledge", "sub": "Public Read Only" }
-      ]
+        {
+          "label": "Account",
+          "icon": "standard/account",
+          "sub": "Private"
+        },
+        {
+          "label": "Opportunity",
+          "icon": "standard/opportunity",
+          "sub": "Private"
+        },
+        {
+          "label": "Case",
+          "icon": "standard/case",
+          "sub": "Private"
+        },
+        {
+          "label": "Contact",
+          "icon": "standard/contact",
+          "sub": "Controlled by Parent"
+        },
+        {
+          "label": "Knowledge",
+          "icon": "standard/knowledge",
+          "sub": "Public Read Only"
+        }
+      ],
+      "id": "layer1"
     },
     {
       "zone": "2 · Role hierarchy",
@@ -39,10 +77,16 @@
       "children": [
         {
           "label": "Grant access using hierarchies",
+          "icon": "utility/org_chart",
           "sub": "On for standard objects"
         },
-        { "label": "Territory hierarchy", "sub": "Account access by territory" }
-      ]
+        {
+          "label": "Territory hierarchy",
+          "icon": "generic/map_pin",
+          "sub": "Account access by territory"
+        }
+      ],
+      "id": "layer2"
     },
     {
       "zone": "3 · Sharing rules",
@@ -52,14 +96,21 @@
       "children": [
         {
           "label": "Owner-based rules",
+          "icon": "generic/user",
           "sub": "Share EMEA accounts with EMEA Service"
         },
         {
           "label": "Criteria-based rules",
+          "icon": "generic/list_checks",
           "sub": "Share cases where Type = Escalation"
         },
-        { "label": "Restriction rules", "sub": "Narrow access again" }
-      ]
+        {
+          "label": "Restriction rules",
+          "icon": "generic/shield_check",
+          "sub": "Narrow access again"
+        }
+      ],
+      "id": "layer3"
     },
     {
       "zone": "4 · Teams and manual sharing",
@@ -69,11 +120,43 @@
       "children": [
         {
           "label": "Account & opportunity teams",
+          "icon": "generic/users",
           "sub": "Collaborators per record"
         },
-        { "label": "Manual sharing", "sub": "Owner shares one record" },
-        { "label": "Apex managed sharing", "sub": "Programmatic share rows" }
-      ]
+        {
+          "label": "Manual sharing",
+          "icon": "generic/share_2",
+          "sub": "Owner shares one record"
+        },
+        {
+          "label": "Apex managed sharing",
+          "icon": "standard/apex",
+          "sub": "Programmatic share rows"
+        }
+      ],
+      "id": "layer4"
+    }
+  ],
+  "links": [
+    {
+      "from": "layer0",
+      "to": "layer1",
+      "label": "Baseline for records you do not own"
+    },
+    {
+      "from": "layer1",
+      "to": "layer2",
+      "label": "Managers inherit access"
+    },
+    {
+      "from": "layer2",
+      "to": "layer3",
+      "label": "Exceptions for groups"
+    },
+    {
+      "from": "layer3",
+      "to": "layer4",
+      "label": "Exceptions per record"
     }
   ]
 }
