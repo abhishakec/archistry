@@ -104,7 +104,7 @@ export function build(spec, ctx) {
     for (const ln of lines) value += `<br>${mono(h(ln), 9, muted)}`;
     mark(blocks.cards, () => {
       const cell = d.node({ id: d.uid(c.id), x: c.x, y: c.y, w: c.w, h: c.h, value, link: c.link, tooltip: c.tooltip || c.note,
-        style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: role.fill, strokeColor: role.stroke, strokeWidth: role.w || 1, fontFamily: T.sans, fontSize: 12, fontColor: ink, align: 'center', verticalAlign: 'middle', spacingTop: Math.round(shift * 2), spacingLeft: 6, spacingRight: 6, container: '1', collapsible: '0', recursiveResize: '0' } });
+        style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: role.fill, strokeColor: role.stroke, strokeWidth: role.w || 1, fontFamily: T.sans, fontSize: 12, fontColor: ink, align: 'center', verticalAlign: 'middle', spacingTop: Math.round(shift * 2), spacingLeft: iconSide ? 40 : 6, spacingRight: 6, container: '1', collapsible: '0', recursiveResize: '0' } });
       cellOf.set(c.id, cell);
       box.set(c.id, { x: c.x, y: c.y, w: c.w, h: c.h });
       if (iconR) d.icon(iconR.key, iconSide ? 12 : 8, iconSide ? Math.round((c.h - 22) / 2) : 8, 22, cell.id);
