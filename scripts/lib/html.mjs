@@ -34,7 +34,7 @@ ${description ? `<meta name="description" content="${escHtml(description)}">\n` 
 <style>
 ${a.css}
 </style>
-${usesPremiumFonts(xml) ? `<style>${premiumFontCss()}</style>\n` : ''}
+${usesPremiumFonts(xml) ? `<style>${premiumFontCss(xml)}</style>\n` : ''}
 </head>
 <body>
 <div id="app"></div>

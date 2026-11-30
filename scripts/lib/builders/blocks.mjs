@@ -2,6 +2,7 @@
 // Powers: system-landscape, solution-architecture, integration-architecture, data-cloud-architecture,
 // data-flow, system-context, capability-map, environment-strategy, sharing-model, and friends.
 import { flowLayout } from './flow-layout.mjs';
+import { build as buildCanvas } from './canvas.mjs';
 import { Diagram, finishPage, measureCard, drawCard, lineStyle, measure, h, small, up10, up20, snap10, resolveIcon, textWidth } from '../dsl.mjs';
 
 const STATUS_KIND = {
@@ -10,6 +11,7 @@ const STATUS_KIND = {
 };
 
 export function build(spec, ctx) {
+  if (spec.layout === 'canvas') return buildCanvas(spec, ctx);
   const d = new Diagram(spec, ctx);
   const hasLinks = !!(spec.links && spec.links.length);
   const compact = spec.compact !== undefined ? !!spec.compact : !hasLinks;

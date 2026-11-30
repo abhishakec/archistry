@@ -244,7 +244,7 @@ function charW(code, bold) {
   return bold ? 600 : 560;
 }
 export function textWidth(str, size = 12, bold = false, fam = null) {
-  const mono = fam && /mono|consolas|courier/i.test(fam), inter = fam && /\binter\b/i.test(fam);
+  const mono = fam && /mono|consolas|courier/i.test(fam), inter = fam && /\b(?:inter|geist)\b/i.test(fam);
   let w = 0;
   for (const ch of String(str)) { const c = ch.codePointAt(0); w += mono && c >= 32 && c <= 126 ? 600 : charW(c, bold) * (inter ? 1.05 : 1); }
   return (w * size) / 1000;
@@ -816,7 +816,7 @@ export function renderSvg(page, opts = {}) {
       if (l.rule) { s += `<path d="M${f1(padL)},${f1(ty + 4.5)}H${f1(bw - padR)}" stroke="${C(st.strokeColor, 'stroke', '#999999')}" stroke-width="1" fill="none" opacity="0.6"/>`; ty += l.h; continue; }
       if (l.runs.length) {
         const base = ty + l.h / 2 + (l.size || 12) * 0.355;
-        let t = `<text x="${f1(ax)}" y="${f1(base)}" text-anchor="${anchor}" font-family="${fam}" font-size="${f1(l.size)}" fill="${fc}"${op} xml:space="preserve">`;
+        let t = `<text x="${f1(ax)}" y="${f1(base)}" text-anchor="${anchor}" font-family="${fam}" font-size="${f1(l.size)}" fill="${fc}"${op}${st.letterSpacing ? ` letter-spacing="${num(st.letterSpacing, 0)}"` : ''} xml:space="preserve">`;
         const own = (r) => r.fam && r.fam !== (st.fontFamily || null);
         const single = l.runs.length === 1 && !l.runs[0].bold && !l.runs[0].italic && !l.runs[0].underline && !l.runs[0].color && l.runs[0].size === l.size && !own(l.runs[0]);
         if (single) t += escText(l.runs[0].text);
@@ -1008,7 +1008,7 @@ export function renderSvg(page, opts = {}) {
   if (needShadow) defs.push('<filter id="sfd-shadow" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#032d60" flood-opacity="0.18"/></filter>');
   const bgc = opts.background === 'transparent' ? null : (opts.background || (theme === 'dark' ? T.canvas : themeColor(page.attrs && page.attrs.background, theme, 'fill') || T.canvas));
   const scale = opts.scale || 1;
-  if (fontCssProvider && /font-family="[^"]*\b(?:Inter|JetBrains Mono)\b/.test(body.join(''))) { const css = fontCssProvider(); if (css) defs.push('<style data-archistry-fonts="1">' + css + '</style>'); }
+  if (fontCssProvider && /font-family="[^"]*\b(?:Inter|JetBrains Mono|Geist(?: Mono)?)\b/.test(body.join(''))) { const css = fontCssProvider(body.join('')); if (css) defs.push('<style data-archistry-fonts="1">' + css + '</style>'); }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${Math.round(vw * scale)}" height="${Math.round(vh * scale)}" viewBox="${vx} ${vy} ${vw} ${vh}" data-theme="${theme}">` +
     (defs.length ? `<defs>${defs.join('')}</defs>` : '') +
     (bgc ? `<rect class="sfd-bg" x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="${bgc}"/>` : '') +

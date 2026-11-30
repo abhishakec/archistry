@@ -53,6 +53,12 @@ export const PREMIUM = {
   ink: { text: '#0b2545', sub: '#5b6b82', line: '#6b7a90', border: '#c9d0dc', canvas: '#ffffff', muted: '#f5f7fa' },
   accent: '#c2410c',
 };
+// Design skin: the "designer's drawing" look: warm paper, ink, one accent, one link blue, Geist + Geist Mono, hairlines.
+export const DESIGN = {
+  name: 'design', sans: 'Geist', mono: 'Geist Mono',
+  paper: '#f5f5f5', ink2: '#2d3142', muted: '#4f5d75', soft: '#5a6580', accent: '#bf4520', link: '#2e5aa8',
+  ink: { text: '#2d3142', sub: '#4f5d75', line: '#4f5d75', border: '#2d3142', canvas: '#f5f5f5', muted: '#f5f5f5' },
+};
 const mixHex = (hex, t) => { // t of the colour over white
   const m = /^#([0-9a-f]{6})$/i.exec(String(hex)); if (!m) return hex;
   const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(255 - (255 - v) * t));
@@ -74,12 +80,13 @@ export function makePalette(brand, skinName) {
     if (c.background) ink.canvas = c.background;
     if (brand.fonts && brand.fonts.family) font = brand.fonts.family;
   }
-  const skin = skinName === 'premium' ? PREMIUM : null;
+  const skin = skinName === 'premium' ? PREMIUM : skinName === 'design' ? DESIGN : null;
   if (skin) {
     const own = (brand && brand.colors) || {};
     if (!own.text) ink.text = skin.ink.text;
     if (!own.secondaryText) ink.sub = skin.ink.sub;
     ink.line = skin.ink.line; ink.border = skin.ink.border;
+    if (!own.background && skin.ink.canvas) ink.canvas = skin.ink.canvas;
     if (!(brand && brand.fonts && brand.fonts.family)) font = skin.sans;
     for (const key of Object.keys(kinds)) { const strong = kinds[key].stroke; kinds[key] = Object.assign({}, kinds[key], { strong, fill: mixHex(strong, 0.045), stroke: mixHex(strong, 0.3) }); }
   }
