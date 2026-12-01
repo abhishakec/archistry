@@ -166,6 +166,28 @@
     setList(y, 'jumpSkip', idList(y.style.jumpSkip).filter(function (i) { return i !== x.id; }).concat([x.id]));
     setList(y, 'jumpOver', idList(y.style.jumpOver).filter(function (i) { return i !== x.id; }));
   }
+  // draw.io decides hops by drawing order only (the later line hops). After a crossing is chosen, reorder the connectors
+  // so that order gives every chosen hop; then the .drawio file shows the same. Returns false when the choices form a
+  // loop (A hops B, B hops C, C hops A), which no order can express.
+  function applyHopOrder() {
+    var cells = page().cells;
+    var slots = [], edges = [];
+    cells.forEach(function (c, i) { if (c.edge && (c.source || c.target)) { slots.push(i); edges.push(c); } });
+    var pos = {}; edges.forEach(function (e, i) { pos[e.id] = i; });
+    var after = {}, indeg = {}; edges.forEach(function (e) { after[e.id] = []; indeg[e.id] = 0; });
+    var need = function (first, second) { if (pos[first] === undefined || pos[second] === undefined || first === second) return; if (after[first].indexOf(second) < 0) { after[first].push(second); indeg[second]++; } };
+    edges.forEach(function (e) { idList(e.style.jumpOver).forEach(function (y) { need(y, e.id); }); idList(e.style.jumpSkip).forEach(function (y) { need(e.id, y); }); });
+    var ready = edges.filter(function (e) { return !indeg[e.id]; }), out = [];
+    while (ready.length) {
+      ready.sort(function (a, b) { return pos[a.id] - pos[b.id]; });
+      var e = ready.shift(); out.push(e);
+      after[e.id].forEach(function (id) { if (--indeg[id] === 0) ready.push(edges[pos[id]]); });
+    }
+    var ok = out.length === edges.length;
+    if (!ok) edges.forEach(function (e) { if (out.indexOf(e) < 0) out.push(e); });
+    slots.forEach(function (sl, i) { cells[sl] = out[i]; });
+    return ok;
+  }
   function crossingsOf(c) {
     var A = S.last.edges.get(c.id), out = []; if (!A) return out;
     S.last.edges.forEach(function (B, id) {
@@ -367,7 +389,7 @@
     on('i-sa', 'change', change(function (c, v) { if (c.edge) { c.style.startArrow = v; c.style.startFill = /^ER/.test(v) ? '0' : '1'; if (/^ER/.test(v)) c.style.startSize = '10'; } }));
     on('i-ea', 'change', change(function (c, v) { if (c.edge) { c.style.endArrow = v; c.style.endFill = /^ER/.test(v) ? '0' : '1'; if (/^ER/.test(v)) c.style.endSize = '10'; } }));
     on('i-w', 'change', change(function (c, v) { if (c.vertex && +v >= 10) c.geo.w = +v; }));
-    on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) c.geo.h = +v; }));
+    on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { var d = +v - c.geo.h; c.geo.h = +v; if (c.style.sfdHeader === undefined) makeRoom(c, d); } }));
     on('i-link', 'change', change(function (c, v) { if (v) c.link = v; else delete c.link; }));
     inspector.querySelectorAll('.sw').forEach(function (sw) { sw.onclick = function () { var k = KINDS[+sw.getAttribute('data-kind')]; pushUndo(); cells.forEach(function (c) { if (c.vertex) { c.style.fillColor = k[0]; c.style.strokeColor = k[1]; } }); render(); }; });
     on('i-reroute', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge) { c.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete c.style[k]; }); if (!c.style.edgeStyle || c.style.edgeStyle === 'none') c.style.edgeStyle = 'orthogonalEdgeStyle'; } }); render(); });
@@ -450,6 +472,50 @@
   // (title, detail lines), one box per inner text.
   var RT_TARGETS = [], RT_CARD = null;
   function kidsIn(pg, id) { var out = [], ids = {}; ids[id] = 1; var grew = true; while (grew) { grew = false; pg.cells.forEach(function (k) { if (!ids[k.id] && k.parent && ids[k.parent]) { ids[k.id] = 1; out.push(k); grew = true; } }); } return out; }
+  // A card grew (dy > 0) or shrank (dy < 0) at its bottom edge. Everything directly below it moves by the same amount,
+  // a zone drawn around it resizes, and whatever sits below that zone moves too, so nothing overlaps and gaps stay even.
+  function makeRoom(cell, dy, moved) {
+    moved = moved || {};
+    moved[cell.id] = 1;
+    if (!dy) return;
+    var cells = page().cells, g = cell.geo;
+    var oldBottom = g.y + g.h - dy;
+    var overlapX = function (o) { return o.geo.x < g.x + g.w - 1 && g.x < o.geo.x + o.geo.w - 1; };
+    var sibs = cells.filter(function (o) { return o !== cell && o.vertex && o.parent === cell.parent && o.geo && !o.geo.relative && !moved[o.id] && o.style.sfdHeader !== 'top'; });
+    // a zone drawn as a separate box around the card (same parent): it grows or shrinks with the card
+    var around = sibs.filter(function (o) { return o.geo.x <= g.x + 1 && o.geo.x + o.geo.w >= g.x + g.w - 1 && o.geo.y <= g.y + 1 && o.geo.y + o.geo.h >= oldBottom - 1; });
+    // what sits below the card: moves with it
+    var now = [];
+    sibs.forEach(function (o) {
+      if (around.indexOf(o) >= 0) return;
+      if (o.geo.y >= oldBottom - 2 && overlapX(o)) { o.geo.y += dy; moved[o.id] = 1; now.push(o); shiftEdgesOf(o, dy); }
+    });
+    // connectors with one end on a box that just moved: their bends below the old edge move too (labels follow)
+    if (now.length) {
+      var fam = {}; now.forEach(function (o) { fam[o.id] = 1; kidsIn(page(), o.id).forEach(function (k) { fam[k.id] = 1; }); });
+      cells.forEach(function (e) {
+        if (!e.edge || !e.geo || !e.geo.points || !e.geo.points.length || moved['e:' + e.id]) return;
+        if (!(fam[e.source] || fam[e.target]) || (fam[e.source] && fam[e.target])) return;
+        e.geo.points.forEach(function (q) { if (q.y >= oldBottom - 2) q.y += dy; });
+        moved['e:' + e.id] = 1;
+      });
+    }
+    around.forEach(function (z) { z.geo.h += dy; makeRoom(z, dy, moved); });
+    // a real container parent: keep it around its children
+    var p = cellById(cell.parent);
+    if (p && p.vertex && p.geo && !moved[p.id]) {
+      var need = 0; cells.forEach(function (k) { if (k.parent === p.id && k.vertex && k.geo && !k.geo.relative) need = Math.max(need, k.geo.y + k.geo.h); });
+      var pad = 16, nh = Math.max(need + pad, 20);
+      if (dy > 0 && nh > p.geo.h) { var d1 = nh - p.geo.h; p.geo.h = nh; makeRoom(p, d1, moved); }
+      else if (dy < 0 && p.geo.h + dy >= need + pad - 0.5) { p.geo.h += dy; makeRoom(p, dy, moved); }
+    }
+    page().attrs = page().attrs || {};
+  }
+  // bends of a connector whose both ends moved go with them
+  function shiftEdgesOf(o, dy) {
+    var fam = {}; fam[o.id] = 1; kidsIn(page(), o.id).forEach(function (k) { fam[k.id] = 1; });
+    page().cells.forEach(function (e) { if (e.edge && e.geo && e.geo.points && e.geo.points.length && fam[e.source] && fam[e.target]) e.geo.points.forEach(function (q) { q.y += dy; }); });
+  }
   function addCardLine() {
     var card = RT_CARD; if (!card) return;
     var kids = RT_TARGETS.map(function (t) { return t[0]; }), last = kids[kids.length - 1];
@@ -462,6 +528,7 @@
     var nc = { id: newId('line'), value: val, style: st, vertex: true, parent: last.parent, geo: geo };
     var cells = page().cells; cells.splice(cells.indexOf(last) + 1, 0, nc);
     card.geo.h += h;
+    makeRoom(card, h);
     S.sel = new Set([card.id]); render();
     var bx = inspector.querySelector('.rt-box[data-rt-i="' + kids.length + '"]'); if (bx) { bx.focus(); var r = document.createRange(); r.selectNodeContents(bx); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }
   }
@@ -472,7 +539,9 @@
     var cells = page().cells, h = cell.geo.h, y = cell.geo.y;
     cells.splice(cells.indexOf(cell), 1);
     cells.forEach(function (k) { if (k.parent === cell.parent && k.vertex && k.geo && k.geo.y > y + 0.5 && k.style.image === undefined) k.geo.y -= h; });
+    var h0 = card.geo.h;
     card.geo.h = Math.max(24, card.geo.h - h);
+    makeRoom(card, card.geo.h - h0);
     S.sel = new Set([card.id]); render();
   }
   function resetText(c) {
@@ -486,7 +555,8 @@
       var cells = page().cells, cur = kidsIn(page(), c.id), at = cells.indexOf(c) + 1;
       cur.forEach(function (k) { var i = cells.indexOf(k); if (i >= 0) cells.splice(i, 1); });
       Array.prototype.splice.apply(cells, [at, 0].concat(kidsIn(op, c.id).map(copy)));
-      c.geo.w = oc.geo.w; c.geo.h = oc.geo.h;
+      var hb = c.geo.h; c.geo.w = oc.geo.w; c.geo.h = oc.geo.h;
+      makeRoom(c, c.geo.h - hb);
     }
     S.sel = new Set([c.id]); render(); toast('Text restored');
   }
@@ -655,7 +725,7 @@
     var pt = toDiagram(e);
     var handle = e.target.getAttribute && e.target.getAttribute('data-handle');
     var eh = e.target.getAttribute && e.target.getAttribute('data-eh');
-    if (S.editing && eh && eh.indexOf('x:') === 0 && S.sel.size === 1) { var xc = cellById(Array.from(S.sel)[0]), xo = cellById(eh.slice(2)); if (xc && xo) { pushUndo(); if (hopsOver(xc, xo)) makeHop(xo, xc); else makeHop(xc, xo); render(); } return; }
+    if (S.editing && eh && eh.indexOf('x:') === 0 && S.sel.size === 1) { var xc = cellById(Array.from(S.sel)[0]), xo = cellById(eh.slice(2)); if (xc && xo) { pushUndo(); if (hopsOver(xc, xo)) makeHop(xo, xc); else makeHop(xc, xo); var okOrder = applyHopOrder(); render(); if (!okOrder) toast('These crossing choices form a loop: the HTML and images show them, but draw.io can only follow drawing order'); } return; }
     if (S.editing && eh && S.sel.size === 1) { var ec = cellById(Array.from(S.sel)[0]); if (ec && ec.edge) { try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } drag = startEdgeDrag(ec, eh, pt); if (drag) return; } }
     var c = hitCell(e);
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already captured */ }
