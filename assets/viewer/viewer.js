@@ -74,7 +74,7 @@
     '<button class="btn icon" id="helpbtn" title="Shortcuts (?)" aria-label="Shortcuts">' + tic('help') + '</button>' +
     '</div></div><div id="stage"></div><aside id="inspector"></aside>' +
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
-    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">Shortcuts and what you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><div class="h-grid"><section class="hs"><h3>Explore</h3><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> and <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit to the window</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade everything except the box you hover or click and its connections</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd> <kbd>P</kbd></div><div class="hk-d">Light or dark theme, present full screen</div></div></section><section class="hs"><h3>Edit</h3><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Switch edit mode on and off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move boxes; the handles on the corners and on the middle of each side resize them</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit text, then format it with the side panel: bold, italic, underline, size, code font, colour, lists (Enter continues a list, Enter on an empty item ends it), left, centre or right and top, middle or bottom alignment, and space before or after lines. No HTML needed. Under Icon, move the icon of a box or hide it. Under Badge, edit, move, remove or add the small number tag in a card corner. Select the key to rename, recolour, add or remove its items.</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click / drag</span></div><div class="hk-d">Select several items</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>→</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></div><div class="hk-d">Undo</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Redo</div></div></section><section class="hs"><h3>Connectors</h3><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the source, then the target</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Squares move a segment, dots move a bend, ends slide along the box or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Add a bend to the selected connector</div></div><div class="hk"><div class="hk-k"><span class="mouse">Label</span></div><div class="hk-d">In the side panel: put the label of a connector above, on or below the line, and at its start, centre or end (or anywhere with the slider)</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a dot</span></div><div class="hk-d">On a crossing, choose which line hops over</div></div></section><section class="hs"><h3>Keep your work</h3><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d"><b>Save HTML</b> stores your edits in a new copy of this file</div></div><div class="hk"><div class="hk-k"><span class="mouse">Export</span></div><div class="hk-d"><b>Download .drawio</b> opens in draw.io, diagrams.net or the VS Code extension. PNG, JPG and SVG go straight into documents and slides.</div></div><div class="hk"><div class="hk-k"><span class="mouse">Tabs</span></div><div class="hk-d">Switch pages. A box with a link opens its drill-down page; in edit mode use <kbd>Ctrl</kbd><span class="plus">+</span>click.</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
+    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">Shortcuts and what you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><div class="h-grid"><section class="hs"><h3>Explore</h3><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> and <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit to the window</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade everything except the box you hover or click and its connections</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd> <kbd>P</kbd></div><div class="hk-d">Light or dark theme, present full screen</div></div></section><section class="hs"><h3>Edit</h3><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Switch edit mode on and off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move boxes; the handles on the corners and on the middle of each side resize them</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit text, then format it with the side panel: bold, italic, underline, size, code font, colour, lists (Enter continues a list, Enter on an empty item ends it), left, centre or right and top, middle or bottom alignment, and space before or after lines. No HTML needed. Under Icon, move the icon of a box or hide it. Under Badge, edit, move, remove or add the small number tag in a card corner. Select the key to rename, recolour, add or remove its items.</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click / drag</span></div><div class="hk-d">Select several items; the side panel then lines them up, spaces them evenly or makes them the same size</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>→</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></div><div class="hk-d">Undo</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Redo</div></div></section><section class="hs"><h3>Connectors</h3><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the source, then the target</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Squares move a segment, dots move a bend, ends slide along the box or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Add a bend to the selected connector</div></div><div class="hk"><div class="hk-k"><span class="mouse">Label</span></div><div class="hk-d">In the side panel: put the label of a connector above, on or below the line, and at its start, centre or end (or anywhere with the slider)</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a dot</span></div><div class="hk-d">On a crossing, choose which line hops over</div></div></section><section class="hs"><h3>Keep your work</h3><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d"><b>Save HTML</b> stores your edits in a new copy of this file</div></div><div class="hk"><div class="hk-k"><span class="mouse">Export</span></div><div class="hk-d"><b>Download .drawio</b> opens in draw.io, diagrams.net or the VS Code extension. PNG, JPG and SVG go straight into documents and slides.</div></div><div class="hk"><div class="hk-k"><span class="mouse">Tabs</span></div><div class="hk-d">Switch pages. A box with a link opens its drill-down page; in edit mode use <kbd>Ctrl</kbd><span class="plus">+</span>click.</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
   var stage = $('#stage'), inspector = $('#inspector'), svg = null;
 
   /* ------------------------------------------------------------ model -- */
@@ -387,6 +387,16 @@
     vTop: '<path d="M4 3h16"/><path d="m8 11 4-4 4 4"/><path d="M12 7v14"/>',
     vMiddle: '<path d="M4 12h16"/><path d="m8 5 4 4 4-4"/><path d="M12 2v7"/><path d="m8 19 4-4 4 4"/><path d="M12 22v-7"/>',
     vBottom: '<path d="M4 21h16"/><path d="m8 13 4 4 4-4"/><path d="M12 3v14"/>',
+    arL: '<path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="8" height="4" rx="1"/>',
+    arCH: '<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="7" y="14" width="10" height="4" rx="1"/>',
+    arR: '<path d="M20 3v18"/><rect x="5" y="6" width="12" height="4" rx="1"/><rect x="9" y="14" width="8" height="4" rx="1"/>',
+    arT: '<path d="M3 4h18"/><rect x="6" y="7" width="4" height="12" rx="1"/><rect x="14" y="7" width="4" height="8" rx="1"/>',
+    arCV: '<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="7" width="4" height="10" rx="1"/>',
+    arB: '<path d="M3 20h18"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="9" width="4" height="8" rx="1"/>',
+    arDH: '<path d="M4 3v18"/><path d="M20 3v18"/><rect x="9" y="7" width="6" height="10" rx="1"/>',
+    arDV: '<path d="M3 4h18"/><path d="M3 20h18"/><rect x="7" y="9" width="10" height="6" rx="1"/>',
+    arSW: '<path d="M3 12h18"/><path d="m6 9-3 3 3 3"/><path d="m18 9 3 3-3 3"/>',
+    arSH: '<path d="M12 3v18"/><path d="m9 6 3-3 3 3"/><path d="m9 18 3 3 3-3"/>',
     alignLeft: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
     alignCenter: '<path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/>',
     alignRight: '<path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/>',
@@ -795,6 +805,44 @@
     e.style.sfdLabelT = String(Math.round(t * 1000) / 1000);
   }
   function alongNow(e) { var t = labelT(e); return Math.abs(t - alongT(e, 'start')) < 0.02 ? 'start' : Math.abs(t - 0.5) < 0.02 ? 'centre' : Math.abs(t - alongT(e, 'end')) < 0.02 ? 'end' : ''; }
+  /* ------------------------------------------------- arrange several shapes -- */
+  function selShapes() {
+    var vs = Array.from(S.sel).map(cellById).filter(function (c) { return c && c.vertex && c.geo && !c.geo.relative && S.last && S.last.bounds.get(c.id); });
+    var ids = {}; vs.forEach(function (c) { ids[c.id] = 1; });
+    // a shape inside another selected shape moves with it, so it is left out
+    return vs.filter(function (c) { var p = cellById(c.parent), g = 0; while (p && g++ < 10) { if (ids[p.id]) return false; p = cellById(p.parent); } return true; });
+  }
+  function arrangeShapes(kind) {
+    var vs = selShapes(); if (vs.length < 2) return false;
+    var B = vs.map(function (c) { return { c: c, b: S.last.bounds.get(c.id) }; });
+    var L = Math.min.apply(null, B.map(function (x) { return x.b.x; })), R = Math.max.apply(null, B.map(function (x) { return x.b.x + x.b.w; }));
+    var T = Math.min.apply(null, B.map(function (x) { return x.b.y; })), D = Math.max.apply(null, B.map(function (x) { return x.b.y + x.b.h; }));
+    var mv = function (x, dx, dy) { x.c.geo.x = Math.round(x.c.geo.x + dx); x.c.geo.y = Math.round(x.c.geo.y + dy); };
+    if (kind === 'left') B.forEach(function (x) { mv(x, L - x.b.x, 0); });
+    else if (kind === 'right') B.forEach(function (x) { mv(x, R - (x.b.x + x.b.w), 0); });
+    else if (kind === 'hcentre') { var cx = (L + R) / 2; B.forEach(function (x) { mv(x, cx - (x.b.x + x.b.w / 2), 0); }); }
+    else if (kind === 'top') B.forEach(function (x) { mv(x, 0, T - x.b.y); });
+    else if (kind === 'bottom') B.forEach(function (x) { mv(x, 0, D - (x.b.y + x.b.h)); });
+    else if (kind === 'vcentre') { var cy = (T + D) / 2; B.forEach(function (x) { mv(x, 0, cy - (x.b.y + x.b.h / 2)); }); }
+    else if (kind === 'across' || kind === 'down') {
+      if (B.length < 3) return false;
+      var hz = kind === 'across', pos = hz ? 'x' : 'y', len = hz ? 'w' : 'h';
+      B.sort(function (a, b) { return (a.b[pos] + a.b[len] / 2) - (b.b[pos] + b.b[len] / 2); });
+      var span = (B[B.length - 1].b[pos] + B[B.length - 1].b[len]) - B[0].b[pos], used = B.reduce(function (a, x) { return a + x.b[len]; }, 0), gap = (span - used) / (B.length - 1), at = B[0].b[pos];
+      B.forEach(function (x) { var d = at - x.b[pos]; if (hz) mv(x, d, 0); else mv(x, 0, d); at += x.b[len] + gap; });
+    }
+    else if (kind === 'samew') { var W = Math.max.apply(null, B.map(function (x) { return x.c.geo.w; })); B.forEach(function (x) { x.c.geo.w = W; }); }
+    else if (kind === 'sameh') { var H = Math.max.apply(null, B.map(function (x) { return x.c.geo.h; })); B.forEach(function (x) { x.c.geo.h = H; }); }
+    return true;
+  }
+  function arrangeSection(n) {
+    var btn = function (k, icon, label, title, off) { return '<button type="button" class="seg-b" data-arr="' + k + '" title="' + esc(title) + '"' + (off ? ' disabled' : '') + '>' + ic(icon) + '<span>' + esc(label) + '</span></button>'; };
+    return '<section class="ip-sec ip-multi"><h4>Arrange ' + n + ' shapes</h4>' +
+      '<span class="fl">Align</span><div class="seg">' + btn('left', 'arL', 'Left', 'Line up the left edges') + btn('hcentre', 'arCH', 'Centre', 'Line up the centres, one above the other') + btn('right', 'arR', 'Right', 'Line up the right edges') +
+      btn('top', 'arT', 'Top', 'Line up the top edges') + btn('vcentre', 'arCV', 'Middle', 'Line up the middles, side by side') + btn('bottom', 'arB', 'Bottom', 'Line up the bottom edges') + '</div>' +
+      '<span class="fl">Space evenly</span><div class="seg two">' + btn('across', 'arDH', 'Across', 'Equal gaps from left to right (3 or more shapes)', n < 3) + btn('down', 'arDV', 'Down', 'Equal gaps from top to bottom (3 or more shapes)', n < 3) + '</div>' +
+      '<span class="fl">Match size</span><div class="seg two">' + btn('samew', 'arSW', 'Same width', 'Make every shape as wide as the widest') + btn('sameh', 'arSH', 'Same height', 'Make every shape as tall as the tallest') + '</div></section>';
+  }
   function segBtns(attr, items, cur) { return '<div class="seg" role="group">' + items.map(function (it) { var on = it[0] === cur; return '<button type="button" class="seg-b' + (on ? ' on' : '') + '" ' + attr + '="' + it[0] + '" title="' + esc(it[3] || it[2]) + '" aria-pressed="' + on + '">' + ic(it[1]) + '<span>' + esc(it[2]) + '</span></button>'; }).join('') + '</div>'; }
   function renderInspector() {
     var h = '';
@@ -824,7 +872,7 @@
         '<div class="rt-space" id="rt-spacerow" hidden><span class="rs-t">' + ic('spacing') + 'Space</span>' +
           '<label class="rs-f"><span>Before</span><input type="number" id="rt-sb" min="0" max="60" step="2" value="0" aria-label="Space before, in pixels"><i>px</i></label>' +
           '<label class="rs-f"><span>After</span><input type="number" id="rt-sa" min="0" max="60" step="2" value="0" aria-label="Space after, in pixels"><i>px</i></label></div>' +
-        '</div>' + richBoxes(cells) + '<p class="ip-hint ip-info">' + ic('info') + '<span>Select words, then format them. Shift+click an alignment to align every line.</span></p></section>';
+        '</div>' + richBoxes(cells) + '<p class="ip-hint ip-info">' + ic('info') + '<span>Select words, then format them. Alignment applies to the whole shape.</span></p></section>';
       // colour
       h += '<section class="ip-sec"><h4>Colour</h4>';
       if (!isEdge) h += '<div class="swatches" role="group" aria-label="Salesforce palette">' + KINDS.map(function (k, i) { return '<button type="button" class="sw" data-kind="' + i + '" title="' + k[2] + '" aria-label="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></button>'; }).join('') + '</div>';
@@ -866,7 +914,8 @@
       var TABS = [['text', 'Text', 'tabText'], ['style', 'Style', 'tabStyle'], ['layout', isEdge ? 'Route' : 'Layout', isEdge ? 'route' : 'tabLayout']];
       var curTab = S.ipTab || 'text';
       var bar = '<div class="ip-tabs" role="tablist" aria-label="Panel sections">' + TABS.map(function (t) { var on = t[0] === curTab; return '<button type="button" class="ip-tab' + (on ? ' on' : '') + '" role="tab" data-iptab="' + t[0] + '" aria-selected="' + on + '">' + ic(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</div>';
-      var at = h.indexOf('<section class="ip-sec"'); if (at >= 0) h = h.slice(0, at) + bar + h.slice(at);
+      var nShapes = selShapes().length, multi = nShapes >= 2 ? arrangeSection(nShapes) : '';
+      var at = h.indexOf('<section class="ip-sec"'); if (at >= 0) h = h.slice(0, at) + bar + multi + h.slice(at);
       inspector.innerHTML = h; inspector.classList.add('open');
       inspector.setAttribute('data-tab', curTab);
       var head = inspector.querySelector('.ip-head'), tb = inspector.querySelector('.ip-tabs'); if (head && tb) tb.style.top = head.offsetHeight + 'px';
@@ -999,6 +1048,7 @@
       al.addEventListener('change', function () { alOnce = false; render(); });
     }
     inspector.querySelectorAll('[data-lp]').forEach(function (b) { b.onclick = function () { pushUndo(); placeLabel(cells[0], b.getAttribute('data-lp')); render(); }; });
+    inspector.querySelectorAll('[data-arr]').forEach(function (b) { b.onclick = function () { if (b.disabled) return; var snap = MX.serializeMxfile(file), ls = labelSnap(); if (arrangeShapes(b.getAttribute('data-arr'))) { S.undo.push(snap); if (S.undo.length > 80) S.undo.shift(); S.redo = []; S.dirty = true; labelFix(ls); render(); } }; });
     on('i-front', 'click', function () { arrange(true); });
     on('i-back', 'click', function () { arrange(false); });
     on('i-dup', 'click', duplicate);
@@ -1333,8 +1383,8 @@
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
       b.addEventListener('click', function () {
         var i = +box.getAttribute('data-rt-i'), v = b.getAttribute('data-align'), t = RT_TARGETS[i] || [];
-        // Shift+click aligns every text box of the card at once
-        var all = window.event && window.event.shiftKey ? RT_TARGETS.reduce(function (a, x) { return a.concat(x); }, []) : t;
+        // alignment applies to the whole shape: every text box in it
+        var all = RT_TARGETS.reduce(function (a, x) { return a.concat(x); }, []); void t;
         pushUndo();
         all.forEach(function (c) { if (v === 'center') delete c.style.align; else c.style.align = v; });
         inspector.querySelectorAll('.rt-box').forEach(function (bx) { var tt = RT_TARGETS[+bx.getAttribute('data-rt-i')] || []; if (tt[0]) bx.style.textAlign = tt[0].style.align || 'center'; });
@@ -1350,7 +1400,7 @@
         var i = +box.getAttribute('data-rt-i') || 0, v = b.getAttribute('data-valign');
         pushUndo();
         if (RT_CARD) setV(RT_CARD, null, v);
-        else setV(null, window.event && window.event.shiftKey ? RT_TARGETS.reduce(function (a, x) { return a.concat(x); }, []) : (RT_TARGETS[i] || []), v);
+        else setV(null, RT_TARGETS.reduce(function (a, x) { return a.concat(x); }, []), v);
         vState(); softRender();
       });
     });

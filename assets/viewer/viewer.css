@@ -357,3 +357,10 @@ body.editing #inspector.open { padding: 0; }
 #inspector .krow .ktext { height: 32px; }
 #inspector .fl-n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--hover); color: var(--accent); font-size: 11px; text-align: center; }
 #inspector .h4-act.danger:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
+
+/* arrange several shapes: shown on every tab */
+#inspector .ip-multi { background: color-mix(in srgb, var(--accent) 4%, var(--panel)); }
+#inspector .ip-multi .seg-b { height: 46px; }
+#inspector .seg.two { grid-template-columns: repeat(2, 1fr); }
+#inspector .seg-b:disabled { opacity: .4; cursor: default; transform: none; }
+#inspector .seg-b:disabled:hover { border-color: var(--line); background: var(--panel); }
