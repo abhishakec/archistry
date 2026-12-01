@@ -202,20 +202,21 @@ export function build(spec, ctx) {
     const sty = LINKS[linkRoleOf(l)];
     usedLinkRoles.add(linkRoleOf(l));
     const fr = (bx, p) => ({ fx: (p.x - bx.x) / bx.w, fy: (p.y - bx.y) / bx.h });
+    k.eid = d.uid(`e_${l.from}_${l.to}`);
     mark(blocks.edges, () => {
-      d.edge({ id: d.uid(`e_${l.from}_${l.to}`), source: cellOf.get(l.from).id, target: cellOf.get(l.to).id, value: '', points: pts.slice(1, -1),
+      d.edge({ id: k.eid, source: cellOf.get(l.from).id, target: cellOf.get(l.to).id, value: '', points: pts.slice(1, -1),
         exit: Object.assign({ side: k.exit }, fr(a, pts[0])), entry: Object.assign({ side: k.entry }, fr(b, pts[pts.length - 1])), tooltip: l.tooltip,
         style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', rounded: '1', arcSize: 16, strokeColor: sty.stroke, strokeWidth: sty.w, endArrow: 'block', endFill: '1', endSize: 5 }, sty.dash ? { dashed: '1', dashPattern: sty.dash } : {}) });
     });
     const text = String(l.label || '');
-    if (text) labelItems.push({ id: k.rid, key: k.rid, text, w: up4(textWidth(text, 9, false, T.sans) * 1.04 + 8), h: 12, color: sty.stroke, l });
+    if (text) labelItems.push({ id: k.rid, key: k.rid, eid: k.eid, text, w: up4(textWidth(text, 9, false, T.sans) * 1.04 + 8), h: 12, color: sty.stroke, l });
   }
   const spots = placeLabels({ items: labelItems, routes: new Map(routed.map((k) => [k.rid, { pts: k.pts }])), boxes: box, titles, zones });
   for (const it of labelItems) {
     const b = spots.get(it.key);
     if (!b) { d.warnings.push(`no free spot for the label "${it.text}"; shorten it or give the link more room`); continue; }
     it.box = b;
-    mark(blocks.labels, () => { d.node({ id: d.uid(`lbl_${it.l.from}_${it.l.to}`), x: b.x, y: b.y, w: b.w, h: b.h, value: h(it.text), connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: T.sans, fontSize: 9, fontColor: it.color, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, whiteSpace: undefined } }); });
+    mark(blocks.labels, () => { d.node({ id: d.uid(`lbl_${it.l.from}_${it.l.to}`), x: b.x, y: b.y, w: b.w, h: b.h, value: h(it.text), connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: T.sans, fontSize: 9, fontColor: it.color, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, whiteSpace: undefined, sfdLabelOf: it.eid } }); }); // sfdLabelOf: the editor keeps the label on its connector
   }
   for (const msg of checkGeometry({ links: routed, boxes: box, labels: labelItems.filter((x) => x.box), zones, titles })) d.warnings.push(msg);
 

@@ -1478,7 +1478,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
   function startEdgeDrag(c, eh, pt) {
     var pts = S.last.edges.get(c.id); if (!pts) return null;
     var parts = eh.split(':');
-    return { type: 'edge', kind: parts[0], k: +parts[1], cell: c, P: pts.map(function (p) { return { x: p.x, y: p.y }; }), start: pt, moved: false };
+    return { type: 'edge', kind: parts[0], k: +parts[1], cell: c, P: pts.map(function (p) { return { x: p.x, y: p.y }; }), start: pt, moved: false, lsnap: labelSnap() };
   }
   function moveEdgeDrag(d, pt, e) {
     if (!d.moved) { d.moved = true; pushUndo(); }
@@ -1638,7 +1638,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     on('i-sa', 'change', change(function (c, v) { if (c.edge) { c.style.startArrow = v; c.style.startFill = /^ER/.test(v) ? '0' : '1'; if (/^ER/.test(v)) c.style.startSize = '10'; } }));
     on('i-ea', 'change', change(function (c, v) { if (c.edge) { c.style.endArrow = v; c.style.endFill = /^ER/.test(v) ? '0' : '1'; if (/^ER/.test(v)) c.style.endSize = '10'; } }));
     on('i-w', 'change', change(function (c, v) { if (c.vertex && +v >= 10) c.geo.w = +v; }));
-    on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { var d = +v - c.geo.h; c.geo.h = +v; if (c.style.sfdHeader === undefined) makeRoom(c, d); } }));
+    on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { var ls = labelSnap(); var d = +v - c.geo.h; c.geo.h = +v; if (c.style.sfdHeader === undefined) makeRoom(c, d); labelFix(ls); } }));
     on('i-link', 'change', change(function (c, v) { if (v) c.link = v; else delete c.link; }));
     inspector.querySelectorAll('.sw').forEach(function (sw) { sw.onclick = function () { var k = KINDS[+sw.getAttribute('data-kind')]; pushUndo(); cells.forEach(function (c) { if (c.vertex) { c.style.fillColor = k[0]; c.style.strokeColor = k[1]; } }); render(); }; });
     on('i-reroute', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge) { c.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete c.style[k]; }); if (!c.style.edgeStyle || c.style.edgeStyle === 'none') c.style.edgeStyle = 'orthogonalEdgeStyle'; } }); render(); });
@@ -1765,10 +1765,89 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     var fam = {}; fam[o.id] = 1; kidsIn(page(), o.id).forEach(function (k) { fam[k.id] = 1; });
     page().cells.forEach(function (e) { if (e.edge && e.geo && e.geo.points && e.geo.points.length && fam[e.source] && fam[e.target]) e.geo.points.forEach(function (q) { q.y += dy; }); });
   }
+  /* --------------------------------------------- connector labels stay put -- */
+  // A label sits at a fraction of the way along its connector. When the connector changes length, that fraction lands
+  // elsewhere and the label drifts. So: note the segment and the spot on it before an edit, and restore them after.
+  function labelSnap() {
+    var m = {};
+    if (!S.last) return m;
+    page().cells.forEach(function (c) {
+      if (!c.edge || !c.value || !c.geo || !c.geo.relative) return;
+      var p = S.last.edges.get(c.id); if (!p || p.length < 2) return;
+      m[c.id] = { pts: p.map(function (q) { return { x: q.x, y: q.y }; }), t: ((+c.geo.x || 0) + 1) / 2 };
+    });
+    // labels drawn as their own text boxes (sfdLabelOf = the connector): remember the segment, the spot and the offset
+    page().cells.forEach(function (v) {
+      var eid = v.vertex && v.style && v.style.sfdLabelOf; if (!eid) return;
+      var p = S.last.edges.get(eid), b = S.last.bounds.get(v.id); if (!p || p.length < 2 || !b) return;
+      var C = { x: b.x + b.w / 2, y: b.y + b.h / 2 }, nr = nearestOn(p, C);
+      m['L:' + v.id] = { label: v, eid: eid, pts: p.map(function (q) { return { x: q.x, y: q.y }; }), k: nr.k, u: nr.u, A: nr.p, off: { x: C.x - nr.p.x, y: C.y - nr.p.y } };
+    });
+    return m;
+  }
+  function nearestOn(P, C) {
+    var best = { d: Infinity, k: 0, u: 0, p: P[0] };
+    for (var j = 0; j < P.length - 1; j++) {
+      var a = P[j], b = P[j + 1], L2 = Math.pow(b.x - a.x, 2) + Math.pow(b.y - a.y, 2);
+      var w = L2 ? Math.max(0, Math.min(1, ((C.x - a.x) * (b.x - a.x) + (C.y - a.y) * (b.y - a.y)) / L2)) : 0;
+      var q = { x: a.x + w * (b.x - a.x), y: a.y + w * (b.y - a.y) }, d = Math.hypot(q.x - C.x, q.y - C.y);
+      if (d < best.d) best = { d: d, k: j, u: w, p: q };
+    }
+    return best;
+  }
+  function segLens(P) { var a = []; for (var i = 1; i < P.length; i++) a.push(Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y)); return a; }
+  function remapT(old, t, neu) {
+    var lo = segLens(old), ln = segLens(neu);
+    var Lo = lo.reduce(function (a, b) { return a + b; }, 0), Ln = ln.reduce(function (a, b) { return a + b; }, 0);
+    if (!Lo || !Ln) return null;
+    var d = Math.max(0, Math.min(1, t)) * Lo, k = 0;
+    while (k < lo.length - 1 && d > lo[k]) { d -= lo[k]; k++; }
+    var u = lo[k] ? Math.min(1, d / lo[k]) : 0;
+    var A = { x: old[k].x + (old[k + 1].x - old[k].x) * u, y: old[k].y + (old[k + 1].y - old[k].y) * u };
+    var acc = 0;
+    if (old.length === neu.length) { // same shape: same segment, same spot on it
+      for (var i = 0; i < k; i++) acc += ln[i];
+      return (acc + u * ln[k]) / Ln;
+    }
+    // the shape changed: the nearest point of the new route to where the label was anchored
+    var best = Infinity, bt = null;
+    for (var j = 0; j < ln.length; j++) {
+      var a = neu[j], b = neu[j + 1], L2 = ln[j] * ln[j];
+      var w = L2 ? Math.max(0, Math.min(1, ((A.x - a.x) * (b.x - a.x) + (A.y - a.y) * (b.y - a.y)) / L2)) : 0;
+      var dd = Math.hypot(a.x + w * (b.x - a.x) - A.x, a.y + w * (b.y - a.y) - A.y);
+      if (dd < best) { best = dd; bt = (acc + w * ln[j]) / Ln; }
+      acc += ln[j];
+    }
+    return bt;
+  }
+  function labelFix(snap) {
+    if (!snap) return;
+    var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 });
+    page().cells.forEach(function (c) {
+      var sn = snap[c.id]; if (!sn) return;
+      var np = r.edges.get(c.id); if (!np || np.length < 2) return;
+      var t2 = remapT(sn.pts, sn.t, np);
+      if (t2 !== null && isFinite(t2)) c.geo.x = Math.round((2 * t2 - 1) * 1000) / 1000;
+    });
+    Object.keys(snap).forEach(function (key) {
+      if (key.indexOf('L:') !== 0) return;
+      var sn = snap[key], v = sn.label;
+      if (S.sel.has(v.id)) return; // a label the user is moving goes where they put it
+      var np = r.edges.get(sn.eid); if (!np || np.length < 2) return;
+      var A;
+      if (np.length === sn.pts.length) { var a = np[sn.k], b = np[sn.k + 1]; A = { x: a.x + sn.u * (b.x - a.x), y: a.y + sn.u * (b.y - a.y) }; }
+      else A = nearestOn(np, sn.A).p;
+      var po = parentOff(v);
+      v.geo.x = Math.round(A.x + sn.off.x - v.geo.w / 2 - po.x);
+      v.geo.y = Math.round(A.y + sn.off.y - v.geo.h / 2 - po.y);
+    });
+  }
+
   function addCardLine() {
     var card = RT_CARD; if (!card) return;
     var kids = RT_TARGETS.map(function (t) { return t[0]; }), last = kids[kids.length - 1];
     pushUndo();
+    var lsnap = labelSnap();
     var h = kids.length > 1 ? last.geo.h : 16;
     var val = 'New line', st;
     if (kids.length > 1) { var m = /^(<font[^>]*>)[\s\S]*(<\/font>)$/.exec(String(last.value || '')); if (m) val = m[1] + 'New line' + m[2]; st = JSON.parse(JSON.stringify(last.style)); }
@@ -1778,6 +1857,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     var cells = page().cells; cells.splice(cells.indexOf(last) + 1, 0, nc);
     card.geo.h += h;
     makeRoom(card, h);
+    labelFix(lsnap);
     S.sel = new Set([card.id]); render();
     var bx = inspector.querySelector('.rt-box[data-rt-i="' + kids.length + '"]'); if (bx) { bx.focus(); var r = document.createRange(); r.selectNodeContents(bx); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }
   }
@@ -1785,12 +1865,14 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     var card = RT_CARD; if (!card || j < 1) return;
     var cell = RT_TARGETS[j] && RT_TARGETS[j][0]; if (!cell) return;
     pushUndo();
+    var lsnap = labelSnap();
     var cells = page().cells, h = cell.geo.h, y = cell.geo.y;
     cells.splice(cells.indexOf(cell), 1);
     cells.forEach(function (k) { if (k.parent === cell.parent && k.vertex && k.geo && k.geo.y > y + 0.5 && k.style.image === undefined) k.geo.y -= h; });
     var h0 = card.geo.h;
     card.geo.h = Math.max(24, card.geo.h - h);
     makeRoom(card, card.geo.h - h0);
+    labelFix(lsnap);
     S.sel = new Set([card.id]); render();
   }
   function resetText(c) {
@@ -1798,6 +1880,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     var oc = op.cells.filter(function (x) { return x.id === c.id; })[0];
     if (!oc) { toast('This item was added after the file was opened, so there is no original text'); return; }
     pushUndo();
+    var lsnap = labelSnap();
     var copy = function (o) { return JSON.parse(JSON.stringify(o)); };
     c.value = oc.value; ['html', 'fontSize', 'fontColor', 'fontStyle', 'fontFamily'].forEach(function (k) { if (oc.style[k] === undefined) delete c.style[k]; else c.style[k] = oc.style[k]; });
     if (RT_CARD === c) {
@@ -1807,6 +1890,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
       var hb = c.geo.h; c.geo.w = oc.geo.w; c.geo.h = oc.geo.h;
       makeRoom(c, c.geo.h - hb);
     }
+    labelFix(lsnap);
     S.sel = new Set([c.id]); render(); toast('Text restored');
   }
   function richBoxes(cells) {
@@ -1978,7 +2062,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     if (S.editing && eh && S.sel.size === 1) { var ec = cellById(Array.from(S.sel)[0]); if (ec && ec.edge) { try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } drag = startEdgeDrag(ec, eh, pt); if (drag) return; } }
     var c = hitCell(e);
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already captured */ }
-    if (S.editing && handle && S.sel.size === 1) { var hc = cellById(Array.from(S.sel)[0]); drag = { type: 'resize', handle: handle, cell: hc, g0: Object.assign({}, hc.geo), start: pt, moved: false }; return; }
+    if (S.editing && handle && S.sel.size === 1) { var hc = cellById(Array.from(S.sel)[0]); drag = { type: 'resize', handle: handle, cell: hc, g0: Object.assign({}, hc.geo), start: pt, moved: false, lsnap: labelSnap() }; return; }
     if (S.editing && e.button === 0 && c && S.tool === 'connect') { drag = { type: 'click', cell: c, sx: e.clientX, sy: e.clientY }; return; }
     if (S.editing && e.button === 0 && c) {
       if (e.shiftKey) { if (S.sel.has(c.id)) S.sel.delete(c.id); else S.sel.add(c.id); }
@@ -2007,6 +2091,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
       var ddx = Math.round((pt.x - drag.start.x) / snap) * snap, ddy = Math.round((pt.y - drag.start.y) / snap) * snap;
       drag.items.forEach(function (it) { it.c.geo.x = it.x + ddx; it.c.geo.y = it.y + ddy; });
       drag.edges.forEach(function (it) { var g = it.c.geo; if (it.pts) g.points = it.pts.map(function (q) { return { x: q.x + ddx, y: q.y + ddy }; }); if (it.sp) g.sourcePoint = { x: it.sp.x + ddx, y: it.sp.y + ddy }; if (it.tp) g.targetPoint = { x: it.tp.x + ddx, y: it.tp.y + ddy }; });
+      labelFix(drag.lsnap);
       frame();
     } else if (drag.type === 'resize') {
       if (!drag.moved) { drag.moved = true; pushUndo(); }
@@ -2046,9 +2131,9 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
       else { var from = S.connectFrom; S.connectFrom = null; S.tool = 'select'; connect(from, d.cell.id); }
     } else if (d.type === 'move') {
       if (!d.moved) { if (d.ctrl && d.cell.link) openLink(d.cell.link); return; }
-      render();
-    } else if (d.type === 'resize') { render(); }
-    else if (d.type === 'edge') { render(); }
+      labelFix(d.lsnap); render();
+    } else if (d.type === 'resize') { if (d.moved) labelFix(d.lsnap); render(); }
+    else if (d.type === 'edge') { if (d.moved) labelFix(d.lsnap); render(); }
     else if (d.type === 'marquee') {
       if (d.rect) { var r = d.rect, idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (!c.vertex || !isUnit(c, idx.kids)) return; var b = S.last.bounds.get(c.id); if (b && b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h) S.sel.add(c.id); }); }
       drawOverlay(); renderInspector();
@@ -2061,6 +2146,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
   function frame() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); if (S.live) svg.classList.add('live'); applyView(); drawOverlay(); }); }
   function beginMove() {
     pushUndo();
+    if (drag) drag.lsnap = labelSnap();
     var tops = topSelected();
     var moved = new Set();
     tops.forEach(function (c) { if (c.vertex) { moved.add(c.id); descendants(c.id).forEach(function (k) { moved.add(k.id); }); } });
