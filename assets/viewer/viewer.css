@@ -48,10 +48,10 @@ svg.live .sfd-edge { stroke-dasharray: 7 6; animation: sfd-dash 1.1s linear infi
 .sel-edge { fill: none; stroke: var(--accent); stroke-width: 4; opacity: .35; vector-effect: non-scaling-stroke; pointer-events: none; }
 .handle { fill: #fff; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .marquee { fill: rgba(1, 118, 211, .08); stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
-#inspector { width: 280px; background: var(--panel); border-left: 1px solid var(--line); padding: 12px; overflow: auto; display: none; }
+#inspector { width: 300px; background: var(--panel); border-left: 1px solid var(--line); padding: 12px; overflow: auto; display: none; }
 #inspector.open { display: block; }
 #inspector h3 { margin: 0 0 8px; font-size: 13px; }
-#inspector label { display: block; font-size: 11px; color: var(--sub); margin: 10px 0 3px; text-transform: uppercase; letter-spacing: .04em; }
+#inspector > label { display: block; font-size: 11px; color: var(--sub); margin: 10px 0 3px; text-transform: uppercase; letter-spacing: .04em; }
 #inspector textarea, #inspector input[type=text], #inspector input[type=number], #inspector select { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; background: var(--panel); }
 #inspector textarea { min-height: 84px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 #inspector .row { display: flex; gap: 8px; align-items: center; }
@@ -104,3 +104,70 @@ body.present #app { grid-template-rows: 1fr; }
 .xmark.on { fill: var(--accent); }
 .rt-x { border: 0; background: none; color: var(--sub); cursor: pointer; font-size: 13px; line-height: 1; padding: 0 4px; float: right; }
 .rt-x:hover { color: var(--danger); }
+
+/* ---- side panel (edit mode): sections, icon toolbar, chips, icon buttons ---- */
+body.editing #inspector.open { padding: 0; }
+#inspector .ip-head { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; padding: 14px 16px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+#inspector .ip-kind { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--hover); color: var(--accent); flex: none; }
+#inspector .ip-names { min-width: 0; }
+#inspector .ip-title { font-weight: 700; font-size: 13.5px; line-height: 1.2; }
+#inspector .ip-sub { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#inspector .ip-sec { padding: 14px 16px 16px; border-bottom: 1px solid var(--line); }
+#inspector .ip-sec:last-child { border-bottom: 0; }
+#inspector .ip-sec h4 { margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--sub); }
+#inspector .fl { display: block; font-size: 12px; color: var(--sub); margin: 10px 0 4px; }
+#inspector .ip-sec > .grid2:first-of-type .fl, #inspector .ip-sec h4 + .fl { margin-top: 0; }
+#inspector .ip-hint { margin: 8px 0 0; font-size: 12px; color: var(--sub); line-height: 1.4; }
+#inspector .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#inspector .stack { display: grid; margin-top: 8px; }
+#inspector input[type=text], #inspector input[type=number], #inspector select { height: 32px; border-radius: 8px; padding: 0 10px; transition: border-color .15s; }
+#inspector input[type=text]:hover, #inspector input[type=number]:hover, #inspector select:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+#inspector input:focus, #inspector select:focus, #inspector .rt-box:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+#inspector :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+/* toolbar */
+#inspector .rt-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); margin-bottom: 10px; }
+#inspector .rt-grp { display: flex; align-items: center; gap: 1px; padding-right: 3px; margin-right: 1px; border-right: 1px solid var(--line); }
+#inspector .rt-tool { justify-content: space-between; }
+#inspector .rt-grp:nth-last-child(2) { border-right: 0; padding-right: 0; margin-right: 0; }
+#inspector .rt-grp:last-child { flex-basis: 100%; justify-content: space-between; border-right: 0; border-top: 1px solid var(--line); margin: 2px 0 0; padding: 3px 0 0; }
+#inspector .rt-grp:last-child .rt-size { flex: 1; }
+#inspector .rt-grp:last-child .rt-size select { flex: 1; }
+#inspector .rt-btn { position: relative; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--ink); cursor: pointer; padding: 0; margin: 0; transition: background .15s, color .15s, transform .12s, box-shadow .15s; }
+#inspector .rt-btn:hover { background: var(--panel); box-shadow: 0 1px 2px rgba(3, 45, 96, .14); transform: translateY(-1px); }
+#inspector .rt-btn:active { transform: translateY(0) scale(.94); box-shadow: none; }
+#inspector .rt-btn.on { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+#inspector .rt-colour .ic { margin-top: -4px; }
+#inspector .rt-swatch { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 3px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+#inspector .rt-colour input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+#inspector .rt-size { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 2px 0 7px; border-radius: 7px; color: var(--ink); cursor: pointer; transition: background .15s; margin: 0; }
+#inspector .rt-size:hover { background: var(--panel); }
+#inspector .rt-size select { width: auto; height: 28px; border: 0; background: transparent; padding: 0 2px; font-size: 12px; cursor: pointer; box-shadow: none; }
+/* text boxes */
+#inspector .rt-box { border-radius: 8px; padding: 9px 11px; transition: border-color .15s, box-shadow .15s; }
+#inspector .rt-box:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+#inspector .rt-lab { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--sub); margin: 10px 0 4px; }
+#inspector .rt-lab:first-of-type { margin-top: 0; }
+#inspector .rt-x { float: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; padding: 0; transition: background .15s, color .15s; }
+#inspector .rt-x .ic { width: 14px; height: 14px; }
+#inspector .rt-x:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
+#inspector .rt-actions { margin-top: 10px; }
+/* palette and colour chips */
+#inspector .swatches { gap: 6px; margin-bottom: 10px; }
+#inspector .sw { height: 26px; border-radius: 7px; border: 2px solid; padding: 0; transition: transform .12s, box-shadow .15s; }
+#inspector .sw:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(3, 45, 96, .18); }
+#inspector .sw:active { transform: scale(.94); }
+#inspector .cp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#inspector .cp-row.two { grid-template-columns: repeat(2, 1fr); }
+#inspector .cp { position: relative; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: 12px; transition: border-color .15s, transform .12s; margin: 0; }
+#inspector .cp:hover { border-color: var(--accent); transform: translateY(-1px); }
+#inspector .cp .chip { width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); flex: none; }
+#inspector .cp input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+/* buttons with an icon and a label */
+#inspector .ibtn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; font-size: 12.5px; white-space: nowrap; transition: border-color .15s, background .15s, transform .12s, box-shadow .15s; }
+#inspector .ibtn:hover { border-color: var(--accent); background: var(--hover); transform: translateY(-1px); box-shadow: 0 1px 3px rgba(3, 45, 96, .12); }
+#inspector .ibtn:active { transform: translateY(0) scale(.97); box-shadow: none; }
+#inspector .ibtn .ic { color: var(--accent); }
+#inspector .ibtn.danger, #inspector .ibtn.danger .ic { color: var(--danger); }
+#inspector .ibtn.danger:hover { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--panel)); }
+@media (prefers-reduced-motion: reduce) { #inspector .rt-btn, #inspector .ibtn, #inspector .sw, #inspector .cp { transition: none; transform: none !important; } }

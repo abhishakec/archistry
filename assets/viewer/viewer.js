@@ -306,45 +306,92 @@
 
   /* -------------------------------------------------------- inspector -- */
   function hex(v, d) { var c = MX.normColor(v); return c || d; }
+  /* ------------------------------------------------------------ icons -- */
+  // 24px line icons from Lucide (ISC licence, see THIRD-PARTY-NOTICES), drawn with currentColor
+  var ICONS = {
+    bold: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',
+    italic: '<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>',
+    underline: '<path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/>',
+    list: '<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+    listOrdered: '<path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+    code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    letter: '<path d="m6 17 6-13 6 13"/><path d="M8.3 12h7.4"/>',
+    size: '<path d="M21 14h-5"/><path d="M16 16v-3.5a2.5 2.5 0 0 1 5 0V16"/><path d="M4.5 13h6"/><path d="m3 16 4.5-9 4.5 9"/>',
+    eraser: '<path d="M4 7V4h16v3"/><path d="M5 20h6"/><path d="M13 4 8 20"/><path d="m15 15 5 5"/><path d="m20 15-5 5"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    route: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+    square: '<rect width="18" height="14" x="3" y="5" rx="3"/>',
+    swap: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+    copyAll: '<path d="M20 6 9 17l-5-5"/>',
+    up: '<path d="M3 17h4c2 0 2.5-6 5-6s3 6 5 6h4"/>',
+    down: '<path d="M3 12h18"/><path d="M12 3v18"/>',
+    front: '<rect x="8" y="8" width="8" height="8" rx="2"/><path d="M4 10a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2"/><path d="M14 20a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2"/>',
+    back: '<rect x="14" y="14" width="8" height="8" rx="2"/><rect x="2" y="2" width="8" height="8" rx="2"/><path d="M7 14v1a2 2 0 0 0 2 2h1"/><path d="M14 7h1a2 2 0 0 1 2 2v1"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>'
+  };
+  function ic(name) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
+  function tbtn(k, icon, title) { return '<button type="button" class="rt-btn" data-rt="' + k + '" title="' + esc(title) + '" aria-label="' + esc(title) + '" aria-pressed="false">' + ic(icon) + '</button>'; }
+  function ibtn(id, icon, label, title, extra) { return '<button type="button" class="ibtn' + (extra ? ' ' + extra : '') + '" id="' + id + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + ic(icon) + '<span>' + esc(label) + '</span></button>'; }
+  function unitName(c) { var t = plain(c.value); if (!t && c.vertex) { var k = descendants(c.id).filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || c.id; }
+  // light the toolbar buttons for the formatting at the cursor
+  function rtState() {
+    var a = document.activeElement; if (!a || !a.classList || !a.classList.contains('rt-box')) return;
+    var map = { bold: 'bold', italic: 'italic', underline: 'underline', ul: 'insertUnorderedList', ol: 'insertOrderedList' };
+    inspector.querySelectorAll('.rt-btn[data-rt]').forEach(function (b) {
+      var k = b.getAttribute('data-rt'), on = false;
+      try { if (map[k]) on = document.queryCommandState(map[k]); else if (k === 'mono') on = /mono/i.test(String(document.queryCommandValue('fontName'))); } catch (e) { on = false; }
+      b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  document.addEventListener('selectionchange', rtState);
+
   function renderInspector() {
     var h = '';
     if (S.editing && S.sel.size) {
       var cells = Array.from(S.sel).map(cellById).filter(Boolean);
       var c = cells[0]; if (!c) { inspector.classList.remove('open'); return; }
       var st = c.style, isEdge = !!c.edge;
-      h += '<h3>' + (cells.length > 1 ? cells.length + ' items selected' : (isEdge ? 'Connector' : 'Shape')) + '</h3>';
-      h += '<label>Text</label><div class="rt-bar">' +
-        '<button class="btn rt" data-rt="bold" title="Bold (Ctrl+B)"><b>B</b></button>' +
-        '<button class="btn rt" data-rt="italic" title="Italic (Ctrl+I)"><i>I</i></button>' +
-        '<button class="btn rt" data-rt="underline" title="Underline (Ctrl+U)"><u>U</u></button>' +
-        '<select id="rt-size" title="Text size of the selected words"><option value="">Size</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('') + '</select>' +
-        '<button class="btn rt" data-rt="mono" title="Code font (API names, field names)">&lt;/&gt;</button>' +
-        '<button class="btn rt" data-rt="ul" title="Bulleted list: select the lines (click again to remove the bullets)">&bull; List</button>' +
-        '<button class="btn rt" data-rt="ol" title="Numbered list: select the lines (click again to remove the numbers)">1. List</button>' +
-        '<input type="color" id="rt-color" title="Colour of the selected words" value="#032d60">' +
-        '<button class="btn rt" data-rt="clear" title="Clear formatting of the selected words">Clear</button></div>' +
-        richBoxes(cells) +
-        '<p class="info">Type plain text. Select words and use the buttons to format them. Enter starts a new line.</p>';
-      if (!isEdge) { h += '<label>Salesforce palette</label><div class="swatches">' + KINDS.map(function (k, i) { return '<div class="sw" data-kind="' + i + '" title="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></div>'; }).join('') + '</div>'; }
-      h += '<div class="row">' + (isEdge ? '' : '<div><label>Fill</label><input type="color" id="i-fill" value="' + hex(st.fillColor, '#ffffff') + '"></div>') + '<div><label>Line</label><input type="color" id="i-stroke" value="' + hex(st.strokeColor, '#000000') + '"></div><div><label>Text</label><input type="color" id="i-font" value="' + hex(st.fontColor, '#000000') + '"></div></div>';
-      h += '<div class="row"><div><label>Font size</label><input type="number" id="i-fs" min="6" max="72" value="' + (parseFloat(st.fontSize) || 12) + '"></div><div><label>Line width</label><input type="number" id="i-sw" min="0" max="12" step="0.5" value="' + (parseFloat(st.strokeWidth) || 1) + '"></div></div>';
-      h += '<label>Line style</label><select id="i-dash"><option value="">Solid</option><option value="6 4"' + (st.dashed === '1' && st.dashPattern !== '1 3' ? ' selected' : '') + '>Dashed</option><option value="1 3"' + (st.dashed === '1' && st.dashPattern === '1 3' ? ' selected' : '') + '>Dotted</option></select>';
+      var titleTxt = cells.length > 1 ? cells.length + ' items' : (isEdge ? 'Connector' : 'Shape');
+      var subTxt = '';
+      if (cells.length === 1 && isEdge) { var sc = c.source && cellById(c.source), tc = c.target && cellById(c.target); subTxt = (sc ? unitName(sc) : 'free end') + ' \u2192 ' + (tc ? unitName(tc) : 'free end'); }
+      else if (cells.length === 1) subTxt = unitName(c);
+      else subTxt = 'Changes apply to every selected item';
+      h += '<div class="ip-head"><span class="ip-kind">' + ic(isEdge ? 'route' : 'square') + '</span><div class="ip-names"><div class="ip-title">' + esc(titleTxt) + '</div><div class="ip-sub" title="' + esc(subTxt) + '">' + esc(subTxt) + '</div></div></div>';
+      // text
+      h += '<section class="ip-sec"><h4>Text</h4><div class="rt-tool" role="toolbar" aria-label="Text formatting">' +
+        '<div class="rt-grp">' + tbtn('bold', 'bold', 'Bold (Ctrl+B)') + tbtn('italic', 'italic', 'Italic (Ctrl+I)') + tbtn('underline', 'underline', 'Underline (Ctrl+U)') + '</div>' +
+        '<div class="rt-grp">' + tbtn('ul', 'list', 'Bulleted list (click again to remove)') + tbtn('ol', 'listOrdered', 'Numbered list (click again to remove)') + '</div>' +
+        '<div class="rt-grp">' + tbtn('mono', 'code', 'Code font, for API and field names') +
+          '<label class="rt-btn rt-colour" title="Colour of the selected words">' + ic('letter') + '<span class="rt-swatch" style="background:#032d60"></span><input type="color" id="rt-color" value="#032d60" aria-label="Text colour"></label></div>' +
+        '<div class="rt-grp"><label class="rt-size" title="Size of the selected words">' + ic('size') + '<select id="rt-size" aria-label="Text size"><option value="">Size</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('') + '</select></label>' + tbtn('clear', 'eraser', 'Clear formatting') + '</div>' +
+        '</div>' + richBoxes(cells) + '<p class="ip-hint">Select words, then format them. Enter starts a new line.</p></section>';
+      // colour
+      h += '<section class="ip-sec"><h4>Colour</h4>';
+      if (!isEdge) h += '<div class="swatches" role="group" aria-label="Salesforce palette">' + KINDS.map(function (k, i) { return '<button type="button" class="sw" data-kind="' + i + '" title="' + k[2] + '" aria-label="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></button>'; }).join('') + '</div>';
+      var chip = function (id, name, v) { return '<label class="cp" title="' + name + ' ' + v + '"><span class="chip" style="background:' + v + '"></span><span>' + name + '</span><input type="color" id="' + id + '" value="' + v + '" aria-label="' + name + ' colour"></label>'; };
+      h += '<div class="cp-row' + (isEdge ? ' two' : '') + '">' + (isEdge ? '' : chip('i-fill', 'Fill', hex(st.fillColor, '#ffffff'))) + chip('i-stroke', 'Line', hex(st.strokeColor, '#000000')) + chip('i-font', 'Text', hex(st.fontColor, '#000000')) + '</div></section>';
+      // line
+      h += '<section class="ip-sec"><h4>Line</h4><div class="grid2"><div><span class="fl">Font size</span><input type="number" id="i-fs" min="6" max="72" value="' + (parseFloat(st.fontSize) || 12) + '"></div><div><span class="fl">Line width</span><input type="number" id="i-sw" min="0" max="12" step="0.5" value="' + (parseFloat(st.strokeWidth) || 1) + '"></div></div>';
+      h += '<span class="fl">Line style</span><select id="i-dash"><option value="">Solid</option><option value="6 4"' + (st.dashed === '1' && st.dashPattern !== '1 3' ? ' selected' : '') + '>Dashed</option><option value="1 3"' + (st.dashed === '1' && st.dashPattern === '1 3' ? ' selected' : '') + '>Dotted</option></select>';
       if (isEdge) {
         var arrows = ['none', 'block', 'open', 'classic', 'diamond', 'oval', 'ERzeroToMany', 'ERzeroToOne', 'ERmandOne', 'ERmany', 'ERone'];
         var opt = function (v) { return arrows.map(function (a) { return '<option' + (a === v ? ' selected' : '') + '>' + a + '</option>'; }).join(''); };
-        h += '<div class="row"><div><label>Start</label><select id="i-sa">' + opt(st.startArrow || 'none') + '</select></div><div><label>End</label><select id="i-ea">' + opt(st.endArrow === undefined ? 'classic' : st.endArrow) + '</select></div></div>';
+        h += '<div class="grid2"><div><span class="fl">Start</span><select id="i-sa">' + opt(st.startArrow || 'none') + '</select></div><div><span class="fl">End</span><select id="i-ea">' + opt(st.endArrow === undefined ? 'classic' : st.endArrow) + '</select></div></div>';
+        h += '<span class="fl">Route</span><div class="grid2">' + ibtn('i-reroute', 'route', 'Straighten', 'Clear the bends and let the line route itself') + ibtn('i-flip', 'swap', 'Reverse', 'Swap the start and the end') + '</div></section>';
         var js = st.jumpStyle || 'none', jz = String(parseFloat(st.jumpSize) || 8);
         var jopt = function (v, t) { return '<option value="' + v + '"' + (js === v ? ' selected' : '') + '>' + t + '</option>'; };
         var zopt = function (v, t) { return '<option value="' + v + '"' + (jz === v ? ' selected' : '') + '>' + t + '</option>'; };
-        h += '<label>Where it crosses another line</label><div class="row"><div><select id="i-jump">' + jopt('arc', 'Hop over (arc)') + jopt('gap', 'Cut through (gap)') + jopt('sharp', 'Kink (angled)') + jopt('none', 'Plain crossing') + '</select></div><div><select id="i-jsize" title="Size of the hop">' + zopt('6', 'Small') + zopt('8', 'Medium') + zopt('12', 'Large') + '</select></div></div>';
-        h += '<div class="row" style="margin-top:6px"><button class="btn" id="i-jall">Apply to all connectors</button></div>';
-        h += '<label>Who hops at a crossing</label><div class="row"><button class="btn" id="i-hopme" title="This line hops over the lines it crosses">This line hops</button><button class="btn" id="i-hopthem" title="The lines that cross this one hop over it">Others hop over it</button></div>';
-        h += '<label>Route</label><div class="row"><button class="btn" id="i-reroute">Straighten / re-route</button><button class="btn" id="i-flip">Reverse</button></div>';
-      } else if (c.geo) {
-        h += '<div class="row"><div><label>Width</label><input type="number" id="i-w" step="10" value="' + Math.round(c.geo.w) + '"></div><div><label>Height</label><input type="number" id="i-h" step="10" value="' + Math.round(c.geo.h) + '"></div></div>';
-        h += '<label>Link (URL or data:page/id,…)</label><input type="text" id="i-link" value="' + esc(c.link || '') + '">';
+        h += '<section class="ip-sec"><h4>Crossings</h4><div class="grid2"><div><span class="fl">Style</span><select id="i-jump">' + jopt('arc', 'Hop over') + jopt('gap', 'Cut through') + jopt('sharp', 'Kink') + jopt('none', 'Plain') + '</select></div><div><span class="fl">Size</span><select id="i-jsize">' + zopt('6', 'Small') + zopt('8', 'Medium') + zopt('12', 'Large') + '</select></div></div>';
+        h += '<div class="stack">' + ibtn('i-jall', 'copyAll', 'Apply to all connectors', 'Use this style on every connector') + '</div>';
+        h += '<span class="fl">Who hops</span><div class="grid2">' + ibtn('i-hopme', 'up', 'This line', 'This line hops over the lines it crosses') + ibtn('i-hopthem', 'down', 'The others', 'The lines that cross this one hop over it') + '</div><p class="ip-hint">Or click a dot on a crossing to choose just that one.</p></section>';
+      } else {
+        h += '</section>';
+        if (c.geo) h += '<section class="ip-sec"><h4>Size and link</h4><div class="grid2"><div><span class="fl">Width</span><input type="number" id="i-w" step="10" value="' + Math.round(c.geo.w) + '"></div><div><span class="fl">Height</span><input type="number" id="i-h" step="10" value="' + Math.round(c.geo.h) + '"></div></div><span class="fl">Link (URL or data:page/id,\u2026)</span><input type="text" id="i-link" value="' + esc(c.link || '') + '" placeholder="https://"></section>';
       }
-      h += '<label>Arrange</label><div class="row"><button class="btn" id="i-front">To front</button><button class="btn" id="i-back">To back</button></div><div class="row" style="margin-top:8px"><button class="btn" id="i-dup">Duplicate</button><button class="btn" id="i-del" style="color:var(--danger)">Delete</button></div>';
+      h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'To front') + ibtn('i-back', 'back', 'To back') + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
       inspector.innerHTML = h; inspector.classList.add('open');
       bindInspector(cells);
       return;
@@ -642,17 +689,19 @@
       makeRoom(c, c.geo.h - hb);
     }
     labelFix(lsnap);
-    S.sel = new Set([c.id]); render(); toast('Text restored');
+    render(); toast('Text restored');
   }
   function richBoxes(cells) {
+    // a connector whose label is drawn as its own text box (sfdLabelOf): edit that label
+    if (cells.length === 1 && cells[0].edge) { var lv = page().cells.filter(function (v) { return v.vertex && v.style && v.style.sfdLabelOf === cells[0].id; })[0]; if (lv) cells = [lv]; }
     var c = cells[0];
     var kids = cells.length === 1 && c.vertex && !plain(c.value) ? descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image; }) : [];
     RT_TARGETS = kids.length ? kids.map(function (k) { return [k]; }) : [cells];
     RT_CARD = kids.length ? c : null;
     return RT_TARGETS.map(function (t, j) {
-      var lab = kids.length ? (j === 0 ? 'Title' : 'Line ' + j + ' <button class="rt-x" data-rt-del="' + j + '" title="Remove this line">&times;</button>') : '';
+      var lab = kids.length ? (j === 0 ? 'Title' : 'Line ' + j + ' <button type="button" class="rt-x" data-rt-del="' + j + '" title="Remove this line" aria-label="Remove line ' + j + '">' + ic('x') + '</button>') : '';
       return (lab ? '<div class="rt-lab">' + lab + '</div>' : '') + '<div class="rt-box" data-rt-i="' + j + '" contenteditable="true" spellcheck="true">' + richFrom(t[0]) + '</div>';
-    }).join('') + '<div class="row" style="margin-top:6px">' + (kids.length ? '<button class="btn" id="rt-addline" title="Add a detail line under the last one">+ Add line</button>' : '') + (cells.length === 1 ? '<button class="btn" id="rt-reset" title="Put the text back as it was when this file was opened">Reset text</button>' : '') + '</div>';
+    }).join('') + '<div class="grid2 rt-actions">' + (kids.length ? ibtn('rt-addline', 'plus', 'Add line', 'Add a detail line under the last one') : '') + (cells.length === 1 ? ibtn('rt-reset', 'reset', 'Reset text', 'Put the text back as it was when this file was opened') : '') + '</div>';
   }
   function richFrom(c) { return c.style.html === '1' ? cleanRich(c.value) : esc(c.value || '').replace(/\n/g, '<br>'); }
   var rtRange = null;
@@ -689,14 +738,16 @@
         else if (k === 'ul') exec('insertUnorderedList');
         else if (k === 'ol') exec('insertOrderedList');
         else exec(k);
-        keep(); save();
+        keep(); save(); rtState();
       });
     });
     var addl = $('#rt-addline'); if (addl) addl.onclick = addCardLine;
-    var rst = $('#rt-reset'); if (rst) rst.onclick = function () { var cs = Array.from(S.sel).map(cellById).filter(Boolean); if (cs.length === 1) resetText(cs[0]); };
+    var rst = $('#rt-reset'); if (rst) rst.onclick = function () { var cs = Array.from(S.sel).map(cellById).filter(Boolean); if (cs.length === 1) resetText(RT_CARD ? cs[0] : RT_TARGETS[0][0]); };
     inspector.querySelectorAll('[data-rt-del]').forEach(function (b) { b.onclick = function () { removeCardLine(+b.getAttribute('data-rt-del')); }; });
     var size = $('#rt-size'); if (size) size.addEventListener('change', function () { var px = +size.value; if (!px) return; restore(); exec('fontSize', '7'); fixSize(px); size.value = ''; keep(); save(); });
-    var col = $('#rt-color'); if (col) col.addEventListener('input', function () { restore(); exec('foreColor', col.value); keep(); save(); });
+    var col = $('#rt-color'); if (col) col.addEventListener('input', function () { var sw = inspector.querySelector('.rt-swatch'); if (sw) sw.style.background = col.value; restore(); exec('foreColor', col.value); keep(); save(); });
+    inspector.querySelectorAll('.cp input').forEach(function (inp) { inp.addEventListener('input', function () { var ch = inp.parentNode.querySelector('.chip'); if (ch) ch.style.background = inp.value; inp.parentNode.title = inp.parentNode.textContent.trim() + ' ' + inp.value; }); });
+    Array.prototype.forEach.call(boxes, function (bx) { bx.addEventListener('keyup', rtState); bx.addEventListener('mouseup', rtState); bx.addEventListener('focus', rtState); });
   }
 
   var softT = null;
