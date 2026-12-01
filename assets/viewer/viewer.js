@@ -74,7 +74,7 @@
     '<button class="btn icon" id="helpbtn" title="Shortcuts (?)" aria-label="Shortcuts">' + tic('help') + '</button>' +
     '</div></div><div id="stage"></div><aside id="inspector"></aside>' +
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
-    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">Shortcuts and what you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><div class="h-grid"><section class="hs"><h3>Explore</h3><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> and <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit to the window</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade everything except the box you hover or click and its connections</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd> <kbd>P</kbd></div><div class="hk-d">Light or dark theme, present full screen</div></div></section><section class="hs"><h3>Edit</h3><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Switch edit mode on and off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move boxes; the handles on the corners and on the middle of each side resize them</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit text, then format it with the side panel: bold, italic, underline, size, code font, colour, lists (Enter continues a list, Enter on an empty item ends it), alignment and space before or after lines. No HTML needed. Under Icon, move the icon of a box or hide it.</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click / drag</span></div><div class="hk-d">Select several items</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>→</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></div><div class="hk-d">Undo</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Redo</div></div></section><section class="hs"><h3>Connectors</h3><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the source, then the target</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Squares move a segment, dots move a bend, ends slide along the box or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Add a bend to the selected connector</div></div><div class="hk"><div class="hk-k"><span class="mouse">Label</span></div><div class="hk-d">In the side panel: put the label of a connector above, on or below the line</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a dot</span></div><div class="hk-d">On a crossing, choose which line hops over</div></div></section><section class="hs"><h3>Keep your work</h3><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d"><b>Save HTML</b> stores your edits in a new copy of this file</div></div><div class="hk"><div class="hk-k"><span class="mouse">Export</span></div><div class="hk-d"><b>Download .drawio</b> opens in draw.io, diagrams.net or the VS Code extension. PNG, JPG and SVG go straight into documents and slides.</div></div><div class="hk"><div class="hk-k"><span class="mouse">Tabs</span></div><div class="hk-d">Switch pages. A box with a link opens its drill-down page; in edit mode use <kbd>Ctrl</kbd><span class="plus">+</span>click.</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
+    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">Shortcuts and what you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><div class="h-grid"><section class="hs"><h3>Explore</h3><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> and <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit to the window</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade everything except the box you hover or click and its connections</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd> <kbd>P</kbd></div><div class="hk-d">Light or dark theme, present full screen</div></div></section><section class="hs"><h3>Edit</h3><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Switch edit mode on and off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move boxes; the handles on the corners and on the middle of each side resize them</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit text, then format it with the side panel: bold, italic, underline, size, code font, colour, lists (Enter continues a list, Enter on an empty item ends it), alignment and space before or after lines. No HTML needed. Under Icon, move the icon of a box or hide it.</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click / drag</span></div><div class="hk-d">Select several items</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>→</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></div><div class="hk-d">Undo</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Redo</div></div></section><section class="hs"><h3>Connectors</h3><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the source, then the target</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Squares move a segment, dots move a bend, ends slide along the box or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Add a bend to the selected connector</div></div><div class="hk"><div class="hk-k"><span class="mouse">Label</span></div><div class="hk-d">In the side panel: put the label of a connector above, on or below the line, and at its start, centre or end (or anywhere with the slider)</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a dot</span></div><div class="hk-d">On a crossing, choose which line hops over</div></div></section><section class="hs"><h3>Keep your work</h3><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d"><b>Save HTML</b> stores your edits in a new copy of this file</div></div><div class="hk"><div class="hk-k"><span class="mouse">Export</span></div><div class="hk-d"><b>Download .drawio</b> opens in draw.io, diagrams.net or the VS Code extension. PNG, JPG and SVG go straight into documents and slides.</div></div><div class="hk"><div class="hk-k"><span class="mouse">Tabs</span></div><div class="hk-d">Switch pages. A box with a link opens its drill-down page; in edit mode use <kbd>Ctrl</kbd><span class="plus">+</span>click.</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
   var stage = $('#stage'), inspector = $('#inspector'), svg = null;
 
   /* ------------------------------------------------------------ model -- */
@@ -375,6 +375,9 @@
     tabText: '<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
     tabStyle: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor"/>',
     tabLayout: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
+    alStart: '<path d="M3 16h18"/><rect x="3" y="7" width="8" height="5" rx="1.5"/>',
+    alCentre: '<path d="M3 16h18"/><rect x="8" y="7" width="8" height="5" rx="1.5"/>',
+    alEnd: '<path d="M3 16h18"/><rect x="13" y="7" width="8" height="5" rx="1.5"/>',
     alignLeft: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
     alignCenter: '<path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/>',
     alignRight: '<path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/>',
@@ -576,6 +579,49 @@
     }
     e.style.sfdLabelPos = where;
   }
+  function pathLen(P) { return segLens(P).reduce(function (a, b) { return a + b; }, 0); }
+  function labelSize(e) {
+    var lv = labelCellOf(e); if (lv) return { w: lv.geo.w, h: lv.geo.h };
+    var lst = Object.assign({ fontSize: '11' }, e.style, { whiteSpace: undefined, spacing: '0' }), m = MX.measureLabel(e.value || '', lst, 0);
+    return { w: m.w, h: m.h };
+  }
+  function labelT(e) {
+    var P = S.last && S.last.edges.get(e.id); if (!P || P.length < 2) return 0.5;
+    var lv = labelCellOf(e);
+    if (!lv) return Math.max(0, Math.min(1, ((+e.geo.x || 0) + 1) / 2));
+    var bb = S.last.bounds.get(lv.id); if (!bb) return 0.5;
+    var nr = nearestOn(P, { x: bb.x + bb.w / 2, y: bb.y + bb.h / 2 }), L = segLens(P), d = 0;
+    for (var i = 0; i < nr.k; i++) d += L[i];
+    d += nr.u * L[nr.k];
+    var T = pathLen(P); return T ? d / T : 0.5;
+  }
+  // start / end keep the label clear of the boxes; centre is the middle of the whole line
+  function alongT(e, where) {
+    var P = S.last && S.last.edges.get(e.id); if (!P || P.length < 2) return 0.5;
+    var T = pathLen(P), sz = labelSize(e), a = pointAt(P, 0.5), hz = Math.abs(P[a.k + 1].y - P[a.k].y) < Math.abs(P[a.k + 1].x - P[a.k].x);
+    var clear = (hz ? sz.w / 2 : sz.h / 2) + 14;
+    if (where === 'start') return Math.min(0.5, clear / T);
+    if (where === 'end') return Math.max(0.5, 1 - clear / T);
+    return 0.5;
+  }
+  function setLabelT(e, t) {
+    var P = S.last && S.last.edges.get(e.id); if (!P || P.length < 2) return;
+    t = Math.max(0, Math.min(1, t));
+    var pos = labelPos(e), lv = labelCellOf(e);
+    if (lv) {
+      var pa = pointAt(P, t), q = P[pa.k], r = P[pa.k + 1], hz = Math.abs(r.y - q.y) < Math.abs(r.x - q.x), gap = 3;
+      var cx = pa.p.x, cy = pa.p.y;
+      if (pos === 'above') { if (hz) cy -= lv.geo.h / 2 + gap; else cx -= lv.geo.w / 2 + gap + 2; }
+      if (pos === 'below') { if (hz) cy += lv.geo.h / 2 + gap; else cx += lv.geo.w / 2 + gap + 2; }
+      var po = parentOff(lv);
+      lv.geo.x = Math.round(cx - lv.geo.w / 2 - po.x); lv.geo.y = Math.round(cy - lv.geo.h / 2 - po.y);
+    } else {
+      e.geo.relative = true; e.geo.x = Math.round((2 * t - 1) * 1000) / 1000;
+      placeLabel(e, pos); // the offset follows the segment the label now sits on
+    }
+    e.style.sfdLabelT = String(Math.round(t * 1000) / 1000);
+  }
+  function alongNow(e) { var t = labelT(e); return Math.abs(t - alongT(e, 'start')) < 0.02 ? 'start' : Math.abs(t - 0.5) < 0.02 ? 'centre' : Math.abs(t - alongT(e, 'end')) < 0.02 ? 'end' : ''; }
   function segBtns(attr, items, cur) { return '<div class="seg" role="group">' + items.map(function (it) { var on = it[0] === cur; return '<button type="button" class="seg-b' + (on ? ' on' : '') + '" ' + attr + '="' + it[0] + '" title="' + esc(it[3] || it[2]) + '" aria-pressed="' + on + '">' + ic(it[1]) + '<span>' + esc(it[2]) + '</span></button>'; }).join('') + '</div>'; }
   function renderInspector() {
     var h = '';
@@ -616,7 +662,9 @@
         var opt = function (v) { return arrows.map(function (a) { return '<option' + (a === v ? ' selected' : '') + '>' + a + '</option>'; }).join(''); };
         h += '<div class="grid2"><div><span class="fl">Start</span><select id="i-sa">' + opt(st.startArrow || 'none') + '</select></div><div><span class="fl">End</span><select id="i-ea">' + opt(st.endArrow === undefined ? 'classic' : st.endArrow) + '</select></div></div>';
         h += '</section><section class="ip-sec"><h4>Route</h4><div class="grid2">' + ibtn('i-reroute', 'route', 'Straighten', 'Clear the bends and let the line route itself') + ibtn('i-flip', 'swap', 'Reverse', 'Swap the start and the end') + '</div></section>';
-        if (cells.length === 1 && (c.value || labelCellOf(c))) h += '<section class="ip-sec"><h4>Label</h4>' + segBtns('data-lp', [['above', 'lblAbove', 'Above', 'Above the line (left of an up-down line)'], ['on', 'lblOn', 'On line', 'On the line, with a background'], ['below', 'lblBelow', 'Below', 'Below the line (right of an up-down line)']], labelPos(c)) + '</section>';
+        if (cells.length === 1 && (c.value || labelCellOf(c))) h += '<section class="ip-sec"><h4>Label</h4>' + segBtns('data-lp', [['above', 'lblAbove', 'Above', 'Above the line (left of an up-down line)'], ['on', 'lblOn', 'On line', 'On the line, with a background'], ['below', 'lblBelow', 'Below', 'Below the line (right of an up-down line)']], labelPos(c)) +
+          '<span class="fl">Along the line</span>' + segBtns('data-along', [['start', 'alStart', 'Start', 'Near where the connector starts'], ['centre', 'alCentre', 'Centre', 'The middle of the connector'], ['end', 'alEnd', 'End', 'Near where the connector ends']], alongNow(c)) +
+          '<div class="along"><input type="range" id="i-along" min="0" max="100" step="1" value="' + Math.round(labelT(c) * 100) + '" aria-label="Label position along the connector"><output id="i-along-v">' + Math.round(labelT(c) * 100) + '%</output></div></section>';
         var js = st.jumpStyle || 'none', jz = String(parseFloat(st.jumpSize) || 8);
         var jopt = function (v, t) { return '<option value="' + v + '"' + (js === v ? ' selected' : '') + '>' + t + '</option>'; };
         var zopt = function (v, t) { return '<option value="' + v + '"' + (jz === v ? ' selected' : '') + '>' + t + '</option>'; };
@@ -722,6 +770,19 @@
     on('i-hopthem', 'click', function () { hopOrder(false); });
     on('i-jall', 'click', function () { var v = $('#i-jump').value, z = $('#i-jsize').value; pushUndo(); file.pages.forEach(function (pg) { pg.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) { c.style.jumpStyle = v; c.style.jumpSize = z; } }); }); render(); toast('Crossing style applied to every connector'); });
     inspector.querySelectorAll('[data-ico]').forEach(function (b) { b.onclick = function () { pushUndo(); var ls = labelSnap(); wantH(cells[0]); placeIcon(cells[0], b.getAttribute('data-ico')); fitText(cells[0]); labelFix(ls); render(); }; });
+    inspector.querySelectorAll('[data-along]').forEach(function (b) { b.onclick = function () { pushUndo(); setLabelT(cells[0], alongT(cells[0], b.getAttribute('data-along'))); render(); }; });
+    var al = $('#i-along');
+    if (al) {
+      var alOnce = false;
+      al.addEventListener('input', function () {
+        if (!alOnce) { pushUndo(); alOnce = true; }
+        setLabelT(cells[0], +al.value / 100);
+        var o = $('#i-along-v'); if (o) o.textContent = al.value + '%';
+        softRender();
+        inspector.querySelectorAll('[data-along]').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+      });
+      al.addEventListener('change', function () { alOnce = false; render(); });
+    }
     inspector.querySelectorAll('[data-lp]').forEach(function (b) { b.onclick = function () { pushUndo(); placeLabel(cells[0], b.getAttribute('data-lp')); render(); }; });
     on('i-front', 'click', function () { arrange(true); });
     on('i-back', 'click', function () { arrange(false); });
