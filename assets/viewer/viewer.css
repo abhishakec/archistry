@@ -317,3 +317,7 @@ body.editing #inspector.open { padding: 0; }
 /* hint with an info icon, icon aligned to the first line */
 #inspector .ip-info { display: flex; align-items: flex-start; gap: 8px; }
 #inspector .ip-info .ic { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--accent); }
+/* the last section on the open tab has no divider under it */
+#inspector[data-tab="text"] .ip-sec[data-tab="text"]:not(:has(~ .ip-sec[data-tab="text"])),
+#inspector[data-tab="style"] .ip-sec[data-tab="style"]:not(:has(~ .ip-sec[data-tab="style"])),
+#inspector[data-tab="layout"] .ip-sec[data-tab="layout"]:not(:has(~ .ip-sec[data-tab="layout"])) { border-bottom: 0; }
