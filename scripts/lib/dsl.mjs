@@ -292,7 +292,7 @@ export function cardLabel(d, c) { // plain HTML of the card text (used for toolt
 export function measureCard(d, c, o = {}) {
   const icon = c.icon && resolveIcon(c.icon) ? 1 : 0;
   const lines = cardLines(c);
-  const titleW = textWidth(String(c.label || c.id || ''), 12, true, d.skin.sans) * 1.04 + (icon ? CARD_GEO.icon + CARD_GEO.gap : 0) + (c.badge ? 2 * (Math.ceil(textWidth(String(c.badge).toUpperCase(), 8, false, d.skin.mono) + 14) + 6) : 0);
+  const titleW = textWidth(String(c.label || c.id || ''), 12, true, d.skin.sans) * 1.04 + (icon ? CARD_GEO.icon + CARD_GEO.gap : 0) + (c.badge ? 2 * (Math.ceil(textWidth(String(c.badge).toUpperCase(), 8, false, d.skin.mono) + 14) + 14) : 0);
   const lineW = Math.max(0, ...lines.map((l) => textWidth(l, 9, false, d.skin.mono)));
   const minW = o.minW || 160, maxW = o.maxW || 260;
   const w = clamp(up4(Math.max(titleW, lineW) + 2 * CARD_GEO.pad + 8), minW, maxW);
@@ -446,12 +446,13 @@ function headerCard(d, M, width, contentH, metaLine) {
   // The title always comes first: the title panel grows until the title fits on one line, and the key panel gives way.
   const titleNeed = Math.ceil(textWidth(String(spec.title || ''), CARD.title, false, d.skin.sans) * 1.06) + CARD.pad + (logo ? 56 : 0) + 64;
   const MIN_KEY = 380;
-  W = Math.max(W, titleNeed + MIN_KEY + bulgeGuess + 44); // a long title widens the whole header rather than wrapping
+  const noKey = !items.length && !metaLine.length; // nothing to show on the right: the title panel takes the whole band
+  W = Math.max(W, titleNeed + (noKey ? 60 : MIN_KEY + bulgeGuess + 44)); // a long title widens the whole header rather than wrapping
   const leftFor = (w) => clamp(Math.max(Math.round(w * 0.5), Math.min(titleNeed, w - MIN_KEY - bulgeGuess - 44)), 560, 2400);
   const lw0 = leftFor;
   const keyFit = (w) => keyGrid(items, w - (lw0(w) + bulgeGuess + 24) - 52);
   while (items.length && keyFit(W).rows > 6 && W < 1800) W += 40;
-  const leftW = leftFor(W);
+  const leftW = noKey ? W - 4 : leftFor(W);
   const textPadL = CARD.pad + (logo ? 56 : 0);
   let v = '';
   {
@@ -473,8 +474,8 @@ function headerCard(d, M, width, contentH, metaLine) {
   const bulge = Math.round(clamp(H * 0.2, 24, 60));
   const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: Object.assign({ fillColor: '#f2f4f8', strokeColor: '#dce1ea', strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0' }, { rounded: '1', arcSize: 18, absoluteArcSize: '1' }) });
   const panel = { fillColor: d.ink.canvas, strokeColor: 'none', connectable: '0' };
-  d.node({ id: d.uid('hdr_curve'), x: leftW - bulge, y: 2, w: bulge * 2, h: H - 4, value: '', parent: frame.id, connectable: '0', style: { ellipse: '', fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
-  d.node({ id: d.uid('hdr_title_sq'), x: Math.round(leftW / 2), y: 2, w: leftW - Math.round(leftW / 2), h: H - 4, value: '', parent: frame.id, connectable: '0', style: { fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
+  if (!noKey) d.node({ id: d.uid('hdr_curve'), x: leftW - bulge, y: 2, w: bulge * 2, h: H - 4, value: '', parent: frame.id, connectable: '0', style: { ellipse: '', fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
+  if (!noKey) d.node({ id: d.uid('hdr_title_sq'), x: Math.round(leftW / 2), y: 2, w: leftW - Math.round(leftW / 2), h: H - 4, value: '', parent: frame.id, connectable: '0', style: { fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
   d.node({ id: d.uid('hdr_title'), x: 2, y: 2, w: leftW - 2, h: H - 4, value: v, parent: frame.id, connectable: '0', style: Object.assign({ fillColor: panel.fillColor, strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'middle', spacingLeft: textPadL, spacingRight: 8, part: '1' }, { rounded: '1', arcSize: 16, absoluteArcSize: '1' }) });
   if (logo) d.icon(logo.key, CARD.pad, Math.round((H - 40) / 2), 40, frame.id);
   if (keyH) {

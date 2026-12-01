@@ -1,6 +1,7 @@
 // flow.mjs — ranked flows with optional swimlanes, drawn in the golden look.
 // Powers: business-process (BPMN-style swimlanes), flowchart, decision-tree, state-lifecycle, approval flows,
 // devops-pipeline, branching-strategy, flow-logic, and the Agent Instruction Diagram (UPN-style).
+import { edgePath as renderedPath } from '../mx.mjs';
 import { Diagram, finishPage, measureCard, drawCard, cardStyle, cardLines, cardLabel, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon } from '../dsl.mjs';
 
 const ACCENT = '#c2410c', LINK = '#0176d3';
@@ -74,8 +75,9 @@ function sizeNode(d, n) {
   const label = n.label || '';
   if (k === 'start' || k === 'end') {
     if (!label) return { w: 28, h: 28 };
-    const w = clamp(up20(textWidth(label, 12, false, d.skin.sans) + 40), 80, 180);
-    const m = measure(h(label), { fontSize: 12 }, w - 24);
+    const ico = n.icon && resolveIcon(n.icon) ? 24 : 0;
+    const w = clamp(up20(textWidth(label, 12, false, d.skin.sans) + 40 + ico), 80, 180);
+    const m = measure(h(label), { fontSize: 12 }, w - 24 - ico);
     return { w, h: Math.max(32, up20(m.h + 12)) };
   }
   if (k === 'gateway' || k === 'decision') {
@@ -104,8 +106,11 @@ function drawNode(d, n, box, parent) {
   const base = { fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, strokeWidth: 1.2 };
   const mk = (style, value) => d.node({ id, x: box.x, y: box.y, w: box.w, h: box.h, value: value === undefined ? h(n.label || '') : value, parent, style: Object.assign({}, base, style, n.style || {}), link: n.link, tooltip: n.tooltip || n.note });
   const rnd = { rounded: '1', arcSize: 100, absoluteArcSize: '1' };
-  if (k === 'start') { const c = col || d.kind('success'); return mk(Object.assign({}, rnd, { fillColor: c.fill, strokeColor: c.strong || c.stroke }), n.label ? h(n.label) : ''); }
-  if (k === 'end') { const c = col || { fill: d.ink.muted, strong: d.ink.text }; return mk(Object.assign({}, rnd, { fillColor: c.fill, strokeColor: c.strong || c.stroke, strokeWidth: 1.6 }), n.label ? h(n.label) : ''); }
+  // a labelled start or end pill can carry an icon at its left edge, like a card
+  const pillIcon = (cell) => { const r = n.icon && resolveIcon(n.icon); if (r) d.icon(r.key, 12, Math.round((box.h - 18) / 2), 18, cell.id); return cell; };
+  const ico = n.icon && resolveIcon(n.icon) ? { spacingLeft: 30 } : {};
+  if (k === 'start') { const c = col || d.kind('success'); return pillIcon(mk(Object.assign({}, rnd, ico, { fillColor: c.fill, strokeColor: c.strong || c.stroke }), n.label ? h(n.label) : '')); }
+  if (k === 'end') { const c = col || { fill: d.ink.muted, strong: d.ink.text }; return pillIcon(mk(Object.assign({}, rnd, ico, { fillColor: c.fill, strokeColor: c.strong || c.stroke, strokeWidth: 1.6 }), n.label ? h(n.label) : '')); }
   if (k === 'gateway' || k === 'decision') { const c = col || d.kind('warning'); const small2 = (n.label || '').length <= 2; return mk({ rhombus: '', fillColor: '#ffffff', strokeColor: c.strong || c.stroke, fontSize: small2 ? 14 : 12, fontStyle: small2 ? 1 : 0 }); }
   if (k === 'event') { const c = col || d.kind('purple'); return mk({ shape: 'doubleEllipse', perimeter: 'ellipsePerimeter', fillColor: '#ffffff', strokeColor: c.strong || c.stroke, fontSize: 10 }); }
   if (k === 'commit') { const c = col || d.kind('salesforce'); return mk({ ellipse: '', fillColor: c.strong || c.stroke, strokeColor: c.strong || c.stroke, noLabel: '1' }, ''); }
@@ -114,25 +119,26 @@ function drawNode(d, n, box, parent) {
   return drawCard(d, Object.assign(cardSpec(n), { id: n.id }), box, parent, {});
 }
 
-// golden connector labels: 6px above a horizontal segment, 8px beside a vertical one (draw.io centres them on the line)
-// Connector labels sit 6px clear of cards, other labels and other connectors. Each label tries positions beside
-// every segment of its own connector (above or below a horizontal run, left or right of a vertical run), nearest
-// to the connector midpoint first; the first position that clears everything wins.
+// Connector labels: 6px above a horizontal segment, 8px beside a vertical one (the golden spacing).
+// The path comes from the renderer itself (mx.mjs edgePath), so a label's anchor is exactly on the segment it
+// belongs to. Each label tries positions beside every segment of its own connector, nearest to the connector's
+// midpoint first, and takes the first one that clears cards, other connectors and other labels. When none is
+// clear it takes the position with the fewest collisions, so it still hangs from its own connector.
 const LABEL_GAP = 6;
-function edgePath(d, byId, e) {
-  const st = e.style, A = d.abs(byId.get(e.source)), B = d.abs(byId.get(e.target));
-  return [{ x: A.x + st.exitX * A.w + (st.exitDx || 0), y: A.y + st.exitY * A.h + (st.exitDy || 0) }, ...(e.geo.points || []), { x: B.x + st.entryX * B.w + (st.entryDx || 0), y: B.y + st.entryY * B.h + (st.entryDy || 0) }];
-}
 function placeLabelsAbove(d, made, nodeCells) {
-  const byId = new Map(d.cells.map((c) => [c.id, c]));
+  const idx = { byId: new Map(d.cells.map((c) => [c.id, c])) };
+  const bounds = new Map(d.cells.filter((c) => c.vertex).map((c) => [c.id, d.abs(c)]));
   const paths = new Map();
   for (const e of made) {
-    if (!byId.get(e.source) || !byId.get(e.target) || !e.style || e.style.exitX === undefined || e.style.entryX === undefined) continue;
-    paths.set(e, edgePath(d, byId, e));
+    if (!e.style || e.style.exitX === undefined || e.style.entryX === undefined) continue;
+    const r = renderedPath(e, idx, bounds);
+    if (r && r.pts && r.pts.length > 1) paths.set(e, r.pts);
   }
   const cards = [...nodeCells].map((c) => { const A = d.abs(c); return { x0: A.x - LABEL_GAP, y0: A.y - LABEL_GAP, x1: A.x + A.w + LABEL_GAP, y1: A.y + A.h + LABEL_GAP }; });
   const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const segRect = (p, q, pad) => ({ x0: Math.min(p.x, q.x) - pad, x1: Math.max(p.x, q.x) + pad, y0: Math.min(p.y, q.y) - pad, y1: Math.max(p.y, q.y) + pad });
+  const lines_ = [];
+  for (const pp of paths.values()) for (let i = 1; i < pp.length; i++) lines_.push(segRect(pp[i - 1], pp[i], 2));
   const placed = [];
   for (const e of made) {
     if (!e.value || !paths.has(e)) continue;
@@ -140,18 +146,17 @@ function placeLabelsAbove(d, made, nodeCells) {
     const lines = String(e.value).split('<br>');
     const lw = Math.max(...lines.map((t) => textWidth(t.replace(/<[^>]*>/g, ''), 9, false, d.skin.sans)));
     const lh = lines.length * 11, hw = lw / 2, hh = lh / 2;
-    let total = 0; const cum = [0];
-    for (let i = 0; i + 1 < path.length; i++) { total += Math.abs(path[i + 1].x - path[i].x) + Math.abs(path[i + 1].y - path[i].y); cum.push(total); }
-    const base = ((e.geo.x + 1) / 2) * total;
-    // candidates: label centre (cx, cy), the connector point it hangs from (P) and that point's distance along the path (s)
+    const cum = [0];
+    for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y));
+    const total = cum[cum.length - 1];
+    if (total <= 0) continue;
     const cands = [];
     for (let k = 0; k + 1 < path.length; k++) {
       const p = path[k], q = path[k + 1], L = cum[k + 1] - cum[k];
       if (L <= 0) continue;
       const horiz = Math.abs(q.y - p.y) <= Math.abs(q.x - p.x);
-      const mid = L / 2;
       for (const off of [0, -24, 24, -48, 48, -72, 72, -96, 96]) {
-        const t = Math.min(L, Math.max(0, mid + off)), f = t / L;
+        const t = Math.min(L, Math.max(0, L / 2 + off)), f = t / L;
         const P = { x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f };
         const s = cum[k] + t;
         if (horiz) {
@@ -165,25 +170,22 @@ function placeLabelsAbove(d, made, nodeCells) {
         }
       }
     }
-    cands.sort((a, b) => Math.abs(a.s - base) - Math.abs(b.s - base));
-    const others = [...paths].filter(([o]) => o !== e).flatMap(([, pp]) => pp.slice(1).map((q, i) => segRect(pp[i], q, 2)));
-    let chosen = null;
+    cands.sort((a, b) => Math.abs(a.s - total / 2) - Math.abs(b.s - total / 2));
+    const conflicts = (R) => cards.filter((b) => hit(R, b)).length
+      + lines_.filter((b) => hit(R, b)).length
+      + placed.filter((b) => hit(R, { x0: b.x0 - 4, x1: b.x1 + 4, y0: b.y0 - 4, y1: b.y1 + 4 })).length;
+    let best = null, bestN = Infinity;
     for (const c of cands) {
       const R = { x0: c.cx - hw, x1: c.cx + hw, y0: c.cy - hh, y1: c.cy + hh };
-      if (cards.some((b) => hit(R, b))) continue;
-      if (others.some((b) => hit(R, b))) continue;
-      if (placed.some((b) => hit(R, { x0: b.x0 - 4, x1: b.x1 + 4, y0: b.y0 - 4, y1: b.y1 + 4 }))) continue;
-      chosen = { c, R }; break;
+      const n = conflicts(R);
+      if (n < bestN) { best = { c, R }; bestN = n; }
+      if (n === 0) break;
     }
-    if (chosen) {
-      const { c, R } = chosen;
-      e.geo.x = (2 * c.s) / total - 1;
-      e.geo.offset = { x: Math.round(c.cx - c.P.x), y: Math.round(c.cy - c.P.y) };
-      placed.push(R);
-    } else {
-      // no clear position: keep the midpoint and put the label above it
-      e.geo.offset = { x: 0, y: -(5 + lines.length * 6) };
-    }
+    if (!best) continue;
+    const { c, R } = best;
+    e.geo.x = (2 * c.s) / total - 1;
+    e.geo.offset = { x: Math.round(c.cx - c.P.x), y: Math.round(c.cy - c.P.y) };
+    placed.push(R);
   }
 }
 

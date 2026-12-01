@@ -14,6 +14,8 @@ const VALUE_PRESETS = {
 
 const GAP = 4; // hairline gap between table cells
 const TABLE_MIN_W = 1100; // table-mode grids are at least this wide (the header card is sized from it)
+const QUAD_MIN_W = 1500; // 2x2 quadrant boards are at least this wide
+const PAD_X = 12; // horizontal padding inside body cells
 function cellText(v) { return v === null || v === undefined ? '' : typeof v === 'object' ? String(v.text === undefined ? '' : v.text) : String(v); }
 const strongOf = (k) => k.strong || k.stroke;
 const upper = (s) => String(s === undefined || s === null ? '' : s).toUpperCase();
@@ -24,7 +26,7 @@ const wash = (d, k) => (k ? k.fill : mixHex(d.palette.kinds.salesforce.strong, 0
 const washStroke = (d, k) => (k ? k.stroke : d.ink.border);
 const chipStyle = (d, k, solid, size = 10) => ({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: solid ? mixHex(strongOf(k), 0.16) : k.fill, strokeColor: strongOf(k), strokeWidth: 1.2, fontFamily: d.skin.mono, fontColor: solid ? strongOf(k) : d.ink.text, fontSize: size, whiteSpace: undefined, part: '1' });
 
-function buildTable(d, spec) {
+function buildTable(d, spec, targetW = 0) {
   const preset = VALUE_PRESETS[spec.type] || { kinds: {}, labels: {} };
   const valueKinds = Object.assign({}, preset.kinds, spec.valueKinds || {});
   const valueLabels = Object.assign({}, preset.labels, spec.valueLabels || {});
@@ -40,8 +42,8 @@ function buildTable(d, spec) {
     const mx = Math.max(monoW(d, c.label, 9) + 24, ...texts.map((t) => Math.min(textWidth(t, 11) + 28, spec.maxColWidth || 220)));
     return clamp(up20(mx), 80, spec.maxColWidth || 220);
   });
-  // stretch the data columns evenly so the table is at least TABLE_MIN_W wide and its right edge meets the header card
-  const spare = Math.max(0, TABLE_MIN_W - firstW - colW.reduce((s, v) => s + v, 0));
+  // stretch the data columns evenly so the table is at least TABLE_MIN_W wide and its right edge meets the header card (targetW)
+  const spare = Math.max(0, Math.max(TABLE_MIN_W, targetW ? targetW + GAP : 0) - firstW - colW.reduce((s, v) => s + v, 0));
   if (spare && cols.length) {
     const per = Math.floor(spare / cols.length), rem = spare - per * cols.length;
     colW.forEach((_, i) => { colW[i] += per + (i < rem ? 1 : 0); });
@@ -66,7 +68,7 @@ function buildTable(d, spec) {
     }
     const vals = r.cells || r.values || [];
     let rh = measure(`${h(rowText(r))}${r.sub ? '<br>' + small(h(r.sub), d.ink.sub, 8) : ''}`, { fontSize: 11 }, firstW - 22).h + 14;
-    vals.forEach((v, i) => { if (i < cols.length && !(cellText(v) in valueKinds) && !(v && typeof v === 'object' && v.kind)) rh = Math.max(rh, measure(h(cellText(v)), { fontSize: 11 }, colW[i] - 22).h + 14); });
+    vals.forEach((v, i) => { if (i < cols.length && !(cellText(v) in valueKinds) && !(v && typeof v === 'object' && v.kind)) rh = Math.max(rh, measure(h(cellText(v)), { fontSize: 11 }, colW[i] - GAP - 2 * PAD_X - 4).h + 14); });
     rh = up10(Math.max(32, rh));
     const lbl = r.bold
       ? d.node({ id: d.uid('rh'), x: 0, y, w: firstW - GAP, h: rh - GAP, value: `${h(rowText(r))}${r.sub ? '<br>' + small(h(r.sub), d.ink.sub, 8) : ''}`, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: wash(d, null), strokeColor: d.ink.border, strokeWidth: 1, align: 'left', verticalAlign: 'middle', spacingLeft: 10, spacingRight: 6 }, MONO(d, d.ink.sub, 9)), tooltip: r.note })
@@ -78,7 +80,7 @@ function buildTable(d, spec) {
       const t = cellText(v);
       const explicitKind = v && typeof v === 'object' ? v.kind : null;
       const vk = explicitKind || valueKinds[t];
-      const cell = d.node({ id: d.uid('c'), x, y, w: colW[i] - GAP, h: rh - GAP, value: vk ? '' : h(t), connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: d.ink.border, strokeWidth: 1, fontColor: d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'middle', spacingLeft: 10, spacingRight: 6, container: vk ? '1' : undefined, collapsible: vk ? '0' : undefined } });
+      const cell = d.node({ id: d.uid('c'), x, y, w: colW[i] - GAP, h: rh - GAP, value: vk ? '' : h(t), connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: d.ink.border, strokeWidth: 1, fontColor: d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'middle', spacingLeft: PAD_X, spacingRight: PAD_X, whiteSpace: 'wrap', container: vk ? '1' : undefined, collapsible: vk ? '0' : undefined } });
       if (vk && t) {
         used.add(t);
         const k = d.kind(vk, false);
@@ -94,15 +96,16 @@ function buildTable(d, spec) {
   return totalW - GAP; // the last column ends GAP short of totalW, so this is the table's true right edge
 }
 
-function buildQuadrant(d, spec) {
+function buildQuadrant(d, spec, targetW = 0) {
   const n = spec.grid || 2;
   const heat = n > 2 || spec.heat;
-  const CW = spec.cellWidth || (n === 2 ? 340 : 170), CH = spec.cellHeight || (n === 2 ? 240 : 100);
   const ZG = n === 2 ? 8 : GAP; // gap between zones
-  const W = CW * n, H = CH * n;
   const xa = spec.xAxis || {}, ya = spec.yAxis || {};
   const xl = xa.labels || (n === 2 ? [xa.low || 'Low', xa.high || 'High'] : []), yl = ya.labels || (n === 2 ? [ya.low || 'Low', ya.high || 'High'] : []);
   const AX = up10(Math.max(70, 44 + Math.max(0, ...yl.map((t) => monoW(d, String(t), 8)))));
+  // a 2x2 board is stretched to at least QUAD_MIN_W and to the header card's width (targetW); cells widen evenly
+  const CW = spec.cellWidth || (n === 2 ? Math.max(340, Math.ceil((Math.max(QUAD_MIN_W, targetW) - AX + ZG) / 2)) : 170), CH = spec.cellHeight || (n === 2 ? 240 : 100);
+  const W = CW * n, H = CH * n;
   const q = spec.quadrants || [];
   const heatKind = (i, j) => { const s = (i + (n - 1 - j)) / (2 * (n - 1)); return s < 0.34 ? 'success' : s < 0.67 ? 'warning' : 'danger'; };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -158,6 +161,7 @@ function buildQuadrant(d, spec) {
     d.node({ id: d.uid('item_' + (it.id || label)), x: px, y: py, w, h: hh, value: `<b>${h(label)}</b>`, style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: stroke, strokeWidth: 1.2, fontColor: isTop ? ACCENT : d.ink.text, fontSize: 10 }, tooltip: it.note });
   }
   if (heat) for (const [kind, label] of [['success', 'Low'], ['warning', 'Medium'], ['danger', 'High']]) { const k = d.kind(kind, false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(strongOf(k), 0.1), strokeColor: strongOf(k) } }, label: (spec.heatLabels && spec.heatLabels[kind]) || label }); }
+  return AX + W - ZG; // the right edge of the board
 }
 
 function buildBoard(d, spec) {
@@ -172,7 +176,9 @@ function buildBoard(d, spec) {
   const LW = hasRowLabels ? Math.max(110, up10(Math.max(0, ...rows.map((r) => monoW(d, r.label || '', 9))) + 28)) : 0;
   const HEADH = Math.max(32, cols.some((c) => c.sub) ? 44 : 32);
   const norm = (c) => (typeof c === 'string' ? { label: c } : c);
-  const cardOf = (c, colKind) => ({ id: undefined, label: c.label || '', lines: c.sub ? String(c.sub).split('\n') : c.lines, items: c.items, icon: c.icon, kind: c.kind || colKind, tooltip: c.note || c.tooltip, link: c.link });
+  // a badge (story points, status) is a mono detail line inside the card, so it never sits on the card border
+  const badgeLine = (c) => (c.badge === undefined || c.badge === null || c.badge === '' ? [] : [/^\d+$/.test(String(c.badge)) ? `${c.badge} pts` : String(c.badge)]);
+  const cardOf = (c, colKind) => ({ id: undefined, label: c.label || '', lines: [...(c.sub ? String(c.sub).split('\n') : c.lines || []), ...badgeLine(c)], items: c.items, icon: c.icon, kind: c.kind || colKind, tooltip: c.note || c.tooltip, link: c.link });
   cols.forEach((c, i) => {
     const k = d.kind(c.kind || 'salesforce', false);
     d.node({ id: d.uid('bh'), x: LW + i * colW, y: 0, w: colW - CG, h: HEADH, value: `${h(upper(c.label))}${c.sub ? '<br>' + small(h(c.sub), d.ink.sub, 8) : ''}`, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strongOf(k), strokeWidth: 1.2, align: 'center', verticalAlign: 'middle' }, MONO(d, d.ink.text, 9)) });
@@ -197,7 +203,6 @@ function buildBoard(d, spec) {
         const col = ci % perRow;
         const box = { x: PAD + col * (CW + GP), y: cy, w: CW, h: card._h };
         const cc = drawCard(d, cardOf(card, c.kind || 'salesforce'), box, zone.id);
-        if (card.badge) { const bw = up10(textWidth(String(card.badge), 8, true, d.skin.mono) + 14); const bk = d.kind(card.kind || c.kind || 'salesforce', false); d.node({ id: d.uid('bb'), x: CW - bw - 8, y: -8, w: bw, h: 16, value: h(card.badge), parent: cc.id, connectable: '0', style: chipStyle(d, bk, false, 8) }); }
         lineH = Math.max(lineH, card._h);
         if (col === perRow - 1) { cy += lineH + GP; lineH = 0; }
       });
@@ -207,11 +212,18 @@ function buildBoard(d, spec) {
 }
 
 export function build(spec, ctx) {
-  const d = new Diagram(spec, ctx);
   const mode = spec.mode || (spec.items || spec.quadrants || spec.grid ? 'quadrant' : spec.rows && (spec.roles || (spec.columns && !(spec.columns || []).some((c) => c && c.cards)) && !(spec.rows || []).some((r) => r.cells && r.cells.some((c) => Array.isArray(c)))) ? 'table' : 'board');
-  let minWidth = 0;
-  if (mode === 'quadrant') buildQuadrant(d, spec);
-  else if (mode === 'table') minWidth = buildTable(d, spec);
-  else buildBoard(d, spec);
-  return [finishPage(d, minWidth ? { minWidth } : {})];
+  const draw = (targetW) => {
+    const d = new Diagram(spec, ctx);
+    let minWidth = 0;
+    if (mode === 'quadrant') { const right = buildQuadrant(d, spec, targetW); minWidth = wide ? right : 0; }
+    else if (mode === 'table') minWidth = buildTable(d, spec, targetW);
+    else buildBoard(d, spec);
+    return finishPage(d, minWidth ? { minWidth } : {});
+  };
+  // tables and 2x2 boards: a first pass measures the header card, a second pass stretches the grid so its right edge meets it
+  const wide = mode === 'table' || (mode === 'quadrant' && (spec.grid || 2) === 2);
+  if (!wide) return [draw(0)];
+  const first = draw(0);
+  return [draw(Math.max(mode === 'table' ? TABLE_MIN_W : QUAD_MIN_W, Number(first.attrs.pageWidth) - 80))];
 }

@@ -52,7 +52,8 @@
       "label": "Merge (PR)",
       "sub": "Deploys to SIT",
       "lane": "develop",
-      "color": "integration"
+      "color": "integration",
+      "icon": "generic/share_2"
     },
     {
       "id": "r1",
@@ -68,7 +69,8 @@
       "kind": "state",
       "label": "UAT fixes",
       "lane": "release",
-      "color": "warning"
+      "color": "warning",
+      "icon": "generic/wrench"
     },
     {
       "id": "m1",
@@ -92,14 +94,16 @@
       "kind": "state",
       "label": "Tag v2027.03.1",
       "lane": "main",
-      "color": "success"
+      "color": "success",
+      "icon": "generic/tag"
     },
     {
       "id": "d2",
       "kind": "state",
       "label": "Back-merge",
       "lane": "develop",
-      "color": "integration"
+      "color": "integration",
+      "icon": "generic/repeat"
     }
   ],
   "edges": [

@@ -17,7 +17,7 @@ const up4 = (v) => Math.ceil(v / 4 - 1e-9) * 4;
 export function naturalWidth(c, T) {
   const title = String(c.label || c.id || '');
   const badgeText = c.badge || c.status || ''; const badgeW = badgeText ? Math.ceil(textWidth(String(badgeText).toUpperCase(), 8, false, T.mono) + 14) + 6 : 0; // the corner chip must not touch the title
-  const titleW = textWidth(title, 12, true, T.sans) * 1.04 + (c.icon ? 30 : 0) + 2 * badgeW;
+  const titleW = textWidth(title, 12, true, T.sans) * 1.04 + (c.icon ? 30 : 0) + 2 * (badgeW + 8);
   const lineW = Math.max(0, ...(Array.isArray(c.lines) ? c.lines : c.sub ? String(c.sub).split('\n') : []).map((l) => String(l).length * 5.5));
   return Math.min(GRID.maxCardW, Math.max(GRID.minCardW, up4(Math.max(titleW, lineW) + GRID.cardPadX * 2)));
 }
@@ -40,7 +40,7 @@ export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps =
     if (typeof c.col !== 'number' || typeof c.row !== 'number') { warnings.push(`card "${c.id}" needs "col" and "row" (grid position)`); c.col = c.col || 0; c.row = c.row || 0; }
     c.rows = c.rows || 1;
     if (c.zone && !zoneOf.has(c.zone)) warnings.push(`card "${c.id}" is in unknown zone "${c.zone}"`);
-    c._nw = c.w || naturalWidth(c, T);
+    c._nw = c.w ? (c.badge || c.status ? Math.max(c.w, naturalWidth(Object.assign({}, c, { w: undefined }), T)) : c.w) : naturalWidth(c, T); // a pinned width still leaves room for the badge chip
     c._nh = c.h || naturalHeight(c);
   }
   // ---- columns

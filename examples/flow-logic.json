@@ -5,7 +5,11 @@
   "illustrative": true,
   "direction": "TB",
   "nodes": [
-    { "id": "start", "kind": "start", "label": "Case updated" },
+    {
+      "id": "start",
+      "kind": "start",
+      "label": "Case updated"
+    },
     {
       "id": "isHigh",
       "kind": "gateway",
@@ -18,7 +22,11 @@
       "sub": "Get Records: Entitlement",
       "icon": "utility/database"
     },
-    { "id": "hasSla", "kind": "gateway", "label": "Premium SLA?" },
+    {
+      "id": "hasSla",
+      "kind": "gateway",
+      "label": "Premium SLA?"
+    },
     {
       "id": "assign",
       "kind": "system",
@@ -45,21 +53,65 @@
       "kind": "task",
       "label": "Log fault",
       "sub": "Create Records: Integration_Log__c",
-      "color": "danger"
+      "color": "danger",
+      "icon": "generic/bug"
     },
-    { "id": "end", "kind": "end", "label": "End" }
+    {
+      "id": "end",
+      "kind": "end",
+      "label": "End"
+    }
   ],
   "edges": [
-    { "from": "start", "to": "isHigh" },
-    { "from": "isHigh", "to": "getEnt", "label": "Yes" },
-    { "from": "isHigh", "to": "end", "label": "Default" },
-    { "from": "getEnt", "to": "hasSla" },
-    { "from": "getEnt", "to": "log", "label": "Fault", "kind": "exception" },
-    { "from": "hasSla", "to": "assign", "label": "Premium" },
-    { "from": "hasSla", "to": "task", "label": "Standard" },
-    { "from": "assign", "to": "notify" },
-    { "from": "notify", "to": "end" },
-    { "from": "task", "to": "end" },
-    { "from": "log", "to": "end" }
+    {
+      "from": "start",
+      "to": "isHigh"
+    },
+    {
+      "from": "isHigh",
+      "to": "getEnt",
+      "label": "Yes"
+    },
+    {
+      "from": "isHigh",
+      "to": "end",
+      "label": "Default"
+    },
+    {
+      "from": "getEnt",
+      "to": "hasSla"
+    },
+    {
+      "from": "getEnt",
+      "to": "log",
+      "label": "Fault",
+      "kind": "exception"
+    },
+    {
+      "from": "hasSla",
+      "to": "assign",
+      "label": "Premium"
+    },
+    {
+      "from": "hasSla",
+      "to": "task",
+      "label": "Standard"
+    },
+    {
+      "from": "assign",
+      "to": "notify"
+    },
+    {
+      "from": "notify",
+      "to": "end"
+    },
+    {
+      "from": "task",
+      "to": "end"
+    },
+    {
+      "from": "log",
+      "to": "end"
+    }
   ]
 }

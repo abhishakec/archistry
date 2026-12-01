@@ -11,36 +11,42 @@
     {
       "id": "new",
       "kind": "state",
-      "label": "New"
+      "label": "New",
+      "icon": "generic/clipboard_list"
     },
     {
       "id": "working",
       "kind": "state",
-      "label": "Working"
+      "label": "Working",
+      "icon": "standard/task"
     },
     {
       "id": "resolved",
       "kind": "state",
       "label": "Resolved",
-      "color": "success"
+      "color": "success",
+      "icon": "generic/badge_check"
     },
     {
       "id": "waiting",
       "kind": "state",
       "label": "Waiting on Customer",
-      "color": "warning"
+      "color": "warning",
+      "icon": "generic/hourglass"
     },
     {
       "id": "escalated",
       "kind": "state",
       "label": "Escalated",
-      "color": "danger"
+      "color": "danger",
+      "icon": "generic/trending_up"
     },
     {
       "id": "closed",
       "kind": "state",
       "label": "Closed",
-      "color": "external"
+      "color": "external",
+      "icon": "generic/boxes"
     },
     {
       "id": "end",

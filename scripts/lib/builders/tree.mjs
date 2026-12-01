@@ -11,7 +11,8 @@ export function build(spec, ctx) {
   const gapSib = spec.gapX || (TB ? 24 : 14), gapLevel = spec.gapY || (TB ? 56 : 40);
   const stackAt = spec.compactLeaves === false ? Infinity : (spec.stackAt || (TB ? 4 : 2));
   const gridOK = !TB && spec.compactLeaves !== false, GRID_MIN = 4, ROW = 12, COLGAP = 16;
-  const o = { minW: spec.nodeWidth || 160, maxW: spec.nodeWidth || 220, minH: 48 };
+  // nodeWidth is the minimum card width; cards grow to fit one-line titles (up to 260) so the icon always sits beside the title
+  const o = { minW: spec.nodeWidth || 160, maxW: Math.max(260, spec.nodeWidth || 0), minH: 48 };
   const all = [];
   (function prep(n, depth, parent) {
     n._depth = depth; n._parent = parent; n._kids = n.children || [];

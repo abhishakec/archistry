@@ -5,9 +5,21 @@
   "illustrative": true,
   "direction": "LR",
   "lanes": [
-    { "id": "ch", "label": "Channels", "kind": "user" },
-    { "id": "rt", "label": "Routing and queues", "kind": "salesforce" },
-    { "id": "ag", "label": "Agents", "kind": "success" }
+    {
+      "id": "ch",
+      "label": "Channels",
+      "kind": "user"
+    },
+    {
+      "id": "rt",
+      "label": "Routing and queues",
+      "kind": "salesforce"
+    },
+    {
+      "id": "ag",
+      "label": "Agents",
+      "kind": "success"
+    }
   ],
   "nodes": [
     {
@@ -23,7 +35,8 @@
       "kind": "start",
       "label": "WhatsApp",
       "sub": "Enhanced Messaging",
-      "lane": "ch"
+      "lane": "ch",
+      "icon": "brand/whatsapp"
     },
     {
       "id": "email",
@@ -95,25 +108,62 @@
       "label": "Overflow Queue",
       "sub": "After 5 min: any available agent",
       "lane": "rt",
-      "color": "warning"
+      "color": "warning",
+      "icon": "generic/timer"
     },
     {
       "id": "cb",
       "kind": "end",
       "label": "Callback or Case",
       "sub": "Nobody online",
-      "lane": "ag"
+      "lane": "ag",
+      "icon": "generic/headset"
     }
   ],
   "edges": [
-    { "from": "chat", "to": "qmsg" },
-    { "from": "wa", "to": "qmsg" },
-    { "from": "email", "to": "qcase" },
-    { "from": "phone", "to": "qvoice" },
-    { "from": "qmsg", "to": "t1", "label": "No skill needed" },
-    { "from": "qcase", "to": "t2", "label": "Skill: Billing" },
-    { "from": "qvoice", "to": "vip", "label": "Skill: Premier" },
-    { "from": "qmsg", "to": "over", "label": "Timeout", "kind": "exception" },
+    {
+      "from": "chat",
+      "to": "qmsg"
+    },
+    {
+      "from": "wa",
+      "to": "qmsg"
+    },
+    {
+      "from": "email",
+      "to": "qcase"
+    },
+    {
+      "from": "phone",
+      "to": "qvoice",
+      "fromSide": {
+        "E": 0
+      },
+      "toSide": {
+        "W": 0
+      }
+    },
+    {
+      "from": "qmsg",
+      "to": "t1",
+      "label": "No skill needed"
+    },
+    {
+      "from": "qcase",
+      "to": "t2",
+      "label": "Skill: Billing"
+    },
+    {
+      "from": "qvoice",
+      "to": "vip",
+      "label": "Skill: Premier"
+    },
+    {
+      "from": "qmsg",
+      "to": "over",
+      "label": "Timeout",
+      "kind": "exception"
+    },
     {
       "from": "over",
       "to": "cb",

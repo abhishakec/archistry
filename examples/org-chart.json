@@ -6,22 +6,22 @@
   "root": {
     "label": "Programme Sponsor",
     "sub": "Chief Customer Officer",
-    "icon": "utility/user",
+    "icon": "generic/user",
     "children": [
       {
         "label": "Product Owner",
         "sub": "Service Operations",
-        "icon": "utility/user",
+        "icon": "generic/user",
         "children": [
           {
             "label": "Business Analysts",
             "sub": "2 FTE",
-            "icon": "utility/user"
+            "icon": "generic/user"
           },
           {
             "label": "Change & Training Lead",
             "sub": "1 FTE",
-            "icon": "utility/user"
+            "icon": "generic/user"
           },
           {
             "label": "Super Users",
@@ -31,20 +31,20 @@
           {
             "label": "UAT Lead",
             "sub": "1 FTE",
-            "icon": "utility/user"
+            "icon": "generic/user"
           }
         ]
       },
       {
         "label": "Solution Architect",
         "sub": "Design authority",
-        "icon": "utility/user",
+        "icon": "generic/user",
         "kind": "ai",
         "children": [
           {
             "label": "Technical Architect",
             "sub": "Integration, security",
-            "icon": "utility/user"
+            "icon": "generic/user"
           },
           {
             "label": "Data Architect",
@@ -56,7 +56,7 @@
       {
         "label": "Delivery Lead",
         "sub": "Scrum of scrums",
-        "icon": "utility/user",
+        "icon": "generic/user",
         "children": [
           {
             "label": "Core Squad",

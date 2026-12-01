@@ -5,8 +5,16 @@
   "illustrative": true,
   "direction": "TB",
   "nodes": [
-    { "id": "start", "kind": "start", "label": "New automation requirement" },
-    { "id": "ui", "kind": "gateway", "label": "Needs user interaction?" },
+    {
+      "id": "start",
+      "kind": "start",
+      "label": "New automation requirement"
+    },
+    {
+      "id": "ui",
+      "kind": "gateway",
+      "label": "Needs user interaction?"
+    },
     {
       "id": "screen",
       "kind": "task",
@@ -25,7 +33,8 @@
       "kind": "task",
       "label": "Record-triggered Flow",
       "sub": "Fast field update (before save)",
-      "color": "success"
+      "color": "success",
+      "icon": "standard/flow"
     },
     {
       "id": "complex",
@@ -37,28 +46,74 @@
       "kind": "task",
       "label": "Record-triggered Flow",
       "sub": "Actions and related records (after save)",
-      "color": "success"
+      "color": "success",
+      "icon": "standard/flow"
     },
     {
       "id": "apex",
       "kind": "task",
       "label": "Apex trigger + handler",
       "sub": "Invocable actions for reuse",
-      "color": "warning"
+      "color": "warning",
+      "icon": "standard/apex"
     },
-    { "id": "end", "kind": "end", "label": "Document and test" }
+    {
+      "id": "end",
+      "kind": "end",
+      "label": "Document and test",
+      "icon": "generic/file_check"
+    }
   ],
   "edges": [
-    { "from": "start", "to": "ui" },
-    { "from": "ui", "to": "screen", "label": "Yes" },
-    { "from": "ui", "to": "sameRec", "label": "No" },
-    { "from": "sameRec", "to": "before", "label": "Yes" },
-    { "from": "sameRec", "to": "complex", "label": "No" },
-    { "from": "complex", "to": "after", "label": "No" },
-    { "from": "complex", "to": "apex", "label": "Yes" },
-    { "from": "screen", "to": "end" },
-    { "from": "before", "to": "end" },
-    { "from": "after", "to": "end" },
-    { "from": "apex", "to": "end" }
+    {
+      "from": "start",
+      "to": "ui"
+    },
+    {
+      "from": "ui",
+      "to": "screen",
+      "label": "Yes"
+    },
+    {
+      "from": "ui",
+      "to": "sameRec",
+      "label": "No"
+    },
+    {
+      "from": "sameRec",
+      "to": "before",
+      "label": "Yes"
+    },
+    {
+      "from": "sameRec",
+      "to": "complex",
+      "label": "No"
+    },
+    {
+      "from": "complex",
+      "to": "after",
+      "label": "No"
+    },
+    {
+      "from": "complex",
+      "to": "apex",
+      "label": "Yes"
+    },
+    {
+      "from": "screen",
+      "to": "end"
+    },
+    {
+      "from": "before",
+      "to": "end"
+    },
+    {
+      "from": "after",
+      "to": "end"
+    },
+    {
+      "from": "apex",
+      "to": "end"
+    }
   ]
 }

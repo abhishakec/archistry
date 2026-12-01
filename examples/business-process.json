@@ -31,7 +31,9 @@
       "id": "start",
       "kind": "start",
       "label": "Opportunity at Proposal",
-      "lane": "rep"
+      "lane": "rep",
+      "color": "salesforce",
+      "icon": "standard/opportunity"
     },
     {
       "id": "quote",
@@ -45,7 +47,8 @@
       "id": "check",
       "kind": "gateway",
       "label": "Discount > 15%?",
-      "lane": "sf"
+      "lane": "sf",
+      "color": "salesforce"
     },
     {
       "id": "submit",
@@ -66,7 +69,8 @@
       "id": "ok",
       "kind": "gateway",
       "label": "Approved?",
-      "lane": "mgr"
+      "lane": "mgr",
+      "color": "user"
     },
     {
       "id": "rework",
@@ -96,7 +100,8 @@
       "kind": "task",
       "label": "Fulfil & invoice",
       "lane": "erp",
-      "color": "external"
+      "color": "external",
+      "icon": "generic/receipt"
     },
     {
       "id": "end",

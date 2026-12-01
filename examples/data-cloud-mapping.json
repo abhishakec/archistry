@@ -54,6 +54,7 @@
           "id": "dlo_contact",
           "label": "Contact_Home",
           "api": "__dll",
+          "icon": "generic/table",
           "fields": [
             "MobilePhone__c",
             "Email__c",
@@ -70,6 +71,7 @@
           "id": "dlo_shop",
           "label": "Shop_Customer",
           "api": "__dll",
+          "icon": "generic/table",
           "fields": [
             "email_address__c",
             {

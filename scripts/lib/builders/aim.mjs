@@ -14,8 +14,9 @@ const ACTION_KINDS = {
   mulesoft: { icon: 'product/mulesoft', color: 'integration', tag: 'MuleSoft API' },
   retriever: { icon: 'standard/knowledge', color: 'data', tag: 'Retriever / RAG' },
   standard: { icon: 'standard/agent_astro', color: 'ai', tag: 'Standard action' },
-  handoff: { icon: 'utility/user', color: 'warning', tag: 'Human handoff' },
+  handoff: { icon: 'generic/user', color: 'warning', tag: 'Human handoff' },
 };
+const TOPIC_ICON = 'generic/workflow', ESC_ICON = 'generic/headset';
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'topic';
 const wrapChars = (text, n) => { const out = []; let cur = ''; for (const w of String(text).split(/\s+/).filter(Boolean)) { if (cur && (cur + ' ' + w).length > n) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } if (cur) out.push(cur); return out; };
 
@@ -40,7 +41,7 @@ export function build(spec, ctx) {
   const LINK = d.ink.line;
 
   // ---- column A: users & channels
-  const people = [...(agent.users || spec.users || []).map((u) => (typeof u === 'string' ? { label: u, icon: 'utility/user' } : Object.assign({ icon: 'utility/user' }, u))), ...(agent.channels || spec.channels || []).map((c) => (typeof c === 'string' ? { label: c, icon: /whats|sms|chat|messag/i.test(c) ? 'utility/chat' : /mail/i.test(c) ? 'utility/email' : /slack/i.test(c) ? 'standard/slack' : /voice|phone|call/i.test(c) ? 'utility/phone_portrait' : /mobile|app/i.test(c) ? 'platform/apps_mobile' : 'platform/web' } : c))];
+  const people = [...(agent.users || spec.users || []).map((u) => (typeof u === 'string' ? { label: u, icon: 'generic/user' } : Object.assign({ icon: 'generic/user' }, u))), ...(agent.channels || spec.channels || []).map((c) => (typeof c === 'string' ? { label: c, icon: /whats|sms|chat|messag/i.test(c) ? 'utility/chat' : /mail/i.test(c) ? 'utility/email' : /slack/i.test(c) ? 'standard/slack' : /voice|phone|call/i.test(c) ? 'utility/phone_portrait' : /mobile|app/i.test(c) ? 'platform/apps_mobile' : 'platform/web' } : c))];
   const cardO = { minW: 140, maxW: 170, minH: 48 };
   for (const p of people) Object.assign(p, { _s: measureCard(d, p, cardO) });
   const AW = people.length ? Math.max(...people.map((p) => p._s.w)) + 32 : 0;
@@ -51,11 +52,11 @@ export function build(spec, ctx) {
   const sections = [];
   const eng = agent.engine || 'Atlas Reasoning Engine';
   const bullets = (arr) => arr.map((s) => small('• ' + h(s), d.ink.text, 10)).join('<br>');
-  sections.push({ kind: 'ai', v: `<b>${h(eng)}</b><br>${small((agent.reasoning || ['Understand the request', 'Classify to a topic', 'Plan and run actions', 'Check and respond']).map((s, i) => `${i + 1}. ${h(s)}`).join('<br>'), d.ink.text, 10)}` });
-  if ((agent.instructions || []).length) sections.push({ kind: 'neutral', v: `${monoCaps(d, 'Global instructions')}<br>${bullets(agent.instructions)}` });
-  if ((agent.guardrails || []).length) sections.push({ kind: 'security', v: `${monoCaps(d, 'Guardrails')}<br>${bullets(agent.guardrails)}` });
-  if ((agent.variables || []).length) sections.push({ kind: 'data', v: `${monoCaps(d, 'Variables & filters')}<br>${small(agent.variables.map(h).join(' · '), d.ink.text, 10)}` });
-  for (const s of sections) s.h = up10(measure(s.v, { fontSize: 11 }, IN - 20).h + 18);
+  sections.push({ kind: 'ai', icon: 'generic/cpu', title: `<b>${h(eng)}</b>`, body: small((agent.reasoning || ['Understand the request', 'Classify to a topic', 'Plan and run actions', 'Check and respond']).map((s, i) => `${i + 1}. ${h(s)}`).join('<br>'), d.ink.text, 10) });
+  if ((agent.instructions || []).length) sections.push({ kind: 'neutral', icon: 'generic/file_text', title: monoCaps(d, 'Global instructions'), body: bullets(agent.instructions) });
+  if ((agent.guardrails || []).length) sections.push({ kind: 'security', icon: 'generic/shield_check', title: monoCaps(d, 'Guardrails'), body: bullets(agent.guardrails) });
+  if ((agent.variables || []).length) sections.push({ kind: 'data', icon: 'standard/system_and_global_variable', title: monoCaps(d, 'Variables & filters'), body: small(agent.variables.map(h).join(' · '), d.ink.text, 10) });
+  for (const s of sections) s.h = up10(26 + measure(s.body, { fontSize: 11 }, IN - 24).h + 14);
   const headCard = { label: agent.name || 'Agent', icon: agent.icon || 'standard/agent_astro', kind: 'ai', role: 'focal', lines: agent.description ? wrapChars(agent.description, 34) : [] };
   const headS = measureCard(d, headCard, { minW: IN, maxW: IN, minH: 56 });
   const BH = up10(30 + headS.h + 12 + sections.reduce((s, x) => s + x.h + 10, 0) + 6);
@@ -65,9 +66,10 @@ export function build(spec, ctx) {
   const CW = 260, DW = 210;
   const GAP_BC = 160, GAP_CD = 50, ROWGAP = 20;
   for (const t of topics) {
-    t._v = `${monoCaps(d, (t._esc ? 'Escalation' : 'Topic ' + t._n) + ' · job to be done')}<br><b><font style="font-size:13px">${h(t.name)}</font></b>` + (t.scope ? `<br>${small('<b>Scope</b> ' + h(t.scope), d.ink.sub, 10)}` : '');
-    t._h = Math.max(72, up10(measure(t._v, { fontSize: 11 }, CW - 28).h + 22 + (t._pageId ? 24 : 0)));
-    t._lines = t.classification ? wrapPlain(t.classification, GAP_BC - 40, 9) : [];
+    t._eyebrow = ((t._esc ? 'Escalation' : 'Topic ' + t._n) + ' · job to be done').toUpperCase();
+    t._detail = t.scope ? wrapChars('Scope ' + t.scope, 42) : [];
+    t._h = Math.max(72, up10(26 + 14 * (1 + t._detail.length) + (t._pageId ? 56 : 28)));
+    t._lines = t.classification ? wrapPlain(t.classification, GAP_BC - 56, 9) : [];
     t._acts = (t.actions || []).map((a) => (typeof a === 'string' ? { label: a } : Object.assign({}, a)));
     for (const a of t._acts) { const ak = ACTION_KINDS[String(a.kind || 'flow').toLowerCase()] || ACTION_KINDS.flow; a._ak = ak; a._card = { label: a.label, sub: a.target || ak.tag, icon: a.icon || ak.icon, kind: ak.color }; a._s = measureCard(d, a._card, { minW: DW, maxW: DW, minH: 48 }); }
     const actsH = t._acts.reduce((s, a) => s + a._s.h + 12, -12);
@@ -76,7 +78,7 @@ export function build(spec, ctx) {
   const rowsH = topics.reduce((s, t) => s + t._rowH + ROWGAP, -ROWGAP);
   const totalH = Math.max(BH, rowsH, AH);
 
-  const ax = 0, bx = AW ? AW + 40 : 0, cx = bx + BW + GAP_BC, dx = cx + CW + GAP_CD;
+  const ax = 0, bx = AW ? AW + 96 : 0, cx = bx + BW + GAP_BC, dx = cx + CW + GAP_CD;
   // A
   let zoneA = null;
   if (people.length) {
@@ -92,10 +94,13 @@ export function build(spec, ctx) {
   let sy = 30 + headS.h + 12;
   for (const s of sections) {
     const st = cardStyle(d, { kind: s.kind }, {});
-    d.node({ id: d.uid('agent_sec'), x: 16, y: sy, w: IN, h: s.h, value: s.v, parent: agentCell.id, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, fontColor: d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'middle', spacingLeft: 10, spacingRight: 8, part: '1' } });
+    const sec = d.node({ id: d.uid('agent_sec'), x: 16, y: sy, w: IN, h: s.h, value: '', parent: agentCell.id, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, part: '1' } });
+    d.icon(s.icon, 10, 8, 16, sec.id);
+    d.node({ id: d.uid('agent_sec_t'), x: 32, y: 6, w: IN - 42, h: 20, value: s.title, parent: sec.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 11, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
+    d.node({ id: d.uid('agent_sec_b'), x: 12, y: 28, w: IN - 24, h: s.h - 32, value: s.body, parent: sec.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 11, fontColor: d.ink.text, align: 'left', verticalAlign: 'top', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
     sy += s.h + 10;
   }
-  if (zoneA) d.edge({ id: d.uid('e_request'), source: zoneA.id, target: agentCell.id, value: 'Utterance /<br>request', style: { edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: (zoneA.geo.y + AH / 2 - by) / BH }, points: [], labelOffset: { x: 0, y: -10 } });
+  if (zoneA) d.edge({ id: d.uid('e_request'), source: zoneA.id, target: agentCell.id, value: 'Utterance /<br>request', style: { edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: (zoneA.geo.y + AH / 2 - by) / BH }, points: [], labelOffset: { x: 0, y: -18 } });
 
   // C / D
   let ty = snap10((totalH - rowsH) / 2);
@@ -106,7 +111,7 @@ export function build(spec, ctx) {
     const kind = t._esc ? 'warning' : (t.kind || 'salesforce');
     const st = cardStyle(d, { kind }, {});
     const tcy = ty + t._rowH / 2;
-    const topicCell = d.node({ id: d.uid('topic_' + slug(t.name)), x: cx, y: snap10(tcy - t._h / 2), w: CW, h: t._h, value: t._v, link: t._pageId ? 'data:page/id,' + t._pageId : undefined, tooltip: t._pageId ? 'Open the Agent Instruction Diagram for this topic' : t.note, style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, fontColor: d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'middle', spacingLeft: 14, spacingTop: 0, spacingBottom: t._pageId ? 22 : 0, spacingRight: 12, container: '1', collapsible: '0', recursiveResize: '0' } });
+    const topicCell = drawCard(d, { id: 'topic_' + slug(t.name), label: t.name, icon: t.icon || (t._esc ? ESC_ICON : TOPIC_ICON), kind, lines: [t._eyebrow, ...t._detail], link: t._pageId ? 'data:page/id,' + t._pageId : undefined, tooltip: t._pageId ? 'Open the Agent Instruction Diagram for this topic' : t.note }, { x: cx, y: snap10(tcy - t._h / 2), w: CW, h: t._h }, '1', { minW: CW, maxW: CW });
     if (t._pageId) d.node({ id: d.uid('drill'), x: CW - 132, y: t._h - 24, w: 120, h: 16, value: 'Instruction diagram ▸', parent: topicCell.id, connectable: '0', link: 'data:page/id,' + t._pageId, style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: GOLDEN.link, strokeWidth: 0.8, fontFamily: d.skin.mono, fontColor: GOLDEN.link, fontSize: 8, whiteSpace: undefined, part: '1' } });
     const cyPort = topicCell.geo.y + t._h / 2;
     const L1 = trunk1 - (bx + BW), L2 = Math.abs(cyPort - agentMidY), L3 = cx - trunk1;

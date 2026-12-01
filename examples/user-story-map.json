@@ -7,7 +7,7 @@
     { "label": "Plan the day", "sub": "Dispatcher", "kind": "salesforce" },
     { "label": "Travel to site", "sub": "Technician", "kind": "integration" },
     { "label": "Do the job", "sub": "Technician", "kind": "data" },
-    { "label": "Close out", "sub": "Technician", "kind": "engagement" },
+    { "label": "Close out", "sub": "Technician", "kind": "analytics" },
     { "label": "Follow up", "sub": "Service manager", "kind": "ai" }
   ],
   "rows": [

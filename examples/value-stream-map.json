@@ -5,9 +5,21 @@
   "illustrative": true,
   "direction": "LR",
   "lanes": [
-    { "id": "cust", "label": "Customer", "kind": "user" },
-    { "id": "cc", "label": "Contact centre", "kind": "salesforce" },
-    { "id": "field", "label": "Field operations", "kind": "data" }
+    {
+      "id": "cust",
+      "label": "Customer",
+      "kind": "user"
+    },
+    {
+      "id": "cc",
+      "label": "Contact centre",
+      "kind": "salesforce"
+    },
+    {
+      "id": "field",
+      "label": "Field operations",
+      "kind": "data"
+    }
   ],
   "nodes": [
     {
@@ -38,7 +50,8 @@
       "label": "Escalate by email",
       "sub": "CT 10 min | WT 1 d | Bottleneck",
       "lane": "cc",
-      "color": "danger"
+      "color": "danger",
+      "icon": "utility/email"
     },
     {
       "id": "book",
@@ -63,9 +76,15 @@
       "label": "Update records",
       "sub": "CT 20 min | WT 5 d | Rework",
       "lane": "cc",
-      "color": "warning"
+      "color": "warning",
+      "icon": "utility/database"
     },
-    { "id": "end", "kind": "end", "label": "Case closed", "lane": "cust" },
+    {
+      "id": "end",
+      "kind": "end",
+      "label": "Case closed",
+      "lane": "cust"
+    },
     {
       "id": "n1",
       "kind": "note",
@@ -74,13 +93,42 @@
     }
   ],
   "edges": [
-    { "from": "start", "to": "log", "label": "Phone" },
-    { "from": "log", "to": "diag" },
-    { "from": "diag", "to": "esc", "label": "Hand-off 1" },
-    { "from": "esc", "to": "book", "label": "Hand-off 2" },
-    { "from": "book", "to": "visit" },
-    { "from": "visit", "to": "update", "label": "Hand-off 3" },
-    { "from": "update", "to": "end" },
-    { "from": "n1", "to": "esc", "kind": "note" }
+    {
+      "from": "start",
+      "to": "log",
+      "label": "Phone"
+    },
+    {
+      "from": "log",
+      "to": "diag"
+    },
+    {
+      "from": "diag",
+      "to": "esc",
+      "label": "Hand-off 1"
+    },
+    {
+      "from": "esc",
+      "to": "book",
+      "label": "Hand-off 2"
+    },
+    {
+      "from": "book",
+      "to": "visit"
+    },
+    {
+      "from": "visit",
+      "to": "update",
+      "label": "Hand-off 3"
+    },
+    {
+      "from": "update",
+      "to": "end"
+    },
+    {
+      "from": "n1",
+      "to": "esc",
+      "kind": "note"
+    }
   ]
 }

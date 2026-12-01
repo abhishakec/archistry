@@ -52,7 +52,7 @@
       "label": "Static analysis",
       "sub": "Code Analyzer, PMD",
       "lane": "ci",
-      "icon": "generic/code"
+      "icon": "generic/scan_line"
     },
     {
       "id": "validate",
@@ -60,7 +60,7 @@
       "label": "Validate deploy",
       "sub": "Scratch org + Apex tests",
       "lane": "ci",
-      "icon": "generic/code"
+      "icon": "generic/shield_check"
     },
     {
       "id": "review",
@@ -73,14 +73,16 @@
       "kind": "system",
       "label": "Deploy to SIT",
       "sub": "On merge to develop",
-      "lane": "env"
+      "lane": "env",
+      "icon": "generic/server"
     },
     {
       "id": "uat",
       "kind": "system",
       "label": "Deploy to UAT",
       "sub": "Release branch",
-      "lane": "env"
+      "lane": "env",
+      "icon": "generic/flask_conical"
     },
     {
       "id": "signoff",
@@ -94,7 +96,8 @@
       "label": "Deploy to Production",
       "sub": "Quick deploy of validated package",
       "lane": "env",
-      "color": "success"
+      "color": "success",
+      "icon": "generic/rocket"
     },
     {
       "id": "end",
