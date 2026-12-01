@@ -940,7 +940,7 @@
         });
         var item = function (x) { var o = cellById(x[0]); var on = o ? cardTitle(o).title : x[0]; return '<li data-go="' + esc(x[0]) + '" tabindex="0"><span class="nb-n">' + esc(on) + '</span>' + (x[1] ? '<span class="nb-l">' + esc(x[1]) + '</span>' : '') + '</li>'; };
         var ct = cardTitle(f);
-        var stF = f.style || {}, accent = MX.normColor(stF.strokeColor) || 'var(--accent)', tint = MX.normColor(stF.fillColor) || 'var(--hover)';
+        var stF = f.style || {}, dk = S.theme === 'dark', accent = (dk ? MX.themeColor(stF.strokeColor, 'dark', 'stroke') : MX.normColor(stF.strokeColor)) || 'var(--accent)', tint = (dk ? MX.themeColor(stF.fillColor, 'dark', 'fill') : MX.normColor(stF.fillColor)) || 'var(--hover)';
         h += '<div class="vw-head" style="--k:' + accent + ';--t:' + tint + '">' +
           (ct.eyebrow ? '<div class="vw-eb">' + esc(ct.eyebrow) + '</div>' : '') +
           '<div class="vw-title">' + esc(ct.title) + '</div>' + (ct.rest.length === 1 && ct.rest[0].mono ? '<div class="vw-cap">' + esc(ct.rest[0].text) + '</div>' : '') +

@@ -430,9 +430,10 @@ function hslToHex(h, s, l) {
 }
 export const THEMES = {
   light: { name: 'light', canvas: '#ffffff', ink: '#000000' },
-  dark: { name: 'dark', canvas: '#0b1526', ink: '#e6edf7' },
+  dark: { name: 'dark', canvas: '#141416', ink: '#ececef' },
 };
-// Dark theme: mirror lightness so light tints become deep tints and dark ink becomes light.
+// Dark theme: mirror lightness so light tints become deep charcoal tints and dark ink becomes light.
+// Charcoal, not navy: fills keep only a hint of their hue, near-black ink turns near-white.
 export function themeColor(c, theme, role) {
   const hex = normColor(c);
   if (!hex) return hex;
@@ -442,8 +443,9 @@ export function themeColor(c, theme, role) {
   if (role === 'fill') nl = l > 0.5 ? 0.11 + (1 - l) * 0.62 : Math.min(0.9, 1 - l * 0.55);
   else if (role === 'font') nl = l < 0.6 ? 0.93 - l * 0.38 : 1 - l * 0.8;
   else nl = l < 0.5 ? 0.82 - l * 0.5 : 0.36 + (1 - l) * 0.5; // stroke
-  if (role === 'fill' && s < 0.08) return hslToHex(0.6, 0.3, Math.max(0.09, Math.min(0.9, nl + 0.02)));
-  const ns = role === 'fill' ? Math.min(s, 0.55) : Math.min(s, 0.85);
+  if (role === 'fill' && s < 0.08) return hslToHex(0, 0, Math.max(0.09, Math.min(0.9, nl + 0.01)));
+  if (role === 'fill' && l > 0.5) nl = Math.min(nl, 0.15);
+  const ns = role === 'fill' ? (l > 0.5 ? Math.min(s, 0.22) : Math.min(s, 0.55)) : role === 'font' && l < 0.35 ? Math.min(s, 0.12) : Math.min(s, 0.85);
   return hslToHex(h, ns, Math.max(0.06, Math.min(0.96, nl)));
 }
 // Solid, saturated fills (chips, banners, headers) keep their colour and their light text in dark mode.

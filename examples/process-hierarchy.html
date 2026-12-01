@@ -12,8 +12,8 @@
   --canvas: #ffffff; --dot: #dfe3ea; --hover: #eaf5fe; --danger: #ba0517; --shadow: 0 2px 10px rgba(3, 45, 96, .12);
 }
 :root[data-theme="dark"] {
-  --bg: #07101f; --panel: #0f1b30; --ink: #e6edf7; --sub: #9fb0c7; --line: #22324d; --accent: #4aa5ff; --accent-ink: #04162e;
-  --canvas: #0b1526; --dot: #1a2942; --hover: #16294a; --danger: #ff7a85; --shadow: 0 2px 14px rgba(0, 0, 0, .5);
+  --bg: #0c0c0e; --panel: #1a1a1d; --ink: #ececef; --sub: #a3a3ab; --line: #2d2d32; --accent: #4aa5ff; --accent-ink: #0c0c0e;
+  --canvas: #141416; --dot: #2a2a2f; --hover: #26262b; --danger: #ff7a85; --shadow: 0 2px 14px rgba(0, 0, 0, .6);
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -958,9 +958,10 @@ function hslToHex(h, s, l) {
 }
 const THEMES = {
   light: { name: 'light', canvas: '#ffffff', ink: '#000000' },
-  dark: { name: 'dark', canvas: '#0b1526', ink: '#e6edf7' },
+  dark: { name: 'dark', canvas: '#141416', ink: '#ececef' },
 };
-// Dark theme: mirror lightness so light tints become deep tints and dark ink becomes light.
+// Dark theme: mirror lightness so light tints become deep charcoal tints and dark ink becomes light.
+// Charcoal, not navy: fills keep only a hint of their hue, near-black ink turns near-white.
 function themeColor(c, theme, role) {
   const hex = normColor(c);
   if (!hex) return hex;
@@ -970,8 +971,9 @@ function themeColor(c, theme, role) {
   if (role === 'fill') nl = l > 0.5 ? 0.11 + (1 - l) * 0.62 : Math.min(0.9, 1 - l * 0.55);
   else if (role === 'font') nl = l < 0.6 ? 0.93 - l * 0.38 : 1 - l * 0.8;
   else nl = l < 0.5 ? 0.82 - l * 0.5 : 0.36 + (1 - l) * 0.5; // stroke
-  if (role === 'fill' && s < 0.08) return hslToHex(0.6, 0.3, Math.max(0.09, Math.min(0.9, nl + 0.02)));
-  const ns = role === 'fill' ? Math.min(s, 0.55) : Math.min(s, 0.85);
+  if (role === 'fill' && s < 0.08) return hslToHex(0, 0, Math.max(0.09, Math.min(0.9, nl + 0.01)));
+  if (role === 'fill' && l > 0.5) nl = Math.min(nl, 0.15);
+  const ns = role === 'fill' ? (l > 0.5 ? Math.min(s, 0.22) : Math.min(s, 0.55)) : role === 'font' && l < 0.35 ? Math.min(s, 0.12) : Math.min(s, 0.85);
   return hslToHex(h, ns, Math.max(0.06, Math.min(0.96, nl)));
 }
 // Solid, saturated fills (chips, banners, headers) keep their colour and their light text in dark mode.
@@ -2535,7 +2537,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
         });
         var item = function (x) { var o = cellById(x[0]); var on = o ? cardTitle(o).title : x[0]; return '<li data-go="' + esc(x[0]) + '" tabindex="0"><span class="nb-n">' + esc(on) + '</span>' + (x[1] ? '<span class="nb-l">' + esc(x[1]) + '</span>' : '') + '</li>'; };
         var ct = cardTitle(f);
-        var stF = f.style || {}, accent = MX.normColor(stF.strokeColor) || 'var(--accent)', tint = MX.normColor(stF.fillColor) || 'var(--hover)';
+        var stF = f.style || {}, dk = S.theme === 'dark', accent = (dk ? MX.themeColor(stF.strokeColor, 'dark', 'stroke') : MX.normColor(stF.strokeColor)) || 'var(--accent)', tint = (dk ? MX.themeColor(stF.fillColor, 'dark', 'fill') : MX.normColor(stF.fillColor)) || 'var(--hover)';
         h += '<div class="vw-head" style="--k:' + accent + ';--t:' + tint + '">' +
           (ct.eyebrow ? '<div class="vw-eb">' + esc(ct.eyebrow) + '</div>' : '') +
           '<div class="vw-title">' + esc(ct.title) + '</div>' + (ct.rest.length === 1 && ct.rest[0].mono ? '<div class="vw-cap">' + esc(ct.rest[0].text) + '</div>' : '') +
