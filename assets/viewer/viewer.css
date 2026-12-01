@@ -335,3 +335,13 @@ body.editing #inspector.open { padding: 0; }
 #inspector .rt-tool > [data-valign="top"] { position: relative; }
 #inspector .rt-tool > [data-valign="top"]::before { content: ""; position: absolute; left: -2px; top: 7px; bottom: 7px; width: 1px; background: var(--line); }
 #inspector .rt-tool > .rt-btn:nth-child(n+9) { margin-top: 3px; }
+/* compact text toolbar: two even rows of eight, smaller icons; size is a small "Aa" dropdown in the last slot */
+#inspector .rt-tool { gap: 1px; padding: 3px; }
+#inspector .rt-tool > .rt-btn { height: 28px; }
+#inspector .rt-tool .rt-btn .ic { width: 14px; height: 14px; }
+#inspector .rt-tool > #rt-space { grid-column: auto; }
+#inspector .rt-tool > .rt-btn:nth-child(n+9) { margin-top: 2px; }
+#inspector .rt-tool > .rt-size { grid-column: auto; position: relative; height: 28px; margin-top: 2px; padding: 0; border-top: 0; border-radius: 7px; justify-content: center; }
+#inspector .rt-tool > .rt-size select { width: 100%; height: 28px; padding: 0 10px 0 4px; text-align: center; text-align-last: center; font-size: 11.5px; font-weight: 600; color: var(--ink); }
+#inspector .rt-tool > .rt-size > .ic:last-child { position: absolute; right: 2px; top: 50%; width: 10px; height: 10px; margin-top: -5px; pointer-events: none; opacity: .55; }
+#inspector .rt-colour .rt-swatch { left: 9px; right: 9px; bottom: 5px; }

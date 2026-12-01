@@ -717,7 +717,7 @@
         abtn('left', 'alignLeft', 'Align left') + abtn('center', 'alignCenter', 'Centre') + abtn('right', 'alignRight', 'Align right') +
         vbtn('top', 'vTop', 'Top of the box') + vbtn('middle', 'vMiddle', 'Middle of the box') + vbtn('bottom', 'vBottom', 'Bottom of the box') +
         '<button type="button" class="rt-btn" id="rt-space" title="Space before and after the lines you are in" aria-label="Line spacing" aria-expanded="false">' + ic('spacing') + '</button>' +
-        '<label class="rt-size" title="Size of the selected words">' + ic('size') + '<select id="rt-size" aria-label="Text size"><option value="">Size</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + ' px</option>'; }).join('') + '</select>' + ic('chevron') + '</label>' +
+        '<label class="rt-size" title="Size of the selected words"><select id="rt-size" aria-label="Text size"><option value="">Aa</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + ' px</option>'; }).join('') + '</select>' + ic('chevron') + '</label>' +
         '<div class="rt-space" id="rt-spacerow" hidden><span class="rs-t">' + ic('spacing') + 'Space</span>' +
           '<label class="rs-f"><span>Before</span><input type="number" id="rt-sb" min="0" max="60" step="2" value="0" aria-label="Space before, in pixels"><i>px</i></label>' +
           '<label class="rs-f"><span>After</span><input type="number" id="rt-sa" min="0" max="60" step="2" value="0" aria-label="Space after, in pixels"><i>px</i></label></div>' +
