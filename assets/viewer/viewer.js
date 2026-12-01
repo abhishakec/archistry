@@ -39,7 +39,7 @@
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
     '<div id="help"><div class="card"><h2>Explore, edit, export</h2><table>' +
     '<tr><td><b>Explore</b></td><td>Drag to pan · <kbd>Ctrl</kbd>+wheel or <kbd>+</kbd>/<kbd>−</kbd> to zoom · <kbd>0</kbd> fit · click a box to see its connections · <kbd>H</kbd> highlight (fade all but the hovered or clicked box and its connections) · <kbd>/</kbd> find · <kbd>L</kbd> animate connectors · <kbd>T</kbd> theme · <kbd>P</kbd> present</td></tr>' +
-    '<tr><td><b>Edit</b></td><td><kbd>E</kbd> toggles edit mode · drag boxes to move, corner handles to resize · double-click to edit text · <kbd>Shift</kbd>+click or <kbd>Shift</kbd>+drag to multi-select · arrows nudge · <kbd>Del</kbd> delete · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>C</kbd> connect two boxes · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> undo/redo</td></tr>' +
+    '<tr><td><b>Edit</b></td><td><kbd>E</kbd> toggles edit mode · drag boxes to move, corner handles to resize · double-click to edit text (format it with the B / I / U, size, code-font and colour buttons; no HTML needed) · select a connector to drag its segments (squares), bends (dots) and ends (slide along the box, or drop on another box); double-click a selected connector to add a bend · <kbd>Shift</kbd>+click or <kbd>Shift</kbd>+drag to multi-select · arrows nudge · <kbd>Del</kbd> delete · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>C</kbd> connect two boxes · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> undo/redo</td></tr>' +
     '<tr><td><b>Keep</b></td><td><b>Save HTML</b> stores your edits in a new copy of this file (<kbd>Ctrl</kbd>+<kbd>S</kbd>). <b>Download .drawio</b> gives the same diagram for draw.io, diagrams.net or the VS Code draw.io extension. PNG, JPG and SVG go straight into documents and slides.</td></tr>' +
     '<tr><td><b>Pages</b></td><td>Tabs at the top switch pages. Boxes with a link (for example a topic on an Agent Interaction Map) open their drill-down page; in edit mode use <kbd>Ctrl</kbd>+click.</td></tr>' +
     '</table><p style="text-align:right;margin:14px 0 0"><button class="btn primary" id="helpclose">Got it</button></p></div></div><div id="toast"></div>';
@@ -121,6 +121,7 @@
       });
       if (S.sel.size === 1) {
         var only = cellById(Array.from(S.sel)[0]);
+        if (only && only.edge) s += edgeHandles(only);
         if (only && only.vertex) { var bb = S.last.bounds.get(only.id), hs = 9 / S.view.k; if (bb) [['nw', bb.x, bb.y], ['ne', bb.x + bb.w, bb.y], ['se', bb.x + bb.w, bb.y + bb.h], ['sw', bb.x, bb.y + bb.h]].forEach(function (hd) { s += '<rect class="handle" data-handle="' + hd[0] + '" x="' + (hd[1] - hs / 2) + '" y="' + (hd[2] - hs / 2) + '" width="' + hs + '" height="' + hs + '" style="cursor:' + hd[0] + '-resize"/>'; }); }
       }
       if (S.connectFrom) { var cb = S.last.bounds.get(S.connectFrom); if (cb) s += '<rect class="sel-box" style="stroke-dasharray:none;stroke-width:3" x="' + (cb.x - 5) + '" y="' + (cb.y - 5) + '" width="' + (cb.w + 10) + '" height="' + (cb.h + 10) + '" rx="5"/>'; }
@@ -128,6 +129,81 @@
     if (drag && drag.type === 'marquee' && drag.rect) s += '<rect class="marquee" x="' + drag.rect.x + '" y="' + drag.rect.y + '" width="' + drag.rect.w + '" height="' + drag.rect.h + '"/>';
     ov.innerHTML = s;
   }
+  /* ------------------------------------------------ connector handles -- */
+  // Like draw.io: a square on each segment moves that segment sideways (the line keeps its right angles), a dot on each
+  // bend moves the bend, and the two end handles slide the connector along the edge of its box (drop on another box to
+  // reconnect). Double-click a selected connector to add a bend. "Straighten / re-route" clears all of it.
+  function edgeHandles(c) {
+    var pts = S.last.edges.get(c.id); if (!pts || pts.length < 2) return '';
+    var r = 5 / S.view.k, q = 8 / S.view.k, o = '';
+    for (var k = 0; k < pts.length - 1; k++) {
+      var a = pts[k], b = pts[k + 1], len = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+      if (len < 24 / S.view.k) continue;
+      var hz = Math.abs(a.y - b.y) < 0.5, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      o += '<rect class="handle ehandle" data-eh="seg:' + k + '" x="' + (mx - q / 2) + '" y="' + (my - q / 2) + '" width="' + q + '" height="' + q + '" style="cursor:' + (hz ? 'ns' : 'ew') + '-resize"/>';
+    }
+    for (var i = 1; i < pts.length - 1; i++) o += '<circle class="handle ehandle" data-eh="bend:' + i + '" cx="' + pts[i].x + '" cy="' + pts[i].y + '" r="' + r + '" style="cursor:move"/>';
+    if (c.source) o += '<circle class="handle ehandle eend" data-eh="end:0" cx="' + pts[0].x + '" cy="' + pts[0].y + '" r="' + (r * 1.2) + '" style="cursor:crosshair"/>';
+    if (c.target) o += '<circle class="handle ehandle eend" data-eh="end:1" cx="' + pts[pts.length - 1].x + '" cy="' + pts[pts.length - 1].y + '" r="' + (r * 1.2) + '" style="cursor:crosshair"/>';
+    return o;
+  }
+  function parentOff(c) { var p = cellById(c.parent); var b = p && p.vertex ? S.last.bounds.get(p.id) : null; return b ? { x: b.x, y: b.y } : { x: 0, y: 0 }; }
+  // a point on (or near) a box edge -> the fixed port draw.io stores (side + fraction), snapped to the side centre when close
+  function portFor(b, p) {
+    var dl = Math.abs(p.x - b.x), dr = Math.abs(p.x - (b.x + b.w)), dt = Math.abs(p.y - b.y), db = Math.abs(p.y - (b.y + b.h));
+    var m = Math.min(dl, dr, dt, db), snapC = 6;
+    var fy = Math.max(0, Math.min(1, (p.y - b.y) / b.h)), fx = Math.max(0, Math.min(1, (p.x - b.x) / b.w));
+    if (Math.abs(p.y - (b.y + b.h / 2)) < snapC) fy = 0.5;
+    if (Math.abs(p.x - (b.x + b.w / 2)) < snapC) fx = 0.5;
+    var r4 = function (v) { return Math.round(v * 1000) / 1000; };
+    if (m === dl) return { x: 0, y: r4(fy) };
+    if (m === dr) return { x: 1, y: r4(fy) };
+    if (m === dt) return { x: r4(fx), y: 0 };
+    return { x: r4(fx), y: 1 };
+  }
+  function setPort(c, end, pt) { var k = end === 0 ? 'exit' : 'entry'; c.style[k + 'X'] = String(pt.x); c.style[k + 'Y'] = String(pt.y); c.style[k + 'Dx'] = '0'; c.style[k + 'Dy'] = '0'; if (!c.style.edgeStyle || c.style.edgeStyle === 'none') c.style.edgeStyle = 'orthogonalEdgeStyle'; }
+  // pin the drawn route: ports from the drawn ends, bends from the drawn corners
+  function pinRoute(c, P) {
+    var sb = c.source && S.last.bounds.get(c.source), tb = c.target && S.last.bounds.get(c.target);
+    if (sb) setPort(c, 0, portFor(sb, P[0]));
+    if (tb) setPort(c, 1, portFor(tb, P[P.length - 1]));
+    var po = parentOff(c);
+    c.geo.points = P.slice(1, -1).map(function (p) { return { x: Math.round(p.x - po.x), y: Math.round(p.y - po.y) }; });
+  }
+  function startEdgeDrag(c, eh, pt) {
+    var pts = S.last.edges.get(c.id); if (!pts) return null;
+    var parts = eh.split(':');
+    return { type: 'edge', kind: parts[0], k: +parts[1], cell: c, P: pts.map(function (p) { return { x: p.x, y: p.y }; }), start: pt, moved: false };
+  }
+  function moveEdgeDrag(d, pt, e) {
+    if (!d.moved) { d.moved = true; pushUndo(); }
+    var c = d.cell, P = d.P.map(function (p) { return { x: p.x, y: p.y }; }), n = P.length;
+    var sn = e.altKey ? 1 : 5, rnd = function (v) { return Math.round(v / sn) * sn; };
+    var dx = rnd(pt.x - d.start.x), dy = rnd(pt.y - d.start.y);
+    var sb = c.source && S.last.bounds.get(c.source), tb = c.target && S.last.bounds.get(c.target);
+    var clampTo = function (b, p, hz) { if (!b) return p; return hz ? { x: p.x, y: Math.max(b.y + 4, Math.min(b.y + b.h - 4, p.y)) } : { x: Math.max(b.x + 4, Math.min(b.x + b.w - 4, p.x)), y: p.y }; };
+    if (d.kind === 'seg') {
+      var a = P[d.k], b = P[d.k + 1], hz = Math.abs(a.y - b.y) < 0.5;
+      var mv = function (i) { if (hz) P[i].y += dy; else P[i].x += dx; };
+      mv(d.k); mv(d.k + 1);
+      if (d.k === 0) P[0] = clampTo(sb, P[0], hz);
+      if (d.k + 1 === n - 1) P[n - 1] = clampTo(tb, P[n - 1], hz);
+      if (d.k === 0 && hz) P[1].y = P[0].y; else if (d.k === 0) P[1].x = P[0].x;
+      if (d.k + 1 === n - 1 && hz) P[n - 2].y = P[n - 1].y; else if (d.k + 1 === n - 1) P[n - 2].x = P[n - 1].x;
+      pinRoute(c, P);
+    } else if (d.kind === 'bend') {
+      P[d.k] = { x: rnd(pt.x), y: rnd(pt.y) };
+      pinRoute(c, P);
+    } else if (d.kind === 'end') {
+      var end = d.k, over = d.over;
+      var box = over ? S.last.bounds.get(over) : (end === 0 ? sb : tb);
+      if (!box) return;
+      if (over) { if (end === 0) c.source = over; else c.target = over; }
+      setPort(c, end, portFor(box, pt));
+    }
+    frame();
+  }
+
   function neighbours(id) {
     var ids = new Set([id]);
     var family = new Set([id]); descendants(id).forEach(function (c) { family.add(c.id); ids.add(c.id); });
@@ -181,7 +257,16 @@
       var c = cells[0]; if (!c) { inspector.classList.remove('open'); return; }
       var st = c.style, isEdge = !!c.edge;
       h += '<h3>' + (cells.length > 1 ? cells.length + ' items selected' : (isEdge ? 'Connector' : 'Shape')) + '</h3>';
-      h += '<label>Text (use &lt;br&gt; for a new line, &lt;b&gt;bold&lt;/b&gt;)</label><textarea id="i-label">' + esc(c.value) + '</textarea>';
+      h += '<label>Text</label><div class="rt-bar">' +
+        '<button class="btn rt" data-rt="bold" title="Bold (Ctrl+B)"><b>B</b></button>' +
+        '<button class="btn rt" data-rt="italic" title="Italic (Ctrl+I)"><i>I</i></button>' +
+        '<button class="btn rt" data-rt="underline" title="Underline (Ctrl+U)"><u>U</u></button>' +
+        '<select id="rt-size" title="Text size of the selected words"><option value="">Size</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('') + '</select>' +
+        '<button class="btn rt" data-rt="mono" title="Code font (API names, field names)">&lt;/&gt;</button>' +
+        '<input type="color" id="rt-color" title="Colour of the selected words" value="#032d60">' +
+        '<button class="btn rt" data-rt="clear" title="Clear formatting of the selected words">Clear</button></div>' +
+        richBoxes(cells) +
+        '<p class="info">Type plain text. Select words and use the buttons to format them. Enter starts a new line.</p>';
       if (!isEdge) { h += '<label>Salesforce palette</label><div class="swatches">' + KINDS.map(function (k, i) { return '<div class="sw" data-kind="' + i + '" title="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></div>'; }).join('') + '</div>'; }
       h += '<div class="row">' + (isEdge ? '' : '<div><label>Fill</label><input type="color" id="i-fill" value="' + hex(st.fillColor, '#ffffff') + '"></div>') + '<div><label>Line</label><input type="color" id="i-stroke" value="' + hex(st.strokeColor, '#000000') + '"></div><div><label>Text</label><input type="color" id="i-font" value="' + hex(st.fontColor, '#000000') + '"></div></div>';
       h += '<div class="row"><div><label>Font size</label><input type="number" id="i-fs" min="6" max="72" value="' + (parseFloat(st.fontSize) || 12) + '"></div><div><label>Line width</label><input type="number" id="i-sw" min="0" max="12" step="0.5" value="' + (parseFloat(st.strokeWidth) || 1) + '"></div></div>';
@@ -230,7 +315,7 @@
     var once = false;
     var change = function (fn) { return function (ev) { if (!once) { pushUndo(); once = true; } cells.forEach(function (c) { fn(c, ev.target.value, ev); }); softRender(); }; };
     var on = function (id, evn, fn) { var el = $('#' + id); if (el) el.addEventListener(evn, fn); };
-    on('i-label', 'input', change(function (c, v) { c.value = c.style.html === '1' ? v.replace(/\n/g, '<br>') : v; }));
+    bindRich();
     on('i-fill', 'input', change(function (c, v) { if (c.vertex) c.style.fillColor = v; }));
     on('i-stroke', 'input', change(function (c, v) { c.style.strokeColor = v; }));
     on('i-font', 'input', change(function (c, v) { c.style.fontColor = v; }));
@@ -250,6 +335,93 @@
     on('i-dup', 'click', duplicate);
     on('i-del', 'click', removeSelected);
   }
+  /* ------------------------------------------------------ rich text -- */
+  // Labels are stored as draw.io HTML (b, i, u, br, font with style/color). The editor shows them formatted and
+  // writes back only that small set of tags, so nobody has to type markup.
+  var RT_CSS = /^(font-size|font-family|color|font-weight|font-style|text-decoration|letter-spacing)$/;
+  function cleanRich(html) {
+    var doc = new DOMParser().parseFromString('<div>' + String(html || '') + '</div>', 'text/html');
+    var out = '';
+    var css = function (el) {
+      var keep = [];
+      String(el.getAttribute('style') || '').split(';').forEach(function (d) { var k = d.indexOf(':'); if (k < 0) return; var p = d.slice(0, k).trim().toLowerCase(), v = d.slice(k + 1).trim(); if (RT_CSS.test(p) && !/[<>"]/.test(v)) keep.push(p + ':' + v.replace(/'/g, '')); });
+      var face = el.getAttribute('face'); if (face) keep.push('font-family:' + face.replace(/["'<>]/g, ''));
+      return keep.join(';');
+    };
+    var walk = function (n) {
+      Array.prototype.forEach.call(n.childNodes, function (ch) {
+        if (ch.nodeType === 3) { out += esc(ch.nodeValue.replace(/\u00a0/g, ' ')); return; }
+        if (ch.nodeType !== 1) return;
+        var t = ch.tagName.toLowerCase();
+        if (t === 'br') { out += '<br>'; return; }
+        if (t === 'div' || t === 'p' || t === 'li') { if (out && !/<br>$/.test(out)) out += '<br>'; walk(ch); return; }
+        var map = { b: 'b', strong: 'b', i: 'i', em: 'i', u: 'u' };
+        if (map[t]) { out += '<' + map[t] + '>'; walk(ch); out += '</' + map[t] + '>'; return; }
+        if (t === 'font' || t === 'span') {
+          var st = css(ch), col = ch.getAttribute('color');
+          var a = (st ? ' style="' + st + '"' : '') + (col && /^#?[0-9a-z]+$/i.test(col) ? ' color="' + col + '"' : '');
+          if (!a) { walk(ch); return; }
+          out += '<font' + a + '>'; walk(ch); out += '</font>'; return;
+        }
+        if (t === 'script' || t === 'style') return;
+        walk(ch);
+      });
+    };
+    walk(doc.body.firstChild);
+    return out.replace(/(<br>)+$/, '');
+  }
+  // What the text boxes edit: the selected cells' own text, or, for a card whose text sits in inner text boxes
+  // (title, detail lines), one box per inner text.
+  var RT_TARGETS = [];
+  function richBoxes(cells) {
+    var c = cells[0];
+    var kids = cells.length === 1 && c.vertex && !plain(c.value) ? descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image; }) : [];
+    RT_TARGETS = kids.length ? kids.map(function (k) { return [k]; }) : [cells];
+    return RT_TARGETS.map(function (t, j) {
+      var lab = kids.length ? (j === 0 ? 'Title' : 'Line ' + j) : '';
+      return (lab ? '<div class="rt-lab">' + lab + '</div>' : '') + '<div class="rt-box" data-rt-i="' + j + '" contenteditable="true" spellcheck="true">' + richFrom(t[0]) + '</div>';
+    }).join('');
+  }
+  function richFrom(c) { return c.style.html === '1' ? cleanRich(c.value) : esc(c.value || '').replace(/\n/g, '<br>'); }
+  var rtRange = null;
+  function bindRich() {
+    var boxes = inspector.querySelectorAll('.rt-box'); if (!boxes.length) return;
+    var once = false, box = boxes[0];
+    var saveBox = function (bx) { var t = RT_TARGETS[+bx.getAttribute('data-rt-i')] || []; var v = cleanRich(bx.innerHTML); if (!once) { pushUndo(); once = true; } t.forEach(function (c) { c.value = v; c.style.html = '1'; }); softRender(); };
+    var save = function () { saveBox(box); };
+    var keep = function () { var sel = window.getSelection(); if (sel.rangeCount && box.contains(sel.anchorNode)) rtRange = sel.getRangeAt(0).cloneRange(); };
+    var restore = function () { box.focus(); if (rtRange && box.contains(rtRange.startContainer)) { var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rtRange); } };
+    var exec = function (cmd, val) { try { document.execCommand('styleWithCSS', false, false); } catch (e) { /* older engines */ } document.execCommand(cmd, false, val); };
+    // a font tag from execCommand('fontSize') uses the 1-7 scale: turn it into a pixel size
+    var fixSize = function (px) { box.querySelectorAll('font[size="7"]').forEach(function (el) { el.removeAttribute('size'); el.style.fontSize = px + 'px'; }); };
+    Array.prototype.forEach.call(boxes, function (bx) {
+      var use = function () { if (box !== bx) { box = bx; rtRange = null; } };
+      bx.addEventListener('focus', use);
+      bx.addEventListener('input', function () { use(); saveBox(bx); });
+      bx.addEventListener('keyup', function () { use(); keep(); }); bx.addEventListener('mouseup', function () { use(); keep(); }); bx.addEventListener('blur', keep);
+      bx.addEventListener('keydown', function (e) {
+        use();
+        if (e.key === 'Enter') { e.preventDefault(); if (!document.execCommand('insertLineBreak')) exec('insertHTML', '<br><br>'); saveBox(bx); }
+        var mod = e.ctrlKey || e.metaKey;
+        if (mod && /^[biu]$/i.test(e.key)) { e.preventDefault(); exec({ b: 'bold', i: 'italic', u: 'underline' }[e.key.toLowerCase()]); saveBox(bx); }
+      });
+      bx.addEventListener('paste', function (e) { e.preventDefault(); var t = (e.clipboardData || window.clipboardData).getData('text/plain'); exec('insertText', t); });
+    });
+    inspector.querySelectorAll('[data-rt]').forEach(function (b) {
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        restore();
+        var k = b.getAttribute('data-rt');
+        if (k === 'mono') exec('fontName', 'JetBrains Mono');
+        else if (k === 'clear') exec('removeFormat');
+        else exec(k);
+        keep(); save();
+      });
+    });
+    var size = $('#rt-size'); if (size) size.addEventListener('change', function () { var px = +size.value; if (!px) return; restore(); exec('fontSize', '7'); fixSize(px); size.value = ''; keep(); save(); });
+    var col = $('#rt-color'); if (col) col.addEventListener('input', function () { restore(); exec('foreColor', col.value); keep(); save(); });
+  }
+
   var softT = null;
   function softRender() { clearTimeout(softT); softT = setTimeout(function () { var a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; var old = svg; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); applyView(); drawOverlay(); $('#st-dirty').textContent = 'Unsaved edits — Export ▸ Save HTML or Download .drawio'; $('#st-dirty').className = 'dirty'; $('#undo').disabled = false; void old; void id; void pos; }, 60); }
 
@@ -359,6 +531,8 @@
     closeMenus();
     var pt = toDiagram(e);
     var handle = e.target.getAttribute && e.target.getAttribute('data-handle');
+    var eh = e.target.getAttribute && e.target.getAttribute('data-eh');
+    if (S.editing && eh && S.sel.size === 1) { var ec = cellById(Array.from(S.sel)[0]); if (ec && ec.edge) { try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } drag = startEdgeDrag(ec, eh, pt); if (drag) return; } }
     var c = hitCell(e);
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already captured */ }
     if (S.editing && handle && S.sel.size === 1) { var hc = cellById(Array.from(S.sel)[0]); drag = { type: 'resize', handle: handle, cell: hc, g0: Object.assign({}, hc.geo), start: pt, moved: false }; return; }
@@ -401,6 +575,14 @@
       if (hnd.indexOf('w') >= 0) { var nw = Math.max(20, g0.w - mx); g.x = g0.x + (g0.w - nw); g.w = nw; }
       if (hnd.indexOf('n') >= 0) { var nh = Math.max(20, g0.h - my); g.y = g0.y + (g0.h - nh); g.h = nh; }
       frame();
+    } else if (drag.type === 'edge') {
+      if (drag.kind === 'end') { // dropping an end on another box reconnects it
+        var under = document.elementsFromPoint(e.clientX, e.clientY).map(function (el) { return el.closest && el.closest('.sfd-cell'); }).filter(Boolean)[0];
+        var u = under ? resolveUnit(under.getAttribute('data-id')) : null;
+        var other = drag.k === 0 ? drag.cell.target : drag.cell.source;
+        drag.over = u && u.vertex && u.id !== other && u.id !== (drag.k === 0 ? drag.cell.source : drag.cell.target) ? u.id : null;
+      }
+      moveEdgeDrag(drag, pt, e);
     } else if (drag.type === 'marquee') {
       drag.rect = { x: Math.min(pt.x, drag.start.x), y: Math.min(pt.y, drag.start.y), w: Math.abs(pt.x - drag.start.x), h: Math.abs(pt.y - drag.start.y) };
       drawOverlay();
@@ -423,6 +605,7 @@
       if (!d.moved) { if (d.ctrl && d.cell.link) openLink(d.cell.link); return; }
       render();
     } else if (d.type === 'resize') { render(); }
+    else if (d.type === 'edge') { render(); }
     else if (d.type === 'marquee') {
       if (d.rect) { var r = d.rect, idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (!c.vertex || !isUnit(c, idx.kids)) return; var b = S.last.bounds.get(c.id); if (b && b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h) S.sel.add(c.id); }); }
       drawOverlay(); renderInspector();
@@ -458,9 +641,21 @@
   stage.addEventListener('dblclick', function (e) {
     var c = hitCell(e);
     if (!c) return;
+    if (S.editing && c.edge && S.sel.has(c.id)) {
+      var pts = S.last.edges.get(c.id), pt = toDiagram(e);
+      if (pts && pts.length > 1) {
+        var best = 0, bd = Infinity;
+        for (var k = 0; k < pts.length - 1; k++) { var a = pts[k], b = pts[k + 1]; var t = Math.max(0, Math.min(1, ((pt.x - a.x) * (b.x - a.x) + (pt.y - a.y) * (b.y - a.y)) / (Math.pow(b.x - a.x, 2) + Math.pow(b.y - a.y, 2) || 1))); var d2 = Math.hypot(a.x + t * (b.x - a.x) - pt.x, a.y + t * (b.y - a.y) - pt.y); if (d2 < bd) { bd = d2; best = k; } }
+        pushUndo();
+        var P = pts.map(function (p) { return { x: p.x, y: p.y }; });
+        P.splice(best + 1, 0, { x: Math.round(pt.x / 5) * 5, y: Math.round(pt.y / 5) * 5 });
+        pinRoute(c, P); render(); toast('Bend added: drag the dot to shape the connector');
+        return;
+      }
+    }
     if (!S.editing) { setEditing(true); }
     S.sel = new Set([c.id]); drawOverlay(); renderInspector();
-    var ta = $('#i-label'); if (ta) { ta.focus(); ta.select(); }
+    var ta = inspector.querySelector('.rt-box'); if (ta) { ta.focus(); var r = document.createRange(); r.selectNodeContents(ta); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }
   });
   stage.addEventListener('wheel', function (e) {
     e.preventDefault();
@@ -602,7 +797,7 @@
   document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && document.body.classList.contains('present')) { document.body.classList.remove('present'); setTimeout(fit, 100); } });
   document.addEventListener('keydown', function (e) {
     var tag = (e.target.tagName || '').toLowerCase();
-    var typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || !!(e.target.isContentEditable);
     var mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); doExport('html'); return; }
     if (typing) return;

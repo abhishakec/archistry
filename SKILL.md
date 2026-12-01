@@ -377,8 +377,9 @@ diagram that reads best and tell the user what remains.
   enough); `--animate` also sets draw.io flow animation on the connectors in the
   `.drawio`.
 - **Manual editing:** in draw.io, or in the browser (HTML → Edit: move, resize,
-  retext, recolour, add shapes, connect, undo; then Export → Save HTML or
-  Download .drawio).
+  edit text with a formatting toolbar (no HTML), recolour, add shapes, connect,
+  drag connector segments, bends and ends like draw.io, switch the header
+  style, undo; then Export → Save HTML or Download .drawio).
 - **Validate anything:**
   `archistry validate file.drawio|file.html|spec.json [--json] [--strict]`.
 
