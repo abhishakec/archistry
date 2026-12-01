@@ -2944,24 +2944,6 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     });
   }
 
-  function addCardLine() {
-    var card = RT_CARD; if (!card) return;
-    var kids = RT_TARGETS.map(function (t) { return t[0]; }), last = kids[kids.length - 1];
-    pushUndo();
-    var lsnap = labelSnap();
-    var h = kids.length > 1 ? last.geo.h : 16;
-    var val = 'New line', st;
-    if (kids.length > 1) { var m = /^(<font[^>]*>)[\s\S]*(<\/font>)$/.exec(String(last.value || '')); if (m) val = m[1] + 'New line' + m[2]; st = JSON.parse(JSON.stringify(last.style)); }
-    else st = { html: '1', fontFamily: 'JetBrains Mono', fillColor: 'none', strokeColor: 'none', fontSize: '9', fontColor: '#5c5c5c', align: 'center', verticalAlign: 'middle', part: '1' };
-    var geo = kids.length > 1 ? { x: last.geo.x, y: last.geo.y + last.geo.h, w: last.geo.w, h: h } : { x: 8, y: last.geo.y + last.geo.h, w: Math.max(40, card.geo.w - 16), h: h };
-    var nc = { id: newId('line'), value: val, style: st, vertex: true, parent: last.parent, geo: geo };
-    var cells = page().cells; cells.splice(cells.indexOf(last) + 1, 0, nc);
-    card.geo.h += h;
-    makeRoom(card, h);
-    labelFix(lsnap);
-    S.sel = new Set([card.id]); render();
-    var bx = inspector.querySelector('.rt-box[data-rt-i="' + kids.length + '"]'); if (bx) { bx.focus(); var r = document.createRange(); r.selectNodeContents(bx); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }
-  }
   function removeCardLine(j) {
     var card = RT_CARD; if (!card || j < 1) return;
     var cell = RT_TARGETS[j] && RT_TARGETS[j][0]; if (!cell) return;
@@ -3005,7 +2987,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     return RT_TARGETS.map(function (t, j) {
       var lab = kids.length ? (j === 0 ? 'Title' : 'Line ' + j + ' <button type="button" class="rt-x" data-rt-del="' + j + '" title="Remove this line" aria-label="Remove line ' + j + '">' + ic('x') + '</button>') : '';
       return (lab ? '<div class="rt-lab">' + lab + '</div>' : '') + '<div class="rt-box" data-rt-i="' + j + '" contenteditable="true" spellcheck="true" style="text-align:' + ((t[0].style.align) || 'center') + '">' + richFrom(t[0]) + '</div>';
-    }).join('') + '<div class="grid2 rt-actions">' + (kids.length ? ibtn('rt-addline', 'plus', 'Add line', 'Add a detail line under the last one') : '') + '' + '</div>';
+    }).join('') + '';
   }
   var AUTO_H = {}, RT_V0 = {};
   // The height a box needs for its text: at least the height it had, plus whatever its text grew by since.
@@ -3183,7 +3165,6 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
       Array.prototype.forEach.call(boxes, function (bx) { ['keyup', 'mouseup'].forEach(function (ev) { bx.addEventListener(ev, function () { if (!spaceRow.hidden) spaceShow(); }); }); });
     }
     Array.prototype.forEach.call(boxes, function (bx) { bx.addEventListener('focus', function () { alignState(+bx.getAttribute('data-rt-i')); }); });
-    var addl = $('#rt-addline'); if (addl) addl.onclick = addCardLine;
     var rst = $('#rt-reset'); if (rst) rst.onclick = function () { var cs = Array.from(S.sel).map(cellById).filter(Boolean); if (cs.length === 1) resetText(RT_CARD ? cs[0] : RT_TARGETS[0][0]); };
     inspector.querySelectorAll('[data-rt-del]').forEach(function (b) { b.onclick = function () { removeCardLine(+b.getAttribute('data-rt-del')); }; });
     var size = $('#rt-size'); if (size) size.addEventListener('change', function () { var px = +size.value; if (!px) return; restore(); exec('fontSize', '7'); fixSize(px); size.value = ''; keep(); save(); });
