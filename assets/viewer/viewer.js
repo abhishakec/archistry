@@ -74,7 +74,7 @@
     '<button class="btn icon" id="helpbtn" title="Shortcuts (?)" aria-label="Shortcuts">' + tic('help') + '</button>' +
     '</div></div><div id="stage"></div><aside id="inspector"></aside>' +
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
-    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">Shortcuts and what you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><div class="h-grid"><section class="hs"><h3>Explore</h3><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> and <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit to the window</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade everything except the box you hover or click and its connections</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd> <kbd>P</kbd></div><div class="hk-d">Light or dark theme, present full screen</div></div></section><section class="hs"><h3>Edit</h3><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Switch edit mode on and off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move boxes; the handles on the corners and on the middle of each side resize them</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit text, then format it with the side panel: bold, italic, underline, size, code font, colour, lists (Enter continues a list, Enter on an empty item ends it), alignment and space before or after lines. No HTML needed. Under Icon, move the icon of a box or hide it. Under Badge, edit, hide, move or add the small number tag in a card corner.</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click / drag</span></div><div class="hk-d">Select several items</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>→</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></div><div class="hk-d">Undo</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Redo</div></div></section><section class="hs"><h3>Connectors</h3><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the source, then the target</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Squares move a segment, dots move a bend, ends slide along the box or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Add a bend to the selected connector</div></div><div class="hk"><div class="hk-k"><span class="mouse">Label</span></div><div class="hk-d">In the side panel: put the label of a connector above, on or below the line, and at its start, centre or end (or anywhere with the slider)</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a dot</span></div><div class="hk-d">On a crossing, choose which line hops over</div></div></section><section class="hs"><h3>Keep your work</h3><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d"><b>Save HTML</b> stores your edits in a new copy of this file</div></div><div class="hk"><div class="hk-k"><span class="mouse">Export</span></div><div class="hk-d"><b>Download .drawio</b> opens in draw.io, diagrams.net or the VS Code extension. PNG, JPG and SVG go straight into documents and slides.</div></div><div class="hk"><div class="hk-k"><span class="mouse">Tabs</span></div><div class="hk-d">Switch pages. A box with a link opens its drill-down page; in edit mode use <kbd>Ctrl</kbd><span class="plus">+</span>click.</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
+    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">Shortcuts and what you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><div class="h-grid"><section class="hs"><h3>Explore</h3><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> and <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit to the window</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade everything except the box you hover or click and its connections</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd> <kbd>P</kbd></div><div class="hk-d">Light or dark theme, present full screen</div></div></section><section class="hs"><h3>Edit</h3><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Switch edit mode on and off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move boxes; the handles on the corners and on the middle of each side resize them</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit text, then format it with the side panel: bold, italic, underline, size, code font, colour, lists (Enter continues a list, Enter on an empty item ends it), left, centre or right and top, middle or bottom alignment, and space before or after lines. No HTML needed. Under Icon, move the icon of a box or hide it. Under Badge, edit, hide, move or add the small number tag in a card corner.</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click / drag</span></div><div class="hk-d">Select several items</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>→</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></div><div class="hk-d">Undo</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Redo</div></div></section><section class="hs"><h3>Connectors</h3><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the source, then the target</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Squares move a segment, dots move a bend, ends slide along the box or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Add a bend to the selected connector</div></div><div class="hk"><div class="hk-k"><span class="mouse">Label</span></div><div class="hk-d">In the side panel: put the label of a connector above, on or below the line, and at its start, centre or end (or anywhere with the slider)</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a dot</span></div><div class="hk-d">On a crossing, choose which line hops over</div></div></section><section class="hs"><h3>Keep your work</h3><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d"><b>Save HTML</b> stores your edits in a new copy of this file</div></div><div class="hk"><div class="hk-k"><span class="mouse">Export</span></div><div class="hk-d"><b>Download .drawio</b> opens in draw.io, diagrams.net or the VS Code extension. PNG, JPG and SVG go straight into documents and slides.</div></div><div class="hk"><div class="hk-k"><span class="mouse">Tabs</span></div><div class="hk-d">Switch pages. A box with a link opens its drill-down page; in edit mode use <kbd>Ctrl</kbd><span class="plus">+</span>click.</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
   var stage = $('#stage'), inspector = $('#inspector'), svg = null;
 
   /* ------------------------------------------------------------ model -- */
@@ -384,6 +384,9 @@
     alStart: '<path d="M3 16h18"/><rect x="3" y="7" width="8" height="5" rx="1.5"/>',
     alCentre: '<path d="M3 16h18"/><rect x="8" y="7" width="8" height="5" rx="1.5"/>',
     alEnd: '<path d="M3 16h18"/><rect x="13" y="7" width="8" height="5" rx="1.5"/>',
+    vTop: '<path d="M4 3h16"/><path d="m8 11 4-4 4 4"/><path d="M12 7v14"/>',
+    vMiddle: '<path d="M4 12h16"/><path d="m8 5 4 4 4-4"/><path d="M12 2v7"/><path d="m8 19 4-4 4 4"/><path d="M12 22v-7"/>',
+    vBottom: '<path d="M4 21h16"/><path d="m8 13 4 4 4-4"/><path d="M12 3v14"/>',
     alignLeft: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
     alignCenter: '<path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/>',
     alignRight: '<path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/>',
@@ -396,6 +399,38 @@
     trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>'
   };
   function ic(name) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || TBI[name] || '') + '</svg>'; }
+  function vbtn(v, icon, title) { return '<button type="button" class="rt-btn" data-valign="' + v + '" title="' + esc(title) + '" aria-label="' + esc(title) + '" aria-pressed="false">' + ic(icon) + '</button>'; }
+  // Vertical place of the text. A box with its own text: draw.io's verticalAlign. A card whose text sits in inner text
+  // boxes: the text group (and an icon beside it) moves to the top, the middle or the bottom of the card.
+  function vGroup(card) {
+    var kids = page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k.geo && !k.geo.relative && !isBadge(k) && (plain(k.value) || (k.style.shape === 'image' && k.style.image && k.style.opacity !== '0')); });
+    if (!kids.length) return null;
+    var y0 = Math.min.apply(null, kids.map(function (k) { return k.geo.y; })), y1 = Math.max.apply(null, kids.map(function (k) { return k.geo.y + k.geo.h; }));
+    return { kids: kids, y0: y0, y1: y1 };
+  }
+  function vNow(cards, targets) {
+    if (cards) { var G = vGroup(cards); if (!G) return 'middle'; var h = cards.geo.h, top = G.y0, bot = h - G.y1; return Math.abs(top - bot) <= 4 ? 'middle' : top < bot ? 'top' : 'bottom'; }
+    var c = targets && targets[0]; return (c && c.style.verticalAlign) || 'middle';
+  }
+  function setV(card, targets, v) {
+    if (card) {
+      var G = vGroup(card); if (!G) return;
+      var pad = 8, gh = G.y1 - G.y0, b = badgeOf(card), topPad = b && b.style.opacity !== '0' && !/^b/.test(badgePos(b)) ? Math.max(pad, b.geo.y + b.geo.h + 2) : pad;
+      var ny = v === 'top' ? topPad : v === 'bottom' ? card.geo.h - gh - pad : (card.geo.h - gh) / 2;
+      var dy = Math.round(ny - G.y0); G.kids.forEach(function (k) { k.geo.y += dy; });
+      return;
+    }
+    targets.forEach(function (c) {
+      if (v === 'middle') delete c.style.verticalAlign; else c.style.verticalAlign = v;
+      // an icon beside the text (not in a corner, not hidden) follows it up or down
+      var ico = iconOf(c), p = iconPos(c);
+      if (ico && (p === 'default' || p === 'left' || p === 'right')) {
+        var st = c.style; if (!st.sfdIcoBase) st.sfdIcoBase = [ico.geo.x, ico.geo.y, st.spacingLeft === undefined ? '' : st.spacingLeft, st.spacingRight === undefined ? '' : st.spacingRight, st.spacingTop === undefined ? '' : st.spacingTop].join(',');
+        var pt = 2 + (parseFloat(st.spacingTop) || 0), pb = 2 + (parseFloat(st.spacingBottom) || 0), sh = ico.geo.h, H = c.geo.h;
+        ico.geo.y = Math.round(v === 'top' ? Math.max(6, pt) : v === 'bottom' ? H - sh - Math.max(6, pb) : (H - sh) / 2);
+      }
+    });
+  }
   function abtn(v, icon, title) { return '<button type="button" class="rt-btn" data-align="' + v + '" title="' + esc(title) + ' (applies to the whole text box)" aria-label="' + esc(title) + '" aria-pressed="false">' + ic(icon) + '</button>'; }
   // alignment belongs to the text box (draw.io's align style), so it lights from the box being edited
   function alignOf(i) { var t = RT_TARGETS[i] || RT_TARGETS[0] || []; var c = t[0]; return (c && c.style.align) || 'center'; }
@@ -680,6 +715,7 @@
         '<label class="rt-btn rt-colour" title="Colour of the selected words">' + ic('letter') + '<span class="rt-swatch" style="background:#032d60"></span><input type="color" id="rt-color" value="#032d60" aria-label="Text colour"></label>' +
         tbtn('clear', 'eraser', 'Clear formatting') +
         abtn('left', 'alignLeft', 'Align left') + abtn('center', 'alignCenter', 'Centre') + abtn('right', 'alignRight', 'Align right') +
+        vbtn('top', 'vTop', 'Top of the box') + vbtn('middle', 'vMiddle', 'Middle of the box') + vbtn('bottom', 'vBottom', 'Bottom of the box') +
         '<button type="button" class="rt-btn" id="rt-space" title="Space before and after the lines you are in" aria-label="Line spacing" aria-expanded="false">' + ic('spacing') + '</button>' +
         '<label class="rt-size" title="Size of the selected words">' + ic('size') + '<select id="rt-size" aria-label="Text size"><option value="">Size</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + ' px</option>'; }).join('') + '</select>' + ic('chevron') + '</label>' +
         '<div class="rt-space" id="rt-spacerow" hidden><span class="rs-t">' + ic('spacing') + 'Space</span>' +
@@ -1182,6 +1218,18 @@
       });
     });
     alignState(0);
+    var vState = function () { var i = +box.getAttribute('data-rt-i') || 0, cur = vNow(RT_CARD, RT_TARGETS[i]); inspector.querySelectorAll('[data-valign]').forEach(function (b) { var on = b.getAttribute('data-valign') === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
+    vState();
+    inspector.querySelectorAll('[data-valign]').forEach(function (b) {
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        var i = +box.getAttribute('data-rt-i') || 0, v = b.getAttribute('data-valign');
+        pushUndo();
+        if (RT_CARD) setV(RT_CARD, null, v);
+        else setV(null, window.event && window.event.shiftKey ? RT_TARGETS.reduce(function (a, x) { return a.concat(x); }, []) : (RT_TARGETS[i] || []), v);
+        vState(); softRender();
+      });
+    });
     // Space before / after. The lines the caret or selection is on are found ONCE (when the caret moves or the row
     // opens) and remembered, so every later change (typing, the arrows, Before then After) goes to those same lines.
     // They are wrapped in one block that carries margin-top / margin-bottom; 0 and 0 unwraps them again.
