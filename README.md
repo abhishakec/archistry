@@ -223,8 +223,7 @@ sentence that produces it.
 
 ### Discover
 
-Requirements, people and scope: the diagrams a BA or consultant draws in
-workshops.
+Requirements, people and scope: the diagrams a BA or consultant draws in workshops.
 
 <table>
 <tr>

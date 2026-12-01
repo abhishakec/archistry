@@ -1,6 +1,6 @@
 // canvas.mjs — grid architecture diagrams (layout "canvas"): the golden look.
 // The author places zones and cards on a coarse grid (zone, col, row, rows); grid.mjs turns that into coordinates, canvas-route.mjs
-// routes every connector (right angles, r=8 corners, ports at the centre of a side or fanned >= 12px apart, merge-at-centre, outer
+// routes every connector (right angles, r=8 corners, ports at the centre of a side or fanned >= 12px apart (never merged), outer
 // lanes for long returns), canvas-check.mjs gates the result and this file draws it with the shared card helpers.
 // Spec:
 //   { layout: "canvas", zones: [{ id, label, kind, rows?, pad?, padRight? }],
@@ -89,10 +89,10 @@ export function build(spec, ctx) {
       if (uses.get(l.from + '|' + r.exit) !== 1 || uses.get(l.to + '|' + r.entry) !== 1) continue;
       if (l.fromAt !== undefined || l.toAt !== undefined) continue;
       const a2 = byId.get(l.from), b2 = byId.get(l.to);
-      for (const mover of [b2, a2].filter((c) => (c.rows || 1) === 1)) { // only single-row cards move; hubs stay put
+      for (const mover of [b2, a2].slice().sort((p, q) => (p.rows || 1) - (q.rows || 1))) { // smaller cards move first; a hub moves only a little, and only if the drawing gets cleaner
         const other = mover === b2 ? a2 : b2;
         const ny = snap4(other.y + other.h / 2 - mover.h / 2);
-        if (Math.abs(ny - mover.y) < 2 || Math.abs(ny - mover.y) > 56) continue;
+        if (Math.abs(ny - mover.y) < 2 || Math.abs(ny - mover.y) > ((mover.rows || 1) > 1 ? 32 : 56)) continue;
         if (cards.some((o) => o !== mover && o.x < mover.x + mover.w + 8 && mover.x < o.x + o.w + 8 && o.y < ny + mover.h + 12 && ny < o.y + o.h + 12)) continue;
         const old = mover.y;
         mover.y = ny;

@@ -201,7 +201,7 @@ export class Diagram {
     return this.node({ id: id || this.uid('ico'), x, y, w: size, h: size, value: '', parent, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(r.entry.uri), part: '1', pointerEvents: '0' } });
   }
   edge({ id, source, target, value = '', style = {}, points, exit, entry, sourcePoint, targetPoint, labelT, labelOffset, parent = '1', tooltip }) {
-    const base = { html: '1', rounded: '1', strokeColor: this.ink.line, strokeWidth: 1.2, fontSize: 9, fontColor: this.ink.sub, endArrow: 'block', endFill: '1', endSize: 5 };
+    const base = { html: '1', rounded: '1', strokeColor: this.ink.line, strokeWidth: 1.2, fontSize: 9, fontColor: this.ink.sub, endArrow: 'block', endFill: '1', endSize: 5, jumpStyle: 'arc', jumpSize: 8 }; // house rule: a connector hops over another where they cross, so the crossing reads clearly
     const st = Object.assign(base, { fontFamily: this.skin.sans }, style);
     if (exit) { st.exitX = round4(exit.fx); st.exitY = round4(exit.fy); st.exitDx = exit.dx || 0; st.exitDy = exit.dy || 0; }
     if (entry) { st.entryX = round4(entry.fx); st.entryY = round4(entry.fy); st.entryDx = entry.dx || 0; st.entryDy = entry.dy || 0; }

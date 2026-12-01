@@ -207,25 +207,33 @@ export function routeAll({ links, boxes, zones = [], titles = [] }) {
     const l = list.find((x) => x.id === id), A = boxes.get(l.from), B = boxes.get(l.to);
     if (c.fallback || given(l, 'from') !== undefined || given(l, 'to') !== undefined) continue;
     if (OPP[c.exit] !== c.entry) { // one bend: a lone end of the link starts or ends at the centre of its side
-      if (use.get(key(l.from, c.exit)).length === 1) { portAt.set(id + '|from', snap4(centre(A, c.exit))); pinned.add(id + '|from'); }
-      if (use.get(key(l.to, c.entry)).length === 1) { portAt.set(id + '|to', snap4(centre(B, c.entry))); pinned.add(id + '|to'); }
+      if (use.get(key(l.from, c.exit)).length === 1) { portAt.set(id + '|from', centre(A, c.exit)); pinned.add(id + '|from'); }
+      if (use.get(key(l.to, c.entry)).length === 1) { portAt.set(id + '|to', centre(B, c.entry)); pinned.add(id + '|to'); }
       continue;
     }
     const ra = range(A, c.exit), rb = range(B, c.entry);
     const lo = Math.max(ra[0], rb[0]) + 8, hi = Math.min(ra[1], rb[1]) - 8;
-    if (lo > hi) continue;
     const na = use.get(key(l.from, c.exit)).length, nb = use.get(key(l.to, c.entry)).length;
+    if (lo > hi) { // cards do not face each other: each lone end still sits at the centre of its side
+      if (na === 1) { portAt.set(id + '|from', centre(A, c.exit)); pinned.add(id + '|from'); }
+      if (nb === 1) { portAt.set(id + '|to', centre(B, c.entry)); pinned.add(id + '|to'); }
+      continue;
+    }
     if (na > 1 && nb > 1) continue;
     // each end sits at the centre of its side unless the side is shared; a shared side takes the single end's centre line
     // a lone connector starts at the centre of its own side; the far end enters level with it when it can (straight line)
-    if (na === 1 && nb === 1) { const v = Math.min(hi, Math.max(lo, snap4(centre(A, c.exit)))); portAt.set(id + '|from', snap4(centre(A, c.exit))); portAt.set(id + '|to', Math.abs(v - snap4(centre(A, c.exit))) < 1 ? v : snap4(centre(B, c.entry))); continue; }
-    const pref = nb < na ? centre(B, c.entry) : centre(A, c.exit);
-    const v = Math.min(hi, Math.max(lo, snap4(pref)));
-    portAt.set(id + '|from', v); portAt.set(id + '|to', v);
+    // house rule: a connector that is alone on both sides starts and ends at the centres of those sides
+    if (na === 1 && nb === 1) { portAt.set(id + '|from', centre(A, c.exit)); portAt.set(id + '|to', centre(B, c.entry)); pinned.add(id + '|from'); pinned.add(id + '|to'); continue; }
+    // one end is alone on its side: it sits at that side's centre; the shared end lines up with it when it can
+    const loneEnd = na === 1 ? 'from' : 'to', lone = loneEnd === 'from' ? centre(A, c.exit) : centre(B, c.entry);
+    const v = Math.min(hi, Math.max(lo, snap4(lone)));
+    portAt.set(id + '|' + loneEnd, lone); pinned.add(id + '|' + loneEnd);
+    portAt.set(id + '|' + (loneEnd === 'from' ? 'to' : 'from'), v);
   }
-  // Several links of one kind that all need elbows to reach the same side meet at the centre of that side (they merge into one arrow).
-  // Links that can run straight to their own neighbour keep their own port and fan.
-  for (const [k, items] of use) {
+  // House rule (golden diagram): links never merge into one arrow. Several links on one side each keep their own port and fan out.
+  // The merge pass below stays for reference but is switched off.
+  const MERGE_AT_CENTRE = false;
+  if (MERGE_AT_CENTRE) for (const [k, items] of use) {
     if (items.length < 2) continue;
     const [cid, side] = k.split('|');
     const roles = new Set(items.map((it) => list.find((x) => x.id === it.id).role || 'data'));

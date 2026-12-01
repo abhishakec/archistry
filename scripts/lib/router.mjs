@@ -29,7 +29,9 @@ class Heap {
   }
 }
 
+const snapG = (v) => snap(v);
 function sidePoint(n, side, frac) {
+  const snap = (v) => (frac === 0.5 ? v : snapG(v)); // a centre port sits exactly on the centre of its side
   if (side === 'E') return { x: n.x + n.w, y: snap(n.y + n.h * frac) };
   if (side === 'W') return { x: n.x, y: snap(n.y + n.h * frac) };
   if (side === 'S') return { x: snap(n.x + n.w * frac), y: n.y + n.h };
@@ -206,17 +208,23 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
     add(e.to, r.goalPort.side, 'to', r.pts[Math.max(0, r.pts.length - 3)]);
   }
   const fixedPort = new Map(); // edgeId|end -> {side, frac}
-  // align: where two facing cards overlap, both ends of the link use one shared centre line, so the link runs straight
+  // Ports (house rule): a connector meets each block at the centre of the side it uses. Only a side shared by several
+  // connectors spreads them out, and there each port lines up with the centre of the lone end at the far side when it can.
   const ideal = new Map();
+  const useCount = (nid, side) => (sideUse.get(nid + '|' + side) || []).length;
   if (align) for (const e of order) {
     const r = pass1.get(e.id); if (!r) continue;
     const a = byId.get(e.from), b = byId.get(e.to), ss = r.startPort.side, gs = r.goalPort.side;
+    const na = useCount(e.from, ss), nb = useCount(e.to, gs);
+    if (na === 1 && nb === 1) continue; // both ends sit at their side centres
+    const single = na === 1 ? a : nb === 1 ? b : null;
+    if (!single) continue;
     if ((ss === 'E' && gs === 'W') || (ss === 'W' && gs === 'E')) {
-      const lo = Math.max(a.y, b.y) + G, hi = Math.min(a.y + a.h, b.y + b.h) - G;
-      if (lo <= hi) { const sm = a.h <= b.h ? a : b; ideal.set(e.id, snap(Math.min(hi, Math.max(lo, sm.y + sm.h / 2)))); }
+      const lo = Math.max(a.y, b.y) + G, hi = Math.min(a.y + a.h, b.y + b.h) - G, v = single.y + single.h / 2;
+      if (v >= lo && v <= hi) ideal.set(e.id, snap(v));
     } else if ((ss === 'S' && gs === 'N') || (ss === 'N' && gs === 'S')) {
-      const lo = Math.max(a.x, b.x) + G, hi = Math.min(a.x + a.w, b.x + b.w) - G;
-      if (lo <= hi) { const sm = a.w <= b.w ? a : b; ideal.set(e.id, snap(Math.min(hi, Math.max(lo, sm.x + sm.w / 2)))); }
+      const lo = Math.max(a.x, b.x) + G, hi = Math.min(a.x + a.w, b.x + b.w) - G, v = single.x + single.w / 2;
+      if (v >= lo && v <= hi) ideal.set(e.id, snap(v));
     }
   }
   for (const [k, list] of sideUse) {
@@ -227,7 +235,7 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
     const farOf = (it) => { const r = pass1.get(it.e.id); const far = it.end === 'from' ? r.pts[r.pts.length - 1] : r.pts[0]; return horizSide ? far.x : far.y; };
     if (align) {
       const start = horizSide ? n.x : n.y, lo = start + G, hi = start + len - G;
-      if (list.length === 1 && !ideal.has(list[0].e.id)) { fixedPort.set(list[0].e.id + '|' + list[0].end, { side, frac: 0.5 }); continue; }
+      if (list.length === 1) { fixedPort.set(list[0].e.id + '|' + list[0].end, { side, frac: 0.5 }); continue; } // a lone connector: side centre
       const co = list.map((it) => ({ it, c: ideal.has(it.e.id) ? ideal.get(it.e.id) : Math.min(hi, Math.max(lo, snap(farOf(it)))) }));
       co.sort((p, q) => p.c - q.c || farOf(p.it) - farOf(q.it));
       const min = 2 * G;

@@ -304,8 +304,8 @@ In short:
 - Every card has an icon (Salesforce product, `brand/<name>` logo or
   `generic/<name>` line icon; find with `archistry icons search`). Detail goes
   in `lines`. Link labels are short and in sentence case.
-- The engine places the connectors (centre of the side, straight where cards
-  share a row, merged at the centre when several arrive at one side) and prints
+- The engine places the connectors (centre of the side when a connector is alone
+  there, straight where cards share a row, fanned out when several share a side) and prints
   a NOTE for every geometry defect. **Treat a geometry NOTE as a bug: move a
   card to a shared row or column and rebuild until there are none.**
 

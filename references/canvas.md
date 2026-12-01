@@ -126,10 +126,9 @@ out; the engine chooses.
   description and the key. Cards, zones and connectors use the shared golden
   drawing (`drawCard`): white card, hairline in the kind colour, icon beside the
   title.
-- A connector alone on a side starts at that side's centre. Connectors of one
-  kind that must bend to reach the same side meet at its centre
-  (merge-at-centre); connectors that run straight to their own neighbours fan
-  out at least 12px apart. Nothing leaves a card within 8px of a corner.
+- A connector alone on a side starts or ends at that side's centre. Several
+  connectors on one side never merge into one arrow: each keeps its own port and
+  they fan out at least 12px apart. Nothing leaves a card within 8px of a corner.
 - Every bend is a right angle with rounded corners. Links never cross a zone
   they do not start or end in unless there is no alternative.
 - Cards that face each other and sit nearly level are nudged onto one centre
