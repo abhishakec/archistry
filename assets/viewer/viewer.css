@@ -283,3 +283,13 @@ body.editing #inspector.open { padding: 0; }
 #inspector .vw-empty { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; color: var(--sub); font-size: 12.5px; }
 #inspector .vw-empty .ic { opacity: .6; }
 #inspector .vw-cap { margin-top: 4px; font: 12px/1.4 "JetBrains Mono", ui-monospace, Consolas, monospace; color: var(--sub); }
+
+/* segmented choices (icon place, label place) */
+#inspector .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#inspector .seg-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 52px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; font-size: 11.5px; padding: 0 4px; transition: border-color .15s, background .15s, transform .12s; }
+#inspector .seg-b .ic { width: 20px; height: 20px; color: var(--sub); }
+#inspector .seg-b:hover { border-color: var(--accent); background: var(--hover); transform: translateY(-1px); }
+#inspector .seg-b:active { transform: scale(.97); }
+#inspector .seg-b.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); color: var(--accent); font-weight: 600; }
+#inspector .seg-b.on .ic { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { #inspector .seg-b { transition: none; transform: none !important; } }

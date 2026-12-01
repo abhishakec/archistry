@@ -74,7 +74,7 @@
     '<button class="btn icon" id="helpbtn" title="Shortcuts (?)" aria-label="Shortcuts">' + tic('help') + '</button>' +
     '</div></div><div id="stage"></div><aside id="inspector"></aside>' +
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
-    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">Shortcuts and what you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><div class="h-grid"><section class="hs"><h3>Explore</h3><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> and <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit to the window</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade everything except the box you hover or click and its connections</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd> <kbd>P</kbd></div><div class="hk-d">Light or dark theme, present full screen</div></div></section><section class="hs"><h3>Edit</h3><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Switch edit mode on and off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move boxes; the handles on the corners and on the middle of each side resize them</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit text, then format it with the side panel: bold, italic, underline, size, code font, colour, lists, alignment and space before or after lines. No HTML needed.</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click / drag</span></div><div class="hk-d">Select several items</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>→</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></div><div class="hk-d">Undo</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Redo</div></div></section><section class="hs"><h3>Connectors</h3><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the source, then the target</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Squares move a segment, dots move a bend, ends slide along the box or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Add a bend to the selected connector</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a dot</span></div><div class="hk-d">On a crossing, choose which line hops over</div></div></section><section class="hs"><h3>Keep your work</h3><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d"><b>Save HTML</b> stores your edits in a new copy of this file</div></div><div class="hk"><div class="hk-k"><span class="mouse">Export</span></div><div class="hk-d"><b>Download .drawio</b> opens in draw.io, diagrams.net or the VS Code extension. PNG, JPG and SVG go straight into documents and slides.</div></div><div class="hk"><div class="hk-k"><span class="mouse">Tabs</span></div><div class="hk-d">Switch pages. A box with a link opens its drill-down page; in edit mode use <kbd>Ctrl</kbd><span class="plus">+</span>click.</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
+    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">Shortcuts and what you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><div class="h-grid"><section class="hs"><h3>Explore</h3><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> and <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit to the window</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade everything except the box you hover or click and its connections</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd> <kbd>P</kbd></div><div class="hk-d">Light or dark theme, present full screen</div></div></section><section class="hs"><h3>Edit</h3><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Switch edit mode on and off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move boxes; the handles on the corners and on the middle of each side resize them</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit text, then format it with the side panel: bold, italic, underline, size, code font, colour, lists (Enter continues a list, Enter on an empty item ends it), alignment and space before or after lines. No HTML needed. Under Icon, move a box's icon or hide it.</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click / drag</span></div><div class="hk-d">Select several items</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>→</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></div><div class="hk-d">Undo</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Redo</div></div></section><section class="hs"><h3>Connectors</h3><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the source, then the target</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Squares move a segment, dots move a bend, ends slide along the box or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Add a bend to the selected connector</div></div><div class="hk"><div class="hk-k"><span class="mouse">Label</span></div><div class="hk-d">In the side panel: put a connector's label above, on or below the line</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a dot</span></div><div class="hk-d">On a crossing, choose which line hops over</div></div></section><section class="hs"><h3>Keep your work</h3><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d"><b>Save HTML</b> stores your edits in a new copy of this file</div></div><div class="hk"><div class="hk-k"><span class="mouse">Export</span></div><div class="hk-d"><b>Download .drawio</b> opens in draw.io, diagrams.net or the VS Code extension. PNG, JPG and SVG go straight into documents and slides.</div></div><div class="hk"><div class="hk-k"><span class="mouse">Tabs</span></div><div class="hk-d">Switch pages. A box with a link opens its drill-down page; in edit mode use <kbd>Ctrl</kbd><span class="plus">+</span>click.</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
   var stage = $('#stage'), inspector = $('#inspector'), svg = null;
 
   /* ------------------------------------------------------------ model -- */
@@ -362,6 +362,15 @@
     copyAll: '<path d="M20 6 9 17l-5-5"/>',
     in: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
     out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+    icoDefault: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9.5v5"/><path d="M5.5 12h5"/>',
+    icoLeft: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="6" y="10" width="4" height="4" rx="1" fill="currentColor"/>',
+    icoTL: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="6" y="7" width="4" height="4" rx="1" fill="currentColor"/>',
+    icoTR: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="14" y="7" width="4" height="4" rx="1" fill="currentColor"/>',
+    icoRight: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="14" y="10" width="4" height="4" rx="1" fill="currentColor"/>',
+    icoHide: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 5 16 14"/>',
+    lblAbove: '<path d="M3 16h18"/><path d="M7 9h10"/><path d="M9 6h6"/>',
+    lblOn: '<path d="M3 12h4"/><path d="M17 12h4"/><rect x="8" y="9" width="8" height="6" rx="1.5"/>',
+    lblBelow: '<path d="M3 8h18"/><path d="M7 15h10"/><path d="M9 18h6"/>',
     alignLeft: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
     alignCenter: '<path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/>',
     alignRight: '<path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/>',
@@ -416,17 +425,154 @@
   }
   function unitName(c) { var t = plain(c.value); if (!t && c.vertex) { var k = descendants(c.id).filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || c.id; }
   // light the toolbar buttons for the formatting at the cursor
+  // Lists are plain line prefixes ("\u2022 " and "1. "), exactly what draw.io and every export show, so the editor
+  // edits those prefixes directly instead of building HTML lists that look different from the saved text.
+  var RT_BUL = /^\s*\u2022\s*/, RT_NUM = /^\s*(\d+)[.)]\s+/;
+  function rtLines(bx) {
+    var lines = [], cur = null;
+    var open = function () { cur = { texts: [] }; lines.push(cur); };
+    var walk = function (n) {
+      Array.prototype.forEach.call(n.childNodes, function (ch) {
+        if (ch.nodeType === 3) { cur.texts.push(ch); return; }
+        if (ch.nodeType !== 1) return;
+        if (ch.tagName === 'BR') { open(); return; }
+        if (/^(DIV|P|LI|UL|OL)$/.test(ch.tagName)) { if (cur.texts.length) open(); walk(ch); if (cur.texts.length) open(); return; }
+        walk(ch);
+      });
+    };
+    open(); walk(bx);
+    return lines.filter(function (l) { return l.texts.some(function (t) { return /\S/.test(t.nodeValue); }); }).map(function (l) {
+      var first = l.texts.filter(function (t) { return /\S/.test(t.nodeValue); })[0];
+      var text = l.texts.map(function (t) { return t.nodeValue; }).join('');
+      return { texts: l.texts, first: first, text: text, bul: RT_BUL.test(text), num: RT_NUM.test(text) };
+    });
+  }
+  function rtLinesInSel(bx, lines) {
+    var sel = window.getSelection(); if (!sel.rangeCount) return [];
+    var r = sel.getRangeAt(0); if (!bx.contains(r.startContainer)) return [];
+    var hit = lines.filter(function (l) { return l.texts.some(function (t) { try { return r.intersectsNode(t) && !(r.collapsed === false && r.endContainer === t && r.endOffset === 0 && t !== r.startContainer); } catch (e) { return false; } }); });
+    if (hit.length) return r.collapsed ? hit.slice(0, 1) : hit;
+    // the caret sits between nodes: the first line that ends after it
+    for (var i = 0; i < lines.length; i++) { var lt = lines[i].texts[lines[i].texts.length - 1]; try { if (r.comparePoint(lt, lt.nodeValue.length) >= 0) return [lines[i]]; } catch (e) { /* not comparable */ } }
+    return lines.length ? [lines[lines.length - 1]] : [];
+  }
+  function rtStrip(l) { var t = l.first; if (t) t.nodeValue = t.nodeValue.replace(/^\s*(\u2022\s*|\d+[.)]\s+)/, ''); }
+  function rtMark(l, m) { var t = l.first; if (t) t.nodeValue = m + t.nodeValue.replace(/^\s+/, ''); }
+  // every unbroken run of numbered lines counts 1, 2, 3 ...
+  function rtRenumber(bx) {
+    var n = 0, sel = window.getSelection(), an = sel.rangeCount ? sel.anchorNode : null, ao = sel.rangeCount ? sel.anchorOffset : 0, moved = false;
+    rtLines(bx).forEach(function (l) {
+      if (l.num && l.first) {
+        n++;
+        var old = l.first.nodeValue, neu = old.replace(/^(\s*)\d+([.)])/, '$1' + n + '$2');
+        if (neu !== old) { l.first.nodeValue = neu; if (l.first === an) { ao = Math.max(0, Math.min(neu.length, ao + neu.length - old.length)); moved = true; } }
+      } else n = 0;
+    });
+    // changing a text node's value drops the caret to its start: put it back where it was
+    if (moved) { try { var r = document.createRange(); r.setStart(an, ao); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); } catch (e) { /* node gone */ } }
+  }
+  function rtList(bx, kind) {
+    var lines = rtLines(bx), pick = rtLinesInSel(bx, lines); if (!pick.length) return false;
+    var allOn = pick.every(function (l) { return kind === 'ul' ? l.bul : l.num; });
+    pick.forEach(function (l) { rtStrip(l); if (!allOn) rtMark(l, kind === 'ul' ? '\u2022 ' : '1. '); });
+    rtRenumber(bx);
+    return true;
+  }
+  function rtLineKind(bx) { var a = rtLinesInSel(bx, rtLines(bx))[0]; return a ? (a.bul ? 'ul' : a.num ? 'ol' : '') : ''; }
   function rtState() {
     var a = document.activeElement; if (!a || !a.classList || !a.classList.contains('rt-box')) return;
-    var map = { bold: 'bold', italic: 'italic', underline: 'underline', ul: 'insertUnorderedList', ol: 'insertOrderedList' };
+    var map = { bold: 'bold', italic: 'italic', underline: 'underline' }, lk = rtLineKind(a);
     inspector.querySelectorAll('.rt-btn[data-rt]').forEach(function (b) {
       var k = b.getAttribute('data-rt'), on = false;
-      try { if (map[k]) on = document.queryCommandState(map[k]); else if (k === 'mono') on = /mono/i.test(String(document.queryCommandValue('fontName'))); } catch (e) { on = false; }
+      try { if (k === 'ul' || k === 'ol') on = lk === k; else if (map[k]) on = document.queryCommandState(map[k]); else if (k === 'mono') on = /mono/i.test(String(document.queryCommandValue('fontName'))); } catch (e) { on = false; }
       b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
   document.addEventListener('selectionchange', rtState);
 
+  /* -------------------------------------------------- icon placement -- */
+  // The icon is the box's picture child. Moving it also moves the text out of its way (the box's own text through its
+  // left / right / top spacing, inner text boxes by sliding them), and every first position is kept so "As drawn" restores it.
+  function iconOf(c) { if (!c || !c.vertex) return null; return page().cells.filter(function (k) { return k.vertex && k.parent === c.id && k.style.shape === 'image' && k.style.image && k.geo && !k.geo.relative; })[0] || null; }
+  function iconPos(c) { return (c && c.style.sfdIco) || 'default'; }
+  function placeIcon(card, pos) {
+    var ico = iconOf(card); if (!ico) return;
+    var st = card.style, g = card.geo, s = ico.geo.w, sh = ico.geo.h;
+    if (!st.sfdIcoBase) st.sfdIcoBase = [ico.geo.x, ico.geo.y, st.spacingLeft === undefined ? '' : st.spacingLeft, st.spacingRight === undefined ? '' : st.spacingRight, st.spacingTop === undefined ? '' : st.spacingTop].join(',');
+    var b = st.sfdIcoBase.split(','), ix = +b[0], iy = +b[1];
+    var num = function (v) { return v === '' ? null : +v; }, L = num(b[2]), R = num(b[3]), T = num(b[4]);
+    var setSp = function (k, v) { if (v === null || v === undefined) delete st[k]; else st[k] = String(Math.round(v)); };
+    setSp('spacingLeft', L); setSp('spacingRight', R); setSp('spacingTop', T);
+    delete ico.style.opacity;
+    var m = Math.max(6, Math.min(ix, 14));
+    var badge = page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k !== ico && k.geo && k.geo.y < 12 && k.geo.x > g.w * 0.6 && k.geo.w < 40; })[0];
+    var topY = badge ? Math.round(badge.geo.y + badge.geo.h + 4) : m;
+    var cx0 = Math.min(ix, 12), cxR = Math.round(g.w - s - Math.min(ix, 12));
+    var topAligned = (st.verticalAlign || 'middle') === 'top';
+    var midY = Math.max(badge ? Math.round(badge.geo.y + badge.geo.h + 4) : 0, Math.round((g.h - sh) / 2)), rightX = Math.round(g.w - s - ix);
+    // the box's own text: only when its left spacing was keeping clear of the icon
+    var ownText = !!plain(card.value), clearL = ownText && L !== null && L >= ix + s;
+    var gapT = clearL ? Math.max(8, L - (ix + s)) : 0;
+    // inner text boxes beside the icon (a title next to it)
+    var kids = page().cells.filter(function (k) { if (!k.vertex || k.parent !== card.id || k === ico || !k.geo || k.geo.relative || !plain(k.value)) return false; var bx = k.style.sfdIcoX !== undefined ? +k.style.sfdIcoX : k.geo.x, cy = k.geo.y + k.geo.h / 2; return bx >= ix + s - 2 && cy >= iy - 4 && cy <= iy + sh + 4; });
+    kids.forEach(function (k) { if (k.style.sfdIcoX === undefined) k.style.sfdIcoX = String(k.geo.x); k.geo.x = +k.style.sfdIcoX; });
+    var kx0 = kids.length ? Math.min.apply(null, kids.map(function (k) { return k.geo.x; })) : 0, kx1 = kids.length ? Math.max.apply(null, kids.map(function (k) { return k.geo.x + k.geo.w; })) : 0;
+    var gapK = kids.length ? Math.max(4, kx0 - (ix + s)) : 0, centred = kids.length && Math.abs((ix + kx1) / 2 - g.w / 2) < 8;
+    var slide = function (dx) { kids.forEach(function (k) { k.geo.x = Math.round(k.geo.x + dx); }); };
+    if (pos === 'default') { ico.geo.x = ix; ico.geo.y = iy; delete st.sfdIco; return; }
+    st.sfdIco = pos;
+    if (pos === 'left') { ico.geo.x = ix; ico.geo.y = midY; return; }
+    if (pos === 'tl') { ico.geo.x = cx0; ico.geo.y = m; if (clearL && topAligned) { setSp('spacingLeft', gapT + 2); setSp('spacingTop', (T || 0) + sh + 4); } if (kids.length) slide(centred ? -(s + gapK) / 2 : -(s + gapK)); return; }
+    if (pos === 'tr') { ico.geo.x = badge ? Math.round(badge.geo.x - s - 6) : cxR; ico.geo.y = badge ? Math.round(badge.geo.y) : m; if (clearL) { setSp('spacingLeft', gapT + 2); if (topAligned) setSp('spacingTop', (T || 0) + sh + 4); else setSp('spacingRight', Math.max(R || 0, g.w - ico.geo.x + 6)); } if (kids.length) slide(centred ? -(s + gapK) / 2 : -(s + gapK)); return; }
+    if (pos === 'right') {
+      ico.geo.y = midY;
+      if (clearL) { setSp('spacingLeft', gapT + 2); setSp('spacingRight', Math.max(R || 0, L)); }
+      if (kids.length) { slide(-(s + gapK)); ico.geo.x = centred ? Math.round(kx1 - (s + gapK) + gapK) : rightX; ico.geo.y = iy; } else ico.geo.x = rightX;
+      return;
+    }
+    if (pos === 'hidden') { ico.geo.x = ix; ico.geo.y = iy; ico.style.opacity = '0'; if (clearL) setSp('spacingLeft', gapT + 2); if (kids.length) slide(centred ? -(s + gapK) / 2 : -(s + gapK)); }
+  }
+  /* ------------------------------------------------ connector label place -- */
+  function labelCellOf(e) { return page().cells.filter(function (v) { return v.vertex && v.style && v.style.sfdLabelOf === e.id; })[0] || null; }
+  function pointAt(P, t) {
+    var L = segLens(P), T = L.reduce(function (a, b) { return a + b; }, 0), d = Math.max(0, Math.min(1, t)) * T, k = 0;
+    while (k < L.length - 1 && d > L[k]) { d -= L[k]; k++; }
+    var u = L[k] ? d / L[k] : 0, a = P[k], b = P[k + 1];
+    return { p: { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }, k: k };
+  }
+  function labelPos(e) {
+    if (e.style.sfdLabelPos) return e.style.sfdLabelPos;
+    var lv = labelCellOf(e), P = S.last && S.last.edges.get(e.id); if (!P || P.length < 2) return 'above';
+    var C, A, k;
+    if (lv) { var bb = S.last.bounds.get(lv.id); if (!bb) return 'above'; C = { x: bb.x + bb.w / 2, y: bb.y + bb.h / 2 }; var nr = nearestOn(P, C); A = nr.p; k = nr.k; }
+    else { var pa = pointAt(P, ((+e.geo.x || 0) + 1) / 2), off = e.geo.offset || { x: 0, y: 0 }; A = pa.p; k = pa.k; C = { x: A.x + off.x, y: A.y + off.y }; }
+    var hz = Math.abs(P[k + 1].y - P[k].y) < Math.abs(P[k + 1].x - P[k].x), d = hz ? C.y - A.y : C.x - A.x;
+    return Math.abs(d) < 2 ? 'on' : d < 0 ? 'above' : 'below';
+  }
+  function placeLabel(e, where) {
+    var P = S.last && S.last.edges.get(e.id); if (!P || P.length < 2) return;
+    var lv = labelCellOf(e), gap = 3, canvasBg = '#ffffff';
+    if (lv) {
+      var bb = S.last.bounds.get(lv.id); if (!bb) return;
+      var nr = nearestOn(P, { x: bb.x + bb.w / 2, y: bb.y + bb.h / 2 }), A = nr.p, a = P[nr.k], b = P[nr.k + 1];
+      var hz = Math.abs(b.y - a.y) < Math.abs(b.x - a.x), cx = A.x, cy = A.y;
+      if (where === 'above') { if (hz) cy -= lv.geo.h / 2 + gap; else cx -= lv.geo.w / 2 + gap + 2; }
+      if (where === 'below') { if (hz) cy += lv.geo.h / 2 + gap; else cx += lv.geo.w / 2 + gap + 2; }
+      var po = parentOff(lv);
+      lv.geo.x = Math.round(cx - lv.geo.w / 2 - po.x); lv.geo.y = Math.round(cy - lv.geo.h / 2 - po.y);
+      if (where === 'on') { lv.style.fillColor = canvasBg; var cs = page().cells, li = cs.indexOf(lv); if (li >= 0) { cs.splice(li, 1); cs.push(lv); } } else if (lv.style.fillColor === canvasBg) lv.style.fillColor = 'none';
+    } else if (e.value) {
+      var pa = pointAt(P, ((+e.geo.x || 0) + 1) / 2), q = P[pa.k], r = P[pa.k + 1];
+      var hz2 = Math.abs(r.y - q.y) < Math.abs(r.x - q.x);
+      var lst = Object.assign({ fontSize: '11' }, e.style, { whiteSpace: undefined, spacing: '0' }), m = MX.measureLabel(e.value, lst, 0);
+      var dy = m.h / 2 + gap, dx = m.w / 2 + gap + 2;
+      e.geo.offset = where === 'on' ? { x: 0, y: 0 } : hz2 ? { x: 0, y: where === 'above' ? -dy : dy } : { x: where === 'above' ? -dx : dx, y: 0 };
+      e.geo.y = 0;
+      if (where === 'on') e.style.labelBackgroundColor = canvasBg; else if (e.style.labelBackgroundColor === canvasBg) delete e.style.labelBackgroundColor;
+    }
+    e.style.sfdLabelPos = where;
+  }
+  function segBtns(attr, items, cur) { return '<div class="seg" role="group">' + items.map(function (it) { var on = it[0] === cur; return '<button type="button" class="seg-b' + (on ? ' on' : '') + '" ' + attr + '="' + it[0] + '" title="' + esc(it[3] || it[2]) + '" aria-pressed="' + on + '">' + ic(it[1]) + '<span>' + esc(it[2]) + '</span></button>'; }).join('') + '</div>'; }
   function renderInspector() {
     var h = '';
     if (S.editing && S.sel.size) {
@@ -466,6 +612,7 @@
         var opt = function (v) { return arrows.map(function (a) { return '<option' + (a === v ? ' selected' : '') + '>' + a + '</option>'; }).join(''); };
         h += '<div class="grid2"><div><span class="fl">Start</span><select id="i-sa">' + opt(st.startArrow || 'none') + '</select></div><div><span class="fl">End</span><select id="i-ea">' + opt(st.endArrow === undefined ? 'classic' : st.endArrow) + '</select></div></div>';
         h += '<span class="fl">Route</span><div class="grid2">' + ibtn('i-reroute', 'route', 'Straighten', 'Clear the bends and let the line route itself') + ibtn('i-flip', 'swap', 'Reverse', 'Swap the start and the end') + '</div></section>';
+        if (cells.length === 1 && (c.value || labelCellOf(c))) h += '<section class="ip-sec"><h4>Label</h4>' + segBtns('data-lp', [['above', 'lblAbove', 'Above', 'Above the line (left of an up-down line)'], ['on', 'lblOn', 'On line', 'On the line, with a background'], ['below', 'lblBelow', 'Below', 'Below the line (right of an up-down line)']], labelPos(c)) + '</section>';
         var js = st.jumpStyle || 'none', jz = String(parseFloat(st.jumpSize) || 8);
         var jopt = function (v, t) { return '<option value="' + v + '"' + (js === v ? ' selected' : '') + '>' + t + '</option>'; };
         var zopt = function (v, t) { return '<option value="' + v + '"' + (jz === v ? ' selected' : '') + '>' + t + '</option>'; };
@@ -475,6 +622,7 @@
       } else {
         h += '</section>';
         if (c.geo) h += '<section class="ip-sec"><h4>Size and link</h4><div class="grid2"><div><span class="fl">Width</span><input type="number" id="i-w" step="10" value="' + Math.round(c.geo.w) + '"></div><div><span class="fl">Height</span><input type="number" id="i-h" step="10" value="' + Math.round(c.geo.h) + '"></div></div><span class="fl">Link (URL or data:page/id,\u2026)</span><input type="text" id="i-link" value="' + esc(c.link || '') + '" placeholder="https://"></section>';
+        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + segBtns('data-ico', [['default', 'icoDefault', 'As drawn'], ['left', 'icoLeft', 'Left'], ['tl', 'icoTL', 'Top left'], ['tr', 'icoTR', 'Top right'], ['right', 'icoRight', 'Right'], ['hidden', 'icoHide', 'Hide']], iconPos(c)) + '</section>';
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'To front') + ibtn('i-back', 'back', 'To back') + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
       inspector.innerHTML = h; inspector.classList.add('open');
@@ -555,6 +703,8 @@
     on('i-hopme', 'click', function () { hopOrder(true); });
     on('i-hopthem', 'click', function () { hopOrder(false); });
     on('i-jall', 'click', function () { var v = $('#i-jump').value, z = $('#i-jsize').value; pushUndo(); file.pages.forEach(function (pg) { pg.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) { c.style.jumpStyle = v; c.style.jumpSize = z; } }); }); render(); toast('Crossing style applied to every connector'); });
+    inspector.querySelectorAll('[data-ico]').forEach(function (b) { b.onclick = function () { pushUndo(); var ls = labelSnap(); wantH(cells[0]); placeIcon(cells[0], b.getAttribute('data-ico')); fitText(cells[0]); labelFix(ls); render(); }; });
+    inspector.querySelectorAll('[data-lp]').forEach(function (b) { b.onclick = function () { pushUndo(); placeLabel(cells[0], b.getAttribute('data-lp')); render(); }; });
     on('i-front', 'click', function () { arrange(true); });
     on('i-back', 'click', function () { arrange(false); });
     on('i-dup', 'click', duplicate);
@@ -803,23 +953,42 @@
       return (lab ? '<div class="rt-lab">' + lab + '</div>' : '') + '<div class="rt-box" data-rt-i="' + j + '" contenteditable="true" spellcheck="true" style="text-align:' + ((t[0].style.align) || 'center') + '">' + richFrom(t[0]) + '</div>';
     }).join('') + '<div class="grid2 rt-actions">' + (kids.length ? ibtn('rt-addline', 'plus', 'Add line', 'Add a detail line under the last one') : '') + (cells.length === 1 ? ibtn('rt-reset', 'reset', 'Reset text', 'Put the text back as it was when this file was opened') : '') + '</div>';
   }
-  // A box whose text no longer fits (more lines, bigger text, space added) grows at the bottom and makes room below;
-  // when the text gets shorter again it goes back toward the height it had, never below it.
   var AUTO_H = {}, RT_V0 = {};
-  function fitText(c) {
-    if (!c || !c.vertex || !c.geo || c.geo.relative || !c.value || c.style.sfdHeader !== undefined) return;
+  // The height a box needs for its text: at least the height it had, plus whatever its text grew by since.
+  function wantH(c) {
     var st = c.style, sp = parseFloat(st.spacing); if (!isFinite(sp)) sp = 2;
     var pl = sp + (parseFloat(st.spacingLeft) || 0), pr = sp + (parseFloat(st.spacingRight) || 0), pt = sp + (parseFloat(st.spacingTop) || 0), pb = sp + (parseFloat(st.spacingBottom) || 0);
-    var ww = Math.max(8, c.geo.w - pl - pr), m;
-    try { m = MX.measureLabel(c.value, st, ww); } catch (e) { return; }
-    if (!m || !isFinite(m.h)) return;
+    var ww = Math.max(8, c.geo.w - pl - pr), m = null;
+    if (c.value) { try { m = MX.measureLabel(c.value, st, ww); } catch (e) { m = null; } }
     // the first time: the height the box had, and how much room its text took then (some boxes were drawn snug)
-    if (!AUTO_H[c.id]) { var m0 = null; try { m0 = MX.measureLabel(RT_V0[c.id] !== undefined ? RT_V0[c.id] : c.value, st, ww); } catch (e) { m0 = null; } AUTO_H[c.id] = { h: c.geo.h, room: Math.max(c.geo.h - pt - pb, m0 ? m0.h : 0) }; }
+    if (!AUTO_H[c.id]) { var m0 = null; try { m0 = c.value ? MX.measureLabel(RT_V0[c.id] !== undefined ? RT_V0[c.id] : c.value, st, ww) : null; } catch (e) { m0 = null; } AUTO_H[c.id] = { h: c.geo.h, extra: Math.min(0, c.geo.h - pt - pb - (m0 ? m0.h : 0)) }; }
     var A = AUTO_H[c.id];
-    var want = Math.max(A.h, Math.ceil(A.h + (m.h - A.room)));
-    var dy = want - c.geo.h; if (Math.abs(dy) < 1) return;
-    var ls = labelSnap();
-    c.geo.h = want; makeRoom(c, dy);
+    if (!m || !isFinite(m.h)) return A.h;
+    // a box drawn snug (its text a little taller than the room) keeps that; otherwise the text plus its padding must fit
+    return Math.max(A.h, Math.ceil(m.h + pt + pb + A.extra));
+  }
+  // Boxes in one row (same parent, same top, same height, side by side) keep one height, so the row stays even.
+  function rowMates(c) {
+    var g = c.geo;
+    return page().cells.filter(function (o) {
+      if (o === c) return true;
+      if (!o.vertex || o.parent !== c.parent || !o.geo || o.geo.relative || o.style.part === '1' || o.style.sfdHeader !== undefined || o.style.sfdLabelOf || ('text' in o.style)) return false;
+      var base = AUTO_H[o.id] ? AUTO_H[o.id].h : o.geo.h, cb = AUTO_H[c.id] ? AUTO_H[c.id].h : g.h;
+      if (Math.abs(o.geo.y - g.y) > 3 || Math.abs(base - cb) > 3) return false;
+      return o.geo.x >= g.x + g.w - 1 || o.geo.x + o.geo.w <= g.x + 1;
+    });
+  }
+  // A box whose text no longer fits (more lines, bigger text, space added) grows at the bottom and makes room below,
+  // and the boxes beside it in its row grow with it; when the text gets shorter they all go back, never below where they began.
+  function fitText(c) {
+    if (!c || !c.vertex || !c.geo || c.geo.relative || !c.value || c.style.sfdHeader !== undefined || c.style.part === '1') return;
+    var row = rowMates(c);
+    var H = 0; row.forEach(function (o) { H = Math.max(H, wantH(o)); });
+    if (row.every(function (o) { return Math.abs(H - o.geo.h) < 1; })) return;
+    var ls = labelSnap(), moved = {};
+    var grow = row.map(function (o) { var d = H - o.geo.h; o.geo.h = H; return [o, d]; });
+    grow.forEach(function (x) { moved[x[0].id] = 1; });
+    grow.forEach(function (x) { if (Math.abs(x[1]) >= 1) { delete moved[x[0].id]; makeRoom(x[0], x[1], moved); } });
     labelFix(ls);
   }
   function richFrom(c) { return c.style.html === '1' ? cleanRich(c.value) : esc(c.value || '').replace(/\n/g, '<br>'); }
@@ -841,7 +1010,14 @@
       bx.addEventListener('keyup', function () { use(); keep(); }); bx.addEventListener('mouseup', function () { use(); keep(); }); bx.addEventListener('blur', keep);
       bx.addEventListener('keydown', function (e) {
         use();
-        if (e.key === 'Enter') { e.preventDefault(); if (!document.execCommand('insertLineBreak')) exec('insertHTML', '<br><br>'); saveBox(bx); }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var ln = rtLinesInSel(bx, rtLines(bx))[0], mk = ln && (ln.bul ? '\u2022 ' : ln.num ? '1. ' : '');
+          if (mk && !ln.text.replace(/^\s*(\u2022\s*|\d+[.)]\s+)/, '').trim()) { rtStrip(ln); rtRenumber(bx); saveBox(bx); rtState(); return; } // empty item: the list ends here
+          if (!document.execCommand('insertLineBreak')) exec('insertHTML', '<br><br>');
+          if (mk) { document.execCommand('insertText', false, mk); rtRenumber(bx); }
+          saveBox(bx); rtState();
+        }
         var mod = e.ctrlKey || e.metaKey;
         if (mod && /^[biu]$/i.test(e.key)) { e.preventDefault(); exec({ b: 'bold', i: 'italic', u: 'underline' }[e.key.toLowerCase()]); saveBox(bx); }
       });
@@ -854,8 +1030,7 @@
         var k = b.getAttribute('data-rt');
         if (k === 'mono') exec('fontName', 'JetBrains Mono');
         else if (k === 'clear') exec('removeFormat');
-        else if (k === 'ul') exec('insertUnorderedList');
-        else if (k === 'ol') exec('insertOrderedList');
+        else if (k === 'ul' || k === 'ol') rtList(box, k);
         else exec(k);
         keep(); save(); rtState();
       });
