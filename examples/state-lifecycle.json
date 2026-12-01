@@ -4,9 +4,26 @@
   "subtitle": "Allowed status transitions and what triggers them",
   "illustrative": true,
   "nodes": [
-    { "id": "start", "kind": "start" },
-    { "id": "new", "kind": "state", "label": "New" },
-    { "id": "working", "kind": "state", "label": "Working" },
+    {
+      "id": "start",
+      "kind": "start"
+    },
+    {
+      "id": "new",
+      "kind": "state",
+      "label": "New"
+    },
+    {
+      "id": "working",
+      "kind": "state",
+      "label": "Working"
+    },
+    {
+      "id": "resolved",
+      "kind": "state",
+      "label": "Resolved",
+      "color": "success"
+    },
     {
       "id": "waiting",
       "kind": "state",
@@ -20,24 +37,42 @@
       "color": "danger"
     },
     {
-      "id": "resolved",
+      "id": "closed",
       "kind": "state",
-      "label": "Resolved",
-      "color": "success"
+      "label": "Closed",
+      "color": "external"
     },
-    { "id": "closed", "kind": "state", "label": "Closed", "color": "external" },
-    { "id": "end", "kind": "end" }
+    {
+      "id": "end",
+      "kind": "end"
+    }
   ],
   "edges": [
-    { "from": "start", "to": "new", "label": "Email, web, chat" },
-    { "from": "new", "to": "working", "label": "Agent accepts" },
-    { "from": "working", "to": "waiting", "label": "Info requested" },
+    {
+      "from": "start",
+      "to": "new",
+      "label": "Email, web, chat"
+    },
+    {
+      "from": "new",
+      "to": "working",
+      "label": "Agent accepts"
+    },
+    {
+      "from": "working",
+      "to": "waiting",
+      "label": "Info requested"
+    },
     {
       "from": "waiting",
       "to": "working",
       "label": "Customer replies",
-      "fromSide": { "N": 0 },
-      "toSide": { "N": 0 }
+      "fromSide": {
+        "N": 0
+      },
+      "toSide": {
+        "N": 0
+      }
     },
     {
       "from": "working",
@@ -49,18 +84,37 @@
       "from": "escalated",
       "to": "working",
       "label": "Specialist assigned",
-      "fromSide": { "W": 0 },
-      "toSide": { "E": 0 }
+      "fromSide": {
+        "W": 0
+      },
+      "toSide": {
+        "E": 0
+      }
     },
-    { "from": "working", "to": "resolved", "label": "Solution provided" },
+    {
+      "from": "working",
+      "to": "resolved",
+      "label": "Solution provided"
+    },
     {
       "from": "resolved",
       "to": "working",
       "label": "Customer reopens",
-      "fromSide": { "S": 0 },
-      "toSide": { "S": 0 }
+      "fromSide": {
+        "S": 0
+      },
+      "toSide": {
+        "S": 0
+      }
     },
-    { "from": "resolved", "to": "closed", "label": "5 days, no reply" },
-    { "from": "closed", "to": "end" }
+    {
+      "from": "resolved",
+      "to": "closed",
+      "label": "5 days, no reply"
+    },
+    {
+      "from": "closed",
+      "to": "end"
+    }
   ]
 }

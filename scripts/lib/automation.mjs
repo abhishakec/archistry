@@ -49,15 +49,17 @@ export function collectAutomation(projectDir) {
         let status = 'Active';
         try { status = txt(root(p + '-meta.xml', 'ApexTrigger'), 'status') || 'Active'; } catch { /* no meta file */ }
         if (status === 'Deleted') return;
-        const groups = new Map(); // "before|save" -> events
+        // one item per trigger, however many events and phases it lists: a before-and-after trigger is one automation
+        const phases = new Set(), events = [];
+        let beforeSave = false, afterSave = false;
         for (const part of t[3].split(',')) {
           const w = part.trim().toLowerCase().split(/\s+/);
           if (w.length < 2) continue;
-          const g = `${w[0]}|${w[1] === 'delete' || w[1] === 'undelete' ? 'other' : 'save'}`;
-          if (!groups.has(g)) groups.set(g, []);
-          groups.get(g).push(w[1]);
+          phases.add(`${w[0]} ${w[1]}`);
+          events.push(w[1]);
+          if (w[1] !== 'delete' && w[1] !== 'undelete') { if (w[0] === 'before') beforeSave = true; else afterSave = true; }
         }
-        for (const [g, events] of groups) add(t[2], { kind: 'trigger', name: t[1], label: t[1], timing: g.split('|')[0], events, active: status === 'Active' });
+        if (events.length) add(t[2], { kind: 'trigger', name: t[1], label: t[1], timing: afterSave && !beforeSave ? 'after' : 'before', events, phases: [...phases], active: status === 'Active' });
       } else if (/\.flow(-meta\.xml)?$/.test(name)) {
         const f = root(p, 'Flow');
         if (!f) return;
@@ -76,8 +78,9 @@ export function collectAutomation(projectDir) {
         if (!obj || !['RecordBeforeSave', 'RecordAfterSave', 'RecordBeforeDelete'].includes(tt)) return;
         const events = tt === 'RecordBeforeDelete' || rtt === 'Delete' ? ['delete'] : rtt === 'Create' ? ['insert'] : rtt === 'Update' ? ['update'] : ['insert', 'update'];
         const order = txt(f, 'triggerOrder');
-        add(obj, { kind: 'flow', name: api, label, timing: tt === 'RecordAfterSave' ? 'after' : 'before', events, order: order ? +order : null, active });
-        if (tt === 'RecordAfterSave' && kids(start, 'scheduledPaths').some((sp) => txt(sp, 'pathType') === 'AsyncAfterCommit')) add(obj, { kind: 'asyncpath', name: api, label, active });
+        // an async path is part of the same flow: it is shown on this flow's card, never as a second card
+        const asyncPath = tt === 'RecordAfterSave' && kids(start, 'scheduledPaths').some((sp) => txt(sp, 'pathType') === 'AsyncAfterCommit');
+        add(obj, { kind: 'flow', name: api, label, timing: tt === 'RecordAfterSave' ? 'after' : 'before', events, order: order ? +order : null, active, asyncPath });
       } else if ((m = norm.match(/\/objects\/([^/]+)\/validationRules\/([^/]+)\.validationRule-meta\.xml$/))) {
         const v = root(p, 'ValidationRule');
         add(m[1], { kind: 'validation', name: m[2], label: m[2], active: v ? isOn(v, 'active') : true });
@@ -117,7 +120,7 @@ export function automationObjects(projectDir) {
 }
 
 const EVT = { insert: 'create', update: 'update', delete: 'delete', undelete: 'undelete' };
-const ICON = { flow: 'standard/flow', asyncpath: 'standard/flow', trigger: 'standard/apex', validation: 'generic/shield_check', duplicate: 'generic/search', process: 'platform/workflow', workflow: 'platform/workflow', rollup: 'generic/trending_up' };
+const ICON = { flow: 'standard/flow', trigger: 'standard/apex', validation: 'generic/shield_check', duplicate: 'generic/search', process: 'platform/workflow', workflow: 'platform/workflow', rollup: 'generic/trending_up' };
 const evText = (events) => events.map((e) => EVT[e] || e).join(' & ');
 const sid = (s) => String(s).replace(/[^A-Za-z0-9_]+/g, '_');
 const overlap = (a, b) => a.events.some((e) => b.events.includes(e));
@@ -136,7 +139,6 @@ const ZONES = [
   { key: 'proc', step: '13', title: 'Process Builder (legacy)', sub: 'Legacy: migrate to flows. No guaranteed order', kind: 'muted', pick: (i) => i.kind === 'process' },
   { key: 'aflow', step: '14', title: 'After-save flows', sub: 'Record-triggered flows that run after the record is saved', kind: 'salesforce', pick: (i) => i.kind === 'flow' && i.timing === 'after' && !isDel(i) },
   { key: 'roll', step: '16–17', title: 'Roll-up summaries', sub: 'Roll-up summary fields on parent records recalculate when this record changes', kind: 'integration', pick: (i) => i.kind === 'rollup' },
-  { key: 'async', step: '20', title: 'After commit', sub: 'Asynchronous paths in record-triggered flows run after the changes are committed', kind: 'salesforce', pick: (i) => i.kind === 'asyncpath' },
   { key: 'del', step: '', title: 'On delete or undelete', sub: 'A separate sequence from create and update', kind: 'neutral', pick: (i) => isDel(i) },
 ];
 
@@ -158,7 +160,7 @@ export function automationFromSfdx(projectDir, { object = null, includeInactive 
     const act = list.filter((i) => i.active);
     for (const i of list) i._warn = null;
     // Apex triggers: several on one object for the same event run in no guaranteed order.
-    for (const i of act.filter((x) => x.kind === 'trigger')) if (act.some((o) => o !== i && o.kind === 'trigger' && o.timing === i.timing && overlap(i, o))) i._warn = 'Order not guaranteed';
+    for (const i of act.filter((x) => x.kind === 'trigger')) if (act.some((o) => o !== i && o.kind === 'trigger' && o.phases.some((p) => i.phases.includes(p)))) i._warn = 'Order not guaranteed';
     // Process Builder: no guaranteed order.
     if (z.key === 'proc' && act.length > 1) for (const i of act) i._warn = 'Order not guaranteed';
     // Flows: ordered ones are deterministic. An unordered flow runs after those ordered 1-1,000 and before those ordered
@@ -173,9 +175,9 @@ export function automationFromSfdx(projectDir, { object = null, includeInactive 
     const cards = list.map((i) => {
       const bits = [];
       if (i.kind === 'flow') { bits.push(evText(i.events)); if (i.order != null) bits.push(`run order ${i.order}`); }
-      else if (i.kind === 'trigger') bits.push(`${i.timing} ${i.events.join(', ')}`);
+      else if (i.kind === 'trigger') bits.push(i.phases.join(', '));
       else if (i.kind === 'rollup') bits.push(`roll-up on ${i.parent}`);
-      else if (i.kind === 'asyncpath') bits.push('asynchronous path');
+      if (i.kind === 'flow' && i.asyncPath) bits.push('async path after commit');
       else if (i.kind === 'workflow' && i.fieldUpdate) bits.push('field update');
       const kind = i._warn ? 'warning' : !i.active ? 'muted' : z.kind === 'neutral' ? (i.kind === 'trigger' ? 'purple' : 'salesforce') : z.kind;
       return { id: `${i.kind}_${sid(i.name)}_${i.timing || ''}_${sid((i.events || []).join(''))}`, label: i.label, icon: ICON[i.kind], sub: bits.join(' · ') || undefined, kind, badge: i._warn || (i.active ? undefined : 'Inactive') };

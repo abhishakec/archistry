@@ -446,6 +446,7 @@ function headerCard(d, M, width, contentH, metaLine) {
   // The title always comes first: the title panel grows until the title fits on one line, and the key panel gives way.
   const titleNeed = Math.ceil(textWidth(String(spec.title || ''), CARD.title, false, d.skin.sans) * 1.06) + CARD.pad + (logo ? 56 : 0) + 64;
   const MIN_KEY = 380;
+  W = Math.max(W, titleNeed + MIN_KEY + bulgeGuess + 44); // a long title widens the whole header rather than wrapping
   const leftFor = (w) => clamp(Math.max(Math.round(w * 0.5), Math.min(titleNeed, w - MIN_KEY - bulgeGuess - 44)), 560, 2400);
   const lw0 = leftFor;
   const keyFit = (w) => keyGrid(items, w - (lw0(w) + bulgeGuess + 24) - 52);

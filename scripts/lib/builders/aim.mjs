@@ -41,13 +41,13 @@ export function build(spec, ctx) {
 
   // ---- column A: users & channels
   const people = [...(agent.users || spec.users || []).map((u) => (typeof u === 'string' ? { label: u, icon: 'utility/user' } : Object.assign({ icon: 'utility/user' }, u))), ...(agent.channels || spec.channels || []).map((c) => (typeof c === 'string' ? { label: c, icon: /whats|sms|chat|messag/i.test(c) ? 'utility/chat' : /mail/i.test(c) ? 'utility/email' : /slack/i.test(c) ? 'standard/slack' : /voice|phone|call/i.test(c) ? 'utility/phone_portrait' : /mobile|app/i.test(c) ? 'platform/apps_mobile' : 'platform/web' } : c))];
-  const cardO = { minW: 160, maxW: 200, minH: 48 };
+  const cardO = { minW: 140, maxW: 170, minH: 48 };
   for (const p of people) Object.assign(p, { _s: measureCard(d, p, cardO) });
   const AW = people.length ? Math.max(...people.map((p) => p._s.w)) + 32 : 0;
   const AH = people.length ? 34 + people.reduce((s, p) => s + p._s.h + 16, 0) - 16 + 16 : 0;
 
   // ---- column B: the agent (zone with a focal head card and hairline section cards)
-  const BW = 320, IN = BW - 32;
+  const BW = 260, IN = BW - 32;
   const sections = [];
   const eng = agent.engine || 'Atlas Reasoning Engine';
   const bullets = (arr) => arr.map((s) => small('• ' + h(s), d.ink.text, 10)).join('<br>');
@@ -56,17 +56,18 @@ export function build(spec, ctx) {
   if ((agent.guardrails || []).length) sections.push({ kind: 'security', v: `${monoCaps(d, 'Guardrails')}<br>${bullets(agent.guardrails)}` });
   if ((agent.variables || []).length) sections.push({ kind: 'data', v: `${monoCaps(d, 'Variables & filters')}<br>${small(agent.variables.map(h).join(' · '), d.ink.text, 10)}` });
   for (const s of sections) s.h = up10(measure(s.v, { fontSize: 11 }, IN - 20).h + 18);
-  const headCard = { label: agent.name || 'Agent', icon: agent.icon || 'standard/agent_astro', kind: 'ai', role: 'focal', lines: agent.description ? wrapChars(agent.description, 48) : [] };
+  const headCard = { label: agent.name || 'Agent', icon: agent.icon || 'standard/agent_astro', kind: 'ai', role: 'focal', lines: agent.description ? wrapChars(agent.description, 34) : [] };
   const headS = measureCard(d, headCard, { minW: IN, maxW: IN, minH: 56 });
   const BH = up10(30 + headS.h + 12 + sections.reduce((s, x) => s + x.h + 10, 0) + 6);
 
   // ---- columns C/D: topics and their actions
-  const CW = 300, DW = 240;
-  const GAP_BC = 250, GAP_CD = 70, ROWGAP = 24;
+  // the action card is wide enough for its title plus the badge chip (2 x chip width), so the chip never touches the title
+  const CW = 260, DW = 210;
+  const GAP_BC = 160, GAP_CD = 50, ROWGAP = 20;
   for (const t of topics) {
     t._v = `${monoCaps(d, (t._esc ? 'Escalation' : 'Topic ' + t._n) + ' · job to be done')}<br><b><font style="font-size:13px">${h(t.name)}</font></b>` + (t.scope ? `<br>${small('<b>Scope</b> ' + h(t.scope), d.ink.sub, 10)}` : '');
     t._h = Math.max(72, up10(measure(t._v, { fontSize: 11 }, CW - 28).h + 22 + (t._pageId ? 24 : 0)));
-    t._lines = t.classification ? wrapPlain(t.classification, 190, 9) : [];
+    t._lines = t.classification ? wrapPlain(t.classification, GAP_BC - 40, 9) : [];
     t._acts = (t.actions || []).map((a) => (typeof a === 'string' ? { label: a } : Object.assign({}, a)));
     for (const a of t._acts) { const ak = ACTION_KINDS[String(a.kind || 'flow').toLowerCase()] || ACTION_KINDS.flow; a._ak = ak; a._card = { label: a.label, sub: a.target || ak.tag, icon: a.icon || ak.icon, kind: ak.color }; a._s = measureCard(d, a._card, { minW: DW, maxW: DW, minH: 48 }); }
     const actsH = t._acts.reduce((s, a) => s + a._s.h + 12, -12);
@@ -75,7 +76,7 @@ export function build(spec, ctx) {
   const rowsH = topics.reduce((s, t) => s + t._rowH + ROWGAP, -ROWGAP);
   const totalH = Math.max(BH, rowsH, AH);
 
-  const ax = 0, bx = AW ? AW + 110 : 0, cx = bx + BW + GAP_BC, dx = cx + CW + GAP_CD;
+  const ax = 0, bx = AW ? AW + 40 : 0, cx = bx + BW + GAP_BC, dx = cx + CW + GAP_CD;
   // A
   let zoneA = null;
   if (people.length) {
@@ -94,7 +95,7 @@ export function build(spec, ctx) {
     d.node({ id: d.uid('agent_sec'), x: 16, y: sy, w: IN, h: s.h, value: s.v, parent: agentCell.id, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, fontColor: d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'middle', spacingLeft: 10, spacingRight: 8, part: '1' } });
     sy += s.h + 10;
   }
-  if (zoneA) d.edge({ id: d.uid('e_request'), source: zoneA.id, target: agentCell.id, value: 'Utterance / request', style: { edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: (zoneA.geo.y + AH / 2 - by) / BH }, points: [], labelOffset: { x: 0, y: -10 } });
+  if (zoneA) d.edge({ id: d.uid('e_request'), source: zoneA.id, target: agentCell.id, value: 'Utterance /<br>request', style: { edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: (zoneA.geo.y + AH / 2 - by) / BH }, points: [], labelOffset: { x: 0, y: -10 } });
 
   // C / D
   let ty = snap10((totalH - rowsH) / 2);
@@ -126,8 +127,8 @@ export function build(spec, ctx) {
   // E: grounding & systems
   const data = (spec.data || spec.grounding || []).map((x) => (typeof x === 'string' ? { label: x } : Object.assign({}, x)));
   if (data.length) {
-    const ex = dx + DW + 110;
-    const o = { minW: 180, maxW: 220, minH: 48 };
+    const ex = dx + DW + 40;
+    const o = { minW: 160, maxW: 190, minH: 48 };
     // keep the order of the spec when nothing uses a source; otherwise stack sources by where their actions sit, which untangles the lines
     const order = []; for (const t of topics) for (const a of t._acts) order.push(a);
     for (const x of data) {

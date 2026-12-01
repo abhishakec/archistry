@@ -6,8 +6,11 @@ export function build(spec, ctx) {
   const TB = (spec.direction || 'TB').toUpperCase() !== 'LR';
   const roots = spec.roots || (spec.root ? [spec.root] : null);
   if (!roots || !roots.length) throw new Error('tree spec needs "root" (or "roots")');
-  const gapSib = spec.gapX || 24, gapLevel = spec.gapY || 56;
-  const stackAt = spec.compactLeaves === false ? Infinity : (spec.stackAt || 4);
+  // LR trees run wide: tighter gaps between siblings and levels; leaves stack from two up, and a branch with more
+  // than four leaves lays them out in two columns (a grid), so the tree grows sideways rather than down
+  const gapSib = spec.gapX || (TB ? 24 : 14), gapLevel = spec.gapY || (TB ? 56 : 40);
+  const stackAt = spec.compactLeaves === false ? Infinity : (spec.stackAt || (TB ? 4 : 2));
+  const gridOK = !TB && spec.compactLeaves !== false, GRID_MIN = 4, ROW = 12, COLGAP = 16;
   const o = { minW: spec.nodeWidth || 160, maxW: spec.nodeWidth || 220, minH: 48 };
   const all = [];
   (function prep(n, depth, parent) {
@@ -30,12 +33,21 @@ export function build(spec, ctx) {
   const INDENT = 28, STEP = 16;
   function measureTree(n) {
     const kids = n._kids;
-    n._stack = !n._virtual && kids.length >= stackAt && kids.every((k) => !(k.children && k.children.length));
+    const allLeaves = kids.every((k) => !(k.children && k.children.length));
+    n._grid = !n._virtual && gridOK && kids.length > GRID_MIN && allLeaves;
+    n._stack = !n._grid && !n._virtual && kids.length >= stackAt && allLeaves;
     if (!kids.length) { n._span = n._virtual ? 0 : cross(n); n._deep = n._virtual ? 0 : main(n); return; }
     for (const k of kids) measureTree(k);
+    if (n._grid) { // leaves in two columns, row by row; the grid is as tall as half the leaves
+      const rows = Math.ceil(kids.length / 2), kh = Math.max(...kids.map((k) => k._h)), kw = Math.max(...kids.map((k) => k._w));
+      n._gridH = rows * kh + (rows - 1) * ROW;
+      n._span = Math.max(cross(n), n._gridH);
+      n._deep = main(n) + gapLevel + 2 * kw + COLGAP;
+      return;
+    }
     if (n._stack) {
       if (TB) { n._span = Math.max(cross(n), INDENT + Math.max(...kids.map((k) => k._w))); n._deep = main(n) + kids.reduce((s, k) => s + k._h + STEP, 0) + STEP; }
-      else { n._span = Math.max(cross(n), kids.reduce((s, k) => s + k._h + 16, -16)); n._deep = main(n) + gapLevel + Math.max(...kids.map((k) => k._w)); }
+      else { n._span = Math.max(cross(n), kids.reduce((s, k) => s + k._h + ROW, -ROW)); n._deep = main(n) + gapLevel + Math.max(...kids.map((k) => k._w)); }
       return;
     }
     const sum = kids.reduce((s, k) => s + k._span, 0) + gapSib * (kids.length - 1);
@@ -59,10 +71,16 @@ export function build(spec, ctx) {
       pos.set(n, { m: levelPos[n._depth], c: snap10(c) });
     }
     if (!kids.length) return;
+    if (n._grid) {
+      const kh = Math.max(...kids.map((k) => k._h)), kw = Math.max(...kids.map((k) => k._w));
+      const top = c0 + (n._span - n._gridH) / 2;
+      kids.forEach((k, i) => pos.set(k, { m: levelPos[n._depth + 1] + (i % 2) * (kw + COLGAP), c: snap10(top + Math.floor(i / 2) * (kh + ROW)) }));
+      return;
+    }
     if (n._stack) {
       const p = pos.get(n);
       if (TB) { let y = p.m + main(n) + STEP; for (const k of kids) { pos.set(k, { m: y, c: p.c + INDENT }); y += k._h + STEP; } }
-      else { const total = kids.reduce((s, k) => s + k._h + 16, -16); let y = p.c + cross(n) / 2 - total / 2; for (const k of kids) { pos.set(k, { m: levelPos[n._depth + 1], c: snap10(y) }); y += k._h + 16; } }
+      else { const total = kids.reduce((s, k) => s + k._h + ROW, -ROW); let y = p.c + cross(n) / 2 - total / 2; for (const k of kids) { pos.set(k, { m: levelPos[n._depth + 1], c: snap10(y) }); y += k._h + ROW; } }
       return;
     }
     const sum = kids.reduce((s, k) => s + k._span, 0) + gapSib * (kids.length - 1);
@@ -87,7 +105,10 @@ export function build(spec, ctx) {
     for (const k of n._kids) {
       const b = cells.get(k).geo;
       let exit, entry, points;
-      if (n._stack && TB) { const x = a.x + 15; exit = { fx: 15 / a.w, fy: 1 }; entry = { fx: 0, fy: 0.5 }; points = [{ x, y: b.y + b.h / 2 }]; }
+      if (n._grid && n._kids.indexOf(k) % 2 === 1) { // right-hand column: the bus runs over the gap above the leaf and drops onto its top edge
+        const mx = snap10(a.x + a.w + gapLevel / 2), gy = b.y - ROW / 2;
+        exit = { fx: 1, fy: 0.5 }; entry = { fx: 0.5, fy: 0 }; points = [{ x: mx, y: a.y + a.h / 2 }, { x: mx, y: gy }, { x: b.x + b.w / 2, y: gy }];
+      } else if (n._stack && TB) { const x = a.x + 15; exit = { fx: 15 / a.w, fy: 1 }; entry = { fx: 0, fy: 0.5 }; points = [{ x, y: b.y + b.h / 2 }]; }
       else if (TB) { const my = snap10(a.y + a.h + gapLevel / 2); exit = { fx: 0.5, fy: 1 }; entry = { fx: 0.5, fy: 0 }; points = Math.abs((a.x + a.w / 2) - (b.x + b.w / 2)) < 1 ? [] : [{ x: a.x + a.w / 2, y: my }, { x: b.x + b.w / 2, y: my }]; }
       else { const mx = snap10(a.x + a.w + gapLevel / 2); exit = { fx: 1, fy: 0.5 }; entry = { fx: 0, fy: 0.5 }; points = Math.abs((a.y + a.h / 2) - (b.y + b.h / 2)) < 1 ? [] : [{ x: mx, y: a.y + a.h / 2 }, { x: mx, y: b.y + b.h / 2 }]; }
       d.edge({ id: d.uid('t'), source: cells.get(n).id, target: cells.get(k).id, style: Object.assign({}, line, k.dotted ? { dashed: '1', dashPattern: '4 3' } : {}), exit, entry, points, value: k.edgeLabel ? h(k.edgeLabel) : '' });
@@ -100,7 +121,7 @@ export function build(spec, ctx) {
   }
   // optional level bands: spec.levels = ["L0 value chain", "L1 process", ...], drawn behind the cards when no leaf group is stacked
   if ((spec.levels || []).length) {
-    if (all.some((n) => n._stack)) d.warnings.push('levels bands skipped: stacked leaf groups do not sit on one line per level (set compactLeaves: false)');
+    if (all.some((n) => n._stack || n._grid)) d.warnings.push('levels bands skipped: stacked leaf groups do not sit on one line per level (set compactLeaves: false)');
     else {
       const lo = new Map();
       for (const n of all) { if (n._virtual) continue; const g = cells.get(n).geo; const r = lo.get(n._depth) || { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }; r.x0 = Math.min(r.x0, g.x); r.y0 = Math.min(r.y0, g.y); r.x1 = Math.max(r.x1, g.x + g.w); r.y1 = Math.max(r.y1, g.y + g.h); lo.set(n._depth, r); }

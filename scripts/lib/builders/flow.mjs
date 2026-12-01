@@ -1,7 +1,7 @@
 // flow.mjs — ranked flows with optional swimlanes, drawn in the golden look.
 // Powers: business-process (BPMN-style swimlanes), flowchart, decision-tree, state-lifecycle, approval flows,
 // devops-pipeline, branching-strategy, flow-logic, and the Agent Instruction Diagram (UPN-style).
-import { Diagram, finishPage, measureCard, drawCard, cardLabel, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, cardStyle, cardLines, cardLabel, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon } from '../dsl.mjs';
 
 const ACCENT = '#c2410c', LINK = '#0176d3';
 const UPN_KINDS = { instruction: { color: 'ai', res: 'AI Agent', icon: 'standard/agent_astro' }, action: { color: 'salesforce', res: 'Action', icon: 'standard/flow' }, prompt: { color: 'data', res: 'Prompt Template', icon: 'standard/prompt_builder' }, handoff: { color: 'warning', res: 'Human handoff', icon: 'utility/user' } };
@@ -25,7 +25,51 @@ function cardSpec(n) {
   return Object.assign({}, n, { kind: n.color || dflt, icon: n.icon || DEFAULT_ICON[k], role: k === 'data' ? 'store' : k === 'manual' ? 'external' : n.role || 'card' });
 }
 
+// Agent-step cards carry a number chip in the top-right corner. The title keeps clear of it: either it sits on one
+// row with two chip widths of room, or it wraps inside a text area that stops short of the chip.
+const chipWidth = (d, n) => Math.ceil((textWidth(String(n.number).toUpperCase(), 8, false, d.skin.mono) + 14) / 4) * 4;
+const iconWidth = (c) => (c.icon && resolveIcon(c.icon) ? 22 + 8 : 0);
+const titleWidth = (d, c) => Math.ceil(textWidth(String(c.label || c.id || ''), 12, true, d.skin.sans) * 1.04) + 2;
+function badgedSize(d, n) {
+  const c = cardSpec(n);
+  const o = { minW: n.width ? up20(n.width) : 200, maxW: n.width ? up20(n.width) : 220, minH: 56 };
+  const sz = measureCard(d, c, o);
+  const bw = chipWidth(d, n);
+  if (iconWidth(c) + titleWidth(d, c) + 2 * (bw + 12) <= sz.w) return sz;
+  const m = measure(cardLabel(d, c), { fontSize: 12 }, sz.w - (iconWidth(c) ? 38 : 8) - (bw + 14));
+  return { w: sz.w, h: Math.max(sz.h, Math.ceil((m.h + 20) / 4) * 4) };
+}
+function drawBadgedCard(d, n, box, parent) {
+  const c = Object.assign(cardSpec(n), { id: n.id });
+  const st = cardStyle(d, c, {});
+  const iconR = c.icon ? resolveIcon(c.icon) : null;
+  const bw = chipWidth(d, n), G = { icon: 22, gap: 8, sub: 14, titleH: 16 };
+  const title = String(c.label || c.id || ''), lines = cardLines(c);
+  const style = { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, container: '1', collapsible: '0', recursiveResize: '0' };
+  let cell;
+  if (iconWidth(c) + titleWidth(d, c) + 2 * (bw + 12) <= box.w) {
+    cell = d.node({ id: d.uid(c.id), x: box.x, y: box.y, w: box.w, h: box.h, value: '', parent, style, link: c.link, tooltip: c.tooltip || c.note });
+    const tw = titleWidth(d, c), rowW = (iconR ? G.icon + G.gap : 0) + tw, rowH = iconR ? G.icon : G.titleH;
+    const bH = rowH + (lines.length ? 4 + G.sub * lines.length : 0);
+    const top = Math.round((box.h - bH) / 2), x0 = Math.round((box.w - rowW) / 2);
+    if (iconR) d.icon(iconR.key, x0, top, G.icon, cell.id);
+    d.node({ id: d.uid(cell.id + '_title'), x: x0 + (iconR ? G.icon + G.gap : 0), y: top, w: tw + 4, h: rowH, value: `<b>${h(title)}</b>`, parent: cell.id, connectable: '0',
+      style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
+    lines.forEach((ln, i) => d.node({ id: d.uid(cell.id + '_sub'), x: 6, y: top + rowH + 4 + i * G.sub, w: box.w - 12, h: G.sub, value: `<font style="font-family:${d.skin.mono};font-size:9px" color="${d.ink.sub}">${h(ln)}</font>`, parent: cell.id, connectable: '0',
+      style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.mono, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } }));
+  } else {
+    cell = d.node({ id: d.uid(c.id), x: box.x, y: box.y, w: box.w, h: box.h, value: cardLabel(d, c), parent, link: c.link, tooltip: c.tooltip || c.note,
+      style: Object.assign({}, style, { fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: 'center', verticalAlign: 'middle', spacingLeft: iconR ? 38 : 8, spacingRight: bw + 14 }) });
+    if (iconR) d.icon(iconR.key, 8, Math.round((box.h - G.icon) / 2), G.icon, cell.id);
+  }
+  const bk = d.kind(c.kind || 'salesforce', false), col = bk.strong || bk.stroke;
+  d.node({ id: d.uid(cell.id + '_badge'), x: box.w - bw - 6, y: 5, w: bw, h: 14, value: `<font style="font-family:${d.skin.mono};font-size:8px" color="${col}">${h(String(n.number).toUpperCase())}</font>`, parent: cell.id, connectable: '0',
+    style: { rounded: '1', arcSize: 4, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: col, strokeWidth: 1, fontFamily: d.skin.mono, fontSize: 8, fontColor: col, whiteSpace: undefined, part: '1' } });
+  return cell;
+}
+
 function sizeNode(d, n) {
+  if (UPN_KINDS[n.kind || 'task'] && n.number !== undefined) return badgedSize(d, n);
   const k = n.kind || 'task';
   const label = n.label || '';
   if (k === 'start' || k === 'end') {
@@ -66,6 +110,7 @@ function drawNode(d, n, box, parent) {
   if (k === 'event') { const c = col || d.kind('purple'); return mk({ shape: 'doubleEllipse', perimeter: 'ellipsePerimeter', fillColor: '#ffffff', strokeColor: c.strong || c.stroke, fontSize: 10 }); }
   if (k === 'commit') { const c = col || d.kind('salesforce'); return mk({ ellipse: '', fillColor: c.strong || c.stroke, strokeColor: c.strong || c.stroke, noLabel: '1' }, ''); }
   if (k === 'note') { const c = d.kind('warning', false); return mk({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: c.fill, strokeColor: c.stroke, strokeWidth: 1, fontSize: 11, fontColor: d.ink.sub, align: 'left', spacingLeft: 8, spacingRight: 8 }); }
+  if (UPN_KINDS[k] && n.number !== undefined) return drawBadgedCard(d, n, box, parent);
   return drawCard(d, Object.assign(cardSpec(n), { id: n.id }), box, parent, {});
 }
 
