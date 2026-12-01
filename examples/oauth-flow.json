@@ -9,7 +9,7 @@
       "label": "User",
       "sub": "Browser",
       "kind": "user",
-      "icon": "utility/user"
+      "icon": "generic/user"
     },
     {
       "id": "app",

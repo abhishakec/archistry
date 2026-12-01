@@ -153,7 +153,7 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Discover   | `org-chart`                 | tree      | Who reports to whom?                                                                                    |
 | Discover   | `raci`                      | matrix    | Who is responsible, accountable, consulted, informed?                                                   |
 | Discover   | `capability-map`            | blocks    | Which capabilities are live, in scope or a gap?                                                         |
-| Discover   | `business-process`          | flow      | Who does which step, in what order? (BPMN-style swimlanes)                                              |
+| Discover   | `business-process`          | canvas    | Who does which step, in what order? (BPMN-style swimlanes)                                              |
 | Discover   | `customer-journey`          | journey   | What does the persona do, think and feel per stage?                                                     |
 | Discover   | `service-blueprint`         | journey   | What sits behind each customer step?                                                                    |
 | Discover   | `user-story-map`            | matrix    | Which stories sit under which activity and release?                                                     |
@@ -162,7 +162,7 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Discover   | `prioritization-matrix`     | matrix    | What gives most value for least effort?                                                                 |
 | Discover   | `persona-map`               | matrix    | Who are the users: goals, pains, tasks, channels, what Salesforce must do?                              |
 | Discover   | `process-hierarchy`         | tree      | Which L0 / L1 / L2 processes exist and which are in scope?                                              |
-| Discover   | `value-stream-map`          | flow      | Where does time go end to end: cycle, wait, hand-offs, bottlenecks?                                     |
+| Discover   | `value-stream-map`          | canvas    | Where does time go end to end: cycle, wait, hand-offs, bottlenecks?                                     |
 | Discover   | `current-future-state`      | blocks    | What exists today, what replaces it and what is new? (as-is vs to-be)                                   |
 | Discover   | `discovery-mind-map`        | tree      | What is the workshop context: objectives, stakeholders, pains, scope, open questions?                   |
 | Discover   | `workshop-plan`             | matrix    | Which sessions, attendees and outputs, day by day?                                                      |
@@ -179,10 +179,10 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Architect  | `role-hierarchy`            | tree      | How does visibility roll up?                                                                            |
 | Architect  | `permission-matrix`         | matrix    | Which persona gets which object access?                                                                 |
 | Architect  | `territory-model`           | tree      | Which territories, owners and assignment rules, and how do they roll up?                                |
-| Design     | `state-lifecycle`           | flow      | Which statuses, and what triggers each transition?                                                      |
-| Design     | `flowchart`                 | flow      | What is the logic, decision by decision?                                                                |
+| Design     | `state-lifecycle`           | canvas    | Which statuses, and what triggers each transition?                                                      |
+| Design     | `flowchart`                 | canvas    | What is the logic, decision by decision?                                                                |
 | Design     | `lightning-page-wireframe`  | wireframe | What goes where on the page?                                                                            |
-| Design     | `omni-channel-routing`      | flow      | How does work get from each channel through queues and skills to an agent?                              |
+| Design     | `omni-channel-routing`      | canvas    | How does work get from each channel through queues and skills to an agent?                              |
 | Design     | `experience-site-map`       | tree      | Which Experience Cloud pages, for which audience, with which components?                                |
 | Design     | `class-diagram`             | tables    | Which Apex classes and dependencies?                                                                    |
 | Agentforce | `agent-interaction-map`     | aim       | Channels, reasoning, topics, actions and grounding of an agent                                          |

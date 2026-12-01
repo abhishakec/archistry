@@ -18,8 +18,8 @@ const snap4 = (v) => Math.round(v / 4) * 4;
 
 // card roles (weight) and the kind a role takes when the card gives none
 const ROLE_ALIAS = { default: 'card', capability: 'card', salesforce: 'card', hub: 'focal', data: 'store', system: 'external', backoffice: 'external', user: 'channel', actor: 'channel' };
-const ROLES = new Set(['card', 'focal', 'store', 'external', 'channel']);
-const DEFAULT_KIND = { card: 'salesforce', focal: 'salesforce', store: 'data', external: 'external', channel: 'user' };
+const ROLES = new Set(['card', 'focal', 'store', 'external', 'channel', 'terminal', 'decision']);
+const DEFAULT_KIND = { card: 'salesforce', focal: 'salesforce', store: 'data', external: 'external', channel: 'user', terminal: 'neutral', decision: 'warning' };
 // card status: colour and a small badge on the card's top edge
 const STATUS = {
   new: { kind: 'salesforce', badge: 'NEW', label: 'New' },
@@ -29,7 +29,25 @@ const STATUS = {
 };
 const LINK_ALIAS = { sync: 'api', flow: 'data', read: 'data', feed: 'data', async: 'dashed', event: 'dashed', batch: 'dashed', writeback: 'dashed', reference: 'dashed' };
 
+// A flow-style spec ({ nodes, edges, lanes }: from `flow-from-metadata` or written for the old flow engine) is turned into a grid spec:
+// start / end become terminals, gateways become decisions, lanes become zones; autoPlace chooses the columns and rows.
+const NODE_KIND = { state: 'salesforce', task: 'salesforce', system: 'salesforce', subprocess: 'salesforce', user: 'user', manual: 'warning', event: 'warning' };
+function fromFlowSpec(spec) {
+  const cards = spec.nodes.map((n) => {
+    const k = String(n.kind || 'task').toLowerCase();
+    const c = { id: n.id, label: n.label || (k === 'start' ? 'Start' : k === 'end' ? 'End' : n.id), icon: n.icon, rows: 1, lines: n.lines || (n.sub ? String(n.sub).split(/\r?\n/) : undefined), zone: n.lane };
+    if (k === 'start' || k === 'end') c.role = 'terminal';
+    else if (k === 'gateway' || k === 'event') c.role = 'decision';
+    else c.kind = n.color || NODE_KIND[k] || 'salesforce';
+    if (n.color && c.role) c.kind = n.color;
+    return c;
+  });
+  const links = spec.edges.map((e) => ({ from: e.from, to: e.to, label: e.label, role: e.kind === 'exception' ? 'dashed' : e.main ? 'main' : 'data' }));
+  return Object.assign({}, spec, { cards, links, zones: spec.zones || spec.lanes || [], nodes: undefined, edges: undefined, lanes: undefined, flowSpec: true });
+}
+
 export function build(spec, ctx) {
+  if (!spec.cards && Array.isArray(spec.nodes)) spec = fromFlowSpec(spec);
   const d = new Diagram(spec, ctx);
   const T = d.skin, ink = d.ink;
   const LINKS = {
@@ -43,7 +61,9 @@ export function build(spec, ctx) {
 
   if (!(spec.cards || []).length) throw new Error('layout "canvas" needs "cards": [{ id, zone, col, row, label }]');
   const links0 = spec.links || [];
-  const g = layoutGrid({ zones: spec.zones || [], cards: autoPlace({ zones: spec.zones || [], cards: spec.cards, links: links0 }), links: links0, T, columnGaps: spec.columnGaps || {} });
+  // terminals (start / end) are small rounded pills; decisions are plain cards that carry a branch icon (the question is the label)
+  const sized = spec.cards.map((c) => { const r = String(c.role || '').toLowerCase(); if (r === 'terminal') return Object.assign({ h: 32, w: Math.max(96, up4(textWidth(String(c.label || c.id), 12, true, T.sans) * 1.04 + (c.icon ? 30 : 0) + 40)) }, c); if (r === 'decision' && !c.icon) return Object.assign({}, c, { icon: 'generic/git_branch' }); return c; });
+  const g = layoutGrid({ zones: spec.zones || [], cards: autoPlace({ maxCols: spec.flowSpec ? 7 : 3, zones: spec.zones || [], cards: sized, links: links0 }), links: links0, T, columnGaps: spec.columnGaps || {}, fitSpans: sized.some((c) => /^(terminal|decision)$/i.test(c.role || '')) });
   const zones = g.zones.filter((z) => typeof z.x === 'number'), cards = g.cards;
   for (const w of g.warnings) d.warnings.push(w);
 
@@ -118,11 +138,11 @@ export function build(spec, ctx) {
     if (c.status && !st) d.warnings.push(`card "${c.id}": unknown status "${c.status}" (use new, keep, retire or gap)`);
     const kind = c.kind || (st ? st.kind : DEFAULT_KIND[role]);
     if (st) statusSeen.set(String(c.status).toLowerCase(), st); else plainKinds.add(d.palette.kindKey(kind));
-    const spec1 = Object.assign({}, c, { role, kind }, st ? { badge: c.badge === undefined ? st.badge : c.badge, badgeKind: c.badgeKind || kind } : {});
+    const spec1 = Object.assign({}, c, { role: role === 'terminal' ? 'channel' : role === 'decision' ? 'card' : role, kind }, st ? { badge: c.badge === undefined ? st.badge : c.badge, badgeKind: c.badgeKind || kind } : {});
     if (c.icon && !resolveIcon(c.icon)) d.warnings.push(`icon not found: ${c.icon}`);
     const tw = Math.ceil(textWidth(String(c.label || c.id), 12, true, T.sans) * 1.04) + 2;
     if ((c.icon ? 30 : 0) + tw > c.w - 12) d.warnings.push(`card "${c.id}": the title is wider than the card — widen it or shorten the title`);
-    mark(blocks.cards, () => { cellOf.set(c.id, drawCard(d, spec1, { x: c.x, y: c.y, w: c.w, h: c.h })); });
+    mark(blocks.cards, () => { cellOf.set(c.id, drawCard(d, spec1, { x: c.x, y: c.y, w: c.w, h: c.h }, '1', role === 'terminal' ? { style: { arcSize: Math.round(c.h / 2) } } : {})); });
     box.set(c.id, { x: c.x, y: c.y, w: c.w, h: c.h });
   }
 

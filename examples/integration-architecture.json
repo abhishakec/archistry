@@ -14,7 +14,7 @@
   ],
   "cards": [
     { "id": "store", "zone": "ch", "col": 0, "row": 0, "label": "Online store", "icon": "generic/shopping_cart", "role": "channel", "w": 160 },
-    { "id": "rep", "zone": "ch", "col": 0, "row": 2, "label": "Sales rep", "icon": "utility/user", "role": "channel", "w": 160 },
+    { "id": "rep", "zone": "ch", "col": 0, "row": 2, "label": "Sales rep", "icon": "generic/user", "role": "channel", "w": 160 },
     { "id": "partner", "zone": "ch", "col": 0, "row": 3.5, "label": "Partner users", "icon": "product/partners", "role": "channel", "w": 160 },
     { "id": "comm", "zone": "sf", "col": 1, "row": 0, "label": "Commerce Cloud", "lines": ["baskets, checkout"], "icon": "product/commerce_cloud", "kind": "engagement", "w": 180 },
     { "id": "sales", "zone": "sf", "col": 1, "row": 2, "label": "Sales Cloud", "lines": ["quotes, orders"], "icon": "product/sales_cloud", "w": 180 },

@@ -34,7 +34,7 @@
       "label": "Log case",
       "sub": "CT 12 min | WT 0",
       "lane": "cc",
-      "icon": "utility/user"
+      "icon": "generic/user"
     },
     {
       "id": "diag",
@@ -42,7 +42,7 @@
       "label": "Diagnose by phone",
       "sub": "CT 20 min | WT 2 h",
       "lane": "cc",
-      "icon": "utility/user"
+      "icon": "generic/user"
     },
     {
       "id": "esc",
@@ -59,7 +59,7 @@
       "label": "Book visit",
       "sub": "CT 15 min | WT 3 d | Bottleneck",
       "lane": "field",
-      "icon": "utility/user",
+      "icon": "generic/user",
       "color": "danger"
     },
     {
@@ -68,7 +68,7 @@
       "label": "Repair on site",
       "sub": "CT 90 min | WT 0",
       "lane": "field",
-      "icon": "utility/user"
+      "icon": "generic/user"
     },
     {
       "id": "update",

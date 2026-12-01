@@ -41,7 +41,7 @@
       "label": "Build quote",
       "sub": "Products, discounts",
       "lane": "rep",
-      "icon": "utility/user"
+      "icon": "generic/user"
     },
     {
       "id": "check",
@@ -63,7 +63,7 @@
       "kind": "user",
       "label": "Review quote",
       "lane": "mgr",
-      "icon": "utility/user"
+      "icon": "generic/user"
     },
     {
       "id": "ok",
@@ -77,7 +77,7 @@
       "kind": "user",
       "label": "Revise quote",
       "lane": "rep",
-      "icon": "utility/user"
+      "icon": "generic/user"
     },
     {
       "id": "send",
@@ -156,7 +156,7 @@
     },
     {
       "from": "rework",
-      "to": "check"
+      "to": "quote"
     },
     {
       "from": "send",

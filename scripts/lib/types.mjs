@@ -50,10 +50,10 @@ export const TYPES = [
   T('permission-matrix', 'Architect', 'matrix', matrix, 'Which profile or permission set gets which access to which object?', { mode: 'table' }, ['crud-matrix', 'owd-matrix']),
   T('territory-model', 'Architect', 'tree', tree, 'Which territories exist, how do they roll up, who owns each and which rules put an account in it?', {}, ['territory-management', 'ett', 'sales-territories']),
   // ---- Design: behaviour and experience
-  T('state-lifecycle', 'Design', 'flow', flow, 'Which statuses can a record move through, and what triggers each transition?', { direction: 'LR' }, ['state-diagram', 'record-lifecycle', 'lifecycle']),
-  T('flowchart', 'Design', 'flow', flow, 'What is the logic, decision by decision?', { direction: 'TB' }, ['decision-tree', 'logic-flow']),
+  T('state-lifecycle', 'Design', 'canvas', canvas, 'Which statuses can a record move through, and what triggers each transition?', {}, ['state-diagram', 'record-lifecycle', 'lifecycle']),
+  T('flowchart', 'Design', 'canvas', canvas, 'What is the logic, decision by decision?', {}, ['decision-tree', 'logic-flow']),
   T('lightning-page-wireframe', 'Design', 'wireframe', wireframe, 'What goes where on this Lightning page or screen?', {}, ['wireframe', 'page-layout', 'screen-wireframe']),
-  T('omni-channel-routing', 'Design', 'flow', flow, 'How does work get from each channel through routing and queues to the right agent, and what happens on overflow?', { direction: 'LR' }, ['omni-channel', 'routing-model', 'queue-routing']),
+  T('omni-channel-routing', 'Design', 'canvas', canvas, 'How does work get from each channel through routing and queues to the right agent, and what happens on overflow?', {}, ['omni-channel', 'routing-model', 'queue-routing']),
   T('experience-site-map', 'Design', 'tree', tree, 'Which Experience Cloud pages exist, how are they nested, who sees each and what sits on it?', { stackAt: 3 }, ['site-map', 'portal-map', 'community-site-map']),
   T('class-diagram', 'Design', 'tables', tables, 'Which Apex classes and interfaces exist and how do they depend on each other?', { mode: 'class' }, ['uml-class', 'apex-class-diagram']),
   // ---- Agentforce
@@ -63,12 +63,12 @@ export const TYPES = [
   T('environment-strategy', 'Build', 'canvas', canvas, 'Which orgs and sandboxes exist and how do changes move between them?', {}, ['sandbox-strategy', 'org-strategy-environments']),
   T('devops-pipeline', 'Build', 'flow', flow, 'What happens from commit to production, with which gates and checks?', { direction: 'LR' }, ['ci-cd', 'release-pipeline']),
   T('branching-strategy', 'Build', 'flow', flow, 'Which branches exist and how do changes merge between them?', { direction: 'LR' }, ['git-flow']),
-  T('flow-logic', 'Build', 'flow', flow, 'What does this Salesforce Flow or Apex trigger do, element by element?', { direction: 'TB' }, ['salesforce-flow', 'automation-logic']),
+  T('flow-logic', 'Build', 'canvas', canvas, 'What does this Salesforce Flow or Apex trigger do, element by element?', {}, ['salesforce-flow', 'automation-logic']),
   T('automation-map', 'Build', 'blocks', blocks, 'What fires when a record of this object is saved (flows, triggers, rules), in what order, and where is the order not guaranteed?', { layout: 'grid', columns: 2, legendLabels: { salesforce: 'Flow', purple: 'Apex trigger', integration: 'Declarative rule', muted: 'Legacy (migrate) or inactive', warning: 'Run order not guaranteed or not set' } }, ['order-of-execution', 'automation-audit', 'trigger-map', 'automation-inventory', 'trigger-order']),
   // ---- Test
   T('test-strategy', 'Test', 'matrix', matrix, 'Which test levels run where, by whom, with what tools and exit criteria?', { mode: 'table' }, ['test-plan']),
   T('traceability-matrix', 'Test', 'matrix', matrix, 'Is every requirement covered by a test, and what is its status?', { mode: 'table' }, ['rtm', 'test-coverage']),
-  T('defect-lifecycle', 'Test', 'flow', flow, 'How does a defect move from raised to closed?', { direction: 'LR' }, ['bug-lifecycle']),
+  T('defect-lifecycle', 'Test', 'canvas', canvas, 'How does a defect move from raised to closed?', {}, ['bug-lifecycle']),
   // ---- Release
   T('roadmap', 'Release', 'timeline', timeline, 'What is delivered when, across workstreams and releases?', {}, ['timeline', 'release-roadmap']),
   T('project-plan', 'Release', 'timeline', timeline, 'What are the tasks, durations, dependencies and milestones? (gantt)', {}, ['gantt', 'release-plan', 'sprint-plan']),

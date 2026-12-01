@@ -69,7 +69,7 @@
             "icon": "utility/chat"
           }
         ],
-        "icon": "utility/user"
+        "icon": "generic/user"
       },
       {
         "label": "Partner area",

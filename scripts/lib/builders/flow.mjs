@@ -233,6 +233,52 @@ export function drawFlow(d, spec, opts = {}) {
     }
   }
   for (const n of nodes) { n._r = rank.get(n.id) || 0; }
+  // swimlanes (left to right): compact columns. A step takes the column of its predecessor when it sits in another
+  // lane (one straight vertical run), the next column when it stays in the lane; busy cells push it right.
+  const laneIdx = new Map(lanes.map((l, i) => [l.id, i]));
+  const cellOf = (l, c) => l + '|' + c;
+  let taken = new Set();
+  const assignCols = (mode) => {
+    const taken = new Set();
+    const preds = new Map(nodes.map((n) => [n.id, []]));
+    for (const e of fwd) preds.get(e.to).push(e);
+    const indeg2 = new Map(nodes.map((n) => [n.id, preds.get(n.id).length]));
+    const q2 = nodes.filter((n) => !indeg2.get(n.id)).map((n) => n.id), order = [];
+    while (q2.length) { const u = q2.shift(); order.push(u); for (const e of out.get(u)) if (!back.has(e)) { indeg2.set(e.to, indeg2.get(e.to) - 1); if (!indeg2.get(e.to)) q2.push(e.to); } }
+    const col = new Map();
+    for (const id of order) {
+      const n = byId.get(id), li = laneIdx.get(n.lane);
+      let c = n.rank !== undefined ? n.rank : 0;
+      const between = [];
+      for (const e of preds.get(id)) {
+        const p = byId.get(e.from), pc = col.get(e.from), pl = laneIdx.get(p.lane);
+        if (p.lane === n.lane || e.sameRank) c = Math.max(c, pc + (p.lane === n.lane && !e.sameRank ? 1 : 0));
+        else if (mode === 'all' || (mode === 'adj' && Math.abs(pl - li) === 1)) { c = Math.max(c, pc); between.push([pl, pc]); }
+        else c = Math.max(c, pc + 1);
+      }
+      const free = () => !taken.has(cellOf(n.lane, c)) && between.every(([pl, pc]) => pc !== c || ![...Array(Math.abs(pl - li) - 1 > 0 ? Math.abs(pl - li) - 1 : 0).keys()].some((i) => taken.has(cellOf(lanes[Math.min(pl, li) + 1 + i].id, c))));
+      while (!free()) c++;
+      col.set(id, c); taken.add(cellOf(n.lane, c));
+      for (const [pl, pc] of between) if (pc === c) for (let l = Math.min(pl, li) + 1; l < Math.max(pl, li); l++) taken.add(cellOf(lanes[l].id, c));
+    }
+    return { col, taken };
+  };
+  if (lanes.length && LR) {
+    // try the three ways of sharing columns and keep the one nearest a golden 1.9:1 page
+    let best = null;
+    for (const mode of ['all', 'adj', 'none']) {
+      const r = assignCols(mode);
+      const nC = Math.max(...r.col.values()) + 1, cw = new Array(nC).fill(0);
+      for (const n of nodes) cw[r.col.get(n.id)] = Math.max(cw[r.col.get(n.id)], n._s.w);
+      const W = Math.max(cw.reduce((s, v) => s + v + (spec.gap || 96), 0) + 100, 1000);
+      const rows = lanes.map((L) => Math.max(64, ...nodes.filter((n) => n.lane === L.id).map((n) => n._s.h + LANE_TITLE + 14)));
+      const H = rows.reduce((s, v) => s + v + 8, 0) + 260;
+      const score = Math.abs(Math.log(W / H / 1.9)) + (mode === 'all' ? 0 : 0.04);
+      if (!best || score < best.score) best = { r, score };
+    }
+    taken = best.r.taken;
+    for (const n of nodes) n._r = best.r.col.get(n.id) || 0;
+  }
   // notes sit in the rank of the node they annotate
   for (const e of edges) if (e.kind === 'note') { const a = byId.get(e.from), b = byId.get(e.to); const note = a.kind === 'note' ? a : b, other = a.kind === 'note' ? b : a; if (note.rank === undefined) note._r = other._r; if (lanes.length && !note.lane) note.lane = other.lane; }
   const maxRank = Math.max(...nodes.map((n) => n._r));
@@ -244,7 +290,7 @@ export function drawFlow(d, spec, opts = {}) {
   // ---- main axis
   const colMain = new Array(nCols).fill(0);
   for (const n of nodes) colMain[colOf(n._r)] = Math.max(colMain[colOf(n._r)], mainSize(n));
-  const gapAfter = new Array(nCols).fill(spec.gap || 64);
+  const gapAfter = new Array(nCols).fill(spec.gap || (lanes.length && LR ? 96 : 64));
   for (const e of fwd) {
     if (!e.label) continue;
     const lines = wrapPlain(e.label, 150, 9);
@@ -265,6 +311,9 @@ export function drawFlow(d, spec, opts = {}) {
   const sep = spec.spacing || (lanes.length ? 16 : LR ? 24 : 40);
   const pos = new Map(); // id -> {m, c} top-left in abstract axes
   const laneBox = new Map();
+  // a same-lane link that jumps over another step runs under it: its lane keeps a strip free at the bottom
+  const skipLane = new Set();
+  if (lanes.length && LR) for (const e of fwd) { const a = byId.get(e.from), b = byId.get(e.to); if (a.lane === b.lane && b._r - a._r > 1 && nodes.some((n) => n.lane === a.lane && n._r > a._r && n._r < b._r)) { skipLane.add(a.lane); e._skip = true; } }
   if (lanes.length) {
     let off = 0;
     for (const L of lanes) {
@@ -272,14 +321,15 @@ export function drawFlow(d, spec, opts = {}) {
       for (const n of nodes) if (n.lane === L.id) { if (!stacks.has(n._r)) stacks.set(n._r, []); stacks.get(n._r).push(n); }
       let maxStack = 0;
       for (const st of stacks.values()) maxStack = Math.max(maxStack, st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1));
-      const size = Math.max(L.size || 0, up20(maxStack + 24 + (LR ? LANE_TITLE : 0)), 72);
+      const xtra = skipLane.has(L.id) ? 22 : 0;
+      const size = Math.max(L.size || 0, LR ? Math.ceil((maxStack + LANE_TITLE + 14 + xtra) / 2) * 2 : up20(maxStack + 24), LR ? 64 : 72);
       for (const [r, st] of stacks) {
         const total = st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1);
-        let c = off + (LR ? LANE_TITLE : 0) + snap10((size - (LR ? LANE_TITLE : 0) - total) / 2);
-        for (const n of st) { pos.set(n.id, { m: colPos[r] + snap10((colMain[r] - mainSize(n)) / 2), c }); c += crossSize(n) + sep; }
+        let c = off + (LR ? LANE_TITLE : 0) + Math.round((size - xtra - (LR ? LANE_TITLE : 0) - total) / 2);
+        for (const n of st) { pos.set(n.id, { m: colPos[r] + Math.round((colMain[r] - mainSize(n)) / 2), c }); c += crossSize(n) + sep; }
       }
       laneBox.set(L.id, { off, size });
-      off += size + 10;
+      off += size + (LR ? 8 : 10);
     }
   } else {
     const preds = new Map(nodes.map((n) => [n.id, []]));
@@ -341,7 +391,7 @@ export function drawFlow(d, spec, opts = {}) {
     cells.set(n.id, drawNode(d, n, { x: bx, y: by, w: n._s.w, h: n._s.h }, parent));
   }
   // ---- edges
-  const links = [];
+  const links = [], manual = [], corr = { top: 0, bot: 0 };
   for (const e of edges) {
     const a = byId.get(e.from), b = byId.get(e.to);
     const st = { fontSize: 9, labelBackgroundColor: 'none' };
@@ -357,6 +407,42 @@ export function drawFlow(d, spec, opts = {}) {
     const gw = a.kind === 'gateway' || a.kind === 'decision';
     if (e.fromSide) fromSides = e.fromSide;
     if (e.toSide) toSides = e.toSide;
+    if (lanes.length && LR && !fromSides && !toSides && e.kind !== 'note') {
+      const la = laneIdx.get(a.lane), lb2 = laneIdx.get(b.lane);
+      const pa = pos.get(a.id), pb = pos.get(b.id);
+      if (isBack) {
+        // loops run on one outer corridor above or below the lanes, never across them
+        const clearUp = (li, c) => { for (let l = 0; l < li; l++) if (taken.has(cellOf(lanes[l].id, c))) return false; return true; };
+        const clearDown = (li, c) => { for (let l = li + 1; l < lanes.length; l++) if (taken.has(cellOf(lanes[l].id, c))) return false; return true; };
+        const srcUp = clearUp(la, a._r), srcDown = clearDown(la, a._r);
+        const tgtUp = clearUp(lb2, b._r), tgtDown = clearDown(lb2, b._r);
+        const upCost = Math.min(la, lb2), downCost = lanes.length - 1 - Math.max(la, lb2);
+        const top = srcUp && (!srcDown || (tgtUp && !tgtDown) || (tgtUp === tgtDown && upCost <= downCost));
+        if (top || srcDown) {
+          const lastL = laneBox.get(lanes[lanes.length - 1].id), k = top ? corr.top++ : corr.bot++;
+          const cy = top ? -22 - 12 * k : lastL.off + lastL.size + 22 + 12 * k;
+          const sx = pa.m + a._s.w / 2, tx = pb.m + b._s.w / 2;
+          let pts, entry;
+          if (top ? tgtUp : tgtDown) { pts = [{ x: sx, y: cy }, { x: tx, y: cy }]; entry = { fx: 0.5, fy: top ? 0 : 1 }; }
+          else {
+            // the target's own column is busy: drop down the gap just left of it and enter its left side
+            const busy = fwd.some((f) => f.to === e.to && (byId.get(f.from).lane === b.lane || byId.get(f.from)._r < b._r));
+            const fy = busy && !['gateway', 'decision', 'event'].includes(b.kind) ? 0.25 : 0.5, gx = colPos[b._r] - 24;
+            pts = [{ x: sx, y: cy }, { x: gx, y: cy }, { x: gx, y: pb.c + Math.round(b._s.h * fy) }]; entry = { fx: 0, fy };
+          }
+          const ed = d.edge({ id: d.uid(`e_${e.from}_${e.to}`), source: cells.get(e.from).id, target: cells.get(e.to).id, value: e._lines ? e._lines.map(h).join('<br>') : '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, st), points: pts, exit: { fx: 0.5, fy: top ? 0 : 1 }, entry, tooltip: e.tooltip });
+          manual.push(ed);
+          continue;
+        }
+        fromSides = { N: 0, S: 0, W: 6 }; toSides = { N: 0, S: 0, E: 6 };
+      } else if (la !== lb2 && pa.m + a._s.w / 2 === pb.m + b._s.w / 2) {
+        fromSides = lb2 > la ? { S: 0 } : { N: 0 }; toSides = lb2 > la ? { N: 0 } : { S: 0 };
+      } else if (e._skip) {
+        fromSides = { S: 0 }; toSides = { S: 0 };
+      } else if (b._r > a._r) {
+        fromSides = gw ? { E: 0, N: 2, S: 2 } : { E: 0 }; toSides = { W: 0 };
+      }
+    }
     if (!fromSides && !toSides && e.kind !== 'note') {
       if (wrap && bandOf(a._r) !== bandOf(b._r)) { fromSides = LR ? { S: 0, E: 4 } : { E: 0, S: 4 }; toSides = LR ? { N: 0, W: 4 } : { W: 0, N: 4 }; }
       else if (!isBack && b._r > a._r) {
@@ -368,7 +454,8 @@ export function drawFlow(d, spec, opts = {}) {
     }
     links.push({ from: cells.get(e.from).id, to: cells.get(e.to).id, label: e._lines ? e._lines.map(h).join('<br>') : '', style: st, fromSides, toSides, tooltip: e.tooltip });
   }
-  if (links.length) placeLabelsAbove(d, d.routeEdges(links, [...cells.values()]), [...cells.values()]);
+  if (links.length) placeLabelsAbove(d, d.routeEdges(links, [...cells.values()]).concat(manual), [...cells.values()]);
+  else if (manual.length) placeLabelsAbove(d, manual, [...cells.values()]);
   return { cells, LR };
 }
 
@@ -384,7 +471,18 @@ export function build(spec, ctx) {
 export function drawAid(d, spec) {
   const steps = (spec.steps || spec.nodes || []).map((s, i) => Object.assign({ kind: 'instruction' }, s, { number: s.number !== undefined ? s.number : i + 1 }));
   for (const s of steps) if (['start', 'end', 'gateway', 'decision', 'note'].includes(s.kind)) delete s.number;
-  const flowSpec = { direction: spec.direction || 'LR', nodes: steps, edges: spec.flows || spec.edges || [], wrap: spec.wrap === undefined ? 4 : spec.wrap, gap: spec.gap, bandGap: 80 };
+  // one lane per kind of step (agent reasoning, deterministic actions, prompt templates, human): a short, straight flow
+  const LANE_OF = { instruction: { id: 'instruction', label: 'Agent reasoning', kind: 'ai' }, action: { id: 'action', label: 'Deterministic actions', kind: 'salesforce' }, prompt: { id: 'prompt', label: 'Prompt templates', kind: 'data' }, handoff: { id: 'handoff', label: 'Human handoff', kind: 'warning' } };
+  const useLanes = !spec.lanes && spec.wrap === undefined && (spec.direction || 'LR').toUpperCase() !== 'TB';
+  let lanes;
+  if (spec.lanes) lanes = spec.lanes;
+  else if (useLanes) {
+    const kinds = ['instruction', 'action', 'prompt', 'handoff'].filter((k) => steps.some((s) => s.kind === k));
+    lanes = kinds.map((k) => LANE_OF[k]);
+    for (const s of steps) s.lane = s.lane || (LANE_OF[s.kind] ? s.kind : kinds[0]);
+  }
+  const flowSpec = { direction: spec.direction || 'LR', nodes: steps, edges: spec.flows || spec.edges || [], wrap: spec.wrap === undefined ? (lanes ? 0 : 4) : spec.wrap, gap: spec.gap, bandGap: 80 };
+  if (lanes) flowSpec.lanes = lanes;
   drawFlow(d, flowSpec);
   // bounding box of what we just drew
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity;
@@ -408,7 +506,9 @@ export function drawAid(d, spec) {
   if (spec.data && spec.data.length) io.push(`${small('<b>Grounding data</b>', d.ink.sub, 10)}<br>${small(spec.data.map(h).join(' · '), d.ink.text, 11)}`);
   if (io.length) panels.push({ v: `${cap('CONTEXT')}<br>` + io.join('<br>'), w: 300, kind: 'data', icon: 'standard/data_cloud' });
   if (panels.length) {
-    for (const p of panels) p.h = up20(measure(p.v, { fontSize: 11 }, p.w - 62).h * 1.12 + 30);
+    const span = x1 - x0;
+    if (span > 600) { const pw = Math.max(280, Math.min(560, Math.floor((span - 24 * (panels.length - 1)) / panels.length))); for (const p of panels) p.w = pw; }
+    for (const p of panels) p.h = up20(measure(p.v, { fontSize: 11 }, p.w - 62).h * 1.2 + 36);
     const ph = Math.max(...panels.map((p) => p.h));
     let px = snap10(x0);
     const py = snap10(y0) - ph - 40;

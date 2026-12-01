@@ -201,11 +201,16 @@ export function routeAll({ links, boxes, zones = [], titles = [] }) {
   const key = (id, s) => id + '|' + s;
   for (const [id, c] of choice) { const l = list.find((x) => x.id === id); for (const [cid, s, end] of [[l.from, c.exit, 'from'], [l.to, c.entry, 'to']]) { const k = key(cid, s); if (!use.has(k)) use.set(k, []); use.get(k).push({ id, end }); } }
   const portAt = new Map(); // id|end -> coordinate
+  const pinned = new Set(); // lone ends of one-bend links: they stay at the centre of their side
   const given = (l, end) => (end === 'from' ? l.fromAt : l.toAt);
   for (const [id, c] of choice) {
     const l = list.find((x) => x.id === id), A = boxes.get(l.from), B = boxes.get(l.to);
     if (c.fallback || given(l, 'from') !== undefined || given(l, 'to') !== undefined) continue;
-    if (OPP[c.exit] !== c.entry) continue;
+    if (OPP[c.exit] !== c.entry) { // one bend: a lone end of the link starts or ends at the centre of its side
+      if (use.get(key(l.from, c.exit)).length === 1) { portAt.set(id + '|from', snap4(centre(A, c.exit))); pinned.add(id + '|from'); }
+      if (use.get(key(l.to, c.entry)).length === 1) { portAt.set(id + '|to', snap4(centre(B, c.entry))); pinned.add(id + '|to'); }
+      continue;
+    }
     const ra = range(A, c.exit), rb = range(B, c.entry);
     const lo = Math.max(ra[0], rb[0]) + 8, hi = Math.min(ra[1], rb[1]) - 8;
     if (lo > hi) continue;
@@ -276,8 +281,8 @@ export function routeAll({ links, boxes, zones = [], titles = [] }) {
     const valueOf = (it) => final.get(it.id + '|' + it.end) ?? portAt.get(it.id + '|' + it.end) ?? -9999;
     const taken = (id, s, val) => (use.get(key(id, s)) || []).some((it) => it.id !== l.id && Math.abs(valueOf(it) - val) < 12);
     const best = attempt(l, [c0.exit], [c0.entry],
-      () => slide(c0.exit, A, fa0, given(l, 'from') !== undefined || mergedPorts.has(l.id + '|from')).filter((v) => v === fa0 || !taken(l.from, c0.exit, v)),
-      () => slide(c0.entry, B, ta0, given(l, 'to') !== undefined || mergedPorts.has(l.id + '|to')).filter((v) => v === ta0 || !taken(l.to, c0.entry, v)), false);
+      () => slide(c0.exit, A, fa0, given(l, 'from') !== undefined || mergedPorts.has(l.id + '|from') || pinned.has(l.id + '|from')).filter((v) => v === fa0 || !taken(l.from, c0.exit, v)),
+      () => slide(c0.entry, B, ta0, given(l, 'to') !== undefined || mergedPorts.has(l.id + '|to') || pinned.has(l.id + '|to')).filter((v) => v === ta0 || !taken(l.to, c0.entry, v)), false);
     if (!best) warnings.push(`${l.from} -> ${l.to}: no clean path once its ports are spread; give these cards a shared row or more room`);
     const fin = best || c0;
     final.set(l.id + '|from', fin.fromAt); final.set(l.id + '|to', fin.toAt);

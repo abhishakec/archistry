@@ -11,8 +11,8 @@
     { "id": "ext", "label": "Depends on", "kind": "external", "rows": [0,7.2] }
   ],
   "cards": [
-    { "id": "rep", "zone": "people", "col": 0, "row": 0, "label": "Partner sales rep", "lines": ["registers deals"], "icon": "utility/user", "role": "channel", "w": 200 },
-    { "id": "pam", "zone": "people", "col": 0, "row": 1.5, "label": "Account manager", "lines": ["approves deals, MDF"], "icon": "utility/user", "role": "channel", "w": 200 },
+    { "id": "rep", "zone": "people", "col": 0, "row": 0, "label": "Partner sales rep", "lines": ["registers deals"], "icon": "generic/user", "role": "channel", "w": 200 },
+    { "id": "pam", "zone": "people", "col": 0, "row": 1.5, "label": "Account manager", "lines": ["approves deals, MDF"], "icon": "generic/user", "role": "channel", "w": 200 },
     { "id": "ops", "zone": "people", "col": 0, "row": 3, "label": "Channel operations", "lines": ["onboards partners"], "icon": "utility/groups", "role": "channel", "w": 200 },
     { "id": "sup", "zone": "people", "col": 0, "row": 4.5, "label": "Support agent", "lines": ["partner cases"], "icon": "generic/headset", "role": "channel", "w": 200 },
     { "id": "dist", "zone": "people", "col": 0, "row": 6, "label": "Distributor admin", "lines": ["manages sub-partners"], "icon": "generic/building_2", "role": "channel", "w": 200 },

@@ -1,9 +1,12 @@
 # flow — processes, flowcharts, lifecycles, pipelines
 
-Types: `business-process` (BPMN-style swimlanes), `flowchart`,
-`state-lifecycle`, `flow-logic`, `devops-pipeline`, `branching-strategy`,
-`defect-lifecycle`. The Agent Instruction Diagram uses the same engine with its
-own step kinds; see [aim.md](aim.md).
+Types on this engine: `business-process` (BPMN-style swimlanes), `value-stream-map`, `devops-pipeline`, `branching-strategy`. The Agent Instruction
+Diagram uses the same engine with its own step kinds; see [aim.md](aim.md).
+
+**Moved to the grid engine:** `state-lifecycle`, `defect-lifecycle`, `flowchart`, `flow-logic` and `omni-channel-routing` are now drawn by the grid
+(canvas) engine, like the architecture diagrams: zones, cards with `col` / `row`, terminals, decisions and labelled links. Write them as grid specs;
+see [canvas.md](canvas.md) ("Flows, lifecycles and routing"). A `nodes` / `edges` spec for those types is still accepted and converted
+automatically. The rest of this file applies to the types that stay on the flow engine.
 
 ## Shape of the spec
 
@@ -54,6 +57,8 @@ own step kinds; see [aim.md](aim.md).
 | `nodes`          | `{ id, kind, label, sub, lane, icon, color, note, link }`                                              |
 | `edges`          | `{ from, to, label, kind, main }`                                                                            |
 | `wrap`           | Without lanes: continue on a new row after this many columns (long linear flows)                       |
+
+**Swimlane layout** (left to right): a step in another lane may share its predecessor's column (one straight vertical run); a step in the same lane takes the next column. The engine tries three column-sharing modes and keeps the page nearest 1.9:1. Lanes are soft bands sized to their content. Loops (back-edges) run on an outer corridor above or below the lanes when the columns are clear, so keep lanes ordered so that a loop's two ends sit in neighbouring lanes. The Agent Instruction Diagram puts each kind of step (reasoning, actions, prompt templates, handoff) in its own lane unless `wrap` or `lanes` is given.
 | `gap`, `spacing` | Override column gap and sibling spacing in px                                                          |
 
 Layout is automatic: a node sits one column after its latest predecessor; loops

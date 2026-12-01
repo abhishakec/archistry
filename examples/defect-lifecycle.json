@@ -1,112 +1,31 @@
 {
   "type": "defect-lifecycle",
+  "layout": "canvas",
   "title": "Defect Lifecycle",
   "subtitle": "Status workflow for defects raised in SIT and UAT",
   "illustrative": true,
-  "nodes": [
-    {
-      "id": "start",
-      "kind": "start"
-    },
-    {
-      "id": "new",
-      "kind": "state",
-      "label": "New",
-      "icon": "generic/bug"
-    },
-    {
-      "id": "triage",
-      "kind": "gateway",
-      "label": "Valid defect?"
-    },
-    {
-      "id": "rejected",
-      "kind": "state",
-      "label": "Rejected",
-      "sub": "Duplicate, as designed",
-      "color": "external",
-      "icon": "generic/inbox"
-    },
-    {
-      "id": "open",
-      "kind": "state",
-      "label": "Open",
-      "sub": "Assigned to developer",
-      "icon": "standard/task"
-    },
-    {
-      "id": "fixed",
-      "kind": "state",
-      "label": "Fixed",
-      "sub": "Deployed to test org",
-      "color": "warning",
-      "icon": "generic/wrench"
-    },
-    {
-      "id": "retest",
-      "kind": "gateway",
-      "label": "Retest passes?"
-    },
-    {
-      "id": "closed",
-      "kind": "state",
-      "label": "Closed",
-      "color": "success",
-      "icon": "generic/badge_check"
-    },
-    {
-      "id": "end",
-      "kind": "end"
-    }
+  "cards": [
+    { "id": "start", "col": 0, "row": 0, "label": "Start", "role": "terminal" },
+    { "id": "new", "col": 1, "row": 0, "label": "New", "icon": "generic/bug" },
+    { "id": "triage", "col": 2, "row": 0, "label": "Valid defect?", "role": "decision" },
+    { "id": "open", "col": 3, "row": 0, "label": "Open", "lines": ["Assigned to developer"], "icon": "standard/task" },
+    { "id": "fixed", "col": 4, "row": 0, "label": "Fixed", "lines": ["Deployed to test org"], "icon": "generic/wrench", "kind": "warning" },
+    { "id": "retest", "col": 5, "row": 0, "label": "Retest passes?", "role": "decision" },
+    { "id": "closed", "col": 6, "row": 0, "label": "Closed", "icon": "generic/badge_check", "kind": "success" },
+    { "id": "end", "col": 7, "row": 0, "label": "End", "role": "terminal" },
+    { "id": "rejected", "col": 3, "row": 1.5, "label": "Rejected", "lines": ["Duplicate, as designed"], "icon": "generic/inbox", "kind": "external" }
   ],
-  "edges": [
-    {
-      "from": "start",
-      "to": "new",
-      "label": "Tester raises"
-    },
-    {
-      "from": "new",
-      "to": "triage",
-      "label": "Daily triage"
-    },
-    {
-      "from": "triage",
-      "to": "open",
-      "label": "Yes"
-    },
-    {
-      "from": "triage",
-      "to": "rejected",
-      "label": "No"
-    },
-    {
-      "from": "open",
-      "to": "fixed",
-      "label": "Fix merged"
-    },
-    {
-      "from": "fixed",
-      "to": "retest"
-    },
-    {
-      "from": "retest",
-      "to": "closed",
-      "label": "Yes"
-    },
-    {
-      "from": "retest",
-      "to": "open",
-      "label": "No — reopened",
-      "kind": "exception"
-    },
-    {
-      "from": "closed",
-      "to": "end"
-    },
-    {
-      "from": "rejected",
-      "to": "end"
-    }
-  ]
+  "links": [
+    { "from": "start", "to": "new", "label": "Tester raises", "role": "main" },
+    { "from": "new", "to": "triage", "label": "Daily triage", "role": "main" },
+    { "from": "triage", "to": "open", "label": "Yes", "role": "main" },
+    { "from": "triage", "to": "rejected", "label": "No" },
+    { "from": "open", "to": "fixed", "label": "Fix merged", "role": "main" },
+    { "from": "fixed", "to": "retest", "role": "main" },
+    { "from": "retest", "to": "closed", "label": "Yes", "role": "main" },
+    { "from": "retest", "to": "open", "label": "No, reopened", "role": "dashed" },
+    { "from": "closed", "to": "end", "role": "main" },
+    { "from": "rejected", "to": "end" }
+  ],
+  "lineLabels": { "main": "Happy path", "data": "Transition", "dashed": "Reopened" }
 }

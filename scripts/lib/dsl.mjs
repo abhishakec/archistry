@@ -133,7 +133,8 @@ export const styleImage = (uri) => uri.replace(/^(data:image\/[a-z+.-]+);base64,
 
 /* ----------------------------------------------------------------- text -- */
 
-export const h = (s) => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// house rule: an em dash never appears in diagram text; a plain hyphen instead
+export const h = (s) => String(s === undefined || s === null ? '' : s).replace(/[ \t]*—[ \t]*/g, ' - ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const snap10 = (v) => Math.round(v / 10) * 10;
 export const up10 = (v) => Math.ceil(v / 10 - 1e-9) * 10;
 export const up20 = (v) => Math.ceil(v / 20 - 1e-9) * 20;

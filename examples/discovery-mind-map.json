@@ -44,7 +44,7 @@
         "children": [
           {
             "label": "COO (sponsor)",
-            "icon": "utility/user"
+            "icon": "generic/user"
           },
           {
             "label": "Dispatch managers",
@@ -55,7 +55,7 @@
             "icon": "generic/wrench"
           }
         ],
-        "icon": "utility/user"
+        "icon": "generic/user"
       },
       {
         "label": "Current state",
@@ -127,7 +127,7 @@
           },
           {
             "label": "Contractor access model?",
-            "icon": "utility/user"
+            "icon": "generic/user"
           }
         ],
         "icon": "generic/search"

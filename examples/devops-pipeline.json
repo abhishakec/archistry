@@ -15,14 +15,14 @@
       "kind": "integration"
     },
     {
-      "id": "env",
-      "label": "Salesforce orgs",
-      "kind": "salesforce"
-    },
-    {
       "id": "gate",
       "label": "Approvals",
       "kind": "warning"
+    },
+    {
+      "id": "env",
+      "label": "Salesforce orgs",
+      "kind": "salesforce"
     }
   ],
   "nodes": [
@@ -94,7 +94,7 @@
       "id": "prod",
       "kind": "system",
       "label": "Deploy to Production",
-      "sub": "Quick deploy of validated package",
+      "sub": "Quick deploy, validated",
       "lane": "env",
       "color": "success",
       "icon": "generic/rocket"
@@ -103,7 +103,7 @@
       "id": "end",
       "kind": "end",
       "label": "Released",
-      "lane": "env"
+      "lane": "gate"
     }
   ],
   "edges": [

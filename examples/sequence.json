@@ -8,7 +8,7 @@
       "id": "rep",
       "label": "Sales Rep",
       "kind": "user",
-      "icon": "utility/user"
+      "icon": "generic/user"
     },
     {
       "id": "sf",

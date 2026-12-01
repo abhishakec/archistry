@@ -1,7 +1,8 @@
 # Canvas layout (grid): the architecture family
 
 Use this for `system-landscape`, `solution-architecture`, `integration-architecture`, `data-flow`, `data-cloud-architecture`,
-`system-context`, `environment-strategy` and `current-future-state`. Set `"layout": "canvas"`. You place cards on a coarse
+`system-context`, `environment-strategy`, `current-future-state`, and the flow-like types `state-lifecycle`, `defect-lifecycle`,
+`flowchart`, `flow-logic` and `omni-channel-routing` (see "Flows, lifecycles and routing" below). Set `"layout": "canvas"`. You place cards on a coarse
 grid; the engine sizes everything, routes every connector and checks the result. Start from `archistry init <type>`: it
 copies `examples/<type>.json`, a finished grid diagram of that type.
 
@@ -21,11 +22,11 @@ copies `examples/<type>.json`, a finished grid diagram of that type.
 | `col` | Column, left to right, whole numbers. Same column = same x. |
 | `row` | Row, top to bottom. Fractions are allowed (`1.5`) to sit a card between two rows. |
 | `rows` | How many rows a card spans (a hub that receives or sends several connectors spans 2 to 5). |
-| `role` | `card` (white), `focal` (hub, soft tint, 1.6px line), `store` (data store), `external` (outside system), `channel` (person or channel). |
+| `role` | `card` (white), `focal` (hub, soft tint, 1.6px line), `store` (data store), `external` (outside system), `channel` (person or channel), `terminal` (start or end pill), `decision` (a question with branches). |
 | `kind` | Colour of the card's line, from the same list as zones. A role has a default kind (store: data, external: external, channel: user, others: salesforce). |
 | `status` | `new`, `keep`, `retire` or `gap`: colours the card (blue, green, red, amber) and puts a small badge on its top edge. Each status used gets an entry in the key. `statusLabels` renames them. For `current-future-state`. |
 | `badge` | A free badge text on the card's top edge (coloured by `badgeKind`, default the card's kind). |
-| `links[]` | `from`, `to`, `label` (sentence case, no step numbers), `role`: `data` (default grey), `main` (the one journey, terracotta), `api` (blue), `dashed` (write-back, async, return). |
+| `links[]` | `from`, `to`, `label` (sentence case, no step numbers), `role`: `data` (default grey), `main` (the one journey, terracotta), `api` (blue), `dashed` (write-back, async, return, loop back, overflow, fault). |
 | `lineLabels` | Renames the line entries in the key, e.g. `{ "main": "Main journey" }`. |
 | `columnGaps` | Overrides the gap in px after a column: `{ "0": 96 }`. |
 
@@ -51,6 +52,27 @@ middle segment). Leave them out; the engine chooses.
    takes a `generic/` line icon. Never leave a card without an icon.
 9. **Keep titles short.** A title wider than its card gives a warning. Detail goes in `lines`.
 10. 12 to 20 cards and 12 to 25 links is the sweet spot. Split the diagram when it needs more.
+
+## Flows, lifecycles and routing
+
+`state-lifecycle`, `defect-lifecycle`, `flowchart`, `flow-logic` and `omni-channel-routing` use the same grid; only the vocabulary differs.
+
+- **Terminal** (`"role": "terminal"`): the start or end of a flow, a small rounded pill (height 32, width from the label, no icon needed). Label it
+  "Start" / "End" or with the trigger ("Case updated"). Its colour is neutral grey.
+- **Decision** (`"role": "decision"`): a plain card with a warning-colour hairline and a branch icon (`generic/git_branch`, or your own `icon`);
+  the label is the question ("Premium SLA?"). Draw each branch as a link labelled `Yes` / `No` or the branch name.
+- **Loops and returns**: a link to an earlier column (a reopen, a retry) takes `"role": "dashed"`. The engine runs it as a straight pair beside
+  the forward link, or, when the cards leave the sides free, round the outside (a U that leaves and enters at the centre of the card's top or
+  bottom). A link between the same two cards in both directions fans into two parallel lines 12px apart.
+- **One-bend links** (a branch that leaves a card's bottom and enters the next card's left side) leave from the centre of that side.
+- **Lanes** are zones: `omni-channel-routing` uses one zone per lane (Channels, Routing and queues, Agents) as columns, so every queue sits on
+  the row of its channel and its agent group and the links run straight. Overflow goes in a later column of the routing zone on a free row.
+- **Vertical decision chains** (`flowchart`): decisions in one column, the outcome of each on its own row to the right, a hub card
+  (`rows`) collecting them. Terminal pills may sit outside any zone. Use `rows: [first, last]` on zones that should share top and bottom.
+- When a diagram has a terminal or a decision, a card with `rows` also covers the extra gap opened between linked cards in its span.
+- Flow-style specs (`nodes` / `edges` / `lanes`, as written by `flow-from-metadata`) are converted automatically (start/end to terminals,
+  gateways to decisions, lanes to zones, `kind: exception` edges to dashed links) and placed by the engine; hand-place `col`/`row` in a grid
+  spec when the result needs tidying.
 
 ## What the engine does for you
 

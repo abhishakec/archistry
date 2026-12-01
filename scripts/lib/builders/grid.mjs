@@ -30,7 +30,7 @@ export function naturalHeight(c) {
  * layoutGrid({ zones, cards, links, T })  ->  { cards, zones, warnings }
  * Returns cards with x,y,w,h and zones with x,y,w,h (same objects, mutated copies).
  */
-export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps = {} }) {
+export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps = {}, fitSpans = false }) {
   const warnings = [];
   const cs = cards.map((c) => Object.assign({}, c));
   const zs = zones.map((z) => Object.assign({}, z));
@@ -118,7 +118,7 @@ export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps =
     if (!changed) break;
   }
   const slotTop = (c) => yOf(c.row);
-  const slotH = (c) => c.rows * slot + (c.rows - 1) * rg;
+  const slotH = (c) => (fitSpans ? yOf(c.row + c.rows) - yOf(c.row) - rg : c.rows * slot + (c.rows - 1) * rg); // fitSpans: a spanning card also covers any extra gap opened inside its span
   for (const c of cs) {
     const colx = colX.get(c.col), cw = colW.get(c.col);
     c.w = c.w || cw;
@@ -187,7 +187,7 @@ export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps =
  * Zones read left to right; inside a zone, cards form up to three columns by flow depth; rows are chosen so linked cards
  * share a row (straight connectors); busy hubs span extra rows. Positions the author gave are kept.
  */
-export function autoPlace({ zones = [], cards = [], links = [] }) {
+export function autoPlace({ zones = [], cards = [], links = [], maxCols = 3 }) {
   const cs = cards.map((c) => Object.assign({}, c));
   const need = cs.filter((c) => typeof c.col !== 'number' || typeof c.row !== 'number');
   if (!need.length) return cs;
@@ -206,7 +206,7 @@ export function autoPlace({ zones = [], cards = [], links = [] }) {
     const memo = new Map();
     const depth = (id) => { if (memo.has(id)) return memo.get(id); memo.set(id, 0); let b = 0; for (const [a, tos] of out) if (tos.includes(id)) b = Math.max(b, depth(a) + 1); memo.set(id, b); return b; };
     const raw = new Map(members.map((c) => [c.id, depth(c.id)]));
-    const maxR = Math.max(0, ...raw.values()), cap = Math.min(3, maxR + 1);
+    const maxR = Math.max(0, ...raw.values()), cap = Math.min(maxCols, maxR + 1);
     let used = 0;
     for (const c of members) {
       if (typeof c.col === 'number') continue;

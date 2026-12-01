@@ -1,70 +1,135 @@
 {
   "type": "flowchart",
-  "title": "Which Automation Tool? — Decision Flow",
+  "layout": "canvas",
+  "title": "Which Automation Tool? Decision Flow",
   "subtitle": "Declarative first: pick the simplest tool that meets the requirement",
   "illustrative": true,
-  "direction": "TB",
-  "nodes": [
+  "lineLabels": {
+    "data": "Next step",
+    "focal": "Final step"
+  },
+  "zones": [
+    {
+      "id": "q",
+      "label": "Questions",
+      "kind": "neutral",
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "t",
+      "label": "Recommended tool",
+      "kind": "salesforce",
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "w",
+      "label": "Wrap-up",
+      "kind": "success",
+      "rows": [
+        1,
+        5
+      ]
+    }
+  ],
+  "cards": [
     {
       "id": "start",
-      "kind": "start",
-      "label": "New automation requirement"
+      "col": 0,
+      "row": 0,
+      "label": "New automation requirement",
+      "role": "terminal"
     },
     {
       "id": "ui",
-      "kind": "gateway",
-      "label": "Needs user interaction?"
-    },
-    {
-      "id": "screen",
-      "kind": "task",
-      "label": "Screen Flow",
-      "sub": "Guided user input",
-      "icon": "standard/flow",
-      "color": "success"
+      "zone": "q",
+      "col": 0,
+      "row": 1,
+      "label": "Needs user interaction?",
+      "role": "decision"
     },
     {
       "id": "sameRec",
-      "kind": "gateway",
-      "label": "Updates only this record?"
-    },
-    {
-      "id": "before",
-      "kind": "task",
-      "label": "Record-triggered Flow",
-      "sub": "Fast field update (before save)",
-      "color": "success",
-      "icon": "standard/flow"
+      "zone": "q",
+      "col": 0,
+      "row": 2,
+      "label": "Updates only this record?",
+      "role": "decision"
     },
     {
       "id": "complex",
-      "kind": "gateway",
-      "label": "Complex, bulk or callouts?"
+      "zone": "q",
+      "col": 0,
+      "row": 3,
+      "label": "Complex, bulk or callouts?",
+      "role": "decision"
+    },
+    {
+      "id": "screen",
+      "zone": "t",
+      "col": 1,
+      "row": 1,
+      "label": "Screen Flow",
+      "lines": [
+        "Guided user input"
+      ],
+      "icon": "standard/flow",
+      "kind": "success"
+    },
+    {
+      "id": "before",
+      "zone": "t",
+      "col": 1,
+      "row": 2,
+      "label": "Record-triggered Flow",
+      "lines": [
+        "Fast field update (before save)"
+      ],
+      "icon": "standard/flow",
+      "kind": "success"
     },
     {
       "id": "after",
-      "kind": "task",
+      "zone": "t",
+      "col": 1,
+      "row": 3,
       "label": "Record-triggered Flow",
-      "sub": "Actions and related records (after save)",
-      "color": "success",
-      "icon": "standard/flow"
+      "lines": [
+        "Actions and related records (after save)"
+      ],
+      "icon": "standard/flow",
+      "kind": "success"
     },
     {
       "id": "apex",
-      "kind": "task",
+      "zone": "t",
+      "col": 1,
+      "row": 4,
       "label": "Apex trigger + handler",
-      "sub": "Invocable actions for reuse",
-      "color": "warning",
-      "icon": "standard/apex"
+      "lines": [
+        "Invocable actions for reuse"
+      ],
+      "icon": "standard/apex",
+      "kind": "warning"
     },
     {
       "id": "end",
-      "kind": "end",
+      "zone": "w",
+      "col": 2,
+      "row": 1,
+      "rows": 4,
       "label": "Document and test",
-      "icon": "generic/file_check"
+      "icon": "generic/file_check",
+      "role": "focal",
+      "kind": "success"
     }
   ],
-  "edges": [
+  "links": [
     {
       "from": "start",
       "to": "ui"

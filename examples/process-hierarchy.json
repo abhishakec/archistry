@@ -18,7 +18,7 @@
             "label": "Identify customer",
             "sub": "L2",
             "kind": "success",
-            "icon": "utility/user"
+            "icon": "generic/user"
           },
           {
             "label": "Log and classify case",
