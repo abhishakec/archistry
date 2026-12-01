@@ -37,6 +37,8 @@
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
     help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     chevron: '<path d="m6 9 6 6 6-6"/>',
+    band: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 10h18"/><path d="M3 6.5h18"/><path d="M7 17h10"/>',
+    plain: '<path d="M4 6h16"/><path d="M4 11h10"/><path d="M4 18h16" stroke-dasharray="2 3"/>',
     image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
     vector: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
     clip: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
@@ -59,7 +61,11 @@
     '<div class="menu edit-only" id="addmenu"><button class="btn tb" data-menu title="Add a shape or an icon" aria-label="Add">' + tic('addBox') + '<span class="tl">Add</span>' + tic('chevron') + '</button><div class="pop">' +
     '<button data-add="card">Card (rounded box)</button><button data-add="box">Rectangle</button><button data-add="ellipse">Ellipse</button><button data-add="diamond">Decision diamond</button><button data-add="pill">Pill / state</button><button data-add="data">Data store</button><button data-add="note">Note</button><button data-add="text">Text</button><button data-add="zone">Zone (container)</button><hr><div id="iconlist"></div></div></div>' +
     tb('connect', 'connect', 'Connect', 'Click a source box, then a target box (C)', 'edit-only') +
-    '<label class="btn tsel edit-only" title="Header style">' + tic('header') + '<select id="hdrmode" aria-label="Header style"><option value="card">Header card</option><option value="band">Title band</option><option value="plain">Plain title</option></select>' + tic('chevron') + '</label>' +
+    '<div class="menu edit-only" id="hdrmenu"><button class="btn tb" data-menu title="Header style" aria-label="Header style" aria-haspopup="menu">' + tic('header') + '<span class="tl" id="hdrlabel">Header card</span>' + tic('chevron') + '</button><div class="pop" role="menu">' +
+    '<div class="pop-h">Header style</div>' +
+    '<button data-hdr="card" role="menuitemradio">' + tic('header') + '<span class="mi-t">Header card<span class="mi-s">Title and key together in one card</span></span>' + tic('check') + '</button>' +
+    '<button data-hdr="band" role="menuitemradio">' + tic('band') + '<span class="mi-t">Title band<span class="mi-s">Title on a tinted band, key at the bottom</span></span>' + tic('check') + '</button>' +
+    '<button data-hdr="plain" role="menuitemradio">' + tic('plain') + '<span class="mi-t">Plain title<span class="mi-s">Title only, key at the bottom</span></span>' + tic('check') + '</button></div></div>' +
     '<span class="sep edit-only"></span>' +
     tb('edit', 'pencil', 'Edit', 'Switch between exploring and editing (E)', 'editbtn') +
     '<div class="menu" id="exportmenu"><button class="btn primary tb" data-menu aria-label="Export">' + tic('download') + '<span class="tl">Export</span>' + tic('chevron') + '</button><div class="pop">' +
@@ -325,6 +331,7 @@
     $('#hl').classList.toggle('on', S.highlight); $('#hl').setAttribute('aria-pressed', S.highlight ? 'true' : 'false');
     setTb('theme', S.theme === 'dark' ? 'sun' : 'moon', S.theme === 'dark' ? 'Light' : 'Dark');
     $('#connect').classList.toggle('on', S.tool === 'connect');
+    try { hdrSync(); } catch (e) { /* header variants not read yet */ }
     $('#undo').disabled = !S.undo.length; $('#redo').disabled = !S.redo.length;
     document.body.classList.toggle('editing', S.editing);
     renderInspector();
@@ -1153,9 +1160,17 @@
     render();
     fit();
   }
-  if (!HV) $('#hdrmode').parentNode.style.setProperty('display', 'none', 'important');
-  else $('#hdrmode').value = currentHeaderMode();
-  $('#hdrmode').addEventListener('change', function (e) { setHeaderMode(e.target.value); e.target.blur(); });
+  // the header picker shows the current style and ticks it in its menu (kept in step after undo and redo too)
+  var HDR_NAMES = { card: 'Header card', band: 'Title band', plain: 'Plain title' };
+  function hdrSync() {
+    var m = $('#hdrmenu'); if (!m) return;
+    if (!HV) { m.style.setProperty('display', 'none', 'important'); return; }
+    m.style.removeProperty('display');
+    var cur = currentHeaderMode();
+    $('#hdrlabel').textContent = HDR_NAMES[cur] || 'Header';
+    m.querySelectorAll('[data-hdr]').forEach(function (b) { var on = b.getAttribute('data-hdr') === cur; b.classList.toggle('cur', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  }
+  hdrSync();
 
   $('#bar').addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
@@ -1164,6 +1179,7 @@
     if (t.hasAttribute('data-page')) { gotoPage(+t.getAttribute('data-page')); return; }
     if (t.hasAttribute('data-add')) { addShape(t.getAttribute('data-add')); closeMenus(); return; }
     if (t.hasAttribute('data-x')) { doExport(t.getAttribute('data-x')); closeMenus(); return; }
+    if (t.hasAttribute('data-hdr')) { closeMenus(); if (t.getAttribute('data-hdr') !== currentHeaderMode()) setHeaderMode(t.getAttribute('data-hdr')); hdrSync(); return; }
     switch (t.id) {
       case 'zin': zoomAt(1.25); break;
       case 'zout': zoomAt(0.8); break;

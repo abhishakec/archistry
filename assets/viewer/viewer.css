@@ -104,6 +104,14 @@ svg.live .sfd-edge { stroke-dasharray: 7 6; animation: sfd-dash 1.1s linear infi
 .menu .pop button .ic { color: var(--accent); }
 .menu .pop button:hover, .menu .pop button:focus-visible { background: var(--hover); outline: none; }
 .menu .pop .mi-t { flex: 1; }
+.menu .pop .mi-s { display: block; margin-top: 2px; font-size: 11.5px; color: var(--sub); }
+.menu .pop [data-hdr] { align-items: flex-start; padding: 9px 10px; }
+.menu .pop [data-hdr] > .ic:first-child { margin-top: 1px; }
+.menu .pop [data-hdr] > .ic:last-child { visibility: hidden; color: var(--accent); margin-top: 1px; }
+.menu .pop [data-hdr].cur { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.menu .pop [data-hdr].cur > .ic:last-child { visibility: visible; }
+.menu .pop [data-hdr].cur .mi-t { font-weight: 600; }
+.menu .pop [data-hdr].cur .mi-s { font-weight: 400; }
 .menu .pop .hint { color: var(--sub); font-size: 11.5px; margin-left: 12px; white-space: nowrap; }
 .menu .pop .pop-h { padding: 6px 10px 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--sub); }
 .menu .pop hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
@@ -233,3 +241,4 @@ body.editing #inspector.open { padding: 0; }
 #inspector .ip-sec .info:last-child { margin-bottom: 0; }
 #inspector { scrollbar-width: thin; }
 @media (prefers-reduced-motion: reduce) { .btn, .menu.open .pop, .find, #inspector .nb li { transition: none; animation: none; transform: none !important; } }
+#hdrmenu .pop { min-width: 320px; }
