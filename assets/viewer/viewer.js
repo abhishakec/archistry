@@ -74,7 +74,7 @@
     '<button class="btn icon" id="helpbtn" title="Shortcuts (?)" aria-label="Shortcuts">' + tic('help') + '</button>' +
     '</div></div><div id="stage"></div><aside id="inspector"></aside>' +
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
-    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">Shortcuts and what you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><div class="h-grid"><section class="hs"><h3>Explore</h3><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> and <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit to the window</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade everything except the box you hover or click and its connections</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd> <kbd>P</kbd></div><div class="hk-d">Light or dark theme, present full screen</div></div></section><section class="hs"><h3>Edit</h3><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Switch edit mode on and off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move boxes; the handles on the corners and on the middle of each side resize them</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit text, then format it with the side panel: bold, italic, underline, size, code font, colour, lists (Enter continues a list, Enter on an empty item ends it), alignment and space before or after lines. No HTML needed. Under Icon, move the icon of a box or hide it.</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click / drag</span></div><div class="hk-d">Select several items</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>→</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></div><div class="hk-d">Undo</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Redo</div></div></section><section class="hs"><h3>Connectors</h3><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the source, then the target</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Squares move a segment, dots move a bend, ends slide along the box or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Add a bend to the selected connector</div></div><div class="hk"><div class="hk-k"><span class="mouse">Label</span></div><div class="hk-d">In the side panel: put the label of a connector above, on or below the line, and at its start, centre or end (or anywhere with the slider)</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a dot</span></div><div class="hk-d">On a crossing, choose which line hops over</div></div></section><section class="hs"><h3>Keep your work</h3><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d"><b>Save HTML</b> stores your edits in a new copy of this file</div></div><div class="hk"><div class="hk-k"><span class="mouse">Export</span></div><div class="hk-d"><b>Download .drawio</b> opens in draw.io, diagrams.net or the VS Code extension. PNG, JPG and SVG go straight into documents and slides.</div></div><div class="hk"><div class="hk-k"><span class="mouse">Tabs</span></div><div class="hk-d">Switch pages. A box with a link opens its drill-down page; in edit mode use <kbd>Ctrl</kbd><span class="plus">+</span>click.</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
+    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">Shortcuts and what you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><div class="h-grid"><section class="hs"><h3>Explore</h3><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> and <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit to the window</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade everything except the box you hover or click and its connections</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd> <kbd>P</kbd></div><div class="hk-d">Light or dark theme, present full screen</div></div></section><section class="hs"><h3>Edit</h3><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Switch edit mode on and off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move boxes; the handles on the corners and on the middle of each side resize them</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit text, then format it with the side panel: bold, italic, underline, size, code font, colour, lists (Enter continues a list, Enter on an empty item ends it), alignment and space before or after lines. No HTML needed. Under Icon, move the icon of a box or hide it. Under Badge, edit, hide, move or add the small number tag in a card corner.</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click / drag</span></div><div class="hk-d">Select several items</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>→</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></div><div class="hk-d">Undo</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Redo</div></div></section><section class="hs"><h3>Connectors</h3><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the source, then the target</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Squares move a segment, dots move a bend, ends slide along the box or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Add a bend to the selected connector</div></div><div class="hk"><div class="hk-k"><span class="mouse">Label</span></div><div class="hk-d">In the side panel: put the label of a connector above, on or below the line, and at its start, centre or end (or anywhere with the slider)</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a dot</span></div><div class="hk-d">On a crossing, choose which line hops over</div></div></section><section class="hs"><h3>Keep your work</h3><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d"><b>Save HTML</b> stores your edits in a new copy of this file</div></div><div class="hk"><div class="hk-k"><span class="mouse">Export</span></div><div class="hk-d"><b>Download .drawio</b> opens in draw.io, diagrams.net or the VS Code extension. PNG, JPG and SVG go straight into documents and slides.</div></div><div class="hk"><div class="hk-k"><span class="mouse">Tabs</span></div><div class="hk-d">Switch pages. A box with a link opens its drill-down page; in edit mode use <kbd>Ctrl</kbd><span class="plus">+</span>click.</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
   var stage = $('#stage'), inspector = $('#inspector'), svg = null;
 
   /* ------------------------------------------------------------ model -- */
@@ -375,6 +375,12 @@
     tabText: '<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
     tabStyle: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor"/>',
     tabLayout: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
+    bTL: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="5.5" y="6.5" width="6" height="4" rx="1" fill="currentColor"/>',
+    bTR: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="12.5" y="6.5" width="6" height="4" rx="1" fill="currentColor"/>',
+    bBL: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="5.5" y="13.5" width="6" height="4" rx="1" fill="currentColor"/>',
+    bBR: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="12.5" y="13.5" width="6" height="4" rx="1" fill="currentColor"/>',
+    eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.8 0 8.9 3 10 7a10.6 10.6 0 0 1-1.65 3.06"/><path d="M6.6 6.6A10.4 10.4 0 0 0 2 12c1.1 4 5.2 7 10 7 1.9 0 3.7-.5 5.3-1.4"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/><path d="m2 2 20 20"/>',
     alStart: '<path d="M3 16h18"/><rect x="3" y="7" width="8" height="5" rx="1.5"/>',
     alCentre: '<path d="M3 16h18"/><rect x="8" y="7" width="8" height="5" rx="1.5"/>',
     alEnd: '<path d="M3 16h18"/><rect x="13" y="7" width="8" height="5" rx="1.5"/>',
@@ -399,7 +405,7 @@
   // A card's text, piece by piece (its own text, or the inner text boxes: eyebrow, title, detail lines), with each
   // piece's look, so the side panel can show the card the way it reads on the canvas instead of one run-on line.
   function cardParts(c) {
-    var src = plain(c.value) ? [c] : descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image; });
+    var src = plain(c.value) ? [c] : descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image && !isBadge(k); });
     var out = [];
     src.forEach(function (k) {
       var st = k.style, fsz = parseFloat(st.fontSize) || 12, fst = +st.fontStyle || 0;
@@ -500,6 +506,37 @@
   /* -------------------------------------------------- icon placement -- */
   // The icon is the box's picture child. Moving it also moves the text out of its way (the box's own text through its
   // left / right / top spacing, inner text boxes by sliding them), and every first position is kept so "As drawn" restores it.
+  /* ------------------------------------------------------------ badges -- */
+  // The small numbered tag in a card's corner (step 1, 2, 3...). It is a child box whose id ends in _badge.
+  function isBadge(k) { return !!(k && k.vertex && (/_badge$/.test(k.id) || k.style.sfdBadge === '1')); }
+  function badgeOf(c) { if (!c || !c.vertex) return null; return page().cells.filter(function (k) { return k.parent === c.id && isBadge(k); })[0] || null; }
+  // the card's line colour, unless it is too pale to read on white: then its text colour
+  function lum(hex) { var n = parseInt(String(hex).slice(1), 16); if (isNaN(n)) return 1; var r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+  function badgeColour(card) { var c = MX.normColor(card.style.strokeColor); if (c && lum(c) < 0.6) return c; var t = MX.normColor(card.style.fontColor); return t && lum(t) < 0.6 ? t : '#0176d3'; }
+  function badgeHtml(text, col) { return '<font style="font-family:JetBrains Mono;font-size:8px" color="' + col + '">' + esc(text) + '</font>'; }
+  function badgeW(text) { var m = null; try { m = MX.measureLabel(badgeHtml(text, '#000000'), { html: '1', fontFamily: 'JetBrains Mono', fontSize: '8' }, 0); } catch (e) { m = null; } return Math.max(20, Math.ceil((m ? m.w : String(text).length * 5) + 10)); }
+  function badgePos(b) { return (b && b.style.sfdBadgePos) || 'tr'; }
+  function placeBadge(card, b, pos) {
+    var g = card.geo, w = b.geo.w, h = b.geo.h, m = 6, t = 5;
+    b.geo.x = Math.round(pos === 'tl' || pos === 'bl' ? m : g.w - w - m);
+    b.geo.y = Math.round(pos === 'bl' || pos === 'br' ? g.h - h - t : t);
+    if (pos === 'tr') delete b.style.sfdBadgePos; else b.style.sfdBadgePos = pos;
+  }
+  function setBadgeText(card, b, text) {
+    var col = MX.normColor(b.style.fontColor) || badgeColour(card), pos = badgePos(b);
+    b.value = badgeHtml(text, col); b.style.html = '1';
+    b.geo.w = badgeW(text); placeBadge(card, b, pos);
+  }
+  function addBadge(card) {
+    var n = page().cells.filter(isBadge).length + 1, col = badgeColour(card), text = String(n);
+    var b = { id: newId(card.id + '_badge'), vertex: true, edge: false, parent: card.id, connectable: '0', value: badgeHtml(text, col),
+      style: { html: '1', fontFamily: 'JetBrains Mono', rounded: '1', arcSize: '4', absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: col, strokeWidth: '1', fontSize: '8', fontColor: col, part: '1', sfdBadge: '1' },
+      geo: { x: 0, y: 5, w: badgeW(text), h: 14, relative: false } };
+    var cs = page().cells, at = cs.indexOf(card), after = at; cs.forEach(function (k, i) { if (k.parent === card.id) after = Math.max(after, i); });
+    cs.splice(after + 1, 0, b);
+    placeBadge(card, b, 'tr');
+    return b;
+  }
   function iconOf(c) { if (!c || !c.vertex) return null; return page().cells.filter(function (k) { return k.vertex && k.parent === c.id && k.style.shape === 'image' && k.style.image && k.geo && !k.geo.relative; })[0] || null; }
   function iconPos(c) { return (c && c.style.sfdIco) || 'default'; }
   function placeIcon(card, pos) {
@@ -521,7 +558,7 @@
     var ownText = !!plain(card.value), clearL = ownText && L !== null && L >= ix + s;
     var gapT = clearL ? Math.max(8, L - (ix + s)) : 0;
     // inner text boxes beside the icon (a title next to it)
-    var kids = page().cells.filter(function (k) { if (!k.vertex || k.parent !== card.id || k === ico || !k.geo || k.geo.relative || !plain(k.value)) return false; var bx = k.style.sfdIcoX !== undefined ? +k.style.sfdIcoX : k.geo.x, cy = k.geo.y + k.geo.h / 2; return bx >= ix + s - 2 && cy >= iy - 4 && cy <= iy + sh + 4; });
+    var kids = page().cells.filter(function (k) { if (!k.vertex || k.parent !== card.id || k === ico || isBadge(k) || !k.geo || k.geo.relative || !plain(k.value)) return false; var bx = k.style.sfdIcoX !== undefined ? +k.style.sfdIcoX : k.geo.x, cy = k.geo.y + k.geo.h / 2; return bx >= ix + s - 2 && cy >= iy - 4 && cy <= iy + sh + 4; });
     kids.forEach(function (k) { if (k.style.sfdIcoX === undefined) k.style.sfdIcoX = String(k.geo.x); k.geo.x = +k.style.sfdIcoX; });
     var kx0 = kids.length ? Math.min.apply(null, kids.map(function (k) { return k.geo.x; })) : 0, kx1 = kids.length ? Math.max.apply(null, kids.map(function (k) { return k.geo.x + k.geo.w; })) : 0;
     var gapK = kids.length ? Math.max(4, kx0 - (ix + s)) : 0, centred = kids.length && Math.abs((ix + kx1) / 2 - g.w / 2) < 8;
@@ -674,10 +711,19 @@
       } else {
         h += '</section>';
         if (c.geo) h += '<section class="ip-sec"><h4>Size and link</h4><div class="grid2"><div><span class="fl">Width</span><input type="number" id="i-w" step="10" value="' + Math.round(c.geo.w) + '"></div><div><span class="fl">Height</span><input type="number" id="i-h" step="10" value="' + Math.round(c.geo.h) + '"></div></div><span class="fl">Link (URL or data:page/id,\u2026)</span><input type="text" id="i-link" value="' + esc(c.link || '') + '" placeholder="https://"></section>';
+        if (cells.length === 1 && c.vertex && !isBadge(c) && (badgeOf(c) || (c.geo && c.geo.w >= 80 && c.geo.h >= 36))) {
+          var bdg = badgeOf(c);
+          if (bdg) {
+            var hid = bdg.style.opacity === '0';
+            h += '<section class="ip-sec"><h4>Badge</h4><button type="button" class="h4-act" id="i-bhide" title="' + (hid ? 'Show the badge again' : 'Hide the badge (its text is kept)') + '">' + ic(hid ? 'eye' : 'eyeOff') + '<span>' + (hid ? 'Show' : 'Hide') + '</span></button>' +
+              '<span class="fl">Text</span><input type="text" id="i-btext" maxlength="12" value="' + esc(plain(bdg.value)) + '" placeholder="1">' +
+              '<span class="fl">Corner</span>' + segBtns('data-bpos', [['tl', 'bTL', 'Top left'], ['tr', 'bTR', 'Top right'], ['bl', 'bBL', 'Bottom left'], ['br', 'bBR', 'Bottom right']], badgePos(bdg)) + '</section>';
+          } else h += '<section class="ip-sec"><h4>Badge</h4><div class="stack">' + ibtn('i-badd', 'plus', 'Add a badge', 'Add a small numbered tag in the top right corner') + '</div></section>';
+        }
         if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + segBtns('data-ico', [['default', 'icoDefault', 'As drawn'], ['left', 'icoLeft', 'Left'], ['tl', 'icoTL', 'Top left'], ['tr', 'icoTR', 'Top right'], ['right', 'icoRight', 'Right'], ['hidden', 'icoHide', 'Hide']], iconPos(c)) + '</section>';
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'To front') + ibtn('i-back', 'back', 'To back') + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
-      var TABOF = { 'Text': 'text', 'Label position': 'text', 'Icon': 'text', 'Colour': 'style', 'Line': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size and link': 'layout', 'Arrange': 'layout' };
+      var TABOF = { 'Text': 'text', 'Label position': 'text', 'Icon': 'text', 'Badge': 'text', 'Colour': 'style', 'Line': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size and link': 'layout', 'Arrange': 'layout' };
       h = h.replace(/<section class="ip-sec"><h4>([^<]+)<\/h4>/g, function (m, t) { return '<section class="ip-sec" data-tab="' + (TABOF[t] || 'style') + '" role="tabpanel"><h4>' + t + '</h4>'; });
       var TABS = [['text', 'Text', 'tabText'], ['style', 'Style', 'tabStyle'], ['layout', isEdge ? 'Route' : 'Layout', isEdge ? 'route' : 'tabLayout']];
       var curTab = S.ipTab || 'text';
@@ -770,6 +816,15 @@
     on('i-hopthem', 'click', function () { hopOrder(false); });
     on('i-jall', 'click', function () { var v = $('#i-jump').value, z = $('#i-jsize').value; pushUndo(); file.pages.forEach(function (pg) { pg.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) { c.style.jumpStyle = v; c.style.jumpSize = z; } }); }); render(); toast('Crossing style applied to every connector'); });
     inspector.querySelectorAll('[data-ico]').forEach(function (b) { b.onclick = function () { pushUndo(); var ls = labelSnap(); wantH(cells[0]); placeIcon(cells[0], b.getAttribute('data-ico')); fitText(cells[0]); labelFix(ls); render(); }; });
+    var bt = $('#i-btext');
+    if (bt) {
+      var bOnce = false;
+      bt.addEventListener('input', function () { var card = cells[0], b = badgeOf(card); if (!b) return; if (!bOnce) { pushUndo(); bOnce = true; } setBadgeText(card, b, bt.value.trim() || '1'); softRender(); });
+      bt.addEventListener('change', function () { bOnce = false; render(); });
+    }
+    on('i-bhide', 'click', function () { var card = cells[0], b = badgeOf(card); if (!b) return; pushUndo(); if (b.style.opacity === '0') { delete b.style.opacity; delete b.style.textOpacity; } else { b.style.opacity = '0'; b.style.textOpacity = '0'; } render(); });
+    inspector.querySelectorAll('[data-bpos]').forEach(function (x) { x.onclick = function () { var card = cells[0], b = badgeOf(card); if (!b) return; pushUndo(); placeBadge(card, b, x.getAttribute('data-bpos')); render(); }; });
+    on('i-badd', 'click', function () { pushUndo(); addBadge(cells[0]); render(); var t = $('#i-btext'); if (t) { t.focus(); t.select(); } });
     inspector.querySelectorAll('[data-along]').forEach(function (b) { b.onclick = function () { pushUndo(); setLabelT(cells[0], alongT(cells[0], b.getAttribute('data-along'))); render(); }; });
     var al = $('#i-along');
     if (al) {
@@ -1023,7 +1078,7 @@
     // a connector whose label is drawn as its own text box (sfdLabelOf): edit that label
     if (cells.length === 1 && cells[0].edge) { var lv = page().cells.filter(function (v) { return v.vertex && v.style && v.style.sfdLabelOf === cells[0].id; })[0]; if (lv) cells = [lv]; }
     var c = cells[0];
-    var kids = cells.length === 1 && c.vertex && !plain(c.value) ? descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image; }) : [];
+    var kids = cells.length === 1 && c.vertex && !plain(c.value) ? descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image && !isBadge(k); }) : [];
     RT_TARGETS = kids.length ? kids.map(function (k) { return [k]; }) : [cells];
     RT_CARD = kids.length ? c : null;
     RT_TARGETS.forEach(function (t) { t.forEach(function (x) { if (RT_V0[x.id] === undefined) RT_V0[x.id] = x.value; }); });
