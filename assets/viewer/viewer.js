@@ -16,27 +16,57 @@
   var KINDS = [['#eaf5fe', '#0176d3', 'Salesforce'], ['#f6f2fb', '#5a1ba9', 'Data Cloud'], ['#eef1ff', '#3a49da', 'AI / Agentforce'], ['#def9f3', '#0b827c', 'Integration'], ['#ffece3', '#dd5a1b', 'Engagement'], ['#ebf7e6', '#2e844a', 'Success'], ['#fbf3e0', '#ca8501', 'Warning'], ['#fef1ee', '#ba0517', 'Danger'], ['#f3f3f3', '#747474', 'External'], ['#ffffff', '#969492', 'Neutral'], ['#ffffff', '#032d60', 'People'], ['#fdf0f7', '#b60554', 'Security'], ['#e7f8fb', '#0b6d8a', 'Analytics'], ['#fff8dc', '#ca8501', 'Note']];
 
   /* ------------------------------------------------------------ shell -- */
+  // toolbar icons (Lucide, ISC licence), needed before the shell is built; the panel icons are further down
+  var TBI = {
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    minus: '<path d="M5 12h14"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    fit: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    focus: '<circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>',
+    flow: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    present: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
+    pencil: '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+    addBox: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+    connect: '<circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/>',
+    header: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
+    image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+    vector: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+    clip: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    drawio: '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+    html: '<path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v4"/><path d="m17 17-2 2 2 2"/><path d="m21 21 2-2-2-2"/>',
+    printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>'
+  };
+  function tic(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (TBI[n] || '') + '</svg>'; }
+  function tb(id, icon, label, title, cls) { return '<button class="btn tb' + (cls ? ' ' + cls : '') + '" id="' + id + '" title="' + title + '" aria-label="' + label + '">' + tic(icon) + '<span class="tl">' + label + '</span></button>'; }
+  function mi(x, icon, label, hint) { return '<button data-x="' + x + '">' + tic(icon) + '<span class="mi-t">' + label + '</span>' + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</button>'; }
   app.innerHTML =
     '<div id="bar">' +
-    '<span class="title" id="title"></span><span id="tabs"></span><span class="grow"></span>' +
-    '<input id="search" type="search" placeholder="Find a box…  ( / )" aria-label="Find">' +
-    '<span class="group"><button class="btn icon" id="zout" title="Zoom out (−)">−</button><button class="btn" id="zlabel" title="Actual size (1)">100%</button><button class="btn icon" id="zin" title="Zoom in (+)">+</button><button class="btn" id="fit" title="Fit to window (0)">Fit</button></span>' +
-    '<button class="btn" id="hl" role="switch" title="Fade everything except the box you hover or click and its connections (H)">Highlight</button>' +
-    '<button class="btn" id="live" title="Animate the connectors to show the direction of flow, like draw.io flow animation (L)">Animate</button>' +
-    '<button class="btn" id="theme" title="Light / dark (T)">Dark</button>' +
-    '<button class="btn" id="present" title="Full-screen presentation (P)">Present</button>' +
+    '<div class="bar-l"><span class="title" id="title"></span><span id="tabs"></span></div>' +
+    '<div class="bar-r">' +
+    '<label class="find" title="Find a box ( / )">' + tic('search') + '<input id="search" type="search" placeholder="Find a box" aria-label="Find a box"><kbd>/</kbd></label>' +
+    '<span class="group zoom"><button class="btn icon" id="zout" title="Zoom out (\u2212)" aria-label="Zoom out">' + tic('minus') + '</button><button class="btn zl" id="zlabel" title="Actual size (1)">100%</button><button class="btn icon" id="zin" title="Zoom in (+)" aria-label="Zoom in">' + tic('plus') + '</button><button class="btn icon" id="fit" title="Fit to window (0)" aria-label="Fit to window">' + tic('fit') + '</button></span>' +
+    '<span class="group view-only">' + tb('hl', 'focus', 'Highlight', 'Fade everything except the box you hover or click and its connections (H)') + tb('live', 'flow', 'Animate', 'Animate the connectors to show the direction of flow (L)') + tb('theme', 'moon', 'Dark', 'Light or dark (T)') + tb('present', 'present', 'Present', 'Full-screen presentation (P)') + '</span>' +
     '<span class="sep"></span>' +
-    '<button class="btn" id="edit" title="Switch between exploring and editing (E)">Edit</button>' +
-    '<span class="group edit-only"><button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button><button class="btn" id="redo" title="Redo (Ctrl+Y)">Redo</button></span>' +
-    '<div class="menu left edit-only" id="addmenu"><button class="btn" data-menu>Add ▾</button><div class="pop">' +
+    '<span class="group edit-only"><button class="btn icon" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">' + tic('undo') + '</button><button class="btn icon" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo">' + tic('redo') + '</button></span>' +
+    '<div class="menu edit-only" id="addmenu"><button class="btn tb" data-menu title="Add a shape or an icon" aria-label="Add">' + tic('addBox') + '<span class="tl">Add</span>' + tic('chevron') + '</button><div class="pop">' +
     '<button data-add="card">Card (rounded box)</button><button data-add="box">Rectangle</button><button data-add="ellipse">Ellipse</button><button data-add="diamond">Decision diamond</button><button data-add="pill">Pill / state</button><button data-add="data">Data store</button><button data-add="note">Note</button><button data-add="text">Text</button><button data-add="zone">Zone (container)</button><hr><div id="iconlist"></div></div></div>' +
-    '<button class="btn edit-only" id="connect" title="Click a source box, then a target box (C)">Connect</button>' +
-    '<select class="btn edit-only" id="hdrmode" title="Header style" aria-label="Header style"><option value="card">Header: card + key</option><option value="band">Header: title band, key below</option><option value="plain">Header: plain title, key below</option></select>' +
-    '<div class="menu" id="exportmenu"><button class="btn primary" data-menu>Export ▾</button><div class="pop">' +
-    '<button data-x="png">PNG image<span class="hint">2× sharp</span></button><button data-x="jpg">JPG image<span class="hint">white background</span></button><button data-x="svg">SVG vector<span class="hint">scales forever</span></button><button data-x="copy">Copy PNG to clipboard</button><hr>' +
-    '<button data-x="drawio">Download .drawio<span class="hint">edit in draw.io</span></button><button data-x="html">Save HTML<span class="hint">keeps your edits</span></button><hr><button data-x="print">Print / save as PDF</button></div></div>' +
-    '<button class="btn icon" id="helpbtn" title="Shortcuts (?)">?</button>' +
-    '</div><div id="stage"></div><aside id="inspector"></aside>' +
+    tb('connect', 'connect', 'Connect', 'Click a source box, then a target box (C)', 'edit-only') +
+    '<label class="btn tsel edit-only" title="Header style">' + tic('header') + '<select id="hdrmode" aria-label="Header style"><option value="card">Header card</option><option value="band">Title band</option><option value="plain">Plain title</option></select>' + tic('chevron') + '</label>' +
+    '<span class="sep edit-only"></span>' +
+    tb('edit', 'pencil', 'Edit', 'Switch between exploring and editing (E)', 'editbtn') +
+    '<div class="menu" id="exportmenu"><button class="btn primary tb" data-menu aria-label="Export">' + tic('download') + '<span class="tl">Export</span>' + tic('chevron') + '</button><div class="pop">' +
+    '<div class="pop-h">Picture</div>' + mi('png', 'image', 'PNG image', '2\u00d7 sharp') + mi('jpg', 'image', 'JPG image', 'white background') + mi('svg', 'vector', 'SVG vector', 'scales forever') + mi('copy', 'clip', 'Copy PNG', 'to clipboard') + '<hr>' +
+    '<div class="pop-h">Keep editing</div>' + mi('drawio', 'drawio', 'Download .drawio', 'edit in draw.io') + mi('html', 'html', 'Save HTML', 'keeps your edits') + '<hr>' + mi('print', 'printer', 'Print or save as PDF') + '</div></div>' +
+    '<button class="btn icon" id="helpbtn" title="Shortcuts (?)" aria-label="Shortcuts">' + tic('help') + '</button>' +
+    '</div></div><div id="stage"></div><aside id="inspector"></aside>' +
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
     '<div id="help"><div class="card"><h2>Explore, edit, export</h2><table>' +
     '<tr><td><b>Explore</b></td><td>Drag to pan · <kbd>Ctrl</kbd>+wheel or <kbd>+</kbd>/<kbd>−</kbd> to zoom · <kbd>0</kbd> fit · click a box to see its connections · <kbd>H</kbd> highlight (fade all but the hovered or clicked box and its connections) · <kbd>/</kbd> find · <kbd>L</kbd> animate connectors · <kbd>T</kbd> theme · <kbd>P</kbd> present</td></tr>' +
@@ -291,11 +321,14 @@
     var idx = MX.indexPage(p), nodes = 0, edges = 0;
     p.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) edges++; else if (c.connectable !== '0' && isUnit(c, idx.kids) && !('text' in c.style)) nodes++; });
     $('#st-count').textContent = nodes + ' boxes · ' + edges + ' connectors' + (file.pages.length > 1 ? ' · page ' + (S.page + 1) + ' of ' + file.pages.length : '');
-    $('#st-mode').textContent = S.editing ? (S.tool === 'connect' ? 'Connect: click the source box, then the target' : 'Editing — drag to move, double-click to edit text') : 'Exploring — click a box to see its connections';
-    $('#st-dirty').textContent = S.dirty ? 'Unsaved edits — Export ▸ Save HTML or Download .drawio' : '';
+    $('#st-mode').textContent = S.editing ? (S.tool === 'connect' ? 'Connect: click the source box, then the target' : 'Editing: drag to move, double-click to edit text') : 'Exploring: click a box to see its connections';
+    $('#st-dirty').textContent = S.dirty ? 'Unsaved edits: Export, then Save HTML or Download .drawio' : '';
     $('#st-dirty').className = S.dirty ? 'dirty' : '';
-    $('#edit').classList.toggle('on', S.editing); $('#edit').textContent = S.editing ? 'Done editing' : 'Edit';
-    $('#live').classList.toggle('on', S.live); $('#hl').classList.toggle('on', S.highlight); $('#hl').setAttribute('aria-checked', S.highlight ? 'true' : 'false'); $('#hl').textContent = (S.highlight ? '☑ ' : '☐ ') + 'Highlight'; $('#theme').textContent = S.theme === 'dark' ? 'Light' : 'Dark';
+    var setTb = function (id, icon, label) { var b = $('#' + id); b.innerHTML = tic(icon) + '<span class="tl">' + label + '</span>'; b.setAttribute('aria-label', label); };
+    $('#edit').classList.toggle('on', S.editing); setTb('edit', S.editing ? 'check' : 'pencil', S.editing ? 'Done' : 'Edit');
+    $('#live').classList.toggle('on', S.live); $('#live').setAttribute('aria-pressed', S.live ? 'true' : 'false');
+    $('#hl').classList.toggle('on', S.highlight); $('#hl').setAttribute('aria-pressed', S.highlight ? 'true' : 'false');
+    setTb('theme', S.theme === 'dark' ? 'sun' : 'moon', S.theme === 'dark' ? 'Light' : 'Dark');
     $('#connect').classList.toggle('on', S.tool === 'connect');
     $('#undo').disabled = !S.undo.length; $('#redo').disabled = !S.redo.length;
     document.body.classList.toggle('editing', S.editing);
@@ -325,6 +358,9 @@
     square: '<rect width="18" height="14" x="3" y="5" rx="3"/>',
     swap: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
     copyAll: '<path d="M20 6 9 17l-5-5"/>',
+    alignLeft: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
+    alignCenter: '<path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/>',
+    alignRight: '<path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/>',
     up: '<path d="M3 17h4c2 0 2.5-6 5-6s3 6 5 6h4"/>',
     down: '<path d="M3 12h18"/><path d="M12 3v18"/>',
     front: '<rect x="8" y="8" width="8" height="8" rx="2"/><path d="M4 10a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2"/><path d="M14 20a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2"/>',
@@ -332,7 +368,11 @@
     copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>'
   };
-  function ic(name) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
+  function ic(name) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || TBI[name] || '') + '</svg>'; }
+  function abtn(v, icon, title) { return '<button type="button" class="rt-btn" data-align="' + v + '" title="' + esc(title) + ' (applies to the whole text box)" aria-label="' + esc(title) + '" aria-pressed="false">' + ic(icon) + '</button>'; }
+  // alignment belongs to the text box (draw.io's align style), so it lights from the box being edited
+  function alignOf(i) { var t = RT_TARGETS[i] || RT_TARGETS[0] || []; var c = t[0]; return (c && c.style.align) || 'center'; }
+  function alignState(i) { var a = alignOf(i); inspector.querySelectorAll('[data-align]').forEach(function (b) { var on = b.getAttribute('data-align') === a; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
   function tbtn(k, icon, title) { return '<button type="button" class="rt-btn" data-rt="' + k + '" title="' + esc(title) + '" aria-label="' + esc(title) + '" aria-pressed="false">' + ic(icon) + '</button>'; }
   function ibtn(id, icon, label, title, extra) { return '<button type="button" class="ibtn' + (extra ? ' ' + extra : '') + '" id="' + id + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + ic(icon) + '<span>' + esc(label) + '</span></button>'; }
   function unitName(c) { var t = plain(c.value); if (!t && c.vertex) { var k = descendants(c.id).filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || c.id; }
@@ -366,8 +406,8 @@
         '<div class="rt-grp">' + tbtn('ul', 'list', 'Bulleted list (click again to remove)') + tbtn('ol', 'listOrdered', 'Numbered list (click again to remove)') + '</div>' +
         '<div class="rt-grp">' + tbtn('mono', 'code', 'Code font, for API and field names') +
           '<label class="rt-btn rt-colour" title="Colour of the selected words">' + ic('letter') + '<span class="rt-swatch" style="background:#032d60"></span><input type="color" id="rt-color" value="#032d60" aria-label="Text colour"></label></div>' +
-        '<div class="rt-grp"><label class="rt-size" title="Size of the selected words">' + ic('size') + '<select id="rt-size" aria-label="Text size"><option value="">Size</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('') + '</select></label>' + tbtn('clear', 'eraser', 'Clear formatting') + '</div>' +
-        '</div>' + richBoxes(cells) + '<p class="ip-hint">Select words, then format them. Enter starts a new line.</p></section>';
+        '<div class="rt-grp rt-row2"><div class="rt-align" role="group" aria-label="Alignment">' + abtn('left', 'alignLeft', 'Align left') + abtn('center', 'alignCenter', 'Centre') + abtn('right', 'alignRight', 'Align right') + '</div><span class="rt-div"></span><label class="rt-size" title="Size of the selected words">' + ic('size') + '<select id="rt-size" aria-label="Text size"><option value="">Size</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + ' px</option>'; }).join('') + '</select>' + ic('chevron') + '</label>' + tbtn('clear', 'eraser', 'Clear formatting') + '</div>' +
+        '</div>' + richBoxes(cells) + '<p class="ip-hint">Select words, then format them. Enter starts a new line. Alignment applies to the box you are in; Shift+click aligns them all.</p></section>';
       // colour
       h += '<section class="ip-sec"><h4>Colour</h4>';
       if (!isEdge) h += '<div class="swatches" role="group" aria-label="Salesforce palette">' + KINDS.map(function (k, i) { return '<button type="button" class="sw" data-kind="' + i + '" title="' + k[2] + '" aria-label="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></button>'; }).join('') + '</div>';
@@ -406,14 +446,13 @@
           if (family.has(e.source) && e.target) outs.push([e.target, plain(e.value)]);
           else if (family.has(e.target) && e.source) ins.push([e.source, plain(e.value)]);
         });
-        var item = function (x) { var o = cellById(x[0]); return '<li data-go="' + esc(x[0]) + '">' + esc(plain(o && o.value) || x[0]) + (x[1] ? ' <span class="info">— ' + esc(x[1]) + '</span>' : '') + '</li>'; };
-        h += '<h3>' + esc(plain(f.value) || f.id) + '</h3>';
-        if (f.tooltip) h += '<p class="info">' + esc(f.tooltip) + '</p>';
-        if (f.link) h += '<p><button class="btn primary" id="i-open">' + (/^data:page/.test(f.link) ? 'Open drill-down page' : 'Open link') + '</button></p>';
-        h += '<p class="info"><b>' + ins.length + '</b> incoming · <b>' + outs.length + '</b> outgoing</p>';
-        if (ins.length) h += '<label>Comes from</label><ul>' + ins.map(item).join('') + '</ul>';
-        if (outs.length) h += '<label>Goes to</label><ul>' + outs.map(item).join('') + '</ul>';
-        h += '<p class="info" style="margin-top:14px">Click the canvas to clear · press <b>E</b> to edit this diagram.</p>';
+        var item = function (x) { var o = cellById(x[0]); return '<li data-go="' + esc(x[0]) + '" tabindex="0"><span class="nb-n">' + esc(o ? unitName(o) : x[0]) + '</span>' + (x[1] ? '<span class="nb-l">' + esc(x[1]) + '</span>' : '') + '</li>'; };
+        h += '<div class="ip-head"><span class="ip-kind">' + ic('square') + '</span><div class="ip-names"><div class="ip-title">' + esc(unitName(f)) + '</div><div class="ip-sub">' + ins.length + ' in \u00b7 ' + outs.length + ' out</div></div></div>';
+        if (f.tooltip || f.link) h += '<section class="ip-sec">' + (f.tooltip ? '<p class="info">' + esc(f.tooltip) + '</p>' : '') + (f.link ? '<button class="ibtn" id="i-open">' + ic('route') + '<span>' + (/^data:page/.test(f.link) ? 'Open drill-down page' : 'Open link') + '</span></button>' : '') + '</section>';
+        if (ins.length) h += '<section class="ip-sec"><h4>Comes from</h4><ul class="nb">' + ins.map(item).join('') + '</ul></section>';
+        if (outs.length) h += '<section class="ip-sec"><h4>Goes to</h4><ul class="nb">' + outs.map(item).join('') + '</ul></section>';
+        if (!ins.length && !outs.length) h += '<section class="ip-sec"><p class="info">No connections.</p></section>';
+        h += '<section class="ip-sec"><p class="ip-hint">Click the canvas to clear. Press <kbd>E</kbd> to edit this diagram.</p></section>';
         inspector.innerHTML = h; inspector.classList.add('open');
         inspector.querySelectorAll('[data-go]').forEach(function (li) { li.onclick = function () { var u = resolveUnit(li.getAttribute('data-go')); if (u) { S.focus = u.id; centerOn(u.id); applyHighlight(); renderInspector(); } }; });
         var ob = $('#i-open'); if (ob) ob.onclick = function () { openLink(f.link); };
@@ -700,7 +739,7 @@
     RT_CARD = kids.length ? c : null;
     return RT_TARGETS.map(function (t, j) {
       var lab = kids.length ? (j === 0 ? 'Title' : 'Line ' + j + ' <button type="button" class="rt-x" data-rt-del="' + j + '" title="Remove this line" aria-label="Remove line ' + j + '">' + ic('x') + '</button>') : '';
-      return (lab ? '<div class="rt-lab">' + lab + '</div>' : '') + '<div class="rt-box" data-rt-i="' + j + '" contenteditable="true" spellcheck="true">' + richFrom(t[0]) + '</div>';
+      return (lab ? '<div class="rt-lab">' + lab + '</div>' : '') + '<div class="rt-box" data-rt-i="' + j + '" contenteditable="true" spellcheck="true" style="text-align:' + ((t[0].style.align) || 'center') + '">' + richFrom(t[0]) + '</div>';
     }).join('') + '<div class="grid2 rt-actions">' + (kids.length ? ibtn('rt-addline', 'plus', 'Add line', 'Add a detail line under the last one') : '') + (cells.length === 1 ? ibtn('rt-reset', 'reset', 'Reset text', 'Put the text back as it was when this file was opened') : '') + '</div>';
   }
   function richFrom(c) { return c.style.html === '1' ? cleanRich(c.value) : esc(c.value || '').replace(/\n/g, '<br>'); }
@@ -741,6 +780,20 @@
         keep(); save(); rtState();
       });
     });
+    inspector.querySelectorAll('[data-align]').forEach(function (b) {
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        var i = +box.getAttribute('data-rt-i'), v = b.getAttribute('data-align'), t = RT_TARGETS[i] || [];
+        // Shift+click aligns every text box of the card at once
+        var all = window.event && window.event.shiftKey ? RT_TARGETS.reduce(function (a, x) { return a.concat(x); }, []) : t;
+        pushUndo();
+        all.forEach(function (c) { if (v === 'center') delete c.style.align; else c.style.align = v; });
+        inspector.querySelectorAll('.rt-box').forEach(function (bx) { var tt = RT_TARGETS[+bx.getAttribute('data-rt-i')] || []; if (tt[0]) bx.style.textAlign = tt[0].style.align || 'center'; });
+        alignState(i); softRender();
+      });
+    });
+    alignState(0);
+    Array.prototype.forEach.call(boxes, function (bx) { bx.addEventListener('focus', function () { alignState(+bx.getAttribute('data-rt-i')); }); });
     var addl = $('#rt-addline'); if (addl) addl.onclick = addCardLine;
     var rst = $('#rt-reset'); if (rst) rst.onclick = function () { var cs = Array.from(S.sel).map(cellById).filter(Boolean); if (cs.length === 1) resetText(RT_CARD ? cs[0] : RT_TARGETS[0][0]); };
     inspector.querySelectorAll('[data-rt-del]').forEach(function (b) { b.onclick = function () { removeCardLine(+b.getAttribute('data-rt-del')); }; });
@@ -751,7 +804,7 @@
   }
 
   var softT = null;
-  function softRender() { clearTimeout(softT); softT = setTimeout(function () { var a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; var old = svg; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); applyView(); drawOverlay(); $('#st-dirty').textContent = 'Unsaved edits — Export ▸ Save HTML or Download .drawio'; $('#st-dirty').className = 'dirty'; $('#undo').disabled = false; void old; void id; void pos; }, 60); }
+  function softRender() { clearTimeout(softT); softT = setTimeout(function () { var a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; var old = svg; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); applyView(); drawOverlay(); $('#st-dirty').textContent = 'Unsaved edits: Export, then Save HTML or Download .drawio'; $('#st-dirty').className = 'dirty'; $('#undo').disabled = false; void old; void id; void pos; }, 60); }
 
   /* ---------------------------------------------------------- editing -- */
   function topSelected() {
@@ -998,12 +1051,22 @@
   function setEditing(on) { S.editing = on; S.focus = null; S.hover = null; S.tool = 'select'; S.connectFrom = null; if (!on) S.sel.clear(); render(); if (on) iconChoices(); }
   function setHighlight(on) { S.highlight = on; S.hover = null; applyHighlight(); updateChrome(); toast(on ? 'Highlight on: hover or click a box' : 'Highlight off'); }
   function setTheme(t) { S.theme = t; document.documentElement.setAttribute('data-theme', t); render(); }
+  // a menu opens under its button, right edges lined up, and is pushed back inside the window when it would spill
+  function placeMenu(m) {
+    var pop = m.querySelector('.pop'); if (!pop) return;
+    pop.style.left = ''; pop.style.right = '0px'; pop.style.maxHeight = '';
+    var r = pop.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    if (r.left < 8) { pop.style.right = 'auto'; pop.style.left = (8 - m.getBoundingClientRect().left) + 'px'; }
+    r = pop.getBoundingClientRect();
+    if (r.right > W - 8) { pop.style.right = 'auto'; pop.style.left = (W - 8 - r.width - m.getBoundingClientRect().left) + 'px'; }
+    if (r.bottom > H - 8) pop.style.maxHeight = Math.max(160, H - 8 - r.top) + 'px';
+  }
   function closeMenus() { document.querySelectorAll('.menu.open').forEach(function (m) { m.classList.remove('open'); }); }
   function runSearch(q) {
     S.query = q.trim().toLowerCase(); S.matches = []; S.matchAt = 0;
     if (S.query) { var idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (c.vertex && isUnit(c, idx.kids) && plain(c.value).toLowerCase().indexOf(S.query) >= 0) S.matches.push(c.id); }); }
     applyHighlight();
-    $('#st-mode').textContent = S.query ? S.matches.length + ' match' + (S.matches.length === 1 ? '' : 'es') + ' — Enter jumps to the next one' : (S.editing ? 'Editing' : 'Exploring — click a box to see its connections');
+    $('#st-mode').textContent = S.query ? S.matches.length + ' match' + (S.matches.length === 1 ? '' : 'es') + '. Enter jumps to the next one' : (S.editing ? 'Editing' : 'Exploring: click a box to see its connections');
   }
   function baseName() { return (document.title || 'diagram').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'diagram'; }
   function download(name, data, type) {
@@ -1033,7 +1096,7 @@
     if (kind === 'png') raster('image/png', function (b) { download(baseName() + pg + '.png', b); });
     else if (kind === 'jpg') raster('image/jpeg', function (b) { download(baseName() + pg + '.jpg', b); });
     else if (kind === 'svg') download(baseName() + pg + '.svg', exportSvg().svg, 'image/svg+xml');
-    else if (kind === 'copy') raster('image/png', function (b) { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { toast('PNG copied — paste it into your document'); }, function () { toast('Clipboard blocked — use PNG download instead'); }); } catch (err) { toast('Clipboard not available — use PNG download instead'); } });
+    else if (kind === 'copy') raster('image/png', function (b) { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { toast('PNG copied. Paste it into your document'); }, function () { toast('Clipboard blocked: use PNG download instead'); }); } catch (err) { toast('Clipboard not available: use PNG download instead'); } });
     else if (kind === 'drawio') { download(baseName() + '.drawio', currentXml(), 'application/xml'); S.dirty = false; updateChrome(); }
     else if (kind === 'html') { download(baseName() + '.html', selfHtml(), 'text/html'); S.dirty = false; updateChrome(); toast('Saved a copy with your edits'); }
     else if (kind === 'print') window.print();
@@ -1095,13 +1158,14 @@
     render();
     fit();
   }
-  if (!HV) $('#hdrmode').style.setProperty('display', 'none', 'important');
+  if (!HV) $('#hdrmode').parentNode.style.setProperty('display', 'none', 'important');
   else $('#hdrmode').value = currentHeaderMode();
   $('#hdrmode').addEventListener('change', function (e) { setHeaderMode(e.target.value); e.target.blur(); });
 
   $('#bar').addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
-    if (t.hasAttribute('data-menu')) { var m = t.parentNode, was = m.classList.contains('open'); closeMenus(); if (!was) m.classList.add('open'); return; }
+    if (t.closest && t.closest('[data-menu]')) t = t.closest('[data-menu]');
+    if (t.hasAttribute('data-menu')) { var m = t.parentNode, was = m.classList.contains('open'); closeMenus(); if (!was) { m.classList.add('open'); placeMenu(m); } return; }
     if (t.hasAttribute('data-page')) { gotoPage(+t.getAttribute('data-page')); return; }
     if (t.hasAttribute('data-add')) { addShape(t.getAttribute('data-add')); closeMenus(); return; }
     if (t.hasAttribute('data-x')) { doExport(t.getAttribute('data-x')); closeMenus(); return; }
