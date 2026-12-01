@@ -259,6 +259,10 @@ and to-be) and `value-stream-map` for processes, `system-context` and
   diagram). A hairline divider sits above a key under the diagram. In the HTML
   editor the **Header** dropdown (edit mode) switches between the three and keeps
   your edits. `"header": false` leaves the header out.
+- **Crossings.** Where two connectors cross, the later one hops over the other
+  (`"crossings": "arc"`, the default). Other styles: `"gap"` (cut through),
+  `"sharp"` (angled kink) or `"none"`. In the HTML editor, select a connector
+  to change its crossing style and size, or apply one style to every connector.
 
 ## Salesforce Architects diagram standards
 

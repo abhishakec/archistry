@@ -275,6 +275,11 @@
         var arrows = ['none', 'block', 'open', 'classic', 'diamond', 'oval', 'ERzeroToMany', 'ERzeroToOne', 'ERmandOne', 'ERmany', 'ERone'];
         var opt = function (v) { return arrows.map(function (a) { return '<option' + (a === v ? ' selected' : '') + '>' + a + '</option>'; }).join(''); };
         h += '<div class="row"><div><label>Start</label><select id="i-sa">' + opt(st.startArrow || 'none') + '</select></div><div><label>End</label><select id="i-ea">' + opt(st.endArrow === undefined ? 'classic' : st.endArrow) + '</select></div></div>';
+        var js = st.jumpStyle || 'none', jz = String(parseFloat(st.jumpSize) || 8);
+        var jopt = function (v, t) { return '<option value="' + v + '"' + (js === v ? ' selected' : '') + '>' + t + '</option>'; };
+        var zopt = function (v, t) { return '<option value="' + v + '"' + (jz === v ? ' selected' : '') + '>' + t + '</option>'; };
+        h += '<label>Where it crosses another line</label><div class="row"><div><select id="i-jump">' + jopt('arc', 'Hop over (arc)') + jopt('gap', 'Cut through (gap)') + jopt('sharp', 'Kink (angled)') + jopt('none', 'Plain crossing') + '</select></div><div><select id="i-jsize" title="Size of the hop">' + zopt('6', 'Small') + zopt('8', 'Medium') + zopt('12', 'Large') + '</select></div></div>';
+        h += '<div class="row" style="margin-top:6px"><button class="btn" id="i-jall">Apply to all connectors</button></div>';
         h += '<label>Route</label><div class="row"><button class="btn" id="i-reroute">Straighten / re-route</button><button class="btn" id="i-flip">Reverse</button></div>';
       } else if (c.geo) {
         h += '<div class="row"><div><label>Width</label><input type="number" id="i-w" step="10" value="' + Math.round(c.geo.w) + '"></div><div><label>Height</label><input type="number" id="i-h" step="10" value="' + Math.round(c.geo.h) + '"></div></div>';
@@ -330,6 +335,9 @@
     inspector.querySelectorAll('.sw').forEach(function (sw) { sw.onclick = function () { var k = KINDS[+sw.getAttribute('data-kind')]; pushUndo(); cells.forEach(function (c) { if (c.vertex) { c.style.fillColor = k[0]; c.style.strokeColor = k[1]; } }); render(); }; });
     on('i-reroute', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge) { c.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete c.style[k]; }); if (!c.style.edgeStyle || c.style.edgeStyle === 'none') c.style.edgeStyle = 'orthogonalEdgeStyle'; } }); render(); });
     on('i-flip', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge) { var t = c.source; c.source = c.target; c.target = t; c.geo.points = (c.geo.points || []).slice().reverse(); var s = c.style, ex = [s.exitX, s.exitY], en = [s.entryX, s.entryY]; if (en[0] !== undefined) { s.exitX = en[0]; s.exitY = en[1]; } else { delete s.exitX; delete s.exitY; } if (ex[0] !== undefined) { s.entryX = ex[0]; s.entryY = ex[1]; } else { delete s.entryX; delete s.entryY; } } }); render(); });
+    on('i-jump', 'change', change(function (c, v) { if (c.edge) c.style.jumpStyle = v; }));
+    on('i-jsize', 'change', change(function (c, v) { if (c.edge) c.style.jumpSize = v; }));
+    on('i-jall', 'click', function () { var v = $('#i-jump').value, z = $('#i-jsize').value; pushUndo(); file.pages.forEach(function (pg) { pg.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) { c.style.jumpStyle = v; c.style.jumpSize = z; } }); }); render(); toast('Crossing style applied to every connector'); });
     on('i-front', 'click', function () { arrange(true); });
     on('i-back', 'click', function () { arrange(false); });
     on('i-dup', 'click', duplicate);

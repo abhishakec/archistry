@@ -914,7 +914,7 @@ export function renderSvg(page, opts = {}) {
     if (em.shorten && segLenE > em.shorten) pts[n - 1] = { x: pts[n - 1].x - eux * em.shorten, y: pts[n - 1].y - euy * em.shorten };
     if (sm.shorten && segLenS > sm.shorten) pts[0] = { x: pts[0].x - sux * sm.shorten, y: pts[0].y - suy * sm.shorten };
     // line jumps (jumpStyle=arc|gap): where this edge crosses an edge drawn before it, it hops over (arc) or breaks (gap)
-    const jumpKind = st.jumpStyle === 'arc' || st.jumpStyle === 'gap' ? st.jumpStyle : null, JR = num(st.jumpSize, 8) / 2;
+    const jumpKind = st.jumpStyle === 'arc' || st.jumpStyle === 'gap' || st.jumpStyle === 'sharp' ? st.jumpStyle : null, JR = num(st.jumpSize, 8) / 2;
     const earlier = jumpKind ? [...edgeGeom.entries()].filter(([id]) => id !== c.id).map(([, p]) => p) : [];
     const seg = (a, b) => {
       if (!jumpKind) return `L${f1(b.x)},${f1(b.y)}`;
@@ -928,11 +928,12 @@ export function renderSvg(page, opts = {}) {
       }
       if (!hits.length) return `L${f1(b.x)},${f1(b.y)}`;
       const L0 = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / L0, uy = (b.y - a.y) / L0;
-      const sweep = hz ? (ux > 0 ? 1 : 0) : (uy > 0 ? 0 : 1); // hop upwards on horizontal runs, to the right on vertical ones
+      const sweep = hz ? (ux > 0 ? 1 : 0) : (uy > 0 ? 0 : 1); // hop upwards on horizontal runs, to the left on vertical ones
       let out = '';
       for (const t of [...new Set(hits.map((v) => Math.round(v)))].sort((p, q) => p - q)) {
         const x0 = a.x + ux * (t - JR), y0 = a.y + uy * (t - JR), x1 = a.x + ux * (t + JR), y1 = a.y + uy * (t + JR);
-        out += `L${f1(x0)},${f1(y0)}` + (jumpKind === 'arc' ? `A${f1(JR)},${f1(JR)} 0 0 ${sweep} ${f1(x1)},${f1(y1)}` : `M${f1(x1)},${f1(y1)}`);
+        const ax = a.x + ux * t - (hz ? 0 : JR * 1.2), ay = a.y + uy * t - (hz ? JR * 1.2 : 0); // apex of an angled kink, same side as the arc
+        out += `L${f1(x0)},${f1(y0)}` + (jumpKind === 'arc' ? `A${f1(JR)},${f1(JR)} 0 0 ${sweep} ${f1(x1)},${f1(y1)}` : jumpKind === 'sharp' ? `L${f1(ax)},${f1(ay)}L${f1(x1)},${f1(y1)}` : `M${f1(x1)},${f1(y1)}`);
       }
       return out + `L${f1(b.x)},${f1(b.y)}`;
     };
