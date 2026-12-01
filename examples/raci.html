@@ -2466,7 +2466,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
   }
   function arrangeSection(n) {
     var btn = function (k, icon, label, title, off) { return '<button type="button" class="seg-b" data-arr="' + k + '" title="' + esc(title) + '"' + (off ? ' disabled' : '') + '>' + ic(icon) + '<span>' + esc(label) + '</span></button>'; };
-    return '<section class="ip-sec ip-multi"><h4>Arrange ' + n + ' shapes</h4>' +
+    return '<section class="ip-sec ip-multi" data-tab="layout" role="tabpanel"><h4>Arrange ' + n + ' shapes</h4>' +
       '<span class="fl">Align</span><div class="seg">' + btn('left', 'arL', 'Left', 'Line up the left edges') + btn('hcentre', 'arCH', 'Centre', 'Line up the centres, one above the other') + btn('right', 'arR', 'Right', 'Line up the right edges') +
       btn('top', 'arT', 'Top', 'Line up the top edges') + btn('vcentre', 'arCV', 'Middle', 'Line up the middles, side by side') + btn('bottom', 'arB', 'Bottom', 'Line up the bottom edges') + '</div>' +
       '<span class="fl">Space evenly</span><div class="seg two">' + btn('across', 'arDH', 'Across', 'Equal gaps from left to right (3 or more shapes)', n < 3) + btn('down', 'arDV', 'Down', 'Equal gaps from top to bottom (3 or more shapes)', n < 3) + '</div>' +
@@ -2540,10 +2540,14 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'To front') + ibtn('i-back', 'back', 'To back') + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
       var TABOF = { 'Text': 'text', 'Label position': 'text', 'Icon': 'text', 'Badge': 'text', 'Key items': 'text', 'Colour': 'style', 'Line': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size and link': 'layout', 'Arrange': 'layout' };
       h = h.replace(/<section class="ip-sec"><h4>([^<]+)<\/h4>/g, function (m, t) { return '<section class="ip-sec" data-tab="' + (TABOF[t] || 'style') + '" role="tabpanel"><h4>' + t + '</h4>'; });
+      var nShapes = selShapes().length, multi = nShapes >= 2 ? arrangeSection(nShapes) : '';
+      // picking a second shape opens the Layout tab, where the arrange controls live (once per new group)
+      var multiKey = nShapes >= 2 ? Array.from(S.sel).sort().join('|') : '';
+      if (multiKey && !S.multiKey) S.ipTab = 'layout';
+      S.multiKey = multiKey;
       var TABS = [['text', 'Text', 'tabText'], ['style', 'Style', 'tabStyle'], ['layout', isEdge ? 'Route' : 'Layout', isEdge ? 'route' : 'tabLayout']];
       var curTab = S.ipTab || 'text';
       var bar = '<div class="ip-tabs" role="tablist" aria-label="Panel sections">' + TABS.map(function (t) { var on = t[0] === curTab; return '<button type="button" class="ip-tab' + (on ? ' on' : '') + '" role="tab" data-iptab="' + t[0] + '" aria-selected="' + on + '">' + ic(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</div>';
-      var nShapes = selShapes().length, multi = nShapes >= 2 ? arrangeSection(nShapes) : '';
       var at = h.indexOf('<section class="ip-sec"'); if (at >= 0) h = h.slice(0, at) + bar + multi + h.slice(at);
       inspector.innerHTML = h; inspector.classList.add('open');
       inspector.setAttribute('data-tab', curTab);
@@ -2591,6 +2595,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
         return;
       }
     }
+    S.multiKey = '';
     inspector.classList.remove('open'); inspector.innerHTML = '';
   }
   function bindInspector(cells) {
