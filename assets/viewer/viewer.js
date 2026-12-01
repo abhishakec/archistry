@@ -39,7 +39,7 @@
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
     '<div id="help"><div class="card"><h2>Explore, edit, export</h2><table>' +
     '<tr><td><b>Explore</b></td><td>Drag to pan · <kbd>Ctrl</kbd>+wheel or <kbd>+</kbd>/<kbd>−</kbd> to zoom · <kbd>0</kbd> fit · click a box to see its connections · <kbd>H</kbd> highlight (fade all but the hovered or clicked box and its connections) · <kbd>/</kbd> find · <kbd>L</kbd> animate connectors · <kbd>T</kbd> theme · <kbd>P</kbd> present</td></tr>' +
-    '<tr><td><b>Edit</b></td><td><kbd>E</kbd> toggles edit mode · drag boxes to move, corner handles to resize · double-click to edit text (format it with the B / I / U, size, code-font and colour buttons; no HTML needed) · select a connector to drag its segments (squares), bends (dots) and ends (slide along the box, or drop on another box); double-click a selected connector to add a bend · <kbd>Shift</kbd>+click or <kbd>Shift</kbd>+drag to multi-select · arrows nudge · <kbd>Del</kbd> delete · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>C</kbd> connect two boxes · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> undo/redo</td></tr>' +
+    '<tr><td><b>Edit</b></td><td><kbd>E</kbd> toggles edit mode · drag boxes to move, corner handles to resize · double-click to edit text (format it with the B / I / U, size, code-font, colour and bullet / numbered list buttons; no HTML needed) · select a connector to drag its segments (squares), bends (dots) and ends (slide along the box, or drop on another box); double-click a selected connector to add a bend · <kbd>Shift</kbd>+click or <kbd>Shift</kbd>+drag to multi-select · arrows nudge · <kbd>Del</kbd> delete · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>C</kbd> connect two boxes · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> undo/redo</td></tr>' +
     '<tr><td><b>Keep</b></td><td><b>Save HTML</b> stores your edits in a new copy of this file (<kbd>Ctrl</kbd>+<kbd>S</kbd>). <b>Download .drawio</b> gives the same diagram for draw.io, diagrams.net or the VS Code draw.io extension. PNG, JPG and SVG go straight into documents and slides.</td></tr>' +
     '<tr><td><b>Pages</b></td><td>Tabs at the top switch pages. Boxes with a link (for example a topic on an Agent Interaction Map) open their drill-down page; in edit mode use <kbd>Ctrl</kbd>+click.</td></tr>' +
     '</table><p style="text-align:right;margin:14px 0 0"><button class="btn primary" id="helpclose">Got it</button></p></div></div><div id="toast"></div>';
@@ -263,6 +263,8 @@
         '<button class="btn rt" data-rt="underline" title="Underline (Ctrl+U)"><u>U</u></button>' +
         '<select id="rt-size" title="Text size of the selected words"><option value="">Size</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('') + '</select>' +
         '<button class="btn rt" data-rt="mono" title="Code font (API names, field names)">&lt;/&gt;</button>' +
+        '<button class="btn rt" data-rt="ul" title="Bulleted list: select the lines (click again to remove the bullets)">&bull; List</button>' +
+        '<button class="btn rt" data-rt="ol" title="Numbered list: select the lines (click again to remove the numbers)">1. List</button>' +
         '<input type="color" id="rt-color" title="Colour of the selected words" value="#032d60">' +
         '<button class="btn rt" data-rt="clear" title="Clear formatting of the selected words">Clear</button></div>' +
         richBoxes(cells) +
@@ -280,6 +282,7 @@
         var zopt = function (v, t) { return '<option value="' + v + '"' + (jz === v ? ' selected' : '') + '>' + t + '</option>'; };
         h += '<label>Where it crosses another line</label><div class="row"><div><select id="i-jump">' + jopt('arc', 'Hop over (arc)') + jopt('gap', 'Cut through (gap)') + jopt('sharp', 'Kink (angled)') + jopt('none', 'Plain crossing') + '</select></div><div><select id="i-jsize" title="Size of the hop">' + zopt('6', 'Small') + zopt('8', 'Medium') + zopt('12', 'Large') + '</select></div></div>';
         h += '<div class="row" style="margin-top:6px"><button class="btn" id="i-jall">Apply to all connectors</button></div>';
+        h += '<label>Who hops at a crossing</label><div class="row"><button class="btn" id="i-hopme" title="This line hops over the lines it crosses">This line hops</button><button class="btn" id="i-hopthem" title="The lines that cross this one hop over it">Others hop over it</button></div>';
         h += '<label>Route</label><div class="row"><button class="btn" id="i-reroute">Straighten / re-route</button><button class="btn" id="i-flip">Reverse</button></div>';
       } else if (c.geo) {
         h += '<div class="row"><div><label>Width</label><input type="number" id="i-w" step="10" value="' + Math.round(c.geo.w) + '"></div><div><label>Height</label><input type="number" id="i-h" step="10" value="' + Math.round(c.geo.h) + '"></div></div>';
@@ -337,6 +340,20 @@
     on('i-flip', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge) { var t = c.source; c.source = c.target; c.target = t; c.geo.points = (c.geo.points || []).slice().reverse(); var s = c.style, ex = [s.exitX, s.exitY], en = [s.entryX, s.entryY]; if (en[0] !== undefined) { s.exitX = en[0]; s.exitY = en[1]; } else { delete s.exitX; delete s.exitY; } if (ex[0] !== undefined) { s.entryX = ex[0]; s.entryY = ex[1]; } else { delete s.entryX; delete s.entryY; } } }); render(); });
     on('i-jump', 'change', change(function (c, v) { if (c.edge) c.style.jumpStyle = v; }));
     on('i-jsize', 'change', change(function (c, v) { if (c.edge) c.style.jumpSize = v; }));
+    // a connector hops over the connectors drawn before it (draw.io does the same), so choosing who hops reorders it
+    var hopOrder = function (front) {
+      pushUndo();
+      var cells = page().cells;
+      cells.filter(function (c) { return c.edge; }).filter(function (c) { return S.sel.has(c.id); }).forEach(function (c) {
+        var i = cells.indexOf(c); if (i < 0) return;
+        cells.splice(i, 1);
+        var idx = []; cells.forEach(function (x, k) { if (x.edge && x.parent === c.parent && (x.source || x.target)) idx.push(k); });
+        cells.splice(idx.length ? (front ? idx[idx.length - 1] + 1 : idx[0]) : i, 0, c);
+      });
+      render(); toast(front ? 'This connector now hops over the lines it crosses' : 'Lines that cross this connector now hop over it');
+    };
+    on('i-hopme', 'click', function () { hopOrder(true); });
+    on('i-hopthem', 'click', function () { hopOrder(false); });
     on('i-jall', 'click', function () { var v = $('#i-jump').value, z = $('#i-jsize').value; pushUndo(); file.pages.forEach(function (pg) { pg.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) { c.style.jumpStyle = v; c.style.jumpSize = z; } }); }); render(); toast('Crossing style applied to every connector'); });
     on('i-front', 'click', function () { arrange(true); });
     on('i-back', 'click', function () { arrange(false); });
@@ -356,27 +373,42 @@
       var face = el.getAttribute('face'); if (face) keep.push('font-family:' + face.replace(/["'<>]/g, ''));
       return keep.join(';');
     };
+    // Lists are stored as text lines that start with "\u2022 " or "1. " (draw.io and every export show them the same way).
+    // Listing lines that already carry that marker removes it again (the buttons toggle); the other kind converts.
+    var BUL = /^\s*\u2022\s*/, NUM = /^\s*\d+[.)]\s+/;
+    var textOf = function (h) { return h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' '); };
+    var stripLead = function (h, re) { return h.replace(/^((?:<[^>]+>)*)([^<]*)/, function (m, tags, txt) { return tags + txt.replace(re, ''); }); };
     var walk = function (n) {
+      var out = '';
+      var nl = function () { if (out && !/<br>$/.test(out)) out += '<br>'; };
       Array.prototype.forEach.call(n.childNodes, function (ch) {
         if (ch.nodeType === 3) { out += esc(ch.nodeValue.replace(/\u00a0/g, ' ')); return; }
         if (ch.nodeType !== 1) return;
         var t = ch.tagName.toLowerCase();
         if (t === 'br') { out += '<br>'; return; }
-        if (t === 'div' || t === 'p' || t === 'li') { if (out && !/<br>$/.test(out)) out += '<br>'; walk(ch); return; }
+        if (t === 'ul' || t === 'ol') {
+          var items = Array.prototype.filter.call(ch.childNodes, function (x) { return x.nodeType === 1 && x.tagName.toLowerCase() === 'li'; }).map(function (li) { return walk(li).replace(/(<br>)+$/, ''); });
+          var re = t === 'ul' ? BUL : NUM;
+          var off = items.length > 0 && items.every(function (h) { return re.test(textOf(h)); });
+          nl();
+          out += items.map(function (h, i) { h = stripLead(stripLead(h, BUL), NUM); return off ? h : (t === 'ul' ? '\u2022 ' : (i + 1) + '. ') + h; }).join('<br>') + '<br>';
+          return;
+        }
+        if (t === 'div' || t === 'p' || t === 'li') { nl(); out += walk(ch); nl(); return; }
         var map = { b: 'b', strong: 'b', i: 'i', em: 'i', u: 'u' };
-        if (map[t]) { out += '<' + map[t] + '>'; walk(ch); out += '</' + map[t] + '>'; return; }
+        if (map[t]) { out += '<' + map[t] + '>' + walk(ch) + '</' + map[t] + '>'; return; }
         if (t === 'font' || t === 'span') {
           var st = css(ch), col = ch.getAttribute('color');
           var a = (st ? ' style="' + st + '"' : '') + (col && /^#?[0-9a-z]+$/i.test(col) ? ' color="' + col + '"' : '');
-          if (!a) { walk(ch); return; }
-          out += '<font' + a + '>'; walk(ch); out += '</font>'; return;
+          out += a ? '<font' + a + '>' + walk(ch) + '</font>' : walk(ch);
+          return;
         }
         if (t === 'script' || t === 'style') return;
-        walk(ch);
+        out += walk(ch);
       });
+      return out;
     };
-    walk(doc.body.firstChild);
-    return out.replace(/(<br>)+$/, '');
+    return walk(doc.body.firstChild).replace(/(<br>)+$/, '').replace(/^(<br>)+/, '');
   }
   // What the text boxes edit: the selected cells' own text, or, for a card whose text sits in inner text boxes
   // (title, detail lines), one box per inner text.
@@ -422,6 +454,8 @@
         var k = b.getAttribute('data-rt');
         if (k === 'mono') exec('fontName', 'JetBrains Mono');
         else if (k === 'clear') exec('removeFormat');
+        else if (k === 'ul') exec('insertUnorderedList');
+        else if (k === 'ol') exec('insertOrderedList');
         else exec(k);
         keep(); save();
       });

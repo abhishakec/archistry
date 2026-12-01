@@ -262,7 +262,8 @@ and to-be) and `value-stream-map` for processes, `system-context` and
 - **Crossings.** Where two connectors cross, the later one hops over the other
   (`"crossings": "arc"`, the default). Other styles: `"gap"` (cut through),
   `"sharp"` (angled kink) or `"none"`. In the HTML editor, select a connector
-  to change its crossing style and size, or apply one style to every connector.
+  to change its crossing style and size, apply one style to every connector,
+  or choose who hops ("This line hops" / "Others hop over it").
 
 ## Salesforce Architects diagram standards
 
@@ -381,7 +382,7 @@ diagram that reads best and tell the user what remains.
   enough); `--animate` also sets draw.io flow animation on the connectors in the
   `.drawio`.
 - **Manual editing:** in draw.io, or in the browser (HTML → Edit: move, resize,
-  edit text with a formatting toolbar (no HTML), recolour, add shapes, connect,
+  edit text with a formatting toolbar (no HTML; bullet and numbered lists), recolour, add shapes, connect,
   drag connector segments, bends and ends like draw.io, switch the header
   style, undo; then Export → Save HTML or Download .drawio).
 - **Validate anything:**
