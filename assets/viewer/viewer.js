@@ -371,6 +371,9 @@
     lblAbove: '<path d="M3 16h18"/><path d="M7 9h10"/><path d="M9 6h6"/>',
     lblOn: '<path d="M3 12h4"/><path d="M17 12h4"/><rect x="8" y="9" width="8" height="6" rx="1.5"/>',
     lblBelow: '<path d="M3 8h18"/><path d="M7 15h10"/><path d="M9 18h6"/>',
+    tabText: '<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
+    tabStyle: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor"/>',
+    tabLayout: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
     alignLeft: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
     alignCenter: '<path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/>',
     alignRight: '<path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/>',
@@ -598,7 +601,7 @@
         '<div class="rt-space" id="rt-spacerow" hidden><span class="rs-t">' + ic('spacing') + 'Space</span>' +
           '<label class="rs-f"><span>Before</span><input type="number" id="rt-sb" min="0" max="60" step="2" value="0" aria-label="Space before, in pixels"><i>px</i></label>' +
           '<label class="rs-f"><span>After</span><input type="number" id="rt-sa" min="0" max="60" step="2" value="0" aria-label="Space after, in pixels"><i>px</i></label></div>' +
-        '</div>' + richBoxes(cells) + '<p class="ip-hint">Select words, then format them. Enter starts a new line. Alignment applies to the box you are in (Shift+click: all of them). Space adds room above and below the lines you select.</p></section>';
+        '</div>' + richBoxes(cells) + '<p class="ip-hint">Select words, then format them. Shift+click an alignment to align every line.</p></section>';
       // colour
       h += '<section class="ip-sec"><h4>Colour</h4>';
       if (!isEdge) h += '<div class="swatches" role="group" aria-label="Salesforce palette">' + KINDS.map(function (k, i) { return '<button type="button" class="sw" data-kind="' + i + '" title="' + k[2] + '" aria-label="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></button>'; }).join('') + '</div>';
@@ -611,7 +614,7 @@
         var arrows = ['none', 'block', 'open', 'classic', 'diamond', 'oval', 'ERzeroToMany', 'ERzeroToOne', 'ERmandOne', 'ERmany', 'ERone'];
         var opt = function (v) { return arrows.map(function (a) { return '<option' + (a === v ? ' selected' : '') + '>' + a + '</option>'; }).join(''); };
         h += '<div class="grid2"><div><span class="fl">Start</span><select id="i-sa">' + opt(st.startArrow || 'none') + '</select></div><div><span class="fl">End</span><select id="i-ea">' + opt(st.endArrow === undefined ? 'classic' : st.endArrow) + '</select></div></div>';
-        h += '<span class="fl">Route</span><div class="grid2">' + ibtn('i-reroute', 'route', 'Straighten', 'Clear the bends and let the line route itself') + ibtn('i-flip', 'swap', 'Reverse', 'Swap the start and the end') + '</div></section>';
+        h += '</section><section class="ip-sec"><h4>Route</h4><div class="grid2">' + ibtn('i-reroute', 'route', 'Straighten', 'Clear the bends and let the line route itself') + ibtn('i-flip', 'swap', 'Reverse', 'Swap the start and the end') + '</div></section>';
         if (cells.length === 1 && (c.value || labelCellOf(c))) h += '<section class="ip-sec"><h4>Label</h4>' + segBtns('data-lp', [['above', 'lblAbove', 'Above', 'Above the line (left of an up-down line)'], ['on', 'lblOn', 'On line', 'On the line, with a background'], ['below', 'lblBelow', 'Below', 'Below the line (right of an up-down line)']], labelPos(c)) + '</section>';
         var js = st.jumpStyle || 'none', jz = String(parseFloat(st.jumpSize) || 8);
         var jopt = function (v, t) { return '<option value="' + v + '"' + (js === v ? ' selected' : '') + '>' + t + '</option>'; };
@@ -625,7 +628,21 @@
         if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + segBtns('data-ico', [['default', 'icoDefault', 'As drawn'], ['left', 'icoLeft', 'Left'], ['tl', 'icoTL', 'Top left'], ['tr', 'icoTR', 'Top right'], ['right', 'icoRight', 'Right'], ['hidden', 'icoHide', 'Hide']], iconPos(c)) + '</section>';
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'To front') + ibtn('i-back', 'back', 'To back') + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
+      var TABOF = { 'Text': 'text', 'Label': 'text', 'Icon': 'text', 'Colour': 'style', 'Line': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size and link': 'layout', 'Arrange': 'layout' };
+      h = h.replace(/<section class="ip-sec"><h4>([^<]+)<\/h4>/g, function (m, t) { return '<section class="ip-sec" data-tab="' + (TABOF[t] || 'style') + '" role="tabpanel"><h4>' + t + '</h4>'; });
+      var TABS = [['text', 'Text', 'tabText'], ['style', 'Style', 'tabStyle'], ['layout', isEdge ? 'Route' : 'Layout', isEdge ? 'route' : 'tabLayout']];
+      var curTab = S.ipTab || 'text';
+      var bar = '<div class="ip-tabs" role="tablist" aria-label="Panel sections">' + TABS.map(function (t) { var on = t[0] === curTab; return '<button type="button" class="ip-tab' + (on ? ' on' : '') + '" role="tab" data-iptab="' + t[0] + '" aria-selected="' + on + '">' + ic(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</div>';
+      var at = h.indexOf('<section class="ip-sec"'); if (at >= 0) h = h.slice(0, at) + bar + h.slice(at);
       inspector.innerHTML = h; inspector.classList.add('open');
+      inspector.setAttribute('data-tab', curTab);
+      var head = inspector.querySelector('.ip-head'), tb = inspector.querySelector('.ip-tabs'); if (head && tb) tb.style.top = head.offsetHeight + 'px';
+      inspector.querySelectorAll('[data-iptab]').forEach(function (b) {
+        b.onclick = function () {
+          S.ipTab = b.getAttribute('data-iptab'); inspector.setAttribute('data-tab', S.ipTab); inspector.scrollTop = 0;
+          inspector.querySelectorAll('[data-iptab]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+        };
+      });
       bindInspector(cells);
       return;
     }
@@ -1361,6 +1378,7 @@
       }
     }
     if (!S.editing) { setEditing(true); }
+    S.ipTab = 'text';
     S.sel = new Set([c.id]); drawOverlay(); renderInspector();
     var ta = inspector.querySelector('.rt-box'); if (ta) { ta.focus(); var r = document.createRange(); r.selectNodeContents(ta); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }
   });
