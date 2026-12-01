@@ -2007,8 +2007,13 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
   function vbtn(v, icon, title) { return '<button type="button" class="rt-btn" data-valign="' + v + '" title="' + esc(title) + '" aria-label="' + esc(title) + '" aria-pressed="false">' + ic(icon) + '</button>'; }
   // Vertical place of the text. A box with its own text: draw.io's verticalAlign. A card whose text sits in inner text
   // boxes: the text group (and an icon beside it) moves to the top, the middle or the bottom of the card.
+  // The text of a shape is its own label, or the text boxes that are parts of it (title, detail lines). Shapes that only sit
+  // inside it (the cards in a zone) have their own controls, so they are not listed with it.
+  function isTextPart(k) { return !!(k && k.vertex && !k.edge && (k.style.part === '1' || 'text' in k.style || k.connectable === '0') && !(k.style.shape === 'image' && k.style.image) && !isBadge(k)); }
+  function ownTexts(c) { return page().cells.filter(function (k) { return k.parent === c.id && isTextPart(k) && plain(k.value) && !keyOf(k) && !insideKey(k, c); }); }
+  function holdsShapes(c) { return page().cells.some(function (k) { return k.parent === c.id && k.vertex && !isTextPart(k) && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !k.style.sfdLabelOf; }); }
   function vGroup(card) {
-    var kids = page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k.geo && !k.geo.relative && !isBadge(k) && (plain(k.value) || (k.style.shape === 'image' && k.style.image && k.style.opacity !== '0')); });
+    var kids = page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k.geo && !k.geo.relative && !isBadge(k) && ((plain(k.value) && isTextPart(k)) || (k.style.shape === 'image' && k.style.image && k.style.opacity !== '0')); });
     if (!kids.length) return null;
     var y0 = Math.min.apply(null, kids.map(function (k) { return k.geo.y; })), y1 = Math.max.apply(null, kids.map(function (k) { return k.geo.y + k.geo.h; }));
     return { kids: kids, y0: y0, y1: y1 };
@@ -2045,7 +2050,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
   // A card's text, piece by piece (its own text, or the inner text boxes: eyebrow, title, detail lines), with each
   // piece's look, so the side panel can show the card the way it reads on the canvas instead of one run-on line.
   function cardParts(c) {
-    var src = plain(c.value) ? [c] : descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image && !isBadge(k) && !insideKey(k, c); });
+    var src = plain(c.value) ? [c] : ownTexts(c);
     var out = [];
     src.forEach(function (k) {
       var st = k.style, fsz = parseFloat(st.fontSize) || 12, fst = +st.fontStyle || 0;
@@ -2493,7 +2498,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
       } else {
         h += '</section>';
         if (c.geo) h += '<section class="ip-sec"><h4>Size and link</h4><div class="grid2"><div><span class="fl">Width</span><input type="number" id="i-w" step="10" value="' + Math.round(c.geo.w) + '"></div><div><span class="fl">Height</span><input type="number" id="i-h" step="10" value="' + Math.round(c.geo.h) + '"></div></div><span class="fl">Link (URL or data:page/id,\u2026)</span><input type="text" id="i-link" value="' + esc(c.link || '') + '" placeholder="https://"></section>';
-        if (cells.length === 1 && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (badgeOf(c) || (c.geo && c.geo.w >= 80 && c.geo.h >= 36))) {
+        if (cells.length === 1 && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (badgeOf(c) || !holdsShapes(c)) && (badgeOf(c) || (c.geo && c.geo.w >= 80 && c.geo.h >= 36))) {
           var bdg = badgeOf(c);
           if (bdg) {
             h += '<section class="ip-sec"><h4>Badge</h4><button type="button" class="h4-act danger" id="i-bdel" title="Remove the badge; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' +
@@ -2870,7 +2875,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     // a connector whose label is drawn as its own text box (sfdLabelOf): edit that label
     if (cells.length === 1 && cells[0].edge) { var lv = page().cells.filter(function (v) { return v.vertex && v.style && v.style.sfdLabelOf === cells[0].id; })[0]; if (lv) cells = [lv]; }
     var c = cells[0];
-    var kids = cells.length === 1 && c.vertex && !plain(c.value) ? descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image && !isBadge(k) && !insideKey(k, c); }) : [];
+    var kids = cells.length === 1 && c.vertex && !plain(c.value) ? ownTexts(c) : [];
     RT_TARGETS = kids.length ? kids.map(function (k) { return [k]; }) : [cells];
     RT_CARD = kids.length ? c : null;
     RT_TARGETS.forEach(function (t) { t.forEach(function (x) { if (RT_V0[x.id] === undefined) RT_V0[x.id] = x.value; }); });
