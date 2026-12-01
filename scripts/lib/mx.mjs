@@ -915,7 +915,11 @@ export function renderSvg(page, opts = {}) {
     if (sm.shorten && segLenS > sm.shorten) pts[0] = { x: pts[0].x - sux * sm.shorten, y: pts[0].y - suy * sm.shorten };
     // line jumps (jumpStyle=arc|gap): where this edge crosses an edge drawn before it, it hops over (arc) or breaks (gap)
     const jumpKind = st.jumpStyle === 'arc' || st.jumpStyle === 'gap' || st.jumpStyle === 'sharp' ? st.jumpStyle : null, JR = num(st.jumpSize, 8) / 2;
-    const earlier = jumpKind ? [...edgeGeom.entries()].filter(([id]) => id !== c.id).map(([, p]) => p) : [];
+    // per-crossing choices: jumpSkip lists lines this one must not hop; jumpOver lists lines it hops even if drawn later
+    const ids = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const skip = new Set(ids(st.jumpSkip)), over = ids(st.jumpOver);
+    const later = (id) => { const e = idx.byId.get(id); if (!e || !e.edge) return null; const p = edgePath(e, idx, bounds); return p && p.pts; };
+    const earlier = jumpKind ? [...edgeGeom.entries()].filter(([id]) => id !== c.id && !skip.has(id)).map(([, p]) => p).concat(over.filter((id) => id !== c.id && !edgeGeom.has(id)).map(later).filter(Boolean)) : [];
     const seg = (a, b) => {
       if (!jumpKind) return `L${f1(b.x)},${f1(b.y)}`;
       const hz = Math.abs(a.y - b.y) < 0.5, vt = Math.abs(a.x - b.x) < 0.5;

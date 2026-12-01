@@ -9,6 +9,7 @@
   var app = $('#app');
   var file;
   try { file = MX.parseMxfile(modelEl.textContent); } catch (e) { app.textContent = 'Could not read the embedded diagram: ' + e.message; return; }
+  var ORIG = null; try { ORIG = MX.parseMxfile(modelEl.textContent); } catch (e) { ORIG = null; }
   // the build-time animate default is skipped for people who asked their system for reduced motion; the button still works
   function reducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
   var S = { page: 0, sel: new Set(), editing: false, tool: 'select', view: { x: 0, y: 0, k: 1 }, theme: document.documentElement.getAttribute('data-theme') || 'light', live: document.documentElement.getAttribute('data-animate') === 'on' && !reducedMotion(), highlight: document.documentElement.getAttribute('data-highlight') === 'on', dirty: false, undo: [], redo: [], last: null, focus: null, hover: null, query: '', matches: [], matchAt: 0, connectFrom: null };
@@ -39,7 +40,7 @@
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
     '<div id="help"><div class="card"><h2>Explore, edit, export</h2><table>' +
     '<tr><td><b>Explore</b></td><td>Drag to pan · <kbd>Ctrl</kbd>+wheel or <kbd>+</kbd>/<kbd>−</kbd> to zoom · <kbd>0</kbd> fit · click a box to see its connections · <kbd>H</kbd> highlight (fade all but the hovered or clicked box and its connections) · <kbd>/</kbd> find · <kbd>L</kbd> animate connectors · <kbd>T</kbd> theme · <kbd>P</kbd> present</td></tr>' +
-    '<tr><td><b>Edit</b></td><td><kbd>E</kbd> toggles edit mode · drag boxes to move, corner handles to resize · double-click to edit text (format it with the B / I / U, size, code-font, colour and bullet / numbered list buttons; no HTML needed) · select a connector to drag its segments (squares), bends (dots) and ends (slide along the box, or drop on another box); double-click a selected connector to add a bend · <kbd>Shift</kbd>+click or <kbd>Shift</kbd>+drag to multi-select · arrows nudge · <kbd>Del</kbd> delete · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>C</kbd> connect two boxes · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> undo/redo</td></tr>' +
+    '<tr><td><b>Edit</b></td><td><kbd>E</kbd> toggles edit mode · drag boxes to move, corner handles to resize · double-click to edit text (format it with the B / I / U, size, code-font, colour and bullet / numbered list buttons; no HTML needed) · select a connector to drag its segments (squares), bends (dots) and ends (slide along the box, or drop on another box); double-click a selected connector to add a bend; click a crossing dot to choose which line hops there · <kbd>Shift</kbd>+click or <kbd>Shift</kbd>+drag to multi-select · arrows nudge · <kbd>Del</kbd> delete · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>C</kbd> connect two boxes · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> undo/redo</td></tr>' +
     '<tr><td><b>Keep</b></td><td><b>Save HTML</b> stores your edits in a new copy of this file (<kbd>Ctrl</kbd>+<kbd>S</kbd>). <b>Download .drawio</b> gives the same diagram for draw.io, diagrams.net or the VS Code draw.io extension. PNG, JPG and SVG go straight into documents and slides.</td></tr>' +
     '<tr><td><b>Pages</b></td><td>Tabs at the top switch pages. Boxes with a link (for example a topic on an Agent Interaction Map) open their drill-down page; in edit mode use <kbd>Ctrl</kbd>+click.</td></tr>' +
     '</table><p style="text-align:right;margin:14px 0 0"><button class="btn primary" id="helpclose">Got it</button></p></div></div><div id="toast"></div>';
@@ -144,8 +145,41 @@
     }
     for (var i = 1; i < pts.length - 1; i++) o += '<circle class="handle ehandle" data-eh="bend:' + i + '" cx="' + pts[i].x + '" cy="' + pts[i].y + '" r="' + r + '" style="cursor:move"/>';
     if (c.source) o += '<circle class="handle ehandle eend" data-eh="end:0" cx="' + pts[0].x + '" cy="' + pts[0].y + '" r="' + (r * 1.2) + '" style="cursor:crosshair"/>';
+    crossingsOf(c).forEach(function (x) { var mine = hopsOver(c, x.other); o += '<circle class="handle xmark' + (mine ? ' on' : '') + '" data-eh="x:' + esc(x.other.id) + '" cx="' + x.x + '" cy="' + x.y + '" r="' + (r * 1.3) + '" style="cursor:pointer"><title>' + (mine ? 'This line hops here: click to let the other line hop' : 'The other line hops here: click to make this line hop') + '</title></circle>'; });
     if (c.target) o += '<circle class="handle ehandle eend" data-eh="end:1" cx="' + pts[pts.length - 1].x + '" cy="' + pts[pts.length - 1].y + '" r="' + (r * 1.2) + '" style="cursor:crosshair"/>';
     return o;
+  }
+  function idList(v) { return String(v || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+  function setList(c, k, arr) { if (arr.length) c.style[k] = arr.join(','); else delete c.style[k]; }
+  function orderOf(c) { return page().cells.indexOf(c); }
+  // does connector a hop over connector b where they cross (same rule as the renderer)
+  function hopsOver(a, b) {
+    if (!a.style.jumpStyle || a.style.jumpStyle === 'none') return false;
+    if (idList(a.style.jumpSkip).indexOf(b.id) >= 0) return false;
+    if (idList(a.style.jumpOver).indexOf(b.id) >= 0) return true;
+    return orderOf(a) > orderOf(b);
+  }
+  function makeHop(x, y) { // x hops over y at their crossing(s)
+    if (!x.style.jumpStyle || x.style.jumpStyle === 'none') x.style.jumpStyle = 'arc';
+    setList(x, 'jumpOver', idList(x.style.jumpOver).filter(function (i) { return i !== y.id; }).concat([y.id]));
+    setList(x, 'jumpSkip', idList(x.style.jumpSkip).filter(function (i) { return i !== y.id; }));
+    setList(y, 'jumpSkip', idList(y.style.jumpSkip).filter(function (i) { return i !== x.id; }).concat([x.id]));
+    setList(y, 'jumpOver', idList(y.style.jumpOver).filter(function (i) { return i !== x.id; }));
+  }
+  function crossingsOf(c) {
+    var A = S.last.edges.get(c.id), out = []; if (!A) return out;
+    S.last.edges.forEach(function (B, id) {
+      if (id === c.id) return; var o = cellById(id); if (!o || !o.edge) return;
+      for (var i = 1; i < A.length; i++) for (var j = 1; j < B.length; j++) {
+        var a0 = A[i - 1], a1 = A[i], b0 = B[j - 1], b1 = B[j];
+        var ah = Math.abs(a0.y - a1.y) < 0.5, bh = Math.abs(b0.y - b1.y) < 0.5, av = Math.abs(a0.x - a1.x) < 0.5, bv = Math.abs(b0.x - b1.x) < 0.5;
+        var p = null;
+        if (ah && bv) p = { x: b0.x, y: a0.y, ok: b0.x > Math.min(a0.x, a1.x) + 2 && b0.x < Math.max(a0.x, a1.x) - 2 && a0.y > Math.min(b0.y, b1.y) + 2 && a0.y < Math.max(b0.y, b1.y) - 2 };
+        else if (av && bh) p = { x: a0.x, y: b0.y, ok: a0.x > Math.min(b0.x, b1.x) + 2 && a0.x < Math.max(b0.x, b1.x) - 2 && b0.y > Math.min(a0.y, a1.y) + 2 && b0.y < Math.max(a0.y, a1.y) - 2 };
+        if (p && p.ok) out.push({ x: p.x, y: p.y, other: o });
+      }
+    });
+    return out;
   }
   function parentOff(c) { var p = cellById(c.parent); var b = p && p.vertex ? S.last.bounds.get(p.id) : null; return b ? { x: b.x, y: b.y } : { x: 0, y: 0 }; }
   // a point on (or near) a box edge -> the fixed port draw.io stores (side + fraction), snapped to the side centre when close
@@ -345,6 +379,8 @@
       pushUndo();
       var cells = page().cells;
       cells.filter(function (c) { return c.edge; }).filter(function (c) { return S.sel.has(c.id); }).forEach(function (c) {
+        delete c.style.jumpOver; delete c.style.jumpSkip;
+        cells.forEach(function (o) { if (o.edge && o !== c) { setList(o, 'jumpOver', idList(o.style.jumpOver).filter(function (x) { return x !== c.id; })); setList(o, 'jumpSkip', idList(o.style.jumpSkip).filter(function (x) { return x !== c.id; })); } });
         var i = cells.indexOf(c); if (i < 0) return;
         cells.splice(i, 1);
         var idx = []; cells.forEach(function (x, k) { if (x.edge && x.parent === c.parent && (x.source || x.target)) idx.push(k); });
@@ -412,15 +448,57 @@
   }
   // What the text boxes edit: the selected cells' own text, or, for a card whose text sits in inner text boxes
   // (title, detail lines), one box per inner text.
-  var RT_TARGETS = [];
+  var RT_TARGETS = [], RT_CARD = null;
+  function kidsIn(pg, id) { var out = [], ids = {}; ids[id] = 1; var grew = true; while (grew) { grew = false; pg.cells.forEach(function (k) { if (!ids[k.id] && k.parent && ids[k.parent]) { ids[k.id] = 1; out.push(k); grew = true; } }); } return out; }
+  function addCardLine() {
+    var card = RT_CARD; if (!card) return;
+    var kids = RT_TARGETS.map(function (t) { return t[0]; }), last = kids[kids.length - 1];
+    pushUndo();
+    var h = kids.length > 1 ? last.geo.h : 16;
+    var val = 'New line', st;
+    if (kids.length > 1) { var m = /^(<font[^>]*>)[\s\S]*(<\/font>)$/.exec(String(last.value || '')); if (m) val = m[1] + 'New line' + m[2]; st = JSON.parse(JSON.stringify(last.style)); }
+    else st = { html: '1', fontFamily: 'JetBrains Mono', fillColor: 'none', strokeColor: 'none', fontSize: '9', fontColor: '#5c5c5c', align: 'center', verticalAlign: 'middle', part: '1' };
+    var geo = kids.length > 1 ? { x: last.geo.x, y: last.geo.y + last.geo.h, w: last.geo.w, h: h } : { x: 8, y: last.geo.y + last.geo.h, w: Math.max(40, card.geo.w - 16), h: h };
+    var nc = { id: newId('line'), value: val, style: st, vertex: true, parent: last.parent, geo: geo };
+    var cells = page().cells; cells.splice(cells.indexOf(last) + 1, 0, nc);
+    card.geo.h += h;
+    S.sel = new Set([card.id]); render();
+    var bx = inspector.querySelector('.rt-box[data-rt-i="' + kids.length + '"]'); if (bx) { bx.focus(); var r = document.createRange(); r.selectNodeContents(bx); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }
+  }
+  function removeCardLine(j) {
+    var card = RT_CARD; if (!card || j < 1) return;
+    var cell = RT_TARGETS[j] && RT_TARGETS[j][0]; if (!cell) return;
+    pushUndo();
+    var cells = page().cells, h = cell.geo.h, y = cell.geo.y;
+    cells.splice(cells.indexOf(cell), 1);
+    cells.forEach(function (k) { if (k.parent === cell.parent && k.vertex && k.geo && k.geo.y > y + 0.5 && k.style.image === undefined) k.geo.y -= h; });
+    card.geo.h = Math.max(24, card.geo.h - h);
+    S.sel = new Set([card.id]); render();
+  }
+  function resetText(c) {
+    var op = ORIG && ORIG.pages[S.page]; if (!op) return;
+    var oc = op.cells.filter(function (x) { return x.id === c.id; })[0];
+    if (!oc) { toast('This item was added after the file was opened, so there is no original text'); return; }
+    pushUndo();
+    var copy = function (o) { return JSON.parse(JSON.stringify(o)); };
+    c.value = oc.value; ['html', 'fontSize', 'fontColor', 'fontStyle', 'fontFamily'].forEach(function (k) { if (oc.style[k] === undefined) delete c.style[k]; else c.style[k] = oc.style[k]; });
+    if (RT_CARD === c) {
+      var cells = page().cells, cur = kidsIn(page(), c.id), at = cells.indexOf(c) + 1;
+      cur.forEach(function (k) { var i = cells.indexOf(k); if (i >= 0) cells.splice(i, 1); });
+      Array.prototype.splice.apply(cells, [at, 0].concat(kidsIn(op, c.id).map(copy)));
+      c.geo.w = oc.geo.w; c.geo.h = oc.geo.h;
+    }
+    S.sel = new Set([c.id]); render(); toast('Text restored');
+  }
   function richBoxes(cells) {
     var c = cells[0];
     var kids = cells.length === 1 && c.vertex && !plain(c.value) ? descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image; }) : [];
     RT_TARGETS = kids.length ? kids.map(function (k) { return [k]; }) : [cells];
+    RT_CARD = kids.length ? c : null;
     return RT_TARGETS.map(function (t, j) {
-      var lab = kids.length ? (j === 0 ? 'Title' : 'Line ' + j) : '';
+      var lab = kids.length ? (j === 0 ? 'Title' : 'Line ' + j + ' <button class="rt-x" data-rt-del="' + j + '" title="Remove this line">&times;</button>') : '';
       return (lab ? '<div class="rt-lab">' + lab + '</div>' : '') + '<div class="rt-box" data-rt-i="' + j + '" contenteditable="true" spellcheck="true">' + richFrom(t[0]) + '</div>';
-    }).join('');
+    }).join('') + '<div class="row" style="margin-top:6px">' + (kids.length ? '<button class="btn" id="rt-addline" title="Add a detail line under the last one">+ Add line</button>' : '') + (cells.length === 1 ? '<button class="btn" id="rt-reset" title="Put the text back as it was when this file was opened">Reset text</button>' : '') + '</div>';
   }
   function richFrom(c) { return c.style.html === '1' ? cleanRich(c.value) : esc(c.value || '').replace(/\n/g, '<br>'); }
   var rtRange = null;
@@ -460,6 +538,9 @@
         keep(); save();
       });
     });
+    var addl = $('#rt-addline'); if (addl) addl.onclick = addCardLine;
+    var rst = $('#rt-reset'); if (rst) rst.onclick = function () { var cs = Array.from(S.sel).map(cellById).filter(Boolean); if (cs.length === 1) resetText(cs[0]); };
+    inspector.querySelectorAll('[data-rt-del]').forEach(function (b) { b.onclick = function () { removeCardLine(+b.getAttribute('data-rt-del')); }; });
     var size = $('#rt-size'); if (size) size.addEventListener('change', function () { var px = +size.value; if (!px) return; restore(); exec('fontSize', '7'); fixSize(px); size.value = ''; keep(); save(); });
     var col = $('#rt-color'); if (col) col.addEventListener('input', function () { restore(); exec('foreColor', col.value); keep(); save(); });
   }
@@ -574,6 +655,7 @@
     var pt = toDiagram(e);
     var handle = e.target.getAttribute && e.target.getAttribute('data-handle');
     var eh = e.target.getAttribute && e.target.getAttribute('data-eh');
+    if (S.editing && eh && eh.indexOf('x:') === 0 && S.sel.size === 1) { var xc = cellById(Array.from(S.sel)[0]), xo = cellById(eh.slice(2)); if (xc && xo) { pushUndo(); if (hopsOver(xc, xo)) makeHop(xo, xc); else makeHop(xc, xo); render(); } return; }
     if (S.editing && eh && S.sel.size === 1) { var ec = cellById(Array.from(S.sel)[0]); if (ec && ec.edge) { try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } drag = startEdgeDrag(ec, eh, pt); if (drag) return; } }
     var c = hitCell(e);
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already captured */ }

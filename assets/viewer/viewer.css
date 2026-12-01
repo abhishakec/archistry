@@ -100,3 +100,7 @@ body.present #app { grid-template-rows: 1fr; }
 .rt-box + .rt-lab { margin-top: 8px; }
 .rt-box[data-rt-i] { min-height: 34px; }
 .rt-box[data-rt-i="0"]:only-of-type { min-height: 84px; }
+.xmark { fill: #fff; stroke: var(--accent); stroke-width: 2; }
+.xmark.on { fill: var(--accent); }
+.rt-x { border: 0; background: none; color: var(--sub); cursor: pointer; font-size: 13px; line-height: 1; padding: 0 4px; float: right; }
+.rt-x:hover { color: var(--danger); }
