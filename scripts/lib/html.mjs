@@ -21,7 +21,7 @@ const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const noScriptEnd = (s) => s.replace(/<\/(script)/gi, '<\\/$1');
 
 /** xml: uncompressed mxfile string. Returns the complete HTML document. */
-export function buildHtml(xml, { title = 'Diagram', theme = 'light', description = '', highlight = false, animate = false } = {}) {
+export function buildHtml(xml, { title = 'Diagram', theme = 'light', description = '', highlight = false, animate = false, headers = null } = {}) {
   const a = assets();
   if (/<\/script/i.test(xml)) throw new Error('diagram XML contains a literal </script> sequence and cannot be embedded safely');
   return `<!doctype html>
@@ -42,7 +42,7 @@ ${usesGoldenFonts(xml) ? `<style>${goldenFontCss(xml)}</style>\n` : ''}
 <script type="application/xml" id="sfd-model">
 ${xml.trim()}
 </script>
-<script>
+${headers ? `<script type="application/json" id="sfd-headers">${JSON.stringify(headers).replace(/</g, '\\u003c')}</script>\n` : ''}<script>
 ${noScriptEnd(a.core)}
 </script>
 <script>

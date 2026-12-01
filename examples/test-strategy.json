@@ -1,6 +1,6 @@
 {
   "type": "test-strategy",
-  "title": "Test Strategy",
+  "title": "Service Cloud Release",
   "subtitle": "Test levels, ownership, environments and exit criteria for the Service Cloud release",
   "illustrative": true,
   "rowHeader": "Test level",

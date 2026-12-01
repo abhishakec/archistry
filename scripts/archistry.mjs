@@ -85,6 +85,34 @@ export function buildSpec(spec, { cwd = process.cwd(), animate } = {}) {
   return { xml, model: parseMxfile(xml), type: t, warnings, brand: palette.name, title: spec.title || t.name };
 }
 
+/** Header styles the HTML editor can switch between: for each page and style, the header cells, where the diagram
+ * body starts and how far below it the key sits. The body itself is never replaced, so edits survive a switch. */
+export function headerVariants(spec, opts = {}) {
+  if (!spec || spec.header === false || !spec.title) return null;
+  const MODES = ['card', 'band', 'plain'];
+  const hdrIds = (page) => { const ids = new Set(page.cells.filter((c) => c.style && c.style.sfdHeader).map((c) => c.id)); let grew = true; while (grew) { grew = false; for (const c of page.cells) if (!ids.has(c.id) && ids.has(c.parent)) { ids.add(c.id); grew = true; } } return ids; };
+  const out = { modes: MODES, pages: [] };
+  for (const mode of MODES) {
+    let built;
+    try { built = buildSpec(Object.assign({}, spec, { header: mode }), opts); } catch { return null; }
+    built.model.pages.forEach((page, i) => {
+      const ids = hdrIds(page);
+      if (!ids.size) return;
+      let t = Infinity, b = -Infinity;
+      for (const c of page.cells) {
+        if (c.parent !== '1' || ids.has(c.id) || !c.geo) continue;
+        if (c.vertex) { t = Math.min(t, c.geo.y || 0); b = Math.max(b, (c.geo.y || 0) + (c.geo.h || 0)); }
+        if (c.edge) for (const p of [...(c.geo.points || []), c.geo.sourcePoint, c.geo.targetPoint]) if (p) { t = Math.min(t, p.y); b = Math.max(b, p.y); }
+      }
+      const cells = page.cells.filter((c) => ids.has(c.id));
+      const key = cells.find((c) => c.style.sfdHeader === 'key');
+      const xml = serializeMxfile({ pages: [{ id: 'h', name: mode, attrs: {}, cells }] });
+      (out.pages[i] = out.pages[i] || {})[mode] = { xml, bodyTop: t, keyGap: key ? key.geo.y - b : null, pageW: page.attrs && page.attrs.pageWidth };
+    });
+  }
+  return out.pages.length ? out : null;
+}
+
 function renderPages(model, { theme, scale, transparent, pages }) {
   const list = pages === 'all' || pages === undefined ? model.pages.map((_, i) => i) : [].concat(pages);
   return list.map((i) => { const r = renderSvg(model.pages[i], { theme, background: transparent ? 'transparent' : undefined, padding: 24 }); return { index: i, svg: r.svg, width: r.width, height: r.height, scale: scale || 2 }; });
@@ -132,7 +160,7 @@ const commands = {
     const res = validateFile(built.model);
     const files = [];
     if (formats.includes('drawio')) { fs.writeFileSync(base + '.drawio', built.xml); files.push(base + '.drawio'); }
-    if (formats.includes('html')) { fs.writeFileSync(base + '.html', buildHtml(built.xml, { title: built.title, theme: opt.theme, description: spec.subtitle, highlight: vo.highlight, animate: vo.animate })); files.push(base + '.html'); }
+    if (formats.includes('html')) { const hv = headerVariants(spec, { cwd: specPath === '-' ? process.cwd() : path.dirname(path.resolve(specPath)), animate: vo.animate }); fs.writeFileSync(base + '.html', buildHtml(built.xml, { title: built.title, theme: opt.theme, description: spec.subtitle, highlight: vo.highlight, animate: vo.animate, headers: hv })); files.push(base + '.html'); }
     const imgs = formats.filter((f) => ['png', 'jpg', 'jpeg', 'svg'].includes(f));
     let imgError = null;
     if (imgs.length) { try { files.push(...writeImages(built.model, base, imgs, { theme: opt.theme, scale: +opt.scale || 2, transparent: !!opt.transparent, pages: 'all' })); } catch (e) { imgError = e.message; } }

@@ -1,6 +1,6 @@
 {
   "type": "environment-strategy",
-  "title": "Environment Strategy",
+  "title": "Path to Production",
   "subtitle": "Orgs and sandboxes left to right along the promotion path to production, the release tooling underneath, and the gates a change passes on the way.",
   "illustrative": true,
   "layout": "canvas",

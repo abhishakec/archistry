@@ -1,6 +1,6 @@
 {
   "type": "agent-instruction-diagram",
-  "title": "Order Status — Agent Instruction Diagram",
+  "title": "Order Status",
   "subtitle": "How the service agent handles the \"Where is my order?\" job to be done",
   "illustrative": true,
   "topic": {

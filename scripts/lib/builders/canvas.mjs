@@ -230,6 +230,6 @@ export function build(spec, ctx) {
   for (const r of ['main', 'api', 'data', 'dashed']) if (usedLinkRoles.has(r)) { const sty = LINKS[r]; d.legendExtra.push({ line: 'x', style: Object.assign({ strokeColor: sty.stroke, strokeWidth: sty.w, endArrow: 'block', endFill: '1', endSize: 5 }, sty.dash ? { dashed: '1', dashPattern: sty.dash } : {}), label: LABELS[r] }); }
 
   d.cells = [...blocks.zones, ...blocks.edges, ...blocks.labels, ...blocks.cards];
-  d.spec = Object.assign({}, d.spec, { header: undefined, legend: undefined });
+  d.spec = Object.assign({}, d.spec, { legend: undefined });
   return [finishPage(d)];
 }

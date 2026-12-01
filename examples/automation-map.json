@@ -1,6 +1,6 @@
 {
   "type": "automation-map",
-  "title": "Account — Automation Map",
+  "title": "Account",
   "subtitle": "What runs, and in what order, when an Account record is saved, and where the run order is not guaranteed or not set",
   "illustrative": true,
   "layout": "grid",

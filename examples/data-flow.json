@@ -1,6 +1,6 @@
 {
   "type": "data-flow",
-  "title": "Legacy CRM Migration: Data Flow",
+  "title": "Legacy CRM Migration",
   "subtitle": "Where customer data originates, how it is staged, cleansed and mapped, where it lands in Salesforce, which stores consume it afterwards, and how rejects are sent back for rework.",
   "illustrative": true,
   "layout": "canvas",

@@ -1,6 +1,6 @@
 {
   "type": "agent-interaction-map",
-  "title": "Customer Service Agent — Agent Interaction Map",
+  "title": "Customer Service Agent",
   "subtitle": "Orchestration, topics (jobs to be done), actions and grounding for the retail service agent",
   "illustrative": true,
   "agent": {

@@ -1,6 +1,6 @@
 {
   "type": "system-context",
-  "title": "Partner Portal: System Context",
+  "title": "Partner Portal",
   "subtitle": "Who uses the partner portal and which systems it depends on: people on the left, the portal in scope in the middle and the platforms it exchanges data with on the right (level 1, scope agreed in discovery).",
   "illustrative": true,
   "layout": "canvas",

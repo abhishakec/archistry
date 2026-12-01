@@ -1,6 +1,6 @@
 {
   "type": "value-stream-map",
-  "title": "Broadband Fault — Value Stream (As-Is)",
+  "title": "Broadband Fault (As-Is)",
   "subtitle": "Report to resolution: cycle time (CT), wait time (WT) and hand-offs. Illustrative times; lead time 9d 3h 20m",
   "illustrative": true,
   "direction": "LR",

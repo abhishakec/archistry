@@ -111,7 +111,7 @@ body.present #app { grid-template-rows: 1fr; }
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="hdr" value="" style="html=1;whiteSpace=wrap;fontFamily=Inter;fillColor=#f2f4f8;strokeColor=#dce1ea;strokeWidth=1;container=1;collapsible=0;recursiveResize=0;rounded=1;arcSize=18;absoluteArcSize=1;" vertex="1" connectable="0" parent="1"><mxGeometry x="40" y="40" width="1145" height="190" as="geometry"/></mxCell>
+        <mxCell id="hdr" value="" style="html=1;whiteSpace=wrap;fontFamily=Inter;fillColor=#f2f4f8;strokeColor=#dce1ea;strokeWidth=1;container=1;collapsible=0;recursiveResize=0;sfdHeader=top;sfdMode=card;rounded=1;arcSize=18;absoluteArcSize=1;" vertex="1" connectable="0" parent="1"><mxGeometry x="40" y="40" width="1145" height="190" as="geometry"/></mxCell>
         <mxCell id="hdr_curve" value="" style="html=1;whiteSpace=wrap;fontFamily=Inter;ellipse;fillColor=#ffffff;strokeColor=none;part=1;" vertex="1" connectable="0" parent="hdr"><mxGeometry x="647" y="2" width="76" height="186" as="geometry"/></mxCell>
         <mxCell id="hdr_title_sq" value="" style="html=1;whiteSpace=wrap;fontFamily=Inter;fillColor=#ffffff;strokeColor=none;part=1;" vertex="1" connectable="0" parent="hdr"><mxGeometry x="343" y="2" width="342" height="186" as="geometry"/></mxCell>
         <mxCell id="hdr_title" value="&lt;font style=&quot;font-family:JetBrains Mono;font-size:11px&quot; color=&quot;#5c5c5c&quot;&gt;OAUTH FLOW&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt; &lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:30px&quot;&gt;OAuth 2.0 Web Server Flow with PKCE&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:4px&quot;&gt; &lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:15px&quot; color=&quot;#032d60&quot;&gt;External web app signs a user in to Salesforce and calls the REST API on their behalf (illustrative, confirm with the org)&lt;/font&gt;" style="html=1;whiteSpace=wrap;fontFamily=Inter;fillColor=#ffffff;strokeColor=none;fontColor=#032d60;fontSize=15;align=left;verticalAlign=middle;spacingLeft=36;spacingRight=8;part=1;rounded=1;arcSize=16;absoluteArcSize=1;" vertex="1" connectable="0" parent="hdr"><mxGeometry x="2" y="2" width="683" height="186" as="geometry"/></mxCell>
@@ -1265,6 +1265,7 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     '<div class="menu left edit-only" id="addmenu"><button class="btn" data-menu>Add ▾</button><div class="pop">' +
     '<button data-add="card">Card (rounded box)</button><button data-add="box">Rectangle</button><button data-add="ellipse">Ellipse</button><button data-add="diamond">Decision diamond</button><button data-add="pill">Pill / state</button><button data-add="data">Data store</button><button data-add="note">Note</button><button data-add="text">Text</button><button data-add="zone">Zone (container)</button><hr><div id="iconlist"></div></div></div>' +
     '<button class="btn edit-only" id="connect" title="Click a source box, then a target box (C)">Connect</button>' +
+    '<select class="btn edit-only" id="hdrmode" title="Header style" aria-label="Header style"><option value="card">Header: card + key</option><option value="band">Header: title band, key below</option><option value="plain">Header: plain title, key below</option></select>' +
     '<div class="menu" id="exportmenu"><button class="btn primary" data-menu>Export ▾</button><div class="pop">' +
     '<button data-x="png">PNG image<span class="hint">2× sharp</span></button><button data-x="jpg">JPG image<span class="hint">white background</span></button><button data-x="svg">SVG vector<span class="hint">scales forever</span></button><button data-x="copy">Copy PNG to clipboard</button><hr>' +
     '<button data-x="drawio">Download .drawio<span class="hint">edit in draw.io</span></button><button data-x="html">Save HTML<span class="hint">keeps your edits</span></button><hr><button data-x="print">Print / save as PDF</button></div></div>' +
@@ -1748,6 +1749,65 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
   }
 
   /* ----------------------------------------------------------- wiring -- */
+  /* ------------------------------------------------- header style switch -- */
+  // The build embeds the header cells for each style (card + key, title band + key below, plain title + key below).
+  // Switching swaps only the header and key; the diagram body moves up or down but keeps every edit.
+  var HV = null;
+  try { var hvEl = document.getElementById('sfd-headers'); if (hvEl) HV = JSON.parse(hvEl.textContent); } catch (e) { HV = null; }
+  function hdrIds(pg) {
+    var ids = {}, n = 0;
+    pg.cells.forEach(function (c) { if (c.style && c.style.sfdHeader) { ids[c.id] = 1; n++; } });
+    var grew = n > 0;
+    while (grew) { grew = false; pg.cells.forEach(function (c) { if (!ids[c.id] && c.parent && ids[c.parent]) { ids[c.id] = 1; grew = true; } }); }
+    return ids;
+  }
+  function bodyBox(pg, ids) {
+    var t = Infinity, b = -Infinity;
+    pg.cells.forEach(function (c) {
+      if (c.parent !== '1' || ids[c.id] || !c.geo) return;
+      if (c.vertex) { t = Math.min(t, c.geo.y || 0); b = Math.max(b, (c.geo.y || 0) + (c.geo.h || 0)); }
+      if (c.edge) [].concat(c.geo.points || [], [c.geo.sourcePoint, c.geo.targetPoint]).forEach(function (p) { if (p) { t = Math.min(t, p.y); b = Math.max(b, p.y); } });
+    });
+    return { t: t, b: b };
+  }
+  function currentHeaderMode() {
+    var pg = file.pages[0], m = 'card';
+    if (pg) pg.cells.forEach(function (c) { if (c.style && c.style.sfdHeader === 'top') m = c.style.sfdMode || 'card'; });
+    return m;
+  }
+  function setHeaderMode(mode) {
+    if (!HV || !HV.pages) return;
+    pushUndo();
+    file.pages.forEach(function (pg, i) {
+      var v = HV.pages[i] && HV.pages[i][mode];
+      if (!v) return;
+      var ids = hdrIds(pg), bb = bodyBox(pg, ids);
+      if (!isFinite(bb.t)) return;
+      pg.cells = pg.cells.filter(function (c) { return !ids[c.id]; });
+      var dy = v.bodyTop - bb.t;
+      pg.cells.forEach(function (c) {
+        if (c.parent !== '1' || !c.geo) return;
+        if (c.vertex) c.geo.y = (c.geo.y || 0) + dy;
+        if (c.edge) [].concat(c.geo.points || [], [c.geo.sourcePoint, c.geo.targetPoint]).forEach(function (p) { if (p) p.y += dy; });
+      });
+      var add = MX.parseMxfile(v.xml).pages[0].cells.filter(function (c) { return c.id !== '0' && c.id !== '1'; });
+      var key = add.filter(function (c) { return c.style && c.style.sfdHeader === 'key'; })[0];
+      var bottom = bb.b + dy;
+      if (key && v.keyGap !== null) key.geo.y = bottom + v.keyGap;
+      var at = 0; pg.cells.forEach(function (c, k) { if (c.id === '1') at = k + 1; });
+      Array.prototype.splice.apply(pg.cells, [at, 0].concat(add));
+      pg.attrs = pg.attrs || {};
+      pg.attrs.pageHeight = String(Math.ceil(((key ? key.geo.y + key.geo.h : bottom) + 40) / 10) * 10);
+      if (v.pageW) pg.attrs.pageWidth = v.pageW;
+    });
+    S.sel.clear();
+    render();
+    fit();
+  }
+  if (!HV) $('#hdrmode').style.setProperty('display', 'none', 'important');
+  else $('#hdrmode').value = currentHeaderMode();
+  $('#hdrmode').addEventListener('change', function (e) { setHeaderMode(e.target.value); e.target.blur(); });
+
   $('#bar').addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
     if (t.hasAttribute('data-menu')) { var m = t.parentNode, was = m.classList.contains('open'); closeMenus(); if (!was) m.classList.add('open'); return; }

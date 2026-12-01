@@ -1,6 +1,6 @@
 {
   "type": "business-process",
-  "title": "Quote-to-Order — To-Be Process",
+  "title": "Quote-to-Order - To-Be Process",
   "subtitle": "Discount approval path for deals above 15%, with automated order creation",
   "illustrative": true,
   "direction": "LR",

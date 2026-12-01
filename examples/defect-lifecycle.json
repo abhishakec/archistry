@@ -1,7 +1,7 @@
 {
   "type": "defect-lifecycle",
   "layout": "canvas",
-  "title": "Defect Lifecycle",
+  "title": "SIT and UAT Defects",
   "subtitle": "Status workflow for defects raised in SIT and UAT",
   "illustrative": true,
   "cards": [

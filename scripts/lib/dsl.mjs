@@ -435,11 +435,13 @@ function legendCells(d, x, y, maxW) {
 // font at least half the title size, and a Key on the right for anything not labelled on the diagram.
 // Drawn as: grey band (frame) > white title panel with a curved right edge > white rounded key panel.
 const CARD = { title: 30, desc: 15, meta: 12, minW: 760, minH: 170, pad: 36 };
-function headerCard(d, M, width, contentH, metaLine) {
+function headerCard(d, M, width, contentH, metaLine, opts = {}) {
   setKeyScale(d);
   const spec = d.spec;
   const desc = spec.subtitle || spec.description || '';
-  const items = legendItems(d);
+  const items = opts.noKey ? [] : legendItems(d);
+  if (opts.noKey) metaLine = [];
+  const metaText = opts.meta || [];
   const logo = spec.meta && spec.meta.logo ? resolveIcon(spec.meta.logo) : null;
   let W = Math.max(width, CARD.minW);
   // A big key on a narrow diagram: widen the header (and page) rather than stacking the key tall.
@@ -463,6 +465,7 @@ function headerCard(d, M, width, contentH, metaLine) {
   v += `<font style="font-size:${CARD.title}px">${h(spec.title)}</font>`;
   if (desc) v += `<br><font style="font-size:4px"> </font><br>${small(h(desc), d.ink.text, CARD.desc)}`;
   if (metaLine.length && items.length) v += `<br>${small(metaLine.map((t) => h(t)).join(' · '), d.ink.sub, CARD.meta)}`;
+  if (metaText.length) v += `<br>${small(metaText.map((t) => h(t)).join(' · '), d.ink.sub, CARD.meta)}`;
   const tm = measure(v, { fontSize: CARD.desc }, leftW - textPadL - 24);
   // right panel: the key, else meta (status, version, date, author), else nothing
   const keyLines = !items.length && metaLine.length ? metaLine : null;
@@ -473,7 +476,7 @@ function headerCard(d, M, width, contentH, metaLine) {
   const keyH = items.length ? grid.h + 44 : keyLines ? keyLines.length * 18 + 40 : 0;
   const H = up10(Math.max(CARD.minH, tm.h + 80, keyH + 40, contentH / 9));
   const bulge = Math.round(clamp(H * 0.2, 24, 60));
-  const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: Object.assign({ fillColor: '#f2f4f8', strokeColor: '#dce1ea', strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0' }, { rounded: '1', arcSize: 18, absoluteArcSize: '1' }) });
+  const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: Object.assign({ fillColor: '#f2f4f8', strokeColor: '#dce1ea', strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0', sfdHeader: 'top', sfdMode: opts.mode || 'card' }, { rounded: '1', arcSize: 18, absoluteArcSize: '1' }) });
   const panel = { fillColor: d.ink.canvas, strokeColor: 'none', connectable: '0' };
   if (!noKey) d.node({ id: d.uid('hdr_curve'), x: leftW - bulge, y: 2, w: bulge * 2, h: H - 4, value: '', parent: frame.id, connectable: '0', style: { ellipse: '', fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
   if (!noKey) d.node({ id: d.uid('hdr_title_sq'), x: Math.round(leftW / 2), y: 2, w: leftW - Math.round(leftW / 2), h: H - 4, value: '', parent: frame.id, connectable: '0', style: { fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
@@ -494,6 +497,66 @@ function headerCard(d, M, width, contentH, metaLine) {
   return { id: frame.id, W, H };
 }
 
+// "plain" header: eyebrow, title and description as text on the page, no panel behind them.
+function plainHeader(d, M, width, metaText) {
+  const spec = d.spec;
+  const desc = spec.subtitle || spec.description || '';
+  const titleNeed = Math.ceil(textWidth(String(spec.title || ''), CARD.title, false, d.skin.sans) * 1.06) + 8;
+  const W = Math.max(width, titleNeed, 480);
+  const TW = Math.max(titleNeed, Math.min(W, 1100));
+  let v = '';
+  const eyebrow = String(spec.eyebrow || String(spec.type || '').replace(/[-_]+/g, ' ')).trim();
+  if (eyebrow) v += `<font style="font-family:${d.skin.mono};font-size:11px" color="${d.ink.sub}">${h(eyebrow.toUpperCase())}</font><br><font style="font-size:12px"> </font><br>`;
+  v += `<font style="font-size:${CARD.title}px">${h(spec.title)}</font>`;
+  if (desc) v += `<br><font style="font-size:4px"> </font><br>${small(h(desc), d.ink.text, CARD.desc)}`;
+  if (metaText.length) v += `<br>${small(metaText.map((t) => h(t)).join(' · '), d.ink.sub, CARD.meta)}`;
+  const tm = measure(v, { fontSize: CARD.desc }, TW);
+  const H = up10(tm.h + 12);
+  const box = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: { fillColor: 'none', strokeColor: 'none', container: '1', collapsible: '0', recursiveResize: '0', sfdHeader: 'top', sfdMode: 'plain' } });
+  d.node({ id: d.uid('hdr_title'), x: 0, y: 0, w: TW, h: H, value: v, parent: box.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'top', spacingLeft: 0, spacingTop: 0, spacingRight: 0, part: '1' } });
+  const at = d.cells.indexOf(box);
+  d.cells.unshift(...d.cells.splice(at));
+  return { id: box.id, W, H };
+}
+// Key under the diagram with a hairline divider above it (used by the "plain" and "band" headers).
+function bottomKey(d, M, y, width) {
+  setKeyScale(d);
+  const items = legendItems(d);
+  if (!items.length) return 0;
+  const grid = keyGrid(items, width - 46);
+  const H = 16 + grid.h + 4;
+  const box = d.node({ id: d.uid('hdrkey'), x: M, y, w: width, h: H, value: '', connectable: '0', style: { fillColor: 'none', strokeColor: 'none', container: '1', collapsible: '0', recursiveResize: '0', sfdHeader: 'key' } });
+  d.node({ id: d.uid('hdrkey_rule'), x: 0, y: 0, w: width, h: 1, value: '', parent: box.id, connectable: '0', style: { fillColor: '#dce1ea', strokeColor: 'none', part: '1' } });
+  d.text(0, 16, 44, 18, '<b>Key</b>', { fontSize: 9, fontColor: d.ink.sub }, box.id);
+  drawKeyItems(d, items, grid, 46, 16, box.id);
+  return H;
+}
+// House rule: the eyebrow already names the diagram type, so the title does not repeat it
+// ("Order Status - Agent Instruction Diagram" -> "Order Status").
+export function titleWithoutType(title, eyebrow) {
+  const norm = (t) => String(t || '').toLowerCase().replace(/[-_:/]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const e = norm(eyebrow);
+  if (!e || !title) return title;
+  const m = String(title).match(/^(.*?)(?:\s[-–—]\s|:\s)(.*)$/);
+  if (!m) return title;
+  const head = m[1].trim(), tail = m[2].trim();
+  // a part that names the type (plus at most one qualifying word) goes; a bracketed qualifier such as "(As-Is)" stays
+  // (or a part where at least half of the words are words of the type: "Site Map" for EXPERIENCE SITE MAP)
+  const E = new Set(e.split(' '));
+  const typePart = (p) => {
+    const n = norm(p.replace(/\([^)]*\)/g, ''));
+    const ws = n.split(' ').filter(Boolean);
+    const named = n.includes(e) && n.replace(e, '').trim().split(' ').filter(Boolean).length <= 1;
+    const mostly = ws.length > 0 && ws.filter((w) => E.has(w)).length / ws.length >= 0.5;
+    return named || mostly ? (p.match(/\([^)]*\)/g) || []).join(' ') : null;
+  };
+  const tq = typePart(tail);
+  if (tq !== null && head) return (head + (tq ? ' ' + tq : '')).trim();
+  const hq = typePart(head);
+  if (hq !== null && tail) return (tail + (hq ? ' ' + hq : '')).trim();
+  return title;
+}
+
 /** Adds header + legend, normalises coordinates, returns an mx page object. */
 export function finishPage(d, opts = {}) {
   // house rule: no em or en dashes in the header text; a plain hyphen instead
@@ -505,31 +568,42 @@ export function finishPage(d, opts = {}) {
   } else if (d.spec.illustrative === undefined && d.spec.title && !/illustrative/i.test(d.spec.subtitle || '')) {
     d.warnings.push('say whether the content is illustrative: set "illustrative": true when any name, owner, number, field or step is a placeholder you filled in, or false when every fact came from the user or the org');
   }
+  {
+    const eyebrow = String(d.spec.eyebrow || String(d.spec.type || '').replace(/[-_]+/g, ' ')).trim();
+    const t2 = titleWithoutType(d.spec.title, eyebrow);
+    if (t2 !== d.spec.title) d.spec = Object.assign({}, d.spec, { title: t2 });
+    const nrm = (t) => String(t || '').toLowerCase().replace(/[-_:/]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (eyebrow && d.spec.title && nrm(d.spec.title).includes(nrm(eyebrow))) d.warnings.push('the title repeats the diagram type, which the eyebrow already shows: name the subject instead (for example "Order Status", not "Order Status Agent Instruction Diagram")');
+  }
   const spec = d.spec;
   const M = 40;
   const bb = contentBBox(d);
-  // Default is the Salesforce Architects header card (title + description + key).
-  let header = spec.header === false ? false : 'card';
+  // Default is the Salesforce Architects header card (title + description + key). "band": the same card without the
+  // key panel, key under the diagram; "plain": title text with no panel, key under the diagram. A divider sits above the key.
+  const HMODES = ['card', 'band', 'plain'];
+  let header = spec.header === false ? false : HMODES.includes(spec.header) ? spec.header : 'card';
   if (!spec.title) {
     if (header) d.warnings.push('no title, so no header was drawn: Salesforce diagrams need a header with a title and a description (set "title" and "subtitle")');
     header = false;
-  } else if (header === 'card' && !(spec.subtitle || spec.description)) {
+  } else if (header && !(spec.subtitle || spec.description)) {
     d.warnings.push('header card has no description: add "subtitle" with one or two sentences on the purpose, scope and message of the diagram');
   }
   const metaLine = spec.meta ? [spec.meta.status, spec.meta.version && 'v' + String(spec.meta.version).replace(/^v/i, ''), spec.meta.date, spec.meta.author, spec.meta.client].filter(Boolean) : [];
   let headH = 0;
   const cw = Math.max(bb.x1 - bb.x0, opts.minWidth || 480);
   let titleW = cw;
-  if (header === 'card') {
+  if (header) {
     shiftAll(d, M - bb.x0, 0); // x first; y once the card height is known
-    const card = headerCard(d, M, cw, bb.y1 - bb.y0, metaLine);
-    headH = card.H + 30;
+    const card = header === 'card' ? headerCard(d, M, cw, bb.y1 - bb.y0, metaLine) : header === 'band' ? headerCard(d, M, cw, 0, metaLine, { noKey: true, meta: metaLine, mode: 'band' }) : plainHeader(d, M, cw, metaLine);
+    headH = card.H + (header === 'plain' ? 36 : 30);
     for (const c of d.cells) {
       if (c.vertex && c.parent === '1' && c.id !== card.id) c.geo.y += M + headH - bb.y0;
       if (c.edge && c.parent === '1') for (const p of [...(c.geo.points || []), c.geo.sourcePoint, c.geo.targetPoint]) if (p) p.y += M + headH - bb.y0;
     }
     const width = Math.max(cw, card.W);
-    const pageW = up10(M * 2 + width), pageH = up10(M + headH + (bb.y1 - bb.y0) + M);
+    const bodyBottom = M + headH + (bb.y1 - bb.y0);
+    const keyH = header === 'card' ? 0 : bottomKey(d, M, bodyBottom + 40, width);
+    const pageW = up10(M * 2 + width), pageH = up10(bodyBottom + (keyH ? 40 + keyH : 0) + M);
     const attrs = { pageWidth: String(pageW), pageHeight: String(pageH), dx: String(pageW), dy: String(pageH) };
     if (d.ink.canvas && d.ink.canvas !== '#ffffff') attrs.background = d.ink.canvas;
     return { id: opts.id || d.uid('page'), name: opts.name || d.name, attrs, cells: [{ id: '0' }, { id: '1', parent: '0' }, ...d.cells], warnings: d.warnings.slice(), brand: d.palette.name };

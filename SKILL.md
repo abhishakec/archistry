@@ -221,8 +221,13 @@ and to-be) and `value-stream-map` for processes, `system-context` and
 ## Authoring rules
 
 - **No em dashes or en dashes in titles and descriptions**: write a plain hyphen
-  (`Customer Service - Capability Map`). The engine converts them in the header,
+  (`Customer Service - Release 1`). The engine converts them in the header,
   but write it right in the spec.
+- **The title names the subject, not the diagram type.** The eyebrow above the
+  title already shows the type, so write `Order Status`, not
+  `Order Status - Agent Instruction Diagram`. The engine drops a repeated type
+  (keeping a qualifier such as `(As-Is)`) and prints a NOTE if the title still
+  repeats it.
 
 - **Semantic, not geometric.** Specs carry ids, labels, kinds and relationships.
   No coordinates.
@@ -247,8 +252,13 @@ and to-be) and `value-stream-map` for processes, `system-context` and
   description (`subtitle`) on the left, and the Key on the right in even rows.
   `meta` (status, version, date, author) shows under the description, or in the
   key panel when there is no key; `meta.logo` adds an icon by the title. The
-  header card is the only header: the diagram type as an eyebrow, the title, the
-  description and a small key. `"header": false` leaves it out.
+  header shows the diagram type as an eyebrow, the title, the description and a
+  small key. `"header"` picks the style: `"card"` (default: the card with the key
+  on the right), `"band"` (the title on a full-width card, the key under the
+  diagram) or `"plain"` (the title as text with no panel, the key under the
+  diagram). A hairline divider sits above a key under the diagram. In the HTML
+  editor the **Header** dropdown (edit mode) switches between the three and keeps
+  your edits. `"header": false` leaves the header out.
 
 ## Salesforce Architects diagram standards
 

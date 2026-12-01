@@ -1,6 +1,6 @@
 {
   "type": "sequence",
-  "title": "Order Submission — Integration Sequence",
+  "title": "Order Submission",
   "subtitle": "Synchronous credit check, then asynchronous hand-off to ERP with a callback",
   "illustrative": true,
   "participants": [

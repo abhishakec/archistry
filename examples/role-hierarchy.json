@@ -1,6 +1,6 @@
 {
   "type": "role-hierarchy",
-  "title": "Role Hierarchy — Sales and Service",
+  "title": "Sales and Service",
   "subtitle": "Record visibility rolls up the tree; Account OWD is Private",
   "illustrative": true,
   "compactLeaves": true,

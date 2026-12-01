@@ -1,6 +1,6 @@
 {
   "type": "branching-strategy",
-  "title": "Branching Strategy",
+  "title": "Release Trains and Hotfixes",
   "subtitle": "Short-lived feature branches, a release branch per train, hotfixes from main",
   "illustrative": true,
   "lanes": [

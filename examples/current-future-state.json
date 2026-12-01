@@ -1,6 +1,6 @@
 {
   "type": "current-future-state",
-  "title": "Service: Current vs Future State",
+  "title": "Customer Service Platform",
   "subtitle": "What exists today, what the Salesforce target looks like and what replaces what. Each card carries its status: new, keep, retire or gap.",
   "illustrative": true,
   "layout": "canvas",
