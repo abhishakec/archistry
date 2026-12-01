@@ -291,6 +291,8 @@ export function parseMarkup(html, base) {
   let m;
   const src = String(html);
   const tagStack = [];
+  const blocks = []; // open blocks with margin-bottom: [tag, px]
+  const marg = (attrs, side) => { const mm = attrs.match(new RegExp('margin-' + side + '\\s*:\\s*([0-9.]+)px', 'i')); return mm ? +mm[1] : 0; };
   while ((m = re.exec(src))) {
     if (m[4] !== undefined) {
       const t = decodeEntities(m[4]).replace(/[\t\n\r ]+/g, ' ');
@@ -304,10 +306,19 @@ export function parseMarkup(html, base) {
     const block = tag === 'div' || tag === 'p' || tag === 'li' || tag === 'blockquote' || /^h[1-6]$/.test(tag) || tag === 'ul' || tag === 'ol';
     if (close) {
       for (let k = tagStack.length - 1; k >= 0; k--) if (tagStack[k] === tag) { tagStack.length = k; stack.length = k + 1; break; }
-      if (block) newPara(false);
+      if (block) {
+        const b = blocks.length && blocks[blocks.length - 1][0] === tag ? blocks.pop() : null;
+        if (b && b[1]) { let k = paras.length - 1; while (k > 0 && !paras[k].runs.length && !paras[k].rule) k--; paras[k].after = (paras[k].after || 0) + b[1]; }
+        newPara(false);
+      }
       continue;
     }
-    if (block) newPara(false);
+    if (block) {
+      newPara(false);
+      const mt = marg(attrs, 'top'), mb = marg(attrs, 'bottom');
+      if (mt) para().before = (para().before || 0) + mt;
+      if (!/\/\s*$/.test(attrs)) blocks.push([tag, mb]);
+    }
     let f = Object.assign({}, cur());
     if (tag === 'b' || tag === 'strong' || /^h[1-6]$/.test(tag)) f.bold = true;
     else if (tag === 'i' || tag === 'em') f.italic = true;
@@ -382,6 +393,9 @@ export function layoutLabel(value, st, wrapWidth) {
     if (p.rule) { lines.push({ rule: true, runs: [], w: 0, size: 0, h: 9 }); continue; }
     const ls = wrap ? wrapRuns(p.runs, wrapWidth) : [mkLine(p.runs)];
     for (const l of ls) { l.h = Math.round((l.size || size) * 1.2 * 100) / 100; lines.push(l); }
+    // space before the first line and after the last line of a block (div margin-top / margin-bottom)
+    if (p.before && ls.length) { ls[0].pt = p.before; ls[0].h += p.before; }
+    if (p.after && ls.length) { const z = ls[ls.length - 1]; z.pb = p.after; z.h += p.after; }
   }
   let w = 0, h = 0;
   for (const l of lines) { w = Math.max(w, l.w); h += l.h; }
@@ -815,7 +829,7 @@ export function renderSvg(page, opts = {}) {
     for (const l of lay.lines) {
       if (l.rule) { s += `<path d="M${f1(padL)},${f1(ty + 4.5)}H${f1(bw - padR)}" stroke="${C(st.strokeColor, 'stroke', '#999999')}" stroke-width="1" fill="none" opacity="0.6"/>`; ty += l.h; continue; }
       if (l.runs.length) {
-        const base = ty + l.h / 2 + (l.size || 12) * 0.355;
+        const base = ty + (l.pt || 0) + (l.h - (l.pt || 0) - (l.pb || 0)) / 2 + (l.size || 12) * 0.355;
         let t = `<text x="${f1(ax)}" y="${f1(base)}" text-anchor="${anchor}" font-family="${fam}" font-size="${f1(l.size)}" fill="${fc}"${op}${st.letterSpacing ? ` letter-spacing="${num(st.letterSpacing, 0)}"` : ''} xml:space="preserve">`;
         const own = (r) => r.fam && r.fam !== (st.fontFamily || null);
         const single = l.runs.length === 1 && !l.runs[0].bold && !l.runs[0].italic && !l.runs[0].underline && !l.runs[0].color && l.runs[0].size === l.size && !own(l.runs[0]);

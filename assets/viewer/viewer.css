@@ -182,7 +182,6 @@ body.editing #inspector.open { padding: 0; }
 /* toolbar */
 #inspector .rt-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); margin-bottom: 10px; }
 #inspector .rt-grp { display: flex; align-items: center; gap: 1px; padding-right: 3px; margin-right: 1px; border-right: 1px solid var(--line); }
-#inspector .rt-tool { justify-content: space-between; }
 #inspector .rt-grp:nth-last-child(2) { border-right: 0; padding-right: 0; margin-right: 0; }
 #inspector .rt-grp.rt-row2 { flex-basis: 100%; justify-content: flex-start; gap: 2px; border-right: 0; border-top: 1px solid var(--line); margin: 2px 0 0; padding: 3px 0 0; }
 #inspector .rt-align { display: flex; gap: 1px; }
@@ -242,3 +241,24 @@ body.editing #inspector.open { padding: 0; }
 #inspector { scrollbar-width: thin; }
 @media (prefers-reduced-motion: reduce) { .btn, .menu.open .pop, .find, #inspector .nb li { transition: none; animation: none; transform: none !important; } }
 #hdrmenu .pop { min-width: 320px; }
+
+/* text toolbar: an even 8-column grid, no odd gaps. Row 1: B I U, lists, code, colour, clear. Row 2: alignment, space, size */
+#inspector .rt-tool { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; padding: 4px; justify-content: stretch; }
+#inspector .rt-tool > .rt-btn { width: 100%; height: 32px; }
+#inspector .rt-tool > [data-align="left"] { grid-column: 1; }
+#inspector .rt-tool > .rt-size { grid-column: 5 / span 4; height: 32px; justify-content: space-between; padding: 0 8px; border-radius: 7px; gap: 6px; }
+#inspector .rt-tool > .rt-size select { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; text-align: left; font-size: 12.5px; }
+#inspector .rt-tool > .rt-size > .ic:last-child { width: 14px; height: 14px; opacity: .6; }
+#inspector .rt-tool > .rt-btn:nth-child(9), #inspector .rt-tool > .rt-btn:nth-child(10), #inspector .rt-tool > .rt-btn:nth-child(11), #inspector .rt-tool > .rt-btn:nth-child(12), #inspector .rt-tool > .rt-size { margin-top: 3px; }
+#inspector .rt-space { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 6px 6px 2px; border-top: 1px solid var(--line); }
+#inspector .rt-space[hidden] { display: none; }
+#inspector .rs-t { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); margin-right: auto; }
+#inspector .rs-f { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); margin: 0; }
+#inspector .rs-f input[type=number] { width: 52px; height: 28px; padding: 0 6px; border-radius: 6px; text-align: right; }
+#inspector .rs-f i { font-style: normal; font-size: 11px; }
+#inspector .rt-space { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#inspector .rt-space[hidden] { display: none; }
+#inspector .rs-t { display: none; }
+#inspector .rs-f { display: flex; min-width: 0; }
+#inspector .rs-f span { flex: none; }
+#inspector .rs-f input[type=number] { flex: 1; width: 0; min-width: 0; }
