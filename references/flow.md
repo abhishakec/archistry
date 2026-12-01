@@ -1,12 +1,17 @@
 # flow — processes, flowcharts, lifecycles, pipelines
 
-Types on this engine: `business-process` (BPMN-style swimlanes), `value-stream-map`, `devops-pipeline`, `branching-strategy`. The Agent Instruction
-Diagram uses the same engine with its own step kinds; see [aim.md](aim.md).
+Types on this engine: `business-process` (BPMN-style swimlanes),
+`value-stream-map`, `devops-pipeline`, `branching-strategy`. The Agent
+Instruction Diagram uses the same engine with its own step kinds; see
+[aim.md](aim.md).
 
-**Moved to the grid engine:** `state-lifecycle`, `defect-lifecycle`, `flowchart`, `flow-logic` and `omni-channel-routing` are now drawn by the grid
-(canvas) engine, like the architecture diagrams: zones, cards with `col` / `row`, terminals, decisions and labelled links. Write them as grid specs;
-see [canvas.md](canvas.md) ("Flows, lifecycles and routing"). A `nodes` / `edges` spec for those types is still accepted and converted
-automatically. The rest of this file applies to the types that stay on the flow engine.
+**Moved to the grid engine:** `state-lifecycle`, `defect-lifecycle`,
+`flowchart`, `flow-logic` and `omni-channel-routing` are now drawn by the grid
+(canvas) engine, like the architecture diagrams: zones, cards with `col` /
+`row`, terminals, decisions and labelled links. Write them as grid specs; see
+[canvas.md](canvas.md) ("Flows, lifecycles and routing"). A `nodes` / `edges`
+spec for those types is still accepted and converted automatically. The rest of
+this file applies to the types that stay on the flow engine.
 
 ## Shape of the spec
 
@@ -50,16 +55,23 @@ automatically. The rest of this file applies to the types that stay on the flow 
 }
 ```
 
-| Field            | Meaning                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------ |
-| `direction`      | `LR` (default for processes, lifecycles, pipelines) or `TB` (default for `flowchart` and `flow-logic`) |
-| `lanes`          | Optional swimlanes: `{ id, label, kind }`. With lanes, every node needs `lane`                         |
-| `nodes`          | `{ id, kind, label, sub, lane, icon, color, note, link }`                                              |
-| `edges`          | `{ from, to, label, kind, main }`                                                                            |
-| `wrap`           | Without lanes: continue on a new row after this many columns (long linear flows)                       |
+| Field       | Meaning                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------ |
+| `direction` | `LR` (default for processes, lifecycles, pipelines) or `TB` (default for `flowchart` and `flow-logic`) |
+| `lanes`     | Optional swimlanes: `{ id, label, kind }`. With lanes, every node needs `lane`                         |
+| `nodes`     | `{ id, kind, label, sub, lane, icon, color, note, link }`                                              |
+| `edges`     | `{ from, to, label, kind, main }`                                                                      |
+| `wrap`      | Without lanes: continue on a new row after this many columns (long linear flows)                       |
 
-**Swimlane layout** (left to right): a step in another lane may share its predecessor's column (one straight vertical run); a step in the same lane takes the next column. The engine tries three column-sharing modes and keeps the page nearest 1.9:1. Lanes are soft bands sized to their content. Loops (back-edges) run on an outer corridor above or below the lanes when the columns are clear, so keep lanes ordered so that a loop's two ends sit in neighbouring lanes. The Agent Instruction Diagram puts each kind of step (reasoning, actions, prompt templates, handoff) in its own lane unless `wrap` or `lanes` is given.
-| `gap`, `spacing` | Override column gap and sibling spacing in px                                                          |
+**Swimlane layout** (left to right): a step in another lane may share its
+predecessor's column (one straight vertical run); a step in the same lane takes
+the next column. The engine tries three column-sharing modes and keeps the page
+nearest 1.9:1. Lanes are soft bands sized to their content. Loops (back-edges)
+run on an outer corridor above or below the lanes when the columns are clear, so
+keep lanes ordered so that a loop's two ends sit in neighbouring lanes. The
+Agent Instruction Diagram puts each kind of step (reasoning, actions, prompt
+templates, handoff) in its own lane unless `wrap` or `lanes` is given. | `gap`,
+`spacing` | Override column gap and sibling spacing in px |
 
 Layout is automatic: a node sits one column after its latest predecessor; loops
 back are detected and routed around. Ids `start` and `end` used in an edge
@@ -67,41 +79,43 @@ without a matching node are created as plain terminals.
 
 ## Node kinds
 
-| `kind`                        | Shape                          | Use for                                                                                    |
-| ----------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
+| `kind`                        | Shape                                                             | Use for                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `start`, `end`                | soft pill (green start, grey end; a small circle when unlabelled) | Trigger and outcome. Label them ("Order placed", "Case closed")                            |
-| `task` (default)              | white card, blue border        | A step                                                                                     |
-| `user`                        | card                           | Manual step by a person; add `"icon": "utility/user"`                                      |
-| `system`, `service`, `script` | blue tinted card               | Automated step; `sub` names the automation ("Record-triggered Flow", "Apex: OrderService") |
-| `ai`                          | indigo card                    | Step done by an agent or model                                                             |
-| `manual`                      | grey card                      | Offline or outside any system                                                              |
-| `subprocess`                  | card with side bars            | A step detailed in another diagram                                                         |
-| `gateway` / `decision`        | diamond                        | A question. Label ≤ 2 characters (`X`, `+`) draws a small BPMN gateway                     |
-| `event`                       | double circle                  | Timer, message, wait                                                                       |
-| `data`                        | cylinder                       | Data store                                                                                 |
-| `document`                    | document shape                 | Document or report                                                                         |
-| `state`                       | pill                           | Status in a lifecycle; `sub` for a qualifier                                               |
-| `note`                        | yellow note                    | Annotation; connect it with an edge of `"kind": "note"`                                    |
+| `task` (default)              | white card, blue border                                           | A step                                                                                     |
+| `user`                        | card                                                              | Manual step by a person; add `"icon": "utility/user"`                                      |
+| `system`, `service`, `script` | blue tinted card                                                  | Automated step; `sub` names the automation ("Record-triggered Flow", "Apex: OrderService") |
+| `ai`                          | indigo card                                                       | Step done by an agent or model                                                             |
+| `manual`                      | grey card                                                         | Offline or outside any system                                                              |
+| `subprocess`                  | card with side bars                                               | A step detailed in another diagram                                                         |
+| `gateway` / `decision`        | diamond                                                           | A question. Label ≤ 2 characters (`X`, `+`) draws a small BPMN gateway                     |
+| `event`                       | double circle                                                     | Timer, message, wait                                                                       |
+| `data`                        | cylinder                                                          | Data store                                                                                 |
+| `document`                    | document shape                                                    | Document or report                                                                         |
+| `state`                       | pill                                                              | Status in a lifecycle; `sub` for a qualifier                                               |
+| `note`                        | yellow note                                                       | Annotation; connect it with an edge of `"kind": "note"`                                    |
 
 `color` takes any kind from spec-common.md and overrides the default colour of
 the node.
 
 ## Edge kinds
 
-| `kind`                | Drawn as                                         |
-| --------------------- | ------------------------------------------------ |
-| (default)             | solid arrow                                      |
-| `exception` / `error` | red arrow: rejection, fault path                 |
-| `message` / `async`   | dashed, open arrow: message between participants |
-| `optional`            | dashed arrow                                     |
-| `api` / `integration` | link-blue arrow                                  |
-| `main: true`         | terracotta arrow: the one main path (use sparingly) |
-| `note`                | dotted line, no arrow                            |
+| `kind`                | Drawn as                                            |
+| --------------------- | --------------------------------------------------- |
+| (default)             | solid arrow                                         |
+| `exception` / `error` | red arrow: rejection, fault path                    |
+| `message` / `async`   | dashed, open arrow: message between participants    |
+| `optional`            | dashed arrow                                        |
+| `api` / `integration` | link-blue arrow                                     |
+| `main: true`          | terracotta arrow: the one main path (use sparingly) |
+| `note`                | dotted line, no arrow                               |
 
 Label every edge that leaves a gateway ("Yes", "No", "> 15%"). Keep labels to a
 few words; long labels wrap at about 150px.
 
-Lanes are soft zones with a small mono title. Steps are golden cards (icon beside the title, `sub` as the mono detail line); decisions are white diamonds with a hairline.
+Lanes are soft zones with a small mono title. Steps are golden cards (icon
+beside the title, `sub` as the mono detail line); decisions are white diamonds
+with a hairline.
 
 ## Notation by type
 

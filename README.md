@@ -223,7 +223,8 @@ sentence that produces it.
 
 ### Discover
 
-Requirements, people and scope: the diagrams a BA or consultant draws in workshops.
+Requirements, people and scope: the diagrams a BA or consultant draws in
+workshops.
 
 <table>
 <tr>
@@ -908,8 +909,8 @@ It is the header card from the Salesforce Architects
 [kit of parts](https://architect.salesforce.com/docs/architect/reference-diagrams/guide/kit-of-parts):
 the title and a one-line description (the spec's `title` and `subtitle`) on the
 left, and the key on the right, so a reader knows what the diagram is for and
-what its colours and lines mean. It is the only header; `"header": false`
-leaves it out.
+what its colours and lines mean. It is the only header; `"header": false` leaves
+it out.
 
 </details>
 

@@ -28,21 +28,22 @@ Types: `org-chart` (aliases `team-structure`, `governance-model`) and
 }
 ```
 
-| Field                    | Meaning                                                                                                                                             |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `root` (or `roots`)      | The tree. Each node is a card (`label`, `sub`, `icon`, `kind`, `badge`, `id`) with optional `children`                                              |
-| `direction`              | `TB` (default) or `LR`                                                                                                                              |
-| `compactLeaves`          | Default `true`: four or more leaf children are stacked vertically under their parent, the usual org-chart convention. `false` spreads them in a row |
-| `stackAt`                | The threshold for stacking (default 4)                                                                                                              |
-| `nodeWidth`              | Fixed card width in px                                                                                                                              |
-| `arrows`                 | `true` to draw arrowheads (off by default: lines mean "reports to")                                                                                 |
-| `dotted` (on a child)    | Dashed line to its parent: dotted-line reporting                                                                                                    |
-| `edgeLabel` (on a child) | Text on the line to its parent                                                                                                                      |
-| `links`                  | Extra dashed relationships between nodes with an `id`                                                                                               |
+| Field                    | Meaning                                                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `root` (or `roots`)      | The tree. Each node is a card (`label`, `sub`, `icon`, `kind`, `badge`, `id`) with optional `children`                                                 |
+| `direction`              | `TB` (default) or `LR`                                                                                                                                 |
+| `compactLeaves`          | Default `true`: four or more leaf children are stacked vertically under their parent, the usual org-chart convention. `false` spreads them in a row    |
+| `stackAt`                | The threshold for stacking (default 4)                                                                                                                 |
+| `nodeWidth`              | Fixed card width in px                                                                                                                                 |
+| `arrows`                 | `true` to draw arrowheads (off by default: lines mean "reports to")                                                                                    |
+| `dotted` (on a child)    | Dashed line to its parent: dotted-line reporting                                                                                                       |
+| `edgeLabel` (on a child) | Text on the line to its parent                                                                                                                         |
+| `links`                  | Extra dashed relationships between nodes with an `id`                                                                                                  |
 | `levels`                 | Optional labels for soft mono-caps level bands (`["L0 value chain", "L1 process"]`), drawn only when no leaf group is stacked (`compactLeaves: false`) |
 
-The root is a focal card (soft blue tint) by default; other nodes are white hairline cards unless you set `kind`. A `sub` with ` | ` separators is shown as one detail line per part.
-Cards on the same level share one size.
+The root is a focal card (soft blue tint) by default; other nodes are white
+hairline cards unless you set `kind`. A `sub` with `|` separators is shown as
+one detail line per part. Cards on the same level share one size.
 
 Rules:
 

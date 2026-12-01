@@ -74,12 +74,12 @@ why, before anyone opens Lightning App Builder.
 }
 ```
 
-| Field                              | Meaning                                                                                             |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `device`                           | `desktop` (default, 1200px) or `mobile` (380px, single column)                                      |
-| `app`, `tabs`, `activeTab`, `page` | The global header, navigation tabs and breadcrumb. `"chrome": false` hides them                     |
+| Field                              | Meaning                                                                                                                                                                          |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `device`                           | `desktop` (default, 1200px) or `mobile` (380px, single column)                                                                                                                   |
+| `app`, `tabs`, `activeTab`, `page` | The global header, navigation tabs and breadcrumb. `"chrome": false` hides them                                                                                                  |
 | `rows[].columns[]`                 | `{ width, label?, components }` (a `label` draws the column as a soft region with a mono caps title). Widths are relative, think of a 12-column grid: `8` + `4`, `3` + `6` + `3` |
-| component                          | `{ type, label, note, … }`                                                                          |
+| component                          | `{ type, label, note, … }`                                                                                                                                                       |
 
 | `type`                        | Extra fields         | Draws                                        |
 | ----------------------------- | -------------------- | -------------------------------------------- |

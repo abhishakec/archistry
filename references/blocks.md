@@ -1,49 +1,65 @@
 # blocks — zones of cards on a grid
 
-Types: `capability-map`, `sharing-model`, `automation-map`. (The linked architecture
-types use the canvas engine, see canvas.md.)
+Types: `capability-map`, `sharing-model`, `automation-map`. (The linked
+architecture types use the canvas engine, see canvas.md.)
 
-Top-level `children` are **zones**: a soft wash of the zone's kind, a
-JetBrains Mono UPPERCASE title top left, an optional grey `sub`, and golden
-cards inside. Zones do not nest. The top level is a `row`, a `column` or a
-`grid` (`layout`, `columns`).
+Top-level `children` are **zones**: a soft wash of the zone's kind, a JetBrains
+Mono UPPERCASE title top left, an optional grey `sub`, and golden cards inside.
+Zones do not nest. The top level is a `row`, a `column` or a `grid` (`layout`,
+`columns`).
 
 ```json
 {
   "type": "capability-map",
   "layout": "column",
-  "legendLabels": { "success": "Live", "salesforce": "In scope", "danger": "Gap" },
+  "legendLabels": {
+    "success": "Live",
+    "salesforce": "In scope",
+    "danger": "Gap"
+  },
   "children": [
     {
       "zone": "Resolve",
       "kind": "salesforce",
       "columns": 5,
       "children": [
-        { "label": "Case management", "icon": "standard/case", "status": "live" },
-        { "label": "AI agent deflection", "icon": "standard/agent_astro", "status": "in scope" },
-        { "label": "Returns and refunds", "icon": "generic/refresh_cw", "status": "gap" }
+        {
+          "label": "Case management",
+          "icon": "standard/case",
+          "status": "live"
+        },
+        {
+          "label": "AI agent deflection",
+          "icon": "standard/agent_astro",
+          "status": "in scope"
+        },
+        {
+          "label": "Returns and refunds",
+          "icon": "generic/refresh_cw",
+          "status": "gap"
+        }
       ]
     }
   ]
 }
 ```
 
-| Field | On | Meaning |
-| --- | --- | --- |
-| `layout` | spec, zone | `row`, `column` or `grid`. Spec default: a grid of about square shape. Zone default: a row up to 4 cards, else a grid of two rows |
-| `columns` | spec, zone with `grid` | Zones per row (spec) or cards per row (zone) |
-| `zone` (or `label`), `sub`, `kind`, `icon` | zone | Title, grey second line, wash colour, icon beside the title |
-| `id` | zone, card | Needed only for `links` |
-| `label`, `sub`/`lines`, `icon`, `kind`, `status`, `badge` | card | Golden card. Cards without a kind take the zone's. All cards share one width |
-| `card` | spec | Card size limits `{ minW, maxW, minH }` |
-| `gap` | spec | Space between zones in px |
-| `links` | spec | Connectors between cards or zones: `{ from, to, label, note, style, step }`. `step` only turns the line terracotta (main journey) |
+| Field                                                     | On                     | Meaning                                                                                                                           |
+| --------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `layout`                                                  | spec, zone             | `row`, `column` or `grid`. Spec default: a grid of about square shape. Zone default: a row up to 4 cards, else a grid of two rows |
+| `columns`                                                 | spec, zone with `grid` | Zones per row (spec) or cards per row (zone)                                                                                      |
+| `zone` (or `label`), `sub`, `kind`, `icon`                | zone                   | Title, grey second line, wash colour, icon beside the title                                                                       |
+| `id`                                                      | zone, card             | Needed only for `links`                                                                                                           |
+| `label`, `sub`/`lines`, `icon`, `kind`, `status`, `badge` | card                   | Golden card. Cards without a kind take the zone's. All cards share one width                                                      |
+| `card`                                                    | spec                   | Card size limits `{ minW, maxW, minH }`                                                                                           |
+| `gap`                                                     | spec                   | Space between zones in px                                                                                                         |
+| `links`                                                   | spec                   | Connectors between cards or zones: `{ from, to, label, note, style, step }`. `step` only turns the line terracotta (main journey) |
 
 `status` sets the card kind: `live` / `existing` / `done` green; `in scope` /
 `mvp` / `phase 1` / `new` blue; `planned` / `phase 2` / `enhance` amber;
 `phase 3` purple; `future` / `out of scope` grey; `gap` / `retire` / `replace`
-red. The key names the statuses you wrote (override with `legendLabels`).
-A card of kind `warning` with a `badge` is a conflict: terracotta line and badge.
+red. The key names the statuses you wrote (override with `legendLabels`). A card
+of kind `warning` with a `badge` is a conflict: terracotta line and badge.
 
 ## capability-map
 
@@ -82,9 +98,9 @@ in the repository: automation from installed managed packages, anything not yet
 retrieved, and flows that run on a schedule or a platform event are not shown.
 The single-file `.object` format is read for validation rules and roll-ups only.
 
-**Shape.** The `blocks` engine with a grid of zones, one zone per
-phase of the order of execution, and the phase number in the zone title. Only
-phases that contain something are drawn.
+**Shape.** The `blocks` engine with a grid of zones, one zone per phase of the
+order of execution, and the phase number in the zone title. Only phases that
+contain something are drawn.
 
 ```json
 {
@@ -135,7 +151,8 @@ phases that contain something are drawn.
 | On delete or undelete                   | A separate sequence: delete triggers and before-delete flows |
 
 **What is flagged, and why.** Colours: flows blue, Apex triggers purple,
-declarative rules teal, legacy and inactive grey, conflicts get the single terracotta accent (line and badge) and are named in the key as "Conflict".
+declarative rules teal, legacy and inactive grey, conflicts get the single
+terracotta accent (line and badge) and are named in the key as "Conflict".
 
 - **Order not guaranteed (Apex).** Two or more active triggers on the same
   object for the same event run in no guaranteed order.
