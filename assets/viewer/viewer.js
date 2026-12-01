@@ -371,6 +371,7 @@
     lblAbove: '<path d="M3 16h18"/><path d="M7 9h10"/><path d="M9 6h6"/>',
     lblOn: '<path d="M3 12h4"/><path d="M17 12h4"/><rect x="8" y="9" width="8" height="6" rx="1.5"/>',
     lblBelow: '<path d="M3 8h18"/><path d="M7 15h10"/><path d="M9 18h6"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     tabText: '<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
     tabStyle: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor"/>',
     tabLayout: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
@@ -589,7 +590,7 @@
       else subTxt = 'Changes apply to every selected item';
       h += '<div class="ip-head"><span class="ip-kind">' + ic(isEdge ? 'route' : 'square') + '</span><div class="ip-names"><div class="ip-title">' + esc(titleTxt) + '</div><div class="ip-sub" title="' + esc(subTxt) + '">' + esc(subTxt) + '</div></div></div>';
       // text
-      h += '<section class="ip-sec"><h4>Text</h4><div class="rt-tool" role="toolbar" aria-label="Text formatting">' +
+      h += '<section class="ip-sec"><h4>Text</h4>' + (cells.length === 1 ? '<button type="button" class="h4-act" id="rt-reset" title="Put the text back as it was when this file was opened">' + ic('reset') + '<span>Reset</span></button>' : '') + '<div class="rt-tool" role="toolbar" aria-label="Text formatting">' +
         tbtn('bold', 'bold', 'Bold (Ctrl+B)') + tbtn('italic', 'italic', 'Italic (Ctrl+I)') + tbtn('underline', 'underline', 'Underline (Ctrl+U)') +
         tbtn('ul', 'list', 'Bulleted list (click again to remove)') + tbtn('ol', 'listOrdered', 'Numbered list (click again to remove)') +
         tbtn('mono', 'code', 'Code font, for API and field names') +
@@ -601,7 +602,7 @@
         '<div class="rt-space" id="rt-spacerow" hidden><span class="rs-t">' + ic('spacing') + 'Space</span>' +
           '<label class="rs-f"><span>Before</span><input type="number" id="rt-sb" min="0" max="60" step="2" value="0" aria-label="Space before, in pixels"><i>px</i></label>' +
           '<label class="rs-f"><span>After</span><input type="number" id="rt-sa" min="0" max="60" step="2" value="0" aria-label="Space after, in pixels"><i>px</i></label></div>' +
-        '</div>' + richBoxes(cells) + '<p class="ip-hint">Select words, then format them. Shift+click an alignment to align every line.</p></section>';
+        '</div>' + richBoxes(cells) + '<p class="ip-hint ip-info">' + ic('info') + '<span>Select words, then format them. Shift+click an alignment to align every line.</span></p></section>';
       // colour
       h += '<section class="ip-sec"><h4>Colour</h4>';
       if (!isEdge) h += '<div class="swatches" role="group" aria-label="Salesforce palette">' + KINDS.map(function (k, i) { return '<button type="button" class="sw" data-kind="' + i + '" title="' + k[2] + '" aria-label="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></button>'; }).join('') + '</div>';
@@ -968,7 +969,7 @@
     return RT_TARGETS.map(function (t, j) {
       var lab = kids.length ? (j === 0 ? 'Title' : 'Line ' + j + ' <button type="button" class="rt-x" data-rt-del="' + j + '" title="Remove this line" aria-label="Remove line ' + j + '">' + ic('x') + '</button>') : '';
       return (lab ? '<div class="rt-lab">' + lab + '</div>' : '') + '<div class="rt-box" data-rt-i="' + j + '" contenteditable="true" spellcheck="true" style="text-align:' + ((t[0].style.align) || 'center') + '">' + richFrom(t[0]) + '</div>';
-    }).join('') + '<div class="grid2 rt-actions">' + (kids.length ? ibtn('rt-addline', 'plus', 'Add line', 'Add a detail line under the last one') : '') + (cells.length === 1 ? ibtn('rt-reset', 'reset', 'Reset text', 'Put the text back as it was when this file was opened') : '') + '</div>';
+    }).join('') + '<div class="grid2 rt-actions">' + (kids.length ? ibtn('rt-addline', 'plus', 'Add line', 'Add a detail line under the last one') : '') + '' + '</div>';
   }
   var AUTO_H = {}, RT_V0 = {};
   // The height a box needs for its text: at least the height it had, plus whatever its text grew by since.

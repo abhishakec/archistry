@@ -306,3 +306,14 @@ body.editing #inspector.open { padding: 0; }
 #inspector[data-tab="style"] .ip-sec[data-tab]:not([data-tab="style"]),
 #inspector[data-tab="layout"] .ip-sec[data-tab]:not([data-tab="layout"]) { display: none; }
 @media (prefers-reduced-motion: reduce) { #inspector .ip-tab { transition: none; } }
+
+/* a small action beside a section heading (Reset on the Text section) */
+#inspector .ip-sec { position: relative; }
+#inspector .h4-act { position: absolute; top: 9px; right: 14px; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--sub); font-size: 12px; font-weight: 600; cursor: pointer; transition: color .15s, background .15s, border-color .15s; }
+#inspector .h4-act .ic { width: 14px; height: 14px; }
+#inspector .h4-act:hover { color: var(--accent); background: var(--hover); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+#inspector .h4-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#inspector .rt-actions:empty { display: none; }
+/* hint with an info icon, icon aligned to the first line */
+#inspector .ip-info { display: flex; align-items: flex-start; gap: 8px; }
+#inspector .ip-info .ic { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--accent); }
