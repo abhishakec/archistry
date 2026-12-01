@@ -360,6 +360,8 @@
     square: '<rect width="18" height="14" x="3" y="5" rx="3"/>',
     swap: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
     copyAll: '<path d="M20 6 9 17l-5-5"/>',
+    in: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
+    out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
     alignLeft: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
     alignCenter: '<path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/>',
     alignRight: '<path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/>',
@@ -378,6 +380,40 @@
   function alignState(i) { var a = alignOf(i); inspector.querySelectorAll('[data-align]').forEach(function (b) { var on = b.getAttribute('data-align') === a; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
   function tbtn(k, icon, title) { return '<button type="button" class="rt-btn" data-rt="' + k + '" title="' + esc(title) + '" aria-label="' + esc(title) + '" aria-pressed="false">' + ic(icon) + '</button>'; }
   function ibtn(id, icon, label, title, extra) { return '<button type="button" class="ibtn' + (extra ? ' ' + extra : '') + '" id="' + id + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + ic(icon) + '<span>' + esc(label) + '</span></button>'; }
+  // A card's text, piece by piece (its own text, or the inner text boxes: eyebrow, title, detail lines), with each
+  // piece's look, so the side panel can show the card the way it reads on the canvas instead of one run-on line.
+  function cardParts(c) {
+    var src = plain(c.value) ? [c] : descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image; });
+    var out = [];
+    src.forEach(function (k) {
+      var st = k.style, fsz = parseFloat(st.fontSize) || 12, fst = +st.fontStyle || 0;
+      var cellMono = /mono|courier|consol/i.test(st.fontFamily || ''), cellSpaced = parseFloat(st.letterSpacing) > 0;
+      var html = k.style.html === '1' ? cleanRich(k.value) : esc(k.value || '').replace(/\n/g, '<br>');
+      // one piece per line: a line's own size, weight and font say whether it is an eyebrow, a title or a detail
+      html.split(/<br\s*\/?>/i).forEach(function (ln) {
+        var d = document.createElement('div'); d.innerHTML = ln;
+        var text = (d.textContent || '').replace(/\s+/g, ' ').trim(); if (!text) return;
+        var size = 0, mono = cellMono, spaced = cellSpaced, boldLen = 0;
+        d.querySelectorAll('[style],[face]').forEach(function (el) {
+          var css = (el.getAttribute('style') || '') + ';font-family:' + (el.getAttribute('face') || '');
+          var m = css.match(/font-size\s*:\s*([0-9.]+)/i); if (m) size = Math.max(size, +m[1]);
+          if (/font-family\s*:[^;]*mono/i.test(css)) mono = true;
+          if (/letter-spacing\s*:\s*[1-9]/i.test(css)) spaced = true;
+        });
+        d.querySelectorAll('b,strong').forEach(function (el) { boldLen += (el.textContent || '').trim().length; });
+        out.push({ cell: k, text: text, html: ln, size: size || fsz, bold: !!(fst & 1) || boldLen >= text.length * 0.8, mono: mono, spaced: spaced });
+      });
+    });
+    return out;
+  }
+  function cardTitle(c) {
+    var ps = cardParts(c); if (!ps.length) return { title: c.id, eyebrow: '', rest: [] };
+    var ti = 0; ps.forEach(function (p, i) { var a = ps[ti]; if (p.size > a.size || (p.size === a.size && p.bold && !a.bold && a.mono)) ti = i; });
+    // a small mono or letter-spaced line above the title is the eyebrow (TOPIC · JOB TO BE DONE)
+    if (ti > 0 || ps.length === 1) { /* keep */ } else if (ps.length > 1 && (ps[0].mono || ps[0].spaced) && ps[1].size >= ps[0].size) ti = 1;
+    var eb = ti > 0 ? ps.slice(0, ti).filter(function (p) { return p.mono || p.spaced || p.size < ps[ti].size; }).map(function (p) { return p.text; }).join(' \u00b7 ') : '';
+    return { title: ps[ti].text, eyebrow: eb, rest: ps.slice(ti + 1), all: ps, ti: ti };
+  }
   function unitName(c) { var t = plain(c.value); if (!t && c.vertex) { var k = descendants(c.id).filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || c.id; }
   // light the toolbar buttons for the formatting at the cursor
   function rtState() {
@@ -400,7 +436,7 @@
       var titleTxt = cells.length > 1 ? cells.length + ' items' : (isEdge ? 'Connector' : 'Shape');
       var subTxt = '';
       if (cells.length === 1 && isEdge) { var sc = c.source && cellById(c.source), tc = c.target && cellById(c.target); subTxt = (sc ? unitName(sc) : 'free end') + ' \u2192 ' + (tc ? unitName(tc) : 'free end'); }
-      else if (cells.length === 1) subTxt = unitName(c);
+      else if (cells.length === 1) { var ct = cardTitle(c); subTxt = ct.title || unitName(c); }
       else subTxt = 'Changes apply to every selected item';
       h += '<div class="ip-head"><span class="ip-kind">' + ic(isEdge ? 'route' : 'square') + '</span><div class="ip-names"><div class="ip-title">' + esc(titleTxt) + '</div><div class="ip-sub" title="' + esc(subTxt) + '">' + esc(subTxt) + '</div></div></div>';
       // text
@@ -455,12 +491,23 @@
           if (family.has(e.source) && e.target) outs.push([e.target, plain(e.value)]);
           else if (family.has(e.target) && e.source) ins.push([e.source, plain(e.value)]);
         });
-        var item = function (x) { var o = cellById(x[0]); return '<li data-go="' + esc(x[0]) + '" tabindex="0"><span class="nb-n">' + esc(o ? unitName(o) : x[0]) + '</span>' + (x[1] ? '<span class="nb-l">' + esc(x[1]) + '</span>' : '') + '</li>'; };
-        h += '<div class="ip-head"><span class="ip-kind">' + ic('square') + '</span><div class="ip-names"><div class="ip-title">' + esc(unitName(f)) + '</div><div class="ip-sub">' + ins.length + ' in \u00b7 ' + outs.length + ' out</div></div></div>';
+        var item = function (x) { var o = cellById(x[0]); var on = o ? cardTitle(o).title : x[0]; return '<li data-go="' + esc(x[0]) + '" tabindex="0"><span class="nb-n">' + esc(on) + '</span>' + (x[1] ? '<span class="nb-l">' + esc(x[1]) + '</span>' : '') + '</li>'; };
+        var ct = cardTitle(f);
+        var stF = f.style || {}, accent = MX.normColor(stF.strokeColor) || 'var(--accent)', tint = MX.normColor(stF.fillColor) || 'var(--hover)';
+        h += '<div class="vw-head" style="--k:' + accent + ';--t:' + tint + '">' +
+          (ct.eyebrow ? '<div class="vw-eb">' + esc(ct.eyebrow) + '</div>' : '') +
+          '<div class="vw-title">' + esc(ct.title) + '</div>' + (ct.rest.length === 1 && ct.rest[0].mono ? '<div class="vw-cap">' + esc(ct.rest[0].text) + '</div>' : '') +
+          '<div class="vw-stats"><span class="vw-chip" title="Connectors coming in">' + ic('in') + '<b>' + ins.length + '</b> in</span><span class="vw-chip" title="Connectors going out">' + ic('out') + '<b>' + outs.length + '</b> out</span></div></div>';
+        if (ct.rest.length && !(ct.rest.length === 1 && ct.rest[0].mono)) {
+          h += '<section class="ip-sec"><h4>Details</h4><div class="vw-body">' + ct.rest.map(function (p) {
+            var cls = 'vw-p' + (p.mono ? ' mono' : '') + (p.bold ? ' bold' : '') + (p.size >= 12.5 ? ' big' : '') + (p.size <= 9 ? ' small' : '');
+            return '<div class="' + cls + '">' + p.html + '</div>';
+          }).join('') + '</div></section>';
+        }
         if (f.tooltip || f.link) h += '<section class="ip-sec">' + (f.tooltip ? '<p class="info">' + esc(f.tooltip) + '</p>' : '') + (f.link ? '<button class="ibtn" id="i-open">' + ic('route') + '<span>' + (/^data:page/.test(f.link) ? 'Open drill-down page' : 'Open link') + '</span></button>' : '') + '</section>';
         if (ins.length) h += '<section class="ip-sec"><h4>Comes from</h4><ul class="nb">' + ins.map(item).join('') + '</ul></section>';
         if (outs.length) h += '<section class="ip-sec"><h4>Goes to</h4><ul class="nb">' + outs.map(item).join('') + '</ul></section>';
-        if (!ins.length && !outs.length) h += '<section class="ip-sec"><p class="info">No connections.</p></section>';
+        if (!ins.length && !outs.length) h += '<section class="ip-sec"><h4>Connections</h4><p class="vw-empty">' + ic('route') + '<span>Nothing connects to this box.</span></p></section>';
         h += '<section class="ip-sec"><p class="ip-hint">Click the canvas to clear. Press <kbd>E</kbd> to edit this diagram.</p></section>';
         inspector.innerHTML = h; inspector.classList.add('open');
         inspector.querySelectorAll('[data-go]').forEach(function (li) { li.onclick = function () { var u = resolveUnit(li.getAttribute('data-go')); if (u) { S.focus = u.id; centerOn(u.id); applyHighlight(); renderInspector(); } }; });
