@@ -129,6 +129,12 @@ out; the engine chooses.
 - A connector alone on a side starts or ends at that side's centre. Several
   connectors on one side never merge into one arrow: each keeps its own port and
   they fan out at least 12px apart. Nothing leaves a card within 8px of a corner.
+- Stacked cards are evenly spaced and aligned (the hand-drawn look): give
+  cards in one column consecutive rows, and line cards up across columns where
+  they talk to each other. The engine also evens out the gaps in any run of three
+  or more stacked cards that are not held level with a partner.
+- Crossing connectors hop over each other (line jumps), so a crossing never
+  reads as a junction.
 - Every bend is a right angle with rounded corners. Links never cross a zone
   they do not start or end in unless there is no alternative.
 - Cards that face each other and sit nearly level are nudged onto one centre

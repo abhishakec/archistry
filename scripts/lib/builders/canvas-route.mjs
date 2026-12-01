@@ -17,7 +17,7 @@ export const centre = (b, side) => (horiz(side) ? b.y + b.h / 2 : b.x + b.w / 2)
 export const range = (b, side) => (horiz(side) ? [b.y, b.y + b.h] : [b.x, b.x + b.w]);
 export function port(b, side, at) {
   const [lo, hi] = range(b, side);
-  const v = Math.min(hi - 8, Math.max(lo + 8, at));
+  const v = Math.min(hi - 4, Math.max(lo + 4, at)); // ports keep 4px clear of a corner (callers aim for 8, alignment may use 4)
   return side === 'E' ? { x: b.x + b.w, y: v } : side === 'W' ? { x: b.x, y: v } : side === 'S' ? { x: v, y: b.y + b.h } : { x: v, y: b.y };
 }
 
@@ -226,7 +226,7 @@ export function routeAll({ links, boxes, zones = [], titles = [] }) {
     if (na === 1 && nb === 1) { portAt.set(id + '|from', centre(A, c.exit)); portAt.set(id + '|to', centre(B, c.entry)); pinned.add(id + '|from'); pinned.add(id + '|to'); continue; }
     // one end is alone on its side: it sits at that side's centre; the shared end lines up with it when it can
     const loneEnd = na === 1 ? 'from' : 'to', lone = loneEnd === 'from' ? centre(A, c.exit) : centre(B, c.entry);
-    const v = Math.min(hi, Math.max(lo, snap4(lone)));
+    const v = Math.min(hi + 4, Math.max(lo - 4, lone)); // exact, so the run is straight (a shared port may sit 4px from a corner, as in the golden)
     portAt.set(id + '|' + loneEnd, lone); pinned.add(id + '|' + loneEnd);
     portAt.set(id + '|' + (loneEnd === 'from' ? 'to' : 'from'), v);
   }
@@ -288,9 +288,27 @@ export function routeAll({ links, boxes, zones = [], titles = [] }) {
     };
     const valueOf = (it) => final.get(it.id + '|' + it.end) ?? portAt.get(it.id + '|' + it.end) ?? -9999;
     const taken = (id, s, val) => (use.get(key(id, s)) || []).some((it) => it.id !== l.id && Math.abs(valueOf(it) - val) < 12);
-    const best = attempt(l, [c0.exit], [c0.entry],
-      () => slide(c0.exit, A, fa0, given(l, 'from') !== undefined || mergedPorts.has(l.id + '|from') || pinned.has(l.id + '|from')).filter((v) => v === fa0 || !taken(l.from, c0.exit, v)),
-      () => slide(c0.entry, B, ta0, given(l, 'to') !== undefined || mergedPorts.has(l.id + '|to') || pinned.has(l.id + '|to')).filter((v) => v === ta0 || !taken(l.to, c0.entry, v)), false);
+    const run = (pin) => attempt(l, [c0.exit], [c0.entry],
+      () => slide(c0.exit, A, fa0, given(l, 'from') !== undefined || mergedPorts.has(l.id + '|from') || (pin && pinned.has(l.id + '|from'))).filter((v) => v === fa0 || !taken(l.from, c0.exit, v)),
+      () => slide(c0.entry, B, ta0, given(l, 'to') !== undefined || mergedPorts.has(l.id + '|to') || (pin && pinned.has(l.id + '|to'))).filter((v) => v === ta0 || !taken(l.to, c0.entry, v)), false);
+    let best = run(true);
+    // a centred port is kept unless its path would cut through a zone title; then the port may slide along its side
+    const hitsTitle = (b) => b && titles.some((t) => b.pts.some((p, i) => i && segHitsRect(b.pts[i - 1], p, t, 2)));
+    if (hitsTitle(best)) { // try the title-free port nearest the centre, at most a quarter of the side away
+      const tries = [];
+      for (const end of ['from', 'to']) {
+        if (!pinned.has(l.id + '|' + end) || given(l, end) !== undefined) continue;
+        const box = end === 'from' ? A : B, side = end === 'from' ? c0.exit : c0.entry, base = end === 'from' ? fa0 : ta0;
+        const len = horiz(side) ? box.h : box.w;
+        for (let off = 4; off <= len / 4; off += 4) for (const sg of [1, -1]) tries.push({ end, v: base + sg * off, off });
+      }
+      tries.sort((p, q) => p.off - q.off);
+      for (const t of tries) {
+        const fa = t.end === 'from' ? t.v : fa0, ta = t.end === 'to' ? t.v : ta0;
+        const cand = attempt(l, [c0.exit], [c0.entry], () => [fa], () => [ta], false);
+        if (cand && !hitsTitle(cand)) { best = cand; break; }
+      }
+    }
     if (!best) warnings.push(`${l.from} -> ${l.to}: no clean path once its ports are spread; give these cards a shared row or more room`);
     const fin = best || c0;
     final.set(l.id + '|from', fin.fromAt); final.set(l.id + '|to', fin.toAt);

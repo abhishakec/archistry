@@ -77,6 +77,41 @@ export function build(spec, ctx) {
     return { res: routeAll({ links: lk, boxes: bx, zones: zoneRects(), titles: zones.filter((z) => z.label).map(titleRect) }), lk };
   };
   const score = (res) => { let n = res.warnings.length * 6; for (const r of res.routes.values()) n += r.pts.length - 2; return n; };
+  // House rule: stacked cards are evenly spaced (the hand-drawn look). In each zone column, a run of three or more cards
+  // that are not held level with a partner (a connector alone on both of its sides) gets equal gaps between them; the
+  // run's first top and last bottom stay put. Kept only when the routing scores no worse.
+  {
+    const { res, lk } = trial();
+    const uses = new Map();
+    for (const l of lk) { const r = res.routes.get(l.id); if (!r) continue; for (const k of [l.from + '|' + r.exit, l.to + '|' + r.entry]) uses.set(k, (uses.get(k) || 0) + 1); }
+    const anchored = new Set();
+    for (const l of lk) {
+      const r = res.routes.get(l.id);
+      if (!r || !((r.exit === 'E' && r.entry === 'W') || (r.exit === 'W' && r.entry === 'E'))) continue;
+      if (uses.get(l.from + '|' + r.exit) === 1 && uses.get(l.to + '|' + r.entry) === 1) { anchored.add(l.from); anchored.add(l.to); }
+    }
+    const before = score(res);
+    const saved = cards.map((c) => [c, c.y]);
+    let changed = false;
+    const groups = new Map();
+    for (const c of cards) { const k = c.zone + '|' + c.col; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+    for (const list of groups.values()) {
+      list.sort((p, q) => p.y - q.y);
+      const runs = [];
+      let cur = [];
+      for (const c of list) { if (anchored.has(c.id)) { if (cur.length) runs.push(cur); cur = []; } else cur.push(c); }
+      if (cur.length) runs.push(cur);
+      for (const run of runs) {
+        if (run.length < 3) continue;
+        const top = run[0].y, bottom = run[run.length - 1].y + run[run.length - 1].h;
+        const gap = (bottom - top - run.reduce((s, c) => s + c.h, 0)) / (run.length - 1);
+        if (gap < 16) continue;
+        let y = top;
+        for (const c of run) { const ny = snap4(y); if (Math.abs(ny - c.y) >= 2) { c.y = ny; changed = true; } y += c.h + gap; }
+      }
+    }
+    if (changed && score(trial().res) > before) for (const [c, y] of saved) c.y = y;
+  }
   for (let round = 0; round < 3; round++) {
     const { res, lk } = trial();
     const uses = new Map();
@@ -89,15 +124,16 @@ export function build(spec, ctx) {
       if (uses.get(l.from + '|' + r.exit) !== 1 || uses.get(l.to + '|' + r.entry) !== 1) continue;
       if (l.fromAt !== undefined || l.toAt !== undefined) continue;
       const a2 = byId.get(l.from), b2 = byId.get(l.to);
-      for (const mover of [b2, a2].slice().sort((p, q) => (p.rows || 1) - (q.rows || 1))) { // smaller cards move first; a hub moves only a little, and only if the drawing gets cleaner
+      for (const mover of [b2, a2].slice().sort((p, q) => (p.rows || 1) - (q.rows || 1))) { // smaller cards move first; a tall card moves only a little
         const other = mover === b2 ? a2 : b2;
         const ny = snap4(other.y + other.h / 2 - mover.h / 2);
-        if (Math.abs(ny - mover.y) < 2 || Math.abs(ny - mover.y) > ((mover.rows || 1) > 1 ? 32 : 56)) continue;
+        if (Math.abs(ny - mover.y) < 2 || Math.abs(ny - mover.y) > ((mover.rows || 1) > 1 ? 40 : 56)) continue;
         if (cards.some((o) => o !== mover && o.x < mover.x + mover.w + 8 && mover.x < o.x + o.w + 8 && o.y < ny + mover.h + 12 && ny < o.y + o.h + 12)) continue;
         const old = mover.y;
         mover.y = ny;
         const after = score(trial().res);
-        if (after < best) { best = after; moved = true; break; }
+        if (after <= best) // a tie still wins: the move makes this lone link run straight, centre to centre
+         { best = after; moved = true; break; }
         mover.y = old;
       }
     }

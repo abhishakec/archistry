@@ -306,7 +306,8 @@ In short:
   in `lines`. Link labels are short and in sentence case.
 - The engine places the connectors (centre of the side when a connector is alone
   there, straight where cards share a row, fanned out when several share a side) and prints
-  a NOTE for every geometry defect. **Treat a geometry NOTE as a bug: move a
+  a NOTE for every geometry defect. Align cards vertically and horizontally wherever you can and keep stacked
+  cards evenly spaced (consecutive rows in one column). **Treat a geometry NOTE as a bug: move a
   card to a shared row or column and rebuild until there are none.**
 
 ## Generators (use real metadata when it exists)

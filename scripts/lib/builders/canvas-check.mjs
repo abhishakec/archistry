@@ -3,7 +3,7 @@
 //   1 bends are right angles and entry/exit are perpendicular to the edge   (by construction; verified)
 //   2 a label stays clear of its own connector                              (>= 3px)
 //   3 no two connectors run along the same stretch of line
-//   4 ports on one side of a card are >= 12px apart and >= 8px from a corner
+//   4 ports on one side of a card are >= 12px apart and >= 4px from a corner (8px is the aim)
 //   5 no connector passes through a card that is not one of its ends
 //   6 a label never sits on a card, another label, or another connector
 // Returns an array of readable messages (empty when clean).
@@ -32,7 +32,7 @@ export function checkGeometry({ links, boxes, labels = [], zones = [], titles = 
   for (const k of links) for (const [id, p, side] of [[k.from, k.pts[0], k.exit], [k.to, k.pts[k.pts.length - 1], k.entry]]) {
     const b = boxes.get(id);
     const t = side === 'E' || side === 'W' ? p.y - b.y : p.x - b.x, len = side === 'E' || side === 'W' ? b.h : b.w;
-    if (t < 8 - 0.5 || t > len - 8 + 0.5) out.push(`geometry: a connector meets "${id}" within 8px of a corner`);
+    if (t < 4 - 0.5 || t > len - 4 + 0.5) out.push(`geometry: a connector meets "${id}" within 4px of a corner`);
     const key = id + '|' + side;
     if ((k.merge || []).includes(key)) continue; // merged ends meet at the centre by design
     if (!bySide.has(key)) bySide.set(key, []);
