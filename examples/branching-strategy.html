@@ -2245,17 +2245,37 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     var kids = cells.length === 1 && c.vertex && !plain(c.value) ? descendants(c.id).filter(function (k) { return k.vertex && plain(k.value) && !k.style.image; }) : [];
     RT_TARGETS = kids.length ? kids.map(function (k) { return [k]; }) : [cells];
     RT_CARD = kids.length ? c : null;
+    RT_TARGETS.forEach(function (t) { t.forEach(function (x) { if (RT_V0[x.id] === undefined) RT_V0[x.id] = x.value; }); });
     return RT_TARGETS.map(function (t, j) {
       var lab = kids.length ? (j === 0 ? 'Title' : 'Line ' + j + ' <button type="button" class="rt-x" data-rt-del="' + j + '" title="Remove this line" aria-label="Remove line ' + j + '">' + ic('x') + '</button>') : '';
       return (lab ? '<div class="rt-lab">' + lab + '</div>' : '') + '<div class="rt-box" data-rt-i="' + j + '" contenteditable="true" spellcheck="true" style="text-align:' + ((t[0].style.align) || 'center') + '">' + richFrom(t[0]) + '</div>';
     }).join('') + '<div class="grid2 rt-actions">' + (kids.length ? ibtn('rt-addline', 'plus', 'Add line', 'Add a detail line under the last one') : '') + (cells.length === 1 ? ibtn('rt-reset', 'reset', 'Reset text', 'Put the text back as it was when this file was opened') : '') + '</div>';
+  }
+  // A box whose text no longer fits (more lines, bigger text, space added) grows at the bottom and makes room below;
+  // when the text gets shorter again it goes back toward the height it had, never below it.
+  var AUTO_H = {}, RT_V0 = {};
+  function fitText(c) {
+    if (!c || !c.vertex || !c.geo || c.geo.relative || !c.value || c.style.sfdHeader !== undefined) return;
+    var st = c.style, sp = parseFloat(st.spacing); if (!isFinite(sp)) sp = 2;
+    var pl = sp + (parseFloat(st.spacingLeft) || 0), pr = sp + (parseFloat(st.spacingRight) || 0), pt = sp + (parseFloat(st.spacingTop) || 0), pb = sp + (parseFloat(st.spacingBottom) || 0);
+    var ww = Math.max(8, c.geo.w - pl - pr), m;
+    try { m = MX.measureLabel(c.value, st, ww); } catch (e) { return; }
+    if (!m || !isFinite(m.h)) return;
+    // the first time: the height the box had, and how much room its text took then (some boxes were drawn snug)
+    if (!AUTO_H[c.id]) { var m0 = null; try { m0 = MX.measureLabel(RT_V0[c.id] !== undefined ? RT_V0[c.id] : c.value, st, ww); } catch (e) { m0 = null; } AUTO_H[c.id] = { h: c.geo.h, room: Math.max(c.geo.h - pt - pb, m0 ? m0.h : 0) }; }
+    var A = AUTO_H[c.id];
+    var want = Math.max(A.h, Math.ceil(A.h + (m.h - A.room)));
+    var dy = want - c.geo.h; if (Math.abs(dy) < 1) return;
+    var ls = labelSnap();
+    c.geo.h = want; makeRoom(c, dy);
+    labelFix(ls);
   }
   function richFrom(c) { return c.style.html === '1' ? cleanRich(c.value) : esc(c.value || '').replace(/\n/g, '<br>'); }
   var rtRange = null;
   function bindRich() {
     var boxes = inspector.querySelectorAll('.rt-box'); if (!boxes.length) return;
     var once = false, box = boxes[0];
-    var saveBox = function (bx) { var t = RT_TARGETS[+bx.getAttribute('data-rt-i')] || []; var v = cleanRich(bx.innerHTML); if (!once) { pushUndo(); once = true; } t.forEach(function (c) { c.value = v; c.style.html = '1'; }); softRender(); };
+    var saveBox = function (bx) { var t = RT_TARGETS[+bx.getAttribute('data-rt-i')] || []; var v = cleanRich(bx.innerHTML); if (!once) { pushUndo(); once = true; } t.forEach(function (c) { c.value = v; c.style.html = '1'; fitText(c); }); softRender(); };
     var save = function () { saveBox(box); };
     var keep = function () { var sel = window.getSelection(); if (sel.rangeCount && box.contains(sel.anchorNode)) rtRange = sel.getRangeAt(0).cloneRange(); };
     var restore = function () { box.focus(); if (rtRange && box.contains(rtRange.startContainer)) { var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rtRange); } };
@@ -2301,38 +2321,73 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
       });
     });
     alignState(0);
-    // space before / after: the lines the selection touches are wrapped in one block that carries the margins
-    var lineBlock = function (make) {
-      var sel = window.getSelection(); if (!sel.rangeCount || !box.contains(sel.anchorNode)) return null;
-      var top = function (n) { while (n && n.parentNode !== box) n = n.parentNode; return n; };
-      var r = sel.getRangeAt(0), a = top(r.startContainer === box ? box.childNodes[r.startOffset] || box.lastChild : r.startContainer), z = top(r.endContainer === box ? box.childNodes[Math.max(0, r.endOffset - 1)] || box.lastChild : r.endContainer);
+    // Space before / after. The lines the caret or selection is on are found ONCE (when the caret moves or the row
+    // opens) and remembered, so every later change (typing, the arrows, Before then After) goes to those same lines.
+    // They are wrapped in one block that carries margin-top / margin-bottom; 0 and 0 unwraps them again.
+    var isBr = function (n) { return n && n.nodeType === 1 && n.tagName === 'BR'; };
+    var isBlock = function (n) { return n && n.nodeType === 1 && /^(DIV|P|UL|OL)$/.test(n.tagName); };
+    var spaceT = null; // { box, el } an existing block, or { box, a, z } the first and last node of the lines
+    var findLines = function () {
+      var sel = window.getSelection(); if (!sel.rangeCount) return null;
+      var bx = null; Array.prototype.forEach.call(boxes, function (b) { if (b.contains(sel.anchorNode)) bx = b; }); if (!bx) return null;
+      var top = function (n) { while (n && n.parentNode !== bx) n = n.parentNode; return n; };
+      var r = sel.getRangeAt(0);
+      var at = function (c, o, end) { if (c === bx) return bx.childNodes[end ? o - 1 : o] || (end ? bx.firstChild : bx.lastChild); return top(c); };
+      var a = at(r.startContainer, r.startOffset, false), z = r.collapsed ? a : at(r.endContainer, r.endOffset, true);
       if (!a) return null; if (!z) z = a;
-      if (a === z && a.nodeType === 1 && /^(DIV|P)$/.test(a.tagName)) return a;
-      if (!make) return null;
-      var isBr = function (n) { return n && n.nodeType === 1 && n.tagName === 'BR'; };
-      if (isBr(a) && a !== z) a = a.nextSibling;
-      while (a.previousSibling && !isBr(a.previousSibling) && !(a.previousSibling.nodeType === 1 && /^(DIV|P|UL|OL)$/.test(a.previousSibling.tagName))) a = a.previousSibling;
-      while (z.nextSibling && !isBr(z.nextSibling) && !(z.nextSibling.nodeType === 1 && /^(DIV|P|UL|OL)$/.test(z.nextSibling.tagName))) z = z.nextSibling;
+      // a selection that runs to the very start of the next line (a triple-click) stops at the end of this one
+      if (!r.collapsed && z !== a && r.endOffset === 0 && r.endContainer !== bx) {
+        var zz = z, first = true, n = r.endContainer; while (n && n !== zz) { if (n.previousSibling) { first = false; break; } n = n.parentNode; }
+        if (first && (isBr(zz.previousSibling) || isBlock(zz.previousSibling))) z = isBr(zz.previousSibling) ? zz.previousSibling : zz.previousSibling;
+      }
       if (isBr(z) && z !== a) z = z.previousSibling;
-      var d = document.createElement('div'); box.insertBefore(d, a);
-      var n = a; while (n) { var nx = n.nextSibling; d.appendChild(n); if (n === z) break; n = nx; }
+      if (isBr(a) && a !== z) a = a.nextSibling;
+      // already a spaced block: use it as it is
+      if (isBlock(a) && (a === z || a.contains(z))) return { box: bx, el: a };
+      if (isBlock(z) && z !== a) z = z.previousSibling || a;
+      while (a.previousSibling && !isBr(a.previousSibling) && !isBlock(a.previousSibling)) a = a.previousSibling;
+      while (z.nextSibling && !isBr(z.nextSibling) && !isBlock(z.nextSibling)) z = z.nextSibling;
+      return { box: bx, a: a, z: z };
+    };
+    var wrapLines = function (t) {
+      if (t.el && t.box.contains(t.el)) return t.el;
+      if (!t.a || !t.box.contains(t.a) || !t.box.contains(t.z)) return null;
+      var d = document.createElement('div'); t.box.insertBefore(d, t.a);
+      var n = t.a; while (n) { var nx = n.nextSibling; d.appendChild(n); if (n === t.z) break; n = nx; }
       if (isBr(d.nextSibling)) d.parentNode.removeChild(d.nextSibling);
-      return d;
+      t.el = d; return d;
+    };
+    var unwrap = function (t) {
+      var d = t.el; if (!d || !d.parentNode) return;
+      var first = d.firstChild, last = d.lastChild, after = d.nextSibling;
+      while (d.firstChild) d.parentNode.insertBefore(d.firstChild, d);
+      if (after && !isBlock(after)) d.parentNode.insertBefore(document.createElement('br'), d);
+      d.parentNode.removeChild(d);
+      t.el = null; t.a = first; t.z = last;
     };
     var spaceRow = $('#rt-spacerow'), spaceBtn = $('#rt-space'), sb = $('#rt-sb'), sa = $('#rt-sa');
-    var spaceShow = function () { var d = lineBlock(false); sb.value = d ? Math.round(parseFloat(d.style.marginTop) || 0) : 0; sa.value = d ? Math.round(parseFloat(d.style.marginBottom) || 0) : 0; };
+    var spaceShow = function () {
+      spaceT = findLines();
+      var d = spaceT && spaceT.el;
+      sb.value = d ? Math.round(parseFloat(d.style.marginTop) || 0) : 0;
+      sa.value = d ? Math.round(parseFloat(d.style.marginBottom) || 0) : 0;
+      var lab = inspector.querySelector('.rs-on'); if (lab) lab.textContent = spaceT ? (spaceT.el ? 'Spaced lines' : 'This line') : 'Click a line first';
+    };
     if (spaceBtn) {
       spaceBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
       spaceBtn.addEventListener('click', function () { var open = spaceRow.hidden; spaceRow.hidden = !open; spaceBtn.classList.toggle('on', open); spaceBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) { restore(); spaceShow(); } });
       var apply = function () {
-        restore();
-        var d = lineBlock(true); if (!d) { toast('Click into the text first, then set the space'); return; }
-        d.style.marginTop = (+sb.value || 0) + 'px'; d.style.marginBottom = (+sa.value || 0) + 'px';
-        if (!(+sb.value) && !(+sa.value)) { while (d.firstChild) d.parentNode.insertBefore(d.firstChild, d); if (d.nextSibling) d.parentNode.insertBefore(document.createElement('br'), d.nextSibling); d.parentNode.removeChild(d); }
-        keep(); save();
+        if (!spaceT) { toast('Click into a line of text first, then set the space'); return; }
+        var b4 = Math.max(0, Math.round(+sb.value || 0)), af = Math.max(0, Math.round(+sa.value || 0));
+        if (!b4 && !af) { unwrap(spaceT); }
+        else {
+          var d = wrapLines(spaceT); if (!d) { toast('Click into a line of text first, then set the space'); return; }
+          d.style.marginTop = b4 ? b4 + 'px' : ''; d.style.marginBottom = af ? af + 'px' : '';
+        }
+        box = spaceT.box; saveBox(spaceT.box);
       };
-      [sb, sa].forEach(function (inp) { inp.addEventListener('change', apply); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } }); });
-      Array.prototype.forEach.call(boxes, function (bx) { bx.addEventListener('keyup', function () { if (!spaceRow.hidden) spaceShow(); }); bx.addEventListener('mouseup', function () { if (!spaceRow.hidden) spaceShow(); }); });
+      [sb, sa].forEach(function (inp) { inp.addEventListener('input', apply); inp.addEventListener('change', apply); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } }); });
+      Array.prototype.forEach.call(boxes, function (bx) { ['keyup', 'mouseup'].forEach(function (ev) { bx.addEventListener(ev, function () { if (!spaceRow.hidden) spaceShow(); }); }); });
     }
     Array.prototype.forEach.call(boxes, function (bx) { bx.addEventListener('focus', function () { alignState(+bx.getAttribute('data-rt-i')); }); });
     var addl = $('#rt-addline'); if (addl) addl.onclick = addCardLine;
