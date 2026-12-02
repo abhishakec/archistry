@@ -56,10 +56,11 @@ export function build(spec, ctx) {
   if ((agent.instructions || []).length) sections.push({ kind: 'neutral', icon: 'generic/file_text', title: monoCaps(d, 'Global instructions'), body: bullets(agent.instructions) });
   if ((agent.guardrails || []).length) sections.push({ kind: 'security', icon: 'generic/shield_check', title: monoCaps(d, 'Guardrails'), body: bullets(agent.guardrails) });
   if ((agent.variables || []).length) sections.push({ kind: 'data', icon: 'standard/system_and_global_variable', title: monoCaps(d, 'Variables & filters'), body: small(agent.variables.map(h).join(' · '), d.ink.text, 10) });
-  for (const s of sections) s.h = up10(26 + measure(s.body, { fontSize: 11 }, IN - 24).h + 14);
+  // user's edit (2026-12-02): 4px more air under each section's text
+  for (const s of sections) s.h = up10(26 + measure(s.body, { fontSize: 11 }, IN - 24).h + 14) + 4;
   const headCard = { label: agent.name || 'Agent', icon: agent.icon || 'product/agentforce', kind: 'ai', role: 'focal', lines: agent.description ? wrapChars(agent.description, 34) : [] };
   const headS = measureCard(d, headCard, { minW: IN, maxW: IN, minH: 56 });
-  const BH = up10(30 + headS.h + 12 + sections.reduce((s, x) => s + x.h + 10, 0) + 6);
+  const BH = up10(30 + headS.h + 12 + sections.reduce((s, x) => s + x.h - 4 + 10, 0) + 6) + 4 * sections.length;
 
   // ---- columns C/D: topics and their actions
   // the action card is wide enough for its title plus the badge chip (2 x chip width), so the chip never touches the title
@@ -90,7 +91,8 @@ export function build(spec, ctx) {
   // A
   let zoneA = null;
   if (people.length) {
-    const ay = snap10((totalH - AH) / 2);
+    // centred on the agent zone, so the request line runs straight between the two side centres (user's edit)
+    const ay = snap10((totalH - BH) / 2) + Math.round((BH - AH) / 2);
     zoneA = zone(d, 'users_channels', ax, ay, AW, AH, 'Users & channels', 'user');
     let y = 34;
     for (const p of people) { const pc = drawCard(d, Object.assign({ kind: 'user', role: 'channel' }, p), { x: 16, y, w: AW - 32, h: p._s.h }, zoneA.id, cardO); Object.assign(pc.style, { fillColor: '#ffffff', strokeColor: d.ink.text }); y += p._s.h + 16; }
@@ -104,10 +106,10 @@ export function build(spec, ctx) {
   let sy = 30 + headS.h + 12;
   for (const s of sections) {
     const st = cardStyle(d, { kind: s.kind }, {});
-    const sec = d.node({ id: d.uid('agent_sec'), x: 16, y: sy, w: IN, h: s.h, value: '', parent: agentCell.id, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, part: '1' } });
-    d.icon(s.icon, 10, 8, 16, sec.id);
-    d.node({ id: d.uid('agent_sec_t'), x: 32, y: 6, w: IN - 42, h: 20, value: s.title, parent: sec.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 11, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
-    d.node({ id: d.uid('agent_sec_b'), x: 12, y: 28, w: IN - 24, h: s.h - 32, value: s.body, parent: sec.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 11, fontColor: d.ink.text, align: 'left', verticalAlign: 'top', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
+    // no icon: the title starts at the text edge (user's edit); the neutral section gets the navy border like the head card
+    const sec = d.node({ id: d.uid('agent_sec'), x: 16, y: sy, w: IN, h: s.h, value: '', parent: agentCell.id, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: s.kind === 'neutral' ? d.ink.text : st.stroke, strokeWidth: st.w, part: '1' } });
+    d.node({ id: d.uid('agent_sec_t'), x: 12, y: 6, w: IN - 22, h: 20, value: s.title, parent: sec.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 11, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
+    d.node({ id: d.uid('agent_sec_b'), x: 12, y: 28, w: IN - 24, h: s.h - 36, value: s.body, parent: sec.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 11, fontColor: d.ink.text, align: 'left', verticalAlign: 'top', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
     sy += s.h + 10;
   }
   if (zoneA) d.edge({ id: d.uid('e_request'), source: zoneA.id, target: agentCell.id, value: 'Utterance /<br>request', style: { edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: (zoneA.geo.y + AH / 2 - by) / BH }, points: [], labelOffset: { x: 0, y: -18 } });
@@ -122,7 +124,7 @@ export function build(spec, ctx) {
     const st = cardStyle(d, { kind }, {});
     const tcy = ty + t._rowH / 2;
     const topicCell = drawCard(d, { id: 'topic_' + slug(t.name), label: t.name, icon: t.icon || (t._esc ? ESC_ICON : TOPIC_ICON), kind, lines: [t._eyebrow, ...t._detail], link: t._pageId ? 'data:page/id,' + t._pageId : undefined, tooltip: t._pageId ? 'Open the Agent Instruction Diagram for this topic' : t.note }, { x: cx, y: snap10(tcy - t._h / 2), w: CW, h: t._h }, '1', { minW: CW, maxW: CW });
-    if (t._pageId) d.node({ id: d.uid('drill'), x: CW - 132, y: t._h - 24, w: 120, h: 16, value: 'Instruction diagram ▸', parent: topicCell.id, connectable: '0', link: 'data:page/id,' + t._pageId, style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: GOLDEN.link, strokeWidth: 0.8, fontFamily: d.skin.mono, fontColor: GOLDEN.link, fontSize: 8, whiteSpace: undefined, part: '1' } });
+    if (t._pageId) d.node({ id: d.uid('drill'), x: (CW - 120) / 2, y: t._h - 24, w: 120, h: 16, value: 'Instruction diagram ▸', parent: topicCell.id, connectable: '0', link: 'data:page/id,' + t._pageId, style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ebf6ff', strokeColor: GOLDEN.link, strokeWidth: 0.8, fontFamily: d.skin.mono, fontColor: GOLDEN.link, fontSize: 8, whiteSpace: undefined, part: '1' } });
     if (t._pageId) {
       const kids = d.cells.filter((c) => c.parent === topicCell.id && c.geo);
       const top = Math.min(...kids.map((c) => c.geo.y)), bot = Math.max(...kids.map((c) => c.geo.y + c.geo.h)), dy = Math.round((t._h - (bot - top)) / 2 - top);
@@ -130,9 +132,10 @@ export function build(spec, ctx) {
     }
     const cyPort = topicCell.geo.y + t._h / 2;
     const L1 = trunk1 - (bx + BW), L2 = Math.abs(cyPort - agentMidY), L3 = cx - trunk1;
-    d.edge({ id: d.uid('e_classify'), source: agentCell.id, target: topicCell.id, value: t._lines.map(h).join('<br>'), style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, t._esc ? { dashed: '1', dashPattern: dotted } : {}), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, points: L2 < 1 ? [] : [{ x: trunk1, y: agentMidY }, { x: trunk1, y: cyPort }], labelT: (L1 + L2 + L3 * 0.5) / (L1 + L2 + L3), labelOffset: { x: 0, y: -(t._lines.length * 5.75 + 6) } });
+    d.edge({ id: d.uid('e_classify'), source: agentCell.id, target: topicCell.id, value: t._lines.map(h).join('<br>'), style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, t._esc ? { dashed: '1', dashPattern: dotted } : {}), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, points: L2 < 1 ? [] : [{ x: trunk1, y: agentMidY }, { x: trunk1, y: cyPort }], labelT: (L1 + L2 + L3 * 0.5) / (L1 + L2 + L3), labelOffset: { x: 0, y: -Math.round(t._lines.length * 5.75 + 8) } });
     const actsH = t._acts.reduce((s, a) => s + a._s.h + AG, -AG);
-    let ay2 = snap10(tcy - actsH / 2);
+    // the action stack is centred exactly on the topic: a lone or middle action's line runs straight (user's edit)
+    let ay2 = Math.round(cyPort - actsH / 2);
     const trunk2 = cx + CW + 30;
     for (const a of t._acts) {
       const cell = drawCard(d, a._card, { x: dx, y: ay2, w: DW, h: a._s.h }, '1', { minW: DW, maxW: DW });
@@ -174,7 +177,7 @@ export function build(spec, ctx) {
     for (const p of placed) { const c = drawCard(d, p.x, { x: 16, y: p.y - zTop, w: EW - 32, h: p.x._s.h }, zone2.id, o); dataCells.set(p.x.id || p.x.label, c); }
     const links = [];
     const obstacles = [...dataCells.values()];
-    for (const t of topics) for (const a of t._acts) for (const u of [].concat(a.uses || [])) { const target = dataCells.get(u); if (!target) { d.warnings.push(`action "${a.label}" uses unknown data source "${u}"`); continue; } if (!obstacles.includes(a._cell)) obstacles.push(a._cell); links.push({ from: a._cell.id, to: target.id, style: { dashed: '1', dashPattern: dotted, endArrow: 'open', strokeColor: LINK, strokeWidth: 1.2, arcSize: 8 }, fromSides: 'E', toSides: 'W' }); }
+    for (const t of topics) for (const a of t._acts) for (const u of [].concat(a.uses || [])) { const target = dataCells.get(u); if (!target) { d.warnings.push(`action "${a.label}" uses unknown data source "${u}"`); continue; } if (!obstacles.includes(a._cell)) obstacles.push(a._cell); links.push({ from: a._cell.id, to: target.id, style: { dashed: '1', dashPattern: dotted, startArrow: 'open', endArrow: 'open', strokeColor: LINK, strokeWidth: 1.2, arcSize: 8 }, fromSides: 'E', toSides: 'W' }); }
     if (links.length) d.routeEdges(links, obstacles, { exact: true });
   }
   // trust layer band

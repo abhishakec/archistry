@@ -610,9 +610,14 @@ export function drawAid(d, spec) {
   if (panels.length) {
     const span = x1 - x0;
     if (span > 600) { const pw = Math.max(280, Math.min(560, Math.floor((span - 24 * (panels.length - 1)) / panels.length))); for (const p of panels) p.w = pw; }
-    for (const p of panels) p.h = up20(measure(p.v, { fontSize: 11 }, p.w - 62).h * 1.2 + 36);
-    const ph = Math.max(...panels.map((p) => p.h));
     let px = snap10(x0);
+    // the last panel reaches the right edge of the lanes, inset as much as the first one (user's edit, 2026-12-02)
+    const last = panels[panels.length - 1], used = panels.reduce((s, p) => s + p.w + 24, -24);
+    if (span > 600) last.w = Math.max(last.w, Math.round(x1 - (px - x0) - px - (used - last.w)));
+    // fitted to the text as the renderer wraps it (panel font, inner width w - 46 - 12), 10px above and about 8px below (user's edit)
+    const pst = { fontFamily: d.skin.sans, fontSize: 11, align: 'left', whiteSpace: 'wrap' };
+    for (const p of panels) p.h = Math.ceil((measure(p.v, pst, p.w - 58).h + 20) / 10) * 10;
+    const ph = Math.max(...panels.map((p) => p.h));
     const py = snap10(y0) - ph - 30; // the same 30px as between the header and the panels
     for (const p of panels) {
       const k = d.kind(p.kind, false);
