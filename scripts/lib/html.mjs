@@ -1,19 +1,38 @@
 // html.mjs — package a draw.io model as one standalone, offline HTML file (viewer + editor + exports).
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 
 let CACHE = null;
-function assets() {
-  if (CACHE) return CACHE;
+/** The editor sources as written: the renderer (mx.mjs wrapped as window.SFDMX), the viewer script and its styles. */
+export function viewerSources() {
   const src = fs.readFileSync(path.join(HERE, 'mx.mjs'), 'utf8');
   const names = [];
   const body = src.replace(/^export\s+(function|const|let|class)\s+([A-Za-z0-9_$]+)/gm, (m, kw, name) => { names.push(name); return `${kw} ${name}`; });
   const core = `window.SFDMX = (function () {\n${body}\nreturn { ${names.join(', ')} };\n})();`;
-  CACHE = { core, css: fs.readFileSync(path.join(ROOT, 'assets', 'viewer', 'viewer.css'), 'utf8'), js: fs.readFileSync(path.join(ROOT, 'assets', 'viewer', 'viewer.js'), 'utf8') };
+  const dir = path.join(ROOT, 'assets', 'viewer');
+  return { core, css: fs.readFileSync(path.join(dir, 'viewer.css'), 'utf8'), js: fs.readFileSync(path.join(dir, 'viewer.js'), 'utf8') };
+}
+export const srcHash = (s) => crypto.createHash('sha1').update(s).digest('hex');
+// Each script ships compressed when assets/viewer/min/<name>.min.js was built from exactly this source
+// (npm run minify; its first line names the source hash). Otherwise the readable source ships: never a stale build.
+function packed(name, s) {
+  try {
+    const m = fs.readFileSync(path.join(ROOT, 'assets', 'viewer', 'min', name + '.min.js'), 'utf8');
+    const nl = m.indexOf('\n');
+    if (m.slice(0, nl) === '/*src:' + srcHash(s) + '*/') return m.slice(nl + 1);
+  } catch { /* no compressed copy */ }
+  return s;
+}
+const packCss = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};])\s*/g, '$1').trim();
+function assets() {
+  if (CACHE) return CACHE;
+  const v = viewerSources();
+  CACHE = { core: packed('core', v.core), js: packed('viewer', v.js), css: packCss(v.css) };
   return CACHE;
 }
 import { goldenFontCss, usesGoldenFonts } from './fonts.mjs';

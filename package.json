@@ -24,9 +24,11 @@
     "examples": "node scripts/build-examples.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "golden": "node evals/golden-check.mjs"
+    "golden": "node evals/golden-check.mjs",
+    "minify": "node scripts/minify-viewer.mjs"
   },
   "devDependencies": {
-    "prettier": "3.10.1"
+    "prettier": "3.10.1",
+    "terser": "^5.51.4"
   }
 }
