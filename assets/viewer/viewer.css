@@ -418,3 +418,4 @@ body.editing #inspector.open { padding: 0; }
 #inspector .ip-sec.folded > h4 { margin-bottom: 0; }
 #inspector .ip-sec > .h4-act { z-index: 1; }
 @media (prefers-reduced-motion: reduce) { #inspector .fold-ic, #inspector .ip-sec > h4 { transition: none; } }
+#inspector .ip-sec > .grid2.bgrid .fl { margin-top: 10px; }

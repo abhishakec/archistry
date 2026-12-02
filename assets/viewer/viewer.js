@@ -1004,8 +1004,8 @@
           if (bdg) {
             h += '<section class="ip-sec"><h4>Badge</h4><button type="button" class="h4-act danger" id="i-bdel" title="Remove the badge; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' +
               '<span class="fl">Text</span><input type="text" id="i-btext" maxlength="12" value="' + esc(plain(bdg.value)) + '" placeholder="1">' +
-              '<div class="grid2"><div><span class="fl">Shape</span>' + segBtns('data-bshape', [['rect', 'bRect', 'Tag'], ['circle', 'bCircle', 'Circle']], badgeCircle(bdg) ? 'circle' : 'rect') + '</div>' +
-              '<div><span class="fl">Place</span>' + segBtns('data-bedge', [['in', 'bIn', 'Inside'], ['edge', 'bEdge', 'On edge', 'Centred on the corner, half outside the card']], badgeOnEdge(bdg) ? 'edge' : 'in') + '</div></div>' +
+              '<div class="grid2 bgrid"><div><span class="fl">Shape</span>' + segBtns('data-bshape', [['rect', 'bRect', 'Tag'], ['circle', 'bCircle', 'Circle']], badgeCircle(bdg) ? 'circle' : 'rect') + '</div>' +
+              '<div><span class="fl">Position</span>' + segBtns('data-bedge', [['in', 'bIn', 'Inside'], ['edge', 'bEdge', 'On edge', 'Centred on the corner, half outside the card']], badgeOnEdge(bdg) ? 'edge' : 'in') + '</div></div>' +
               '<span class="fl">Corner</span>' + segBtns('data-bpos', [['tl', 'bTL', 'Top left'], ['tr', 'bTR', 'Top right'], ['bl', 'bBL', 'Bottom left'], ['br', 'bBR', 'Bottom right']], badgePos(bdg)) +
               '<span class="fl">Colours</span><div class="cgrid">' + bRow('b-fill', bdg, 'fillColor', 'Fill', '#ffffff', true) + bRow('b-stroke', bdg, 'strokeColor', 'Border', '#0176d3', true) + bRow('b-font', bdg, 'fontColor', 'Text', '#0176d3', false) + '</div></section>';
           } else h += '<section class="ip-sec"><h4>Badge</h4><div class="stack">' + ibtn('i-badd', 'plus', 'Add a badge', 'Add a small numbered tag in the top right corner') + '</div></section>';
