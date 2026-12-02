@@ -375,8 +375,8 @@ Landscape, integration, data and security: the architect's core set.
 <td width="50%" valign="top">
 <a href="examples/system-landscape.html"><img src="docs/previews/system-landscape.png" alt="system-landscape example" width="100%"></a>
 <br><b><code>system-landscape</code></b><br>
-Which systems exist across the enterprise and how are they grouped and connected?<br>
-<sub><b>Ask:</b> "Draw our enterprise system landscape with Salesforce clouds, MuleSoft and systems of record."</sub><br>
+Which layers make up the agentic enterprise (systems of engagement, agency, work and context), which vendors plug into each, and what trust layer and models sit underneath?<br>
+<sub><b>Ask:</b> "Draw our agentic enterprise architecture as layers: systems of engagement (Slack), agency (Agentforce), work (Customer 360 apps) and context (Data 360), with any-vendor panels on the right and a trust layer of AI models underneath."</sub><br>
 <sub><a href="examples/system-landscape.json">spec</a> · <a href="examples/system-landscape.drawio">draw.io</a> · <a href="examples/system-landscape.html">HTML</a></sub>
 </td>
 <td width="50%" valign="top">

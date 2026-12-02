@@ -20,6 +20,16 @@ copyright and terms.
 © Lucide Contributors). The logos remain trademarks of their owners and appear only to name the product in a diagram.
 To keep the catalogue to Salesforce icons only, delete the `brand/` and `generic/` entries.
 
+## Icons cropped from the Salesforce "Agentic Enterprise" slide
+
+Entries whose `source` reads "Salesforce Agentic Enterprise slide (2025), cropped" (for example
+`product/slack`, `product/agentforce`, `product/data_360`, the `product/`, `cloud/` and `industry/`
+tiles for the Customer 360 clouds and industries, and `brand/` logos such as `brand/workday`,
+`brand/microsoft_teams`, `brand/gemini` and `brand/mistral`) are small raster crops of a public
+Salesforce marketing slide, with the background made transparent. The artwork belongs to
+Salesforce, Inc. and to the owners of the third-party marks, and is used only to name products in
+architecture diagrams. Remove these entries for a licence-clean distribution; diagrams still build.
+
 ## Note on the drawIo-Salesforce icons
 
 The upstream repository does not publish a licence. These icons are included in

@@ -196,7 +196,7 @@ specialists" or "the VIP desk" is a skill requirement (`Skill: Billing`,
 `kind: "exception"` edges to a `manual` node coloured `warning` and then an
 `end` node ("Callback or Case"). Keep to one queue per work type; this is
 routing, not decision logic (use a `flowchart`) and not systems (use a
-`system-landscape`).
+`solution-architecture`).
 
 ```json
 {

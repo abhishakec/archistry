@@ -1,6 +1,6 @@
 # Canvas layout (grid): the architecture family
 
-Use this for `system-landscape`, `solution-architecture`,
+Use this for `solution-architecture`,
 `integration-architecture`, `data-flow`, `data-cloud-architecture`,
 `system-context`, `environment-strategy`, `current-future-state`, and the
 flow-like types `state-lifecycle`, `defect-lifecycle`, `flowchart`, `flow-logic`

@@ -166,7 +166,7 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Discover   | `current-future-state`      | blocks    | What exists today, what replaces it and what is new? (as-is vs to-be)                                   |
 | Discover   | `discovery-mind-map`        | tree      | What is the workshop context: objectives, stakeholders, pains, scope, open questions?                   |
 | Discover   | `workshop-plan`             | matrix    | Which sessions, attendees and outputs, day by day?                                                      |
-| Architect  | `system-landscape`          | blocks    | Which systems exist and how are they grouped?                                                           |
+| Architect  | `system-landscape`          | layers    | Which layers make up the agentic enterprise (engagement, agency, work, context) and what trust layer sits under them? |
 | Architect  | `solution-architecture`     | blocks    | Which products and components make up this solution?                                                    |
 | Architect  | `integration-architecture`  | blocks    | Which interfaces, with what pattern, protocol and timing?                                               |
 | Architect  | `sequence`                  | sequence  | In what order do systems message each other?                                                            |
@@ -305,10 +305,14 @@ engine applies the visual parts; you are responsible for the content.
   / `modeled` on entities to show licence and record-type subtypes (see
   [references/tables.md](references/tables.md)).
 
+## System landscape: the layers layout
+
+`system-landscape` is the layered agentic enterprise picture (`"layout": "layers"`): four bands (systems of engagement, agency, work and context), each with a white product panel and an "any vendor" panel, and a trust layer of AI models under them. Run `archistry init system-landscape` and read [references/layers.md](references/layers.md). Do not use the canvas grid for it.
+
 ## Architecture diagrams: the canvas grid
 
 For `solution-architecture`, `integration-architecture` and
-`data-cloud-architecture` (and `system-landscape`, `data-flow`, `system-context`
+`data-cloud-architecture` (and `data-flow`, `system-context`
 when the diagram is a layered picture) use the grid layout
 (`"layout": "canvas"`). Run `archistry init <type>` for a working grid, then
 edit it. Read [references/canvas.md](references/canvas.md) before writing one.

@@ -12,6 +12,7 @@ import { build as timeline } from './builders/timeline.mjs';
 import { build as journey } from './builders/journey.mjs';
 import { build as aim } from './builders/aim.mjs';
 import { build as wireframe } from './builders/wireframe.mjs';
+import { build as layers } from './builders/layers.mjs';
 
 export const STAGES = ['Discover', 'Architect', 'Design', 'Agentforce', 'Build', 'Test', 'Release'];
 
@@ -36,7 +37,7 @@ export const TYPES = [
   T('discovery-mind-map', 'Discover', 'tree', tree, 'What is in the discovery scope: context, objectives, stakeholders, current state, pain points, constraints and open questions?', { stackAt: 2 }, ['mind-map', 'workshop-map', 'scope-map']),
   T('workshop-plan', 'Discover', 'matrix', matrix, 'Which discovery sessions run when, on what topic, with whom and with what output?', { mode: 'table' }, ['workshop-agenda', 'discovery-plan']),
   // ---- Architect: landscape, integration, data, security
-  T('system-landscape', 'Architect', 'canvas', canvas, 'Which systems exist across the enterprise and how are they grouped and connected?', {}, ['landscape', 'architecture', 'org-strategy']),
+  T('system-landscape', 'Architect', 'layers', layers, 'Which layers make up the agentic enterprise (systems of engagement, agency, work and context), which vendors plug into each, and what trust layer and models sit underneath?', {}, ['landscape', 'architecture', 'org-strategy']),
   T('solution-architecture', 'Architect', 'canvas', canvas, 'Which products and components make up this solution and how do they interact?', {}, ['solution', 'architecture-diagram']),
   T('integration-architecture', 'Architect', 'canvas', canvas, 'Which integrations exist, with what pattern, protocol, direction and frequency?', {}, ['integration-landscape', 'integration']),
   T('sequence', 'Architect', 'sequence', sequence, 'In what order do systems and people message each other?', {}, ['integration-sequence', 'sequence-diagram']),
@@ -108,7 +109,7 @@ export const ASKS = {
   'current-future-state': 'Show current vs future state for service: legacy systems on the left, the Salesforce target on the right, with what replaces what.',
   'discovery-mind-map': 'Make a discovery mind map for the field service workshop: objectives, stakeholders, pain points, constraints, open questions.',
   'workshop-plan': 'Plan a three-day discovery workshop schedule with sessions, attendees and outputs.',
-  'system-landscape': 'Draw our enterprise system landscape with Salesforce clouds, MuleSoft and systems of record.',
+  'system-landscape': 'Draw our agentic enterprise architecture as layers: systems of engagement (Slack), agency (Agentforce), work (Customer 360 apps) and context (Data 360), with any-vendor panels on the right and a trust layer of AI models underneath.',
   'solution-architecture': 'Draw the solution architecture for order management: Commerce, Sales Cloud, MuleSoft to SAP, Data Cloud and an Agentforce agent.',
   'integration-architecture': 'Show the order-to-cash integration architecture with pattern, protocol and timing on each interface.',
   'sequence': 'Create a sequence diagram for order submission with a synchronous credit check and an async ERP hand-off.',

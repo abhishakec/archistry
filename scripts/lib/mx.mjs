@@ -715,6 +715,32 @@ function arcRadius(st, w, h) {
   const a = num(st.arcSize, 15);
   return st.absoluteArcSize === '1' ? Math.min(w / 2, h / 2, a / 2) : Math.min(w, h) * Math.min(50, a) / 100;
 }
+// width / height of a data-URI image: a PNG's IHDR, an SVG's viewBox or width/height; 1 when unknown
+const IMG_AR = new Map();
+function imageAspectRatio(uri) {
+  if (IMG_AR.has(uri)) return IMG_AR.get(uri);
+  let ar = 1;
+  try {
+    const m = /^data:image\/([a-z+.-]+);base64,(.*)$/.exec(uri);
+    if (m) {
+      const b64 = m[2];
+      const dec = (s) => (typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary'));
+      if (m[1] === 'png') {
+        const head = dec(b64.slice(0, 44));
+        const u32 = (o) => ((head.charCodeAt(o) << 24) | (head.charCodeAt(o + 1) << 16) | (head.charCodeAt(o + 2) << 8) | head.charCodeAt(o + 3)) >>> 0;
+        const pw = u32(16), ph = u32(20); if (pw && ph) ar = pw / ph;
+      } else if (/svg/.test(m[1])) {
+        const svg = dec(b64.slice(0, 1200));
+        const vb = /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(svg);
+        if (vb && +vb[1] && +vb[2]) ar = +vb[1] / +vb[2];
+        else { const ww = /\swidth\s*=\s*["']([\d.]+)/i.exec(svg), hh = /\sheight\s*=\s*["']([\d.]+)/i.exec(svg); if (ww && hh && +ww[1] && +hh[1]) ar = +ww[1] / +hh[1]; }
+      }
+    }
+  } catch (e) { ar = 1; }
+  if (!(ar > 0) || !isFinite(ar)) ar = 1;
+  IMG_AR.set(uri, ar);
+  return ar;
+}
 function imageUri(v) {
   if (!v) return null;
   if (/^data:image\/[a-z+.-]+,/.test(v)) return v.replace(/^(data:image\/[a-z+.-]+),/, '$1;base64,'); // draw.io drops ";base64"
@@ -780,7 +806,10 @@ export function renderSvg(page, opts = {}) {
           const stretch = st.imageAspect === '0' && false;
           let id = imgIds.get(uri);
           if (!id) { id = 'i' + (imgIds.size + 1); imgIds.set(uri, id); defs.push(`<image id="${id}" width="100" height="100" href="${escXml(uri)}"${stretch ? ' preserveAspectRatio="none"' : ''}/>`); }
-          const k = Math.min(w, h) / 100;
+          // the image sits centred in its 100x100 box at its own proportions; fit that content (not the box) into w x h,
+          // so a wide wordmark in a wide cell fills it instead of shrinking to a square
+          const ar = imageAspectRatio(uri), cw = ar >= 1 ? 100 : 100 * ar, ch = ar >= 1 ? 100 / ar : 100;
+          const k = Math.min(w / cw, h / ch);
           s += `<use href="#${id}" transform="translate(${f1(x + (w - 100 * k) / 2)},${f1(y + (h - 100 * k) / 2)}) scale(${k.toFixed(4)})"/>`;
         }
         return s;

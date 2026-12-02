@@ -14,7 +14,7 @@ participants messages autonumber persona phases phaseLabel emotion emotionLabel 
 start end today todayLabel sprints unit axis axisGroups milestones dependencies pixelsPerDay
 agent topic topics users channels data inputs grounding guardrails escalation trustLayer
 app tabs activeTab page device chrome width
-zones cards lineLabels eyebrow columnGaps statusLabels
+layers trust icons zones cards lineLabels eyebrow columnGaps statusLabels
 `.split(/\s+/).filter(Boolean);
 const KNOWN = new Set(FIELDS);
 
