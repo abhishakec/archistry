@@ -25,10 +25,24 @@ To keep the catalogue to Salesforce icons only, delete the `brand/` and `generic
 Entries whose `source` reads "Salesforce Agentic Enterprise slide (2025), cropped" (for example
 `product/slack`, `product/agentforce`, `product/data_360`, the `product/`, `cloud/` and `industry/`
 tiles for the Customer 360 clouds and industries, and `brand/` logos such as `brand/workday`,
-`brand/microsoft_teams`, `brand/gemini` and `brand/mistral`) are small raster crops of a public
-Salesforce marketing slide, with the background made transparent. The artwork belongs to
-Salesforce, Inc. and to the owners of the third-party marks, and is used only to name products in
-architecture diagrams. Remove these entries for a licence-clean distribution; diagrams still build.
+`brand/microsoft_teams`, `brand/gemini` and `brand/mistral`) are small crops of a publicly
+available Salesforce marketing slide, with the background made transparent.
+
+**Ownership.** These icons and logos are publicly available, but they are not owned by the author
+of Archistry and no licence to them is granted here. All rights in them belong to their respective
+owners: Salesforce, Inc. for the Salesforce, Slack, Agentforce, Data 360, MuleSoft and Tableau
+artwork, and Microsoft, Google, Amazon (AWS), Oracle, SAP, Adobe, Workday, Snowflake, Databricks,
+OpenAI, Anthropic, Meta and Mistral AI for their logos and wordmarks.
+
+**Use.** They are included only to identify those products in architecture diagrams that describe
+systems built with them. They are not modified beyond cropping and background removal, and their
+use does not imply any affiliation with, sponsorship by or endorsement from their owners. Anyone
+using Archistry is responsible for following each owner's brand and trademark guidelines.
+
+**Removal.** If you own any of this artwork and want it removed or credited differently, please
+[open an issue](https://github.com/abhishakec/archistry/issues/new/choose) and it will be removed
+promptly. To ship Archistry without it, delete these entries from `assets/icons/catalog.json`;
+diagrams still build, and affected boxes simply show no icon.
 
 ## Note on the drawIo-Salesforce icons
 
@@ -44,7 +58,10 @@ plain cards.
 
 ## Trademarks
 
-Salesforce, Agentforce, Data Cloud, MuleSoft, Tableau, Slack and related marks
-are trademarks of Salesforce, Inc. Their appearance in icons does not imply
-endorsement. Archistry is an unofficial community project and is not affiliated
-with Salesforce, Inc.
+Salesforce, Agentforce, Data Cloud, Data 360, MuleSoft, Tableau, Slack and related marks
+are trademarks of Salesforce, Inc. All other product names, logos and brands (for example
+Microsoft, Teams, Dynamics 365, Google, Gemini, AWS, Oracle, SAP, Adobe, Workday, Snowflake,
+Databricks, OpenAI, Anthropic, Claude, Meta, Llama and Mistral AI) are the property of their
+respective owners. Their appearance in icons does not imply endorsement. Archistry is an
+unofficial community project and is not affiliated with Salesforce, Inc. or any of these
+companies.
