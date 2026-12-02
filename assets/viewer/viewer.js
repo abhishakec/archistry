@@ -402,6 +402,8 @@
     bCircle: '<circle cx="12" cy="12" r="7"/>',
     bIn: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="13" y="7" width="5" height="4" rx="1" fill="currentColor"/>',
     bEdge: '<rect x="3" y="7" width="15" height="13" rx="3"/><circle cx="18" cy="7" r="3.5" fill="currentColor"/>',
+    rAll: '<path d="M4 10V7a3 3 0 0 1 3-3h3"/><path d="M14 4h3a3 3 0 0 1 3 3v3"/><path d="M20 14v3a3 3 0 0 1-3 3h-3"/><path d="M10 20H7a3 3 0 0 1-3-3v-3"/>',
+    rEach: '<path d="M4 10V7a3 3 0 0 1 3-3h3"/><path d="M14 4h6v6"/><path d="M20 14v3a3 3 0 0 1-3 3h-3"/><path d="M10 20H4v-6"/>',
     alignLeft: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
     alignCenter: '<path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/>',
     alignRight: '<path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/>',
@@ -915,6 +917,21 @@
       '<input type="text" class="chex" data-hex="' + id + '" value="' + (none ? '' : v) + '" placeholder="' + (none ? 'none' : '#rrggbb') + '" maxlength="7" spellcheck="false" aria-label="Badge ' + name.toLowerCase() + ' colour as hex">' +
       (canNone ? '<button type="button" class="cnone' + (none ? ' on' : '') + '" data-bnone="' + key + '" title="No ' + name.toLowerCase() + '" aria-pressed="' + none + '">' + ic('noColour') + '</button>' : '<span></span>') + '</div>';
   }
+  // corner radii (px) of a box: four values, top left, top right, bottom right, bottom left
+  function cornerable(c) { var st = c.style; return c.vertex && !c.edge && !st.shape && !('ellipse' in st) && !('rhombus' in st) && !('text' in st) && !st.image && !('swimlane' in st) && !isBadge(c); }
+  function radiiOf(c) {
+    var st = c.style; if (st.sfdRadii) return String(st.sfdRadii).split(',').map(function (v) { return Math.round(+v || 0); });
+    if (st.rounded !== '1') return [0, 0, 0, 0];
+    var a = parseFloat(st.arcSize); if (!isFinite(a)) a = 15;
+    var r = st.absoluteArcSize === '1' ? a / 2 : Math.min(c.geo.w, c.geo.h) * Math.min(50, a) / 100;
+    r = Math.round(Math.min(r, c.geo.w / 2, c.geo.h / 2)); return [r, r, r, r];
+  }
+  function setRadii(c, rs) {
+    var st = c.style, mx = Math.max.apply(null, rs), same = rs.every(function (v) { return v === rs[0]; });
+    if (!mx) { delete st.rounded; delete st.arcSize; delete st.absoluteArcSize; delete st.sfdRadii; return; }
+    st.rounded = '1'; st.absoluteArcSize = '1'; st.arcSize = String(mx * 2); // draw.io: one radius, the largest
+    if (same) delete st.sfdRadii; else st.sfdRadii = rs.join(',');
+  }
   function segBtns(attr, items, cur) { return '<div class="seg" role="group">' + items.map(function (it) { var on = it[0] === cur; return '<button type="button" class="seg-b' + (on ? ' on' : '') + '" ' + attr + '="' + it[0] + '" title="' + esc(it[3] || it[2]) + '" aria-pressed="' + on + '">' + ic(it[1]) + '<span>' + esc(it[2]) + '</span></button>'; }).join('') + '</div>'; }
   /* ------------------------------------------------- collapsible sections -- */
   // Every section of the side panel opens by default; clicking its heading folds it. The choice is kept by section name
@@ -982,6 +999,12 @@
       // line
       h += '<section class="ip-sec"><h4>' + (isEdge ? 'Line' : 'Border') + '</h4><div class="grid2"><div><span class="fl">Width</span><input type="number" id="i-sw" min="0" max="12" step="0.5" value="' + (parseFloat(st.strokeWidth) || 1) + '"></div>';
       h += '<div><span class="fl">Style</span><select id="i-dash"><option value="">Solid</option><option value="6 4"' + (st.dashed === '1' && st.dashPattern !== '1 3' ? ' selected' : '') + '>Dashed</option><option value="1 3"' + (st.dashed === '1' && st.dashPattern === '1 3' ? ' selected' : '') + '>Dotted</option></select></div></div>';
+      if (!isEdge && cornerable(c)) {
+        var rr = radiiOf(c), each = !!c.style.sfdRadii, cin = function (k, i, lab) { return '<label class="rcorner rc-' + k + '" title="' + lab + '"><span class="rc-ic"></span><input type="number" min="0" max="200" step="1" data-rad="' + i + '" value="' + rr[i] + '" aria-label="' + lab + ' radius"></label>'; };
+        h += '<span class="fl">Corners</span>' + segBtns('data-radmode', [['all', 'rAll', 'All corners'], ['each', 'rEach', 'Each corner']], each ? 'each' : 'all') +
+          (each ? '<div class="rgrid">' + cin('tl', 0, 'Top left') + cin('tr', 1, 'Top right') + cin('bl', 3, 'Bottom left') + cin('br', 2, 'Bottom right') + '</div>'
+                : '<div class="rall"><span class="fl">Radius</span><input type="number" min="0" max="200" step="1" id="i-rad" value="' + Math.max.apply(null, rr) + '"><i>px</i></div>');
+      }
       if (isEdge) {
         var arrows = ['none', 'block', 'open', 'classic', 'diamond', 'oval', 'ERzeroToMany', 'ERzeroToOne', 'ERmandOne', 'ERmany', 'ERone'];
         var opt = function (v) { return arrows.map(function (a) { return '<option' + (a === v ? ' selected' : '') + '>' + a + '</option>'; }).join(''); };
@@ -1010,7 +1033,7 @@
               '<span class="fl">Colours</span><div class="cgrid">' + bRow('b-fill', bdg, 'fillColor', 'Fill', '#ffffff', true) + bRow('b-stroke', bdg, 'strokeColor', 'Border', '#0176d3', true) + bRow('b-font', bdg, 'fontColor', 'Text', '#0176d3', false) + '</div></section>';
           } else h += '<section class="ip-sec"><h4>Badge</h4><div class="stack">' + ibtn('i-badd', 'plus', 'Add a badge', 'Add a small numbered tag in the top right corner') + '</div></section>';
         }
-        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + segBtns('data-ico', [['default', 'icoDefault', 'As drawn'], ['left', 'icoLeft', 'Left'], ['tl', 'icoTL', 'Top left'], ['tr', 'icoTR', 'Top right'], ['right', 'icoRight', 'Right'], ['hidden', 'icoHide', 'Hide']], iconPos(c)) + '</section>';
+        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + segBtns('data-ico', [['default', 'icoDefault', 'As drawn'], ['left', 'icoLeft', 'Left'], ['tl', 'icoTL', 'Top left'], ['tr', 'icoTR', 'Top right'], ['right', 'icoRight', 'Right'], ['hidden', 'icoHide', 'Hide']], iconPos(c)) + '</section>';
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'To front') + ibtn('i-back', 'back', 'To back') + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
       var TABOF = { 'Text': 'text', 'Label position': 'text', 'Icon': 'text', 'Badge': 'text', 'Key items': 'text', 'Colour': 'style', 'Line': 'style', 'Border': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size and link': 'layout', 'Arrange': 'layout' };
@@ -1125,6 +1148,31 @@
     on('i-hopme', 'click', function () { hopOrder(true); });
     on('i-hopthem', 'click', function () { hopOrder(false); });
     on('i-jall', 'click', function () { var v = $('#i-jump').value, z = $('#i-jsize').value; pushUndo(); file.pages.forEach(function (pg) { pg.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) { c.style.jumpStyle = v; c.style.jumpSize = z; } }); }); render(); toast('Crossing style applied to every connector'); });
+    inspector.querySelectorAll('[data-radmode]').forEach(function (b) {
+      b.onclick = function () {
+        var each = b.getAttribute('data-radmode') === 'each'; pushUndo();
+        cells.forEach(function (c) { if (!cornerable(c)) return; var rs = radiiOf(c); if (each) { c.style.sfdRadii = rs.join(','); c.style.rounded = '1'; c.style.absoluteArcSize = '1'; c.style.arcSize = String(Math.max.apply(null, rs) * 2); } else setRadii(c, [rs[0], rs[0], rs[0], rs[0]].map(function () { return Math.max.apply(null, rs); })); });
+        render();
+      };
+    });
+    var radOnce = false;
+    var rad = $('#i-rad'); if (rad) { rad.addEventListener('input', function () { var v = Math.max(0, Math.round(+rad.value || 0)); if (!radOnce) { pushUndo(); radOnce = true; } cells.forEach(function (c) { if (cornerable(c)) setRadii(c, [v, v, v, v]); }); softRender(); }); rad.addEventListener('change', function () { radOnce = false; }); }
+    inspector.querySelectorAll('[data-rad]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var i = +inp.getAttribute('data-rad'), v = Math.max(0, Math.round(+inp.value || 0)); if (!radOnce) { pushUndo(); radOnce = true; }
+        cells.forEach(function (c) { if (!cornerable(c)) return; var rs = radiiOf(c); rs[i] = v; c.style.sfdRadii = rs.join(','); c.style.rounded = '1'; c.style.absoluteArcSize = '1'; c.style.arcSize = String(Math.max.apply(null, rs) * 2); });
+        softRender();
+      });
+      inp.addEventListener('change', function () { radOnce = false; });
+    });
+    on('i-icodel', 'click', function () {
+      var card = cells[0], ico = iconOf(card); if (!ico) return;
+      pushUndo(); var ls = labelSnap();
+      placeIcon(card, 'hidden'); // the text moves into the room the icon had
+      var cs = page().cells, i = cs.indexOf(ico); if (i >= 0) cs.splice(i, 1);
+      delete card.style.sfdIco;
+      labelFix(ls); render(); toast('Icon removed');
+    });
     inspector.querySelectorAll('[data-ico]').forEach(function (b) { b.onclick = function () { pushUndo(); var ls = labelSnap(); wantH(cells[0]); placeIcon(cells[0], b.getAttribute('data-ico')); fitText(cells[0]); labelFix(ls); render(); }; });
     var kb = cells.length === 1 ? keyOf(cells[0]) : null;
     if (kb) {

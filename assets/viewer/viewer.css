@@ -419,3 +419,18 @@ body.editing #inspector.open { padding: 0; }
 #inspector .ip-sec > .h4-act { z-index: 1; }
 @media (prefers-reduced-motion: reduce) { #inspector .fold-ic, #inspector .ip-sec > h4 { transition: none; } }
 #inspector .ip-sec > .grid2.bgrid .fl { margin-top: 10px; }
+
+/* corner radius: all corners, or each corner on its own (laid out like the box) */
+#inspector .seg:has([data-radmode]) { grid-template-columns: 1fr 1fr; }
+#inspector .seg-b[data-radmode] { height: 46px; }
+#inspector .rall { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 8px; }
+#inspector .rall .fl { margin: 0; }
+#inspector .rall i { font-style: normal; font-size: 11px; color: var(--sub); }
+#inspector .rgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+#inspector .rcorner { position: relative; display: block; margin: 0; }
+#inspector .rcorner input { padding-left: 30px !important; }
+#inspector .rc-ic { position: absolute; left: 10px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border: 0 solid var(--sub); pointer-events: none; }
+#inspector .rc-tl .rc-ic { border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 6px; }
+#inspector .rc-tr .rc-ic { border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
+#inspector .rc-br .rc-ic { border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 6px; }
+#inspector .rc-bl .rc-ic { border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 6px; }

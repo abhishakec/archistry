@@ -703,6 +703,13 @@ function rrPath(x, y, w, h, r, corners = [1, 1, 1, 1]) {
   const [tl, tr, br, bl] = corners.map((c) => (c ? r : 0));
   return `M${f1(x + tl)},${f1(y)}H${f1(x + w - tr)}${tr ? `A${f1(tr)},${f1(tr)} 0 0 1 ${f1(x + w)},${f1(y + tr)}` : ''}V${f1(y + h - br)}${br ? `A${f1(br)},${f1(br)} 0 0 1 ${f1(x + w - br)},${f1(y + h)}` : ''}H${f1(x + bl)}${bl ? `A${f1(bl)},${f1(bl)} 0 0 1 ${f1(x)},${f1(y + h - bl)}` : ''}V${f1(y + tl)}${tl ? `A${f1(tl)},${f1(tl)} 0 0 1 ${f1(x + tl)},${f1(y)}` : ''}Z`;
 }
+// sfdRadii="tl,tr,br,bl" (px): each corner its own radius. draw.io itself has one radius per box, so the file also keeps
+// rounded / arcSize (the largest corner) for draw.io; this renderer draws the corners exactly.
+function rrPath4(x, y, w, h, rs) {
+  const m = Math.min(w / 2, h / 2), [tl, tr, br, bl] = rs.map((r) => Math.max(0, Math.min(num(r, 0), m)));
+  const arc = (r, ex, ey) => (r ? `A${f1(r)},${f1(r)} 0 0 1 ${f1(ex)},${f1(ey)}` : '');
+  return `M${f1(x + tl)},${f1(y)}H${f1(x + w - tr)}${arc(tr, x + w, y + tr)}V${f1(y + h - br)}${arc(br, x + w - br, y + h)}H${f1(x + bl)}${arc(bl, x, y + h - bl)}V${f1(y + tl)}${arc(tl, x + tl, y)}Z`;
+}
 function arcRadius(st, w, h) {
   if (st.rounded !== '1') return 0;
   const a = num(st.arcSize, 15);
@@ -825,6 +832,7 @@ export function renderSvg(page, opts = {}) {
       }
       default: {
         if (/^mxgraph\.bootstrap\.rrect/.test(shape)) return `<path d="${rrPath(x, y, w, h, num(st.rSize, 5))}"${F()}${S()}/>`;
+        if (st.sfdRadii) return `<path d="${rrPath4(x, y, w, h, String(st.sfdRadii).split(','))}"${F()}${S()}/>`;
         if (r > 0) return `<path d="${rrPath(x, y, w, h, r)}"${F()}${S()}/>`;
         return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"${F()}${S()}/>`;
       }
