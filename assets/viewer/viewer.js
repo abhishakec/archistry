@@ -872,8 +872,11 @@
     var beside = kids.filter(function (k) { var kcy = k.geo.y + k.geo.h / 2; return k.geo.x >= ix + s - 2 && kcy >= iy - 4 && kcy <= iy + sh + 4; });
     if (beside.length) {
     var kx0 = Math.min.apply(null, beside.map(function (k) { return k.geo.x; })), kx1 = Math.max.apply(null, beside.map(function (k) { return k.geo.x + k.geo.w; }));
-    var gap = Math.max(4, kx0 - (ix + s)), centred = Math.abs((ix + kx1) / 2 - g.w / 2) < 8, dx = centred ? -(s + gap) / 2 : -(s + gap);
-    beside.forEach(function (k) { k.geo.x = Math.round(k.geo.x + dx); });
+    // an icon and title centred together move half the icon's room; a title set at the left of a wide box lines up with the other lines and widens
+    var others = kids.filter(function (k) { return beside.indexOf(k) < 0; }), lx = others.length ? Math.min.apply(null, others.map(function (k) { return k.geo.x; })) : ix;
+    var vr = Math.max.apply(null, beside.map(function (k) { var w = k.geo.w; if (k.style.align === 'left') { try { w = Math.min(w, MX.measureLabel(k.value, Object.assign({ html: '1' }, k.style), 0).w); } catch (e) { /* box width */ } } return k.geo.x + w; }));
+    var gap = Math.max(4, kx0 - (ix + s)), centred = Math.abs((ix + vr) / 2 - g.w / 2) < 8, dx = centred ? -(s + gap) / 2 : Math.min(0, lx - kx0);
+    beside.forEach(function (k) { k.geo.x = Math.round(k.geo.x + dx); if (!centred) k.geo.w = Math.round(k.geo.w - dx); });
     }
     }
     ico.style.opacity = '0'; return;
