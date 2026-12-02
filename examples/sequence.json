@@ -34,7 +34,7 @@
       "id": "sap",
       "label": "SAP S/4HANA",
       "kind": "external",
-      "icon": "brand/sap"
+      "icon": "brand/sap_logo"
     }
   ],
   "messages": [

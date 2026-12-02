@@ -11,7 +11,7 @@ light kind tint, panels are white. There is no key.
   "title": "Agentic Enterprise Architecture",
   "subtitle": "One or two sentences on purpose and message.",
   "layout": "layers",
-  "icons": { "slack": "standard/slack" },
+  "icons": { "slack": "product/slack" },
   "layers": [
     { "id": "engagement", "system": "engagement", "title": "Slack", "icon": "slack",
       "items": ["Slackbot", "Canvas"],

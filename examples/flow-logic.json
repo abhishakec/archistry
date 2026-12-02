@@ -16,7 +16,7 @@
     { "id": "getEnt", "zone": "sla", "col": 2, "row": 0, "label": "Get Entitlement", "lines": ["Get Records: Entitlement"], "icon": "utility/database" },
     { "id": "hasSla", "zone": "sla", "col": 3, "row": 0, "label": "Premium SLA?", "role": "decision" },
     { "id": "assign", "zone": "act", "col": 4, "row": 0, "label": "Assign to Tier 2 queue", "lines": ["Update Records: Case"], "icon": "utility/database" },
-    { "id": "notify", "zone": "act", "col": 5, "row": 0, "label": "Notify duty manager", "lines": ["Action: Send Slack notification"], "icon": "standard/slack" },
+    { "id": "notify", "zone": "act", "col": 5, "row": 0, "label": "Notify duty manager", "lines": ["Action: Send Slack notification"], "icon": "product/slack" },
     { "id": "task", "zone": "act", "col": 4, "row": 1, "label": "Create follow-up task", "lines": ["Create Records: Task"], "icon": "utility/database" },
     { "id": "log", "zone": "fault", "col": 3, "row": 2, "label": "Log fault", "lines": ["Create Records: Integration_Log__c"], "icon": "generic/bug", "kind": "danger" },
     { "id": "end", "col": 6, "row": 0, "label": "End", "role": "terminal" }

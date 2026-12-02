@@ -21,7 +21,7 @@
     { "id": "xc", "zone": "sf", "col": 1, "row": 3.5, "label": "Experience Cloud", "lines": ["partner portal"], "icon": "product/experience_cloud", "w": 180 },
     { "id": "oms", "zone": "sf", "col": 2, "row": 0, "rows": 5, "label": "Order Management", "lines": ["order lifecycle", "fulfilment orders", "returns"], "icon": "standard/orders", "role": "focal", "w": 180 },
     { "id": "mule", "zone": "mw", "col": 3, "row": 0, "rows": 5, "label": "MuleSoft", "lines": ["Anypoint Platform", "order and finance APIs"], "icon": "product/mulesoft", "kind": "integration", "role": "focal", "w": 180 },
-    { "id": "sap", "zone": "erp", "col": 4, "row": 0, "label": "SAP S/4HANA", "lines": ["orders, stock"], "icon": "brand/sap", "role": "external", "w": 200 },
+    { "id": "sap", "zone": "erp", "col": 4, "row": 0, "label": "SAP S/4HANA", "lines": ["orders, stock"], "icon": "brand/sap_logo", "role": "external", "w": 200 },
     { "id": "bill", "zone": "erp", "col": 4, "row": 1, "label": "Billing", "lines": ["invoices"], "icon": "generic/receipt", "role": "external", "w": 200 },
     { "id": "tax", "zone": "erp", "col": 4, "row": 2, "label": "Tax engine", "icon": "generic/calculator", "role": "external", "w": 200 },
     { "id": "pay", "zone": "erp", "col": 4, "row": 3, "label": "Payment gateway", "lines": ["authorise, capture"], "icon": "brand/stripe", "role": "external", "w": 200 },

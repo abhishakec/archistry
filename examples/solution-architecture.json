@@ -160,7 +160,7 @@
         "service agent",
         "self-service, deflection"
       ],
-      "icon": "standard/agent_astro",
+      "icon": "product/agentforce",
       "kind": "ai",
       "rows": 1.4,
       "w": 180
@@ -232,7 +232,7 @@
       "lines": [
         "orders, invoices"
       ],
-      "icon": "brand/sap",
+      "icon": "brand/sap_logo",
       "role": "external",
       "w": 200
     },
@@ -291,7 +291,7 @@
       "lines": [
         "unified customer profile"
       ],
-      "icon": "standard/data_cloud",
+      "icon": "product/data_360",
       "role": "store",
       "w": 180
     }

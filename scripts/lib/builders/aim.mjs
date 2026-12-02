@@ -13,7 +13,7 @@ const ACTION_KINDS = {
   api: { icon: 'utility/integration', color: 'integration', tag: 'External API' },
   mulesoft: { icon: 'product/mulesoft', color: 'integration', tag: 'MuleSoft API' },
   retriever: { icon: 'standard/knowledge', color: 'data', tag: 'Retriever / RAG' },
-  standard: { icon: 'standard/agent_astro', color: 'ai', tag: 'Standard action' },
+  standard: { icon: 'product/agentforce', color: 'ai', tag: 'Standard action' },
   handoff: { icon: 'generic/user', color: 'warning', tag: 'Human handoff' },
 };
 const TOPIC_ICON = 'generic/workflow', ESC_ICON = 'generic/headset';
@@ -41,7 +41,7 @@ export function build(spec, ctx) {
   const LINK = d.ink.line;
 
   // ---- column A: users & channels
-  const people = [...(agent.users || spec.users || []).map((u) => (typeof u === 'string' ? { label: u, icon: 'generic/user' } : Object.assign({ icon: 'generic/user' }, u))), ...(agent.channels || spec.channels || []).map((c) => (typeof c === 'string' ? { label: c, icon: /whats|sms|chat|messag/i.test(c) ? 'utility/chat' : /mail/i.test(c) ? 'utility/email' : /slack/i.test(c) ? 'standard/slack' : /voice|phone|call/i.test(c) ? 'utility/phone_portrait' : /mobile|app/i.test(c) ? 'platform/apps_mobile' : 'platform/web' } : c))];
+  const people = [...(agent.users || spec.users || []).map((u) => (typeof u === 'string' ? { label: u, icon: 'generic/user' } : Object.assign({ icon: 'generic/user' }, u))), ...(agent.channels || spec.channels || []).map((c) => (typeof c === 'string' ? { label: c, icon: /whats|sms|chat|messag/i.test(c) ? 'utility/chat' : /mail/i.test(c) ? 'utility/email' : /slack/i.test(c) ? 'product/slack' : /voice|phone|call/i.test(c) ? 'utility/phone_portrait' : /mobile|app/i.test(c) ? 'platform/apps_mobile' : 'platform/web' } : c))];
   const cardO = { minW: 140, maxW: 170, minH: 48 };
   for (const p of people) Object.assign(p, { _s: measureCard(d, p, cardO) });
   const AW = people.length ? Math.max(...people.map((p) => p._s.w)) + 32 : 0;
@@ -57,7 +57,7 @@ export function build(spec, ctx) {
   if ((agent.guardrails || []).length) sections.push({ kind: 'security', icon: 'generic/shield_check', title: monoCaps(d, 'Guardrails'), body: bullets(agent.guardrails) });
   if ((agent.variables || []).length) sections.push({ kind: 'data', icon: 'standard/system_and_global_variable', title: monoCaps(d, 'Variables & filters'), body: small(agent.variables.map(h).join(' · '), d.ink.text, 10) });
   for (const s of sections) s.h = up10(26 + measure(s.body, { fontSize: 11 }, IN - 24).h + 14);
-  const headCard = { label: agent.name || 'Agent', icon: agent.icon || 'standard/agent_astro', kind: 'ai', role: 'focal', lines: agent.description ? wrapChars(agent.description, 34) : [] };
+  const headCard = { label: agent.name || 'Agent', icon: agent.icon || 'product/agentforce', kind: 'ai', role: 'focal', lines: agent.description ? wrapChars(agent.description, 34) : [] };
   const headS = measureCard(d, headCard, { minW: IN, maxW: IN, minH: 56 });
   const BH = up10(30 + headS.h + 12 + sections.reduce((s, x) => s + x.h + 10, 0) + 6);
 
@@ -138,7 +138,7 @@ export function build(spec, ctx) {
     const order = []; for (const t of topics) for (const a of t._acts) order.push(a);
     for (const x of data) {
       const ext = /erp|sap|api|carrier|oms/i.test(x.label);
-      if (!x.icon) x.icon = /data cloud|data 360/i.test(x.label) ? 'standard/data_cloud' : /knowledge/i.test(x.label) ? 'standard/knowledge' : ext ? 'utility/integration' : 'utility/database';
+      if (!x.icon) x.icon = /data cloud|data 360/i.test(x.label) ? 'product/data_360' : /knowledge/i.test(x.label) ? 'standard/knowledge' : ext ? 'utility/integration' : 'utility/database';
       if (!x.kind && !x.role) Object.assign(x, ext ? { kind: 'external', role: 'external' } : { kind: 'data', role: 'store' });
       x._s = measureCard(d, x, o);
       const hit = order.map((a, i) => ([].concat(a.uses || []).includes(x.id || x.label) ? i : -1)).filter((i) => i >= 0);

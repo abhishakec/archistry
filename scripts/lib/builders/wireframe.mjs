@@ -2,7 +2,7 @@
 import { Diagram, finishPage, measure, h, small, up10, snap10, textWidth, resolveIcon, GOLDEN } from '../dsl.mjs';
 
 const MONO = GOLDEN.mono, SANS = GOLDEN.sans;
-const TYPE_ICON = { highlights: 'standard/record', 'record-detail': 'standard/record', fields: 'standard/record', form: 'standard/record', 'related-list': 'generic/list_checks', 'related-lists': 'generic/list_checks', list: 'generic/list_checks', chart: 'standard/report', kpi: 'standard/report', feed: 'standard/question_feed', activity: 'generic/activity', flow: 'standard/flow', lwc: 'standard/custom', custom: 'standard/custom', agent: 'standard/agent_astro', knowledge: 'standard/knowledge', text: 'generic/file_text', image: 'doctype/image', map: 'generic/map_pin', search: 'generic/search' };
+const TYPE_ICON = { highlights: 'standard/record', 'record-detail': 'standard/record', fields: 'standard/record', form: 'standard/record', 'related-list': 'generic/list_checks', 'related-lists': 'generic/list_checks', list: 'generic/list_checks', chart: 'standard/report', kpi: 'standard/report', feed: 'standard/question_feed', activity: 'generic/activity', flow: 'standard/flow', lwc: 'standard/custom', custom: 'standard/custom', agent: 'product/agentforce', knowledge: 'standard/knowledge', text: 'generic/file_text', image: 'doctype/image', map: 'generic/map_pin', search: 'generic/search' };
 
 const GREY = { line: '#c9c7c5', soft: '#ececec', skel: '#e4e4e4', bg: '#fafafa', head: '#fafaf9', zone: '#e5e5e5' };
 const BLUE = '#0176d3';

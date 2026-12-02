@@ -5,8 +5,8 @@ import { edgePath as renderedPath } from '../mx.mjs';
 import { Diagram, finishPage, measureCard, drawCard, cardStyle, cardLines, cardLabel, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon } from '../dsl.mjs';
 
 const ACCENT = '#c2410c', LINK = '#0176d3';
-const UPN_KINDS = { instruction: { color: 'ai', res: 'AI Agent', icon: 'standard/agent_astro' }, action: { color: 'salesforce', res: 'Action', icon: 'standard/flow' }, prompt: { color: 'data', res: 'Prompt Template', icon: 'standard/prompt_builder' }, handoff: { color: 'warning', res: 'Human handoff', icon: 'utility/user' } };
-const DEFAULT_ICON = { user: 'utility/user', ai: 'standard/agent_astro', data: 'utility/database', document: 'standard/document', subprocess: 'standard/flow' };
+const UPN_KINDS = { instruction: { color: 'ai', res: 'AI Agent', icon: 'product/agentforce' }, action: { color: 'salesforce', res: 'Action', icon: 'standard/flow' }, prompt: { color: 'data', res: 'Prompt Template', icon: 'standard/prompt_builder' }, handoff: { color: 'warning', res: 'Human handoff', icon: 'utility/user' } };
+const DEFAULT_ICON = { user: 'utility/user', ai: 'product/agentforce', data: 'utility/database', document: 'standard/document', subprocess: 'standard/flow' };
 const LANE_TITLE = 20;
 const NL = String.fromCharCode(10);
 
@@ -494,7 +494,7 @@ export function drawAid(d, spec) {
     let v = `${cap('TOPIC · JOB TO BE DONE')}<br><b><font style="font-size:14px">${h(t.name || spec.title || 'Topic')}</font></b>`;
     if (t.classification) v += `<br>${small('<b>Classification description</b>', d.ink.sub, 10)}<br>${small(h(t.classification), d.ink.text, 11)}`;
     if (t.scope) v += `<br>${small('<b>Scope</b>', d.ink.sub, 10)}<br>${small(h(t.scope), d.ink.text, 11)}`;
-    panels.push({ v, w: 440, kind: 'ai', icon: 'standard/agent_astro' });
+    panels.push({ v, w: 440, kind: 'ai', icon: 'product/agentforce' });
   }
   const guard = spec.guardrails || [];
   if (guard.length) {
@@ -504,7 +504,7 @@ export function drawAid(d, spec) {
   const io = [];
   if (spec.inputs && spec.inputs.length) io.push(`${small('<b>Variables / inputs</b>', d.ink.sub, 10)}<br>${small(spec.inputs.map(h).join(' · '), d.ink.text, 11)}`);
   if (spec.data && spec.data.length) io.push(`${small('<b>Grounding data</b>', d.ink.sub, 10)}<br>${small(spec.data.map(h).join(' · '), d.ink.text, 11)}`);
-  if (io.length) panels.push({ v: `${cap('CONTEXT')}<br>` + io.join('<br>'), w: 300, kind: 'data', icon: 'standard/data_cloud' });
+  if (io.length) panels.push({ v: `${cap('CONTEXT')}<br>` + io.join('<br>'), w: 300, kind: 'data', icon: 'product/data_360' });
   if (panels.length) {
     const span = x1 - x0;
     if (span > 600) { const pw = Math.max(280, Math.min(560, Math.floor((span - 24 * (panels.length - 1)) / panels.length))); for (const p of panels) p.w = pw; }

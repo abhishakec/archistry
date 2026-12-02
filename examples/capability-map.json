@@ -61,7 +61,7 @@
         },
         {
           "label": "AI agent deflection",
-          "icon": "standard/agent_astro",
+          "icon": "product/agentforce",
           "status": "in scope"
         },
         {

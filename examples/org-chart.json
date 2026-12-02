@@ -68,7 +68,7 @@
             "label": "Agentforce Squad",
             "sub": "Prompt + agent builders",
             "kind": "ai",
-            "icon": "standard/agent_astro"
+            "icon": "product/agentforce"
           },
           {
             "label": "QA & Release",

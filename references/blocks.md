@@ -30,7 +30,7 @@ Zones do not nest. The top level is a `row`, a `column` or a `grid` (`layout`,
         },
         {
           "label": "AI agent deflection",
-          "icon": "standard/agent_astro",
+          "icon": "product/agentforce",
           "status": "in scope"
         },
         {

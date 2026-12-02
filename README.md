@@ -833,7 +833,7 @@ A spec is small and readable. No coordinates and no styles: colour comes from
         {
           "id": "agent",
           "label": "Agentforce",
-          "icon": "standard/agent_astro",
+          "icon": "product/agentforce",
           "kind": "ai"
         }
       ]

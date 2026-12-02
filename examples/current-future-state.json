@@ -22,7 +22,7 @@
     { "id": "voice", "zone": "fut", "col": 1, "row": 4, "label": "Service Cloud Voice", "lines": ["CTI on the existing PBX"], "icon": "generic/headset", "status": "new", "w": 200 },
     { "id": "sc", "zone": "fut", "col": 2, "row": 0, "rows": 5, "label": "Service Cloud", "lines": ["cases, entitlements", "SLAs, console"], "icon": "product/service_cloud", "status": "new", "role": "focal", "w": 200 },
     { "id": "mule", "zone": "ret", "col": 3, "row": 0, "label": "MuleSoft", "lines": ["billing API"], "icon": "product/mulesoft", "status": "new", "kind": "integration", "w": 200 },
-    { "id": "bill", "zone": "ret", "col": 3, "row": 1, "label": "Billing system", "lines": ["Oracle, stays"], "icon": "brand/oracle", "status": "keep", "role": "external", "w": 200 },
+    { "id": "bill", "zone": "ret", "col": 3, "row": 1, "label": "Billing system", "lines": ["Oracle, stays"], "icon": "brand/oracle_o", "status": "keep", "role": "external", "w": 200 },
     { "id": "alerts", "zone": "ret", "col": 3, "row": 3.5, "label": "Proactive alerts", "lines": ["no tool chosen yet"], "icon": "generic/bell", "status": "gap", "role": "external", "w": 200 }
   ],
   "links": [

@@ -19,11 +19,11 @@
     { "id": "portal", "zone": "scope", "col": 1, "row": 0, "rows": 7, "label": "Partner Portal", "lines": ["Experience Cloud and PRM", "Deal registration", "Lead distribution", "Market development funds", "Training and certification"], "icon": "product/experience_cloud", "role": "focal", "w": 220 },
     { "id": "crm", "zone": "ext", "col": 2, "row": 0, "label": "Sales Cloud", "lines": ["accounts, opportunities"], "icon": "product/sales_cloud", "role": "external", "kind": "salesforce", "w": 200 },
     { "id": "idp", "zone": "ext", "col": 2, "row": 1, "label": "Identity provider", "lines": ["Okta, SAML SSO"], "icon": "brand/okta", "role": "external", "kind": "security", "w": 200 },
-    { "id": "erp", "zone": "ext", "col": 2, "row": 2, "label": "ERP", "lines": ["pricing, orders, rebates"], "icon": "brand/sap", "role": "external", "w": 200 },
+    { "id": "erp", "zone": "ext", "col": 2, "row": 2, "label": "ERP", "lines": ["pricing, orders, rebates"], "icon": "brand/sap_logo", "role": "external", "w": 200 },
     { "id": "lms", "zone": "ext", "col": 2, "row": 3, "label": "Learning platform", "lines": ["courses, certifications"], "icon": "cloud/learning", "role": "external", "w": 200 },
     { "id": "mc", "zone": "ext", "col": 2, "row": 4, "label": "Marketing Cloud", "lines": ["partner communications"], "icon": "product/marketing_cloud", "role": "external", "kind": "engagement", "w": 200 },
     { "id": "sign", "zone": "ext", "col": 2, "row": 5, "label": "E-signature", "lines": ["partner agreements"], "icon": "generic/file_check", "role": "external", "w": 200 },
-    { "id": "dc", "zone": "ext", "col": 2, "row": 6, "label": "Data Cloud", "lines": ["partner activity profile"], "icon": "standard/data_cloud", "role": "external", "kind": "data", "w": 200 }
+    { "id": "dc", "zone": "ext", "col": 2, "row": 6, "label": "Data Cloud", "lines": ["partner activity profile"], "icon": "product/data_360", "role": "external", "kind": "data", "w": 200 }
   ],
   "links": [
     { "from": "rep", "to": "portal", "label": "Registers deals", "role": "main" },
