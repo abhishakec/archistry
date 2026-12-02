@@ -291,8 +291,13 @@ export function cardStyle(d, c, o = {}) {
 const CARD_GEO = { icon: 22, gap: 8, sub: 14, titleH: 16, pad: 14 };
 export function cardLabel(d, c) { // plain HTML of the card text (used for tooltips and measuring)
   const mono = (t) => `<font style="font-family:${d.skin.mono};font-size:9px" color="${d.ink.sub}">${t}</font>`;
-  return [`<b>${h(c.label || c.id || '')}</b>`, ...cardLines(c).map((l) => mono(h(l)))].join('<br>');
+  const lines = cardLines(c).map((l) => mono(h(l)));
+  return `<b>${h(c.label || c.id || '')}</b>` + (lines.length ? '<br>' + bodyGap(lines.join('<br>')) : '');
 }
+// Clear space between a title and the text under it (user, 2026-12-02): the body is a block with a top margin,
+// which the renderer, draw.io and the editor's text model all keep.
+export const BODY_GAP = 6;
+export const bodyGap = (html) => `<div style="margin-top:${BODY_GAP}px">${html}</div>`;
 // The title row: icon beside the title, always. A title too wide for the card wraps into lines beside the icon,
 // and the icon sits level with the middle of those lines (user, 2026-12-02: no icon parked in the corner).
 const TITLE_LH = 15;

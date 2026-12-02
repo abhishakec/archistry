@@ -3,7 +3,7 @@
 // can run and what grounds them. Topics that carry "steps" get their own Agent Instruction Diagram page,
 // linked from the topic box (drill-down). Approach inspired by Elements.cloud's AIM / AID diagrams.
 // Golden look: soft mono-caps zones for people, the agent and data & systems; hairline cards with icons; grey connectors.
-import { Diagram, finishPage, measure, measureCard, drawCard, cardStyle, h, small, up10, up20, snap10, textWidth, wrapPlain, GOLDEN } from '../dsl.mjs';
+import { Diagram, finishPage, measure, measureCard, drawCard, cardStyle, h, small, up10, up20, snap10, textWidth, wrapPlain, GOLDEN, bodyGap } from '../dsl.mjs';
 import { drawAid } from './flow.mjs';
 
 const ACTION_KINDS = {
@@ -28,7 +28,7 @@ const lbl = (t) => h(String(t));
 function zone(d, id, x, y, w, hh, label, fill, stroke, o = {}) {
   return d.node({ id: d.uid(id), x, y, w, h: hh, value: label ? `<b>${lbl(label)}</b>` : '', connectable: '0', style: Object.assign({ rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: fill, strokeColor: stroke, strokeWidth: 1.5, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 13, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, o) });
 }
-const tileValue = (c) => `<b>${lbl(c.label)}</b>` + (c.sub ? `<br><font style="font-size:11px" color="${SUB}">${lbl(c.sub)}</font>` : '');
+const tileValue = (c) => `<b>${lbl(c.label)}</b>` + (c.sub ? '<br>' + bodyGap(`<font style="font-size:11px" color="${SUB}">${lbl(c.sub)}</font>`) : '');
 // height of an own-text card: its text as the renderer wraps it, 10px above and below, at least 60
 function tileH(d, c, w) {
   const m = measure(tileValue(c), { fontFamily: d.skin.sans, fontSize: 13, align: 'left', whiteSpace: 'wrap' }, w - (c.icon ? 52 : 14) - 8 - 4);
@@ -66,13 +66,13 @@ export function build(spec, ctx) {
   const sections = [];
   const eng = agent.engine || 'Atlas Reasoning Engine';
   const bullets = (arr) => arr.map((s) => ln11('• ' + lbl(s))).join('<br>');
-  sections.push({ fill: '#ffffff', stroke: '#3a49da', w: 1.5, v: `<b>${lbl(eng)}</b><br>` + ln11((agent.reasoning || ['Understand the request', 'Classify to a topic', 'Plan and run actions', 'Check and respond']).map((s, i) => `${i + 1}. ${lbl(s)}`).join('<br>')) });
-  if ((agent.instructions || []).length) sections.push({ fill: '#ffffff', stroke: GREYLINE, w: 1, v: cap10('Global instructions') + '<br>' + bullets(agent.instructions) });
-  if ((agent.guardrails || []).length) sections.push({ fill: '#fdf0f7', stroke: '#b60554', w: 1, v: cap10('Guardrails') + '<br>' + bullets(agent.guardrails) });
-  if ((agent.variables || []).length) sections.push({ fill: '#f6f2fb', stroke: '#5a1ba9', w: 1, v: cap10('Variables & filters') + '<br>' + ln11(agent.variables.map(lbl).join(' · ')) });
+  sections.push({ fill: '#ffffff', stroke: '#3a49da', w: 1.5, v: `<b>${lbl(eng)}</b><br>` + bodyGap(ln11((agent.reasoning || ['Understand the request', 'Classify to a topic', 'Plan and run actions', 'Check and respond']).map((s, i) => `${i + 1}. ${lbl(s)}`).join('<br>'))) });
+  if ((agent.instructions || []).length) sections.push({ fill: '#ffffff', stroke: GREYLINE, w: 1, v: cap10('Global instructions') + '<br>' + bodyGap(bullets(agent.instructions)) });
+  if ((agent.guardrails || []).length) sections.push({ fill: '#fdf0f7', stroke: '#b60554', w: 1, v: cap10('Guardrails') + '<br>' + bodyGap(bullets(agent.guardrails)) });
+  if ((agent.variables || []).length) sections.push({ fill: '#f6f2fb', stroke: '#5a1ba9', w: 1, v: cap10('Variables & filters') + '<br>' + bodyGap(ln11(agent.variables.map(lbl).join(' · '))) });
   const secSt = { fontFamily: d.skin.sans, fontSize: 12, align: 'left', whiteSpace: 'wrap' };
   for (const s of sections) s.h = Math.ceil((measure(s.v, secSt, IN - 10 - 8 - 4).h + 16) / 10) * 10;
-  const headV = `<font style="font-size:10px" color="${SUB}">${lbl(String(agent.type || 'Agentforce agent').toUpperCase())}</font><br><b><font style="font-size:16px">${lbl(agent.name || 'Agent')}</font></b>` + (agent.description ? '<br>' + ln11(lbl(agent.description)) : '');
+  const headV = `<font style="font-size:10px" color="${SUB}">${lbl(String(agent.type || 'Agentforce agent').toUpperCase())}</font><br><b><font style="font-size:16px">${lbl(agent.name || 'Agent')}</font></b>` + (agent.description ? '<br>' + bodyGap(ln11(lbl(agent.description))) : '');
   const headH = measure(headV, secSt, BW - 66 - 12 - 4).h;
   const secTop = Math.ceil(Math.max(16 + 38, 12 + headH) + 14);
   const BH = secTop + sections.reduce((s, x) => s + x.h + 10, -10) + 20;
@@ -83,7 +83,7 @@ export function build(spec, ctx) {
   const GAP_BC = 160, GAP_CD = 50, ROWGAP = 20, AG = 18;
   const topSt = { fontFamily: d.skin.sans, fontSize: 12, align: 'left', whiteSpace: 'wrap' };
   for (const t of topics) {
-    t._v = `<font style="font-size:10px" color="${SUB}">${lbl(((t._esc ? 'Escalation' : 'Topic ' + t._n) + ' · job to be done').toUpperCase())}</font><br><b><font style="font-size:14px">${lbl(t.name)}</font></b>` + (t.scope ? '<br>' + ln11('<b>Scope</b> ' + lbl(t.scope)) : '');
+    t._v = `<font style="font-size:10px" color="${SUB}">${lbl(((t._esc ? 'Escalation' : 'Topic ' + t._n) + ' · job to be done').toUpperCase())}</font><br><b><font style="font-size:14px">${lbl(t.name)}</font></b>` + (t.scope ? '<br>' + bodyGap(ln11('<b>Scope</b> ' + lbl(t.scope))) : '');
     t._h = Math.max(64, Math.ceil((measure(t._v, topSt, CW - 14 - 12 - 4).h + 22 + (t._pageId ? 22 : 0)) / 10) * 10);
     t._lines = t.classification ? wrapPlain(t.classification, GAP_BC - 56, 9) : [];
     t._acts = (t.actions || []).map((a) => (typeof a === 'string' ? { label: a } : Object.assign({}, a)));
