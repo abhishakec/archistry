@@ -146,7 +146,7 @@ function drawNode(d, n, box, parent) {
 // midpoint first, and takes the first one that clears cards, other connectors and other labels. When none is
 // clear it takes the position with the fewest collisions, so it still hangs from its own connector.
 const LABEL_GAP = 6;
-function placeLabelsAbove(d, made, nodeCells) {
+function placeLabelsAbove(d, made, nodeCells, opts = {}) {
   const idx = { byId: new Map(d.cells.map((c) => [c.id, c])) };
   const bounds = new Map(d.cells.filter((c) => c.vertex).map((c) => [c.id, d.abs(c)]));
   const paths = new Map();
@@ -171,6 +171,29 @@ function placeLabelsAbove(d, made, nodeCells) {
     for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y));
     const total = cum[cum.length - 1];
     if (total <= 0) continue;
+    const conflicts = (R) => cards.filter((b) => hit(R, b)).length
+      + lines_.filter((b) => hit(R, b)).length
+      + placed.filter((b) => hit(R, { x0: b.x0 - 4, x1: b.x1 + 4, y0: b.y0 - 4, y1: b.y1 + 4 })).length;
+    // Agent Instruction Diagram: links fanned out of one side label their outer sides, at the middle of the path:
+    // the first link above (left of a vertical run), the last below (right of one). The editor calls these above / below.
+    // Only when that spot is clear and fits on its segment; otherwise the usual search below picks the place.
+    const side = opts.fanSide && opts.fanSide.get(e);
+    if (side) {
+      let k = 0; while (k < cum.length - 2 && cum[k + 1] < total / 2) k++;
+      const p = path[k], q = path[k + 1], f = (total / 2 - cum[k]) / (cum[k + 1] - cum[k] || 1);
+      const P = { x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f }, sg = side === 'above' ? -1 : 1;
+      const horiz = Math.abs(q.y - p.y) <= Math.abs(q.x - p.x);
+      const fits = horiz ? Math.abs(q.x - p.x) >= 2 * hw : Math.abs(q.y - p.y) >= 2 * hh;
+      const cx = horiz ? P.x : P.x + sg * (hw + 8), cy = horiz ? P.y + sg * (hh + LABEL_GAP) : P.y;
+      const R = { x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh };
+      if (fits && !conflicts(R)) {
+        e.geo.x = 0;
+        e.geo.offset = { x: Math.round(cx - P.x), y: Math.round(cy - P.y) };
+        e.style.sfdLabelPos = side; e.style.sfdLabelT = '0.5';
+        placed.push(R);
+        continue;
+      }
+    }
     const cands = [];
     for (let k = 0; k + 1 < path.length; k++) {
       const p = path[k], q = path[k + 1], L = cum[k + 1] - cum[k];
@@ -192,9 +215,6 @@ function placeLabelsAbove(d, made, nodeCells) {
       }
     }
     cands.sort((a, b) => Math.abs(a.s - total / 2) - Math.abs(b.s - total / 2));
-    const conflicts = (R) => cards.filter((b) => hit(R, b)).length
-      + lines_.filter((b) => hit(R, b)).length
-      + placed.filter((b) => hit(R, { x0: b.x0 - 4, x1: b.x1 + 4, y0: b.y0 - 4, y1: b.y1 + 4 })).length;
     let best = null, bestN = Infinity;
     for (const c of cands) {
       const R = { x0: c.cx - hw, x1: c.cx + hw, y0: c.cy - hh, y1: c.cy + hh };
@@ -509,7 +529,26 @@ export function drawFlow(d, spec, opts = {}) {
     }
     links.push({ from: cells.get(e.from).id, to: cells.get(e.to).id, label: e._lines ? e._lines.map(h).join('<br>') : '', style: st, fromSides, toSides, tooltip: e.tooltip });
   }
-  if (links.length) placeLabelsAbove(d, d.routeEdges(links, [...cells.values()], aid ? { exact: true } : {}).concat(manual), [...cells.values()]);
+  if (links.length) {
+    const made = d.routeEdges(links, [...cells.values()], aid ? { exact: true } : {}).concat(manual);
+    // AID: links sharing one side of a step (ports off the side centre) get their labels on the outer sides
+    const fanSide = new Map();
+    if (aid) {
+      const groups = new Map();
+      for (const e of made) {
+        const s = e.style || {}; if (s.exitX === undefined || !e.value) continue;
+        const fx = +s.exitX, fy = +s.exitY, sideKey = fx === 1 ? 'E' : fx === 0 ? 'W' : fy === 0 ? 'N' : fy === 1 ? 'S' : '';
+        if (!sideKey) continue;
+        const k = e.source + '|' + sideKey; if (!groups.has(k)) groups.set(k, []); groups.get(k).push({ e, v: sideKey === 'E' || sideKey === 'W' ? fy : fx });
+      }
+      for (const g of groups.values()) {
+        if (g.length < 2) continue;
+        g.sort((a, b) => a.v - b.v);
+        fanSide.set(g[0].e, 'above'); fanSide.set(g[g.length - 1].e, 'below');
+      }
+    }
+    placeLabelsAbove(d, made, [...cells.values()], { fanSide });
+  }
   else if (manual.length) placeLabelsAbove(d, manual, [...cells.values()]);
   return { cells, LR };
 }
