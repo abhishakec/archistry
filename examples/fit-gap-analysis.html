@@ -2578,9 +2578,10 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     st.sfdIco = pos;
     var M = tmBuild(card, false), E = tmEntries(M), tb = M.boxes.filter(function (x) { return x.kind === 'title'; })[0];
     var frame = tb && tb.n ? E[tb.a].cell : null, rect;
-    var leftBase = ix + s / 2 <= g.w / 2, Lf = leftBase ? R : L, Rf = leftBase ? R : L;
+    var leftBase = ix + s / 2 <= g.w / 2, F = leftBase ? R : L, lr = pos === 'left' || pos === 'right';
+    var clampX = function (x) { return Math.round(Math.max(6, Math.min(g.w - s - 6, x))); };
     if (pos === 'hidden') {
-    if (own) { setSp('spacingLeft', Lf); setSp('spacingRight', Rf); }
+    if (own) { setSp('spacingLeft', F); setSp('spacingRight', F); }
     else {
     var beside = kids.filter(function (k) { var kcy = k.geo.y + k.geo.h / 2; return k.geo.x >= ix + s - 2 && kcy >= iy - 4 && kcy <= iy + sh + 4; });
     if (beside.length) {
@@ -2592,39 +2593,35 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     ico.style.opacity = '0'; return;
     }
     if (own) {
-    var need = s + 16, titleBox = tb && tb.n ? tb : null;
-    var calc = function () { return frame && titleBox ? tmTitleRect(M, tmEntries(M), titleBox, frame) : null; };
-    var clampX = function (x) { return Math.round(Math.max(6, Math.min(g.w - s - 6, x))); };
-    if (pos === 'left') { setSp('spacingLeft', Math.max(Lf || 0, need - spv)); setSp('spacingRight', Rf); rect = calc(); ico.geo.x = clampX(rect ? rect.x - 8 - s : 8); ico.geo.y = Math.round(rect ? rect.y + rect.h / 2 - sh / 2 : iy); }
-    else if (pos === 'right') { setSp('spacingLeft', Lf); setSp('spacingRight', Math.max(Rf || 0, need - spv)); rect = calc(); ico.geo.x = clampX(rect ? rect.x + rect.w + 8 : g.w - s - 8); ico.geo.y = Math.round(rect ? rect.y + rect.h / 2 - sh / 2 : iy); }
-    else if (pos === 'above') { setSp('spacingLeft', Lf); setSp('spacingRight', Rf); setSp('spacingTop', Math.max(T || 0, 6 + s + 4 - spv)); rect = calc(); ico.geo.x = clampX(rect ? rect.x + rect.w / 2 - s / 2 : (g.w - s) / 2); ico.geo.y = Math.round(rect ? rect.top - 4 - s : 6); }
-    else if (pos === 'below') { setSp('spacingLeft', Lf); setSp('spacingRight', Rf); setSp('spacingBottom', Math.max(B || 0, 6 + s + 4 - spv)); rect = calc(); ico.geo.x = clampX(rect ? rect.x + rect.w / 2 - s / 2 : (g.w - s) / 2); ico.geo.y = Math.round(rect ? rect.bottom + 4 : g.h - s - 6); }
-    return;
-    }
+    // the text makes room through its own padding, then the icon sits off the laid-out title
+    var need = s + 16 - spv, vg = 10 + s - spv;
+    setSp('spacingLeft', pos === 'left' ? Math.max(F || 0, need) : F); setSp('spacingRight', pos === 'right' ? Math.max(F || 0, need) : F);
+    if (pos === 'above') setSp('spacingTop', Math.max(T || 0, vg));
+    if (pos === 'below') setSp('spacingBottom', Math.max(B || 0, vg));
+    rect = frame && tb.n ? tmTitleRect(M, tmEntries(M), tb, frame) : null;
+    if (!rect) rect = { x: pos === 'left' ? 16 + s : pos === 'right' ? g.w - s - 16 : g.w / 2, y: iy + sh / 2, w: 0, h: 0, top: 10 + s, bottom: g.h - s - 10 };
+    } else {
+    // child boxes: move the title (or the boxes around it) aside, growing the card when needed
     if (!frame) return;
     rect = tmTitleRect(M, E, tb, frame);
-    var shiftAll = function (dy) { kids.forEach(function (k) { k.geo.y = Math.round(k.geo.y + dy); }); };
-    var grow = function (dh) { if (dh > 0) { g.h += dh; makeRoom(card, dh); } };
-    if (pos === 'left') {
-    var x = rect.x - 8 - s;
-    if (x < 6) { var dl = 6 - x; frame.geo.x = Math.round(frame.geo.x + dl); frame.geo.w = Math.max(20, Math.round(frame.geo.w - dl)); rect = tmTitleRect(M, E, tb, frame); x = Math.max(6, rect.x - 8 - s); }
-    ico.geo.x = Math.round(x); ico.geo.y = Math.round(rect.y + rect.h / 2 - sh / 2);
-    } else if (pos === 'right') {
-    var xr = rect.x + rect.w + 8;
-    if (xr + s > g.w - 6) { var dr = xr + s + 6 - g.w; frame.geo.x = Math.round(Math.max(2, frame.geo.x - dr)); rect = tmTitleRect(M, E, tb, frame); xr = Math.min(g.w - s - 6, rect.x + rect.w + 8); }
-    ico.geo.x = Math.round(xr); ico.geo.y = Math.round(rect.y + rect.h / 2 - sh / 2);
-    } else if (pos === 'above') {
+    var low = function (v) { kids.forEach(function (k) { v = Math.max(v, k.geo.y + k.geo.h); }); return v; };
+    var grow = function (v) { var dh = Math.max(0, Math.ceil(v + 8 - g.h)); if (dh > 0) { g.h += dh; makeRoom(card, dh); } };
+    if (pos === 'left' && rect.x - 8 - s < 6) { var dl = 6 - (rect.x - 8 - s); frame.geo.x = Math.round(frame.geo.x + dl); frame.geo.w = Math.max(20, Math.round(frame.geo.w - dl)); rect = tmTitleRect(M, E, tb, frame); }
+    else if (pos === 'right' && rect.x + rect.w + 8 + s > g.w - 6) { frame.geo.x = Math.round(Math.max(2, frame.geo.x - (rect.x + rect.w + 14 + s - g.w))); rect = tmTitleRect(M, E, tb, frame); }
+    else if (pos === 'above') {
     var top = rect.y; kids.forEach(function (k) { if (k !== frame && k.geo.y + k.geo.h <= frame.geo.y + 1) top = Math.min(top, k.geo.y); });
     var dy = Math.max(0, 6 + s + 4 - top);
-    if (dy) { shiftAll(dy); var low2 = 0; kids.forEach(function (k) { low2 = Math.max(low2, k.geo.y + k.geo.h); }); grow(Math.max(0, Math.ceil(low2 + 8 - g.h))); rect = tmTitleRect(M, E, tb, frame); top += dy; }
-    ico.geo.x = Math.round(Math.max(6, Math.min(g.w - s - 6, rect.x + rect.w / 2 - s / 2))); ico.geo.y = Math.round(top - 4 - s);
+    if (dy) { kids.forEach(function (k) { k.geo.y = Math.round(k.geo.y + dy); }); grow(low(0)); rect = tmTitleRect(M, E, tb, frame); top += dy; }
+    rect.top = top;
     } else if (pos === 'below') {
     var tb0 = rect.y + rect.h, fb = frame.geo.y + frame.geo.h, under = kids.filter(function (k) { return k !== frame && k.geo.y >= fb - 1; });
     if (under.length) { var dyb = Math.max(0, Math.ceil(tb0 + 4 + s + 6 - Math.min.apply(null, under.map(function (k) { return k.geo.y; })))); under.forEach(function (k) { k.geo.y = Math.round(k.geo.y + dyb); }); }
-    var low3 = tb0 + 4 + s; kids.forEach(function (k) { low3 = Math.max(low3, k.geo.y + k.geo.h); });
-    grow(Math.max(0, Math.ceil(low3 + 8 - g.h)));
-    ico.geo.x = Math.round(Math.max(6, Math.min(g.w - s - 6, rect.x + rect.w / 2 - s / 2))); ico.geo.y = Math.round(tb0 + 4);
+    grow(low(tb0 + 4 + s));
+    rect.bottom = tb0;
     }
+    }
+    ico.geo.x = clampX(lr ? (pos === 'left' ? rect.x - 8 - s : rect.x + rect.w + 8) : rect.x + rect.w / 2 - s / 2);
+    ico.geo.y = Math.round(lr ? rect.y + rect.h / 2 - sh / 2 : pos === 'above' ? rect.top - 4 - s : rect.bottom + 4);
   }
   /* ------------------------------------------------ connector label place -- */
   function labelCellOf(e) { return page().cells.filter(function (v) { return v.vertex && v.style && v.style.sfdLabelOf === e.id; })[0] || null; }
