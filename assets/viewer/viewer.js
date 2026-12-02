@@ -539,10 +539,39 @@
     var allOn = pick.every(function (l) { return kind === 'ul' ? l.bul : l.num; });
     pick.forEach(function (l) { rtStrip(l); if (!allOn) rtMark(l, kind === 'ul' ? '\u2022 ' : '1. '); });
     rtRenumber(bx);
+    rtHang(bx);
     // changing the text of a line drops the selection off it: select the same lines again, so the next click reaches them all
     var ft = pick[0].texts.filter(function (t) { return bx.contains(t); }), lt = pick[pick.length - 1].texts.filter(function (t) { return bx.contains(t); });
     if (ft.length && lt.length) { try { var r = document.createRange(), e = lt[lt.length - 1]; r.setStart(ft[0], 0); r.setEnd(e, e.nodeValue.length); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (x) { /* nodes gone */ } }
     return true;
+  }
+  // Hanging indent in the text box: each list line sits in a block with padding-left and a negative text-indent equal to
+  // its marker's width, so wrapped lines start under the text (like Word and Google Docs). Other lines lose it again.
+  var RT_MEASURE = null;
+  function rtMarkW(text, el) { try { RT_MEASURE = RT_MEASURE || document.createElement('canvas').getContext('2d'); RT_MEASURE.font = getComputedStyle(el).font; return Math.ceil(RT_MEASURE.measureText(text).width); } catch (e) { return 10; } }
+  function rtHang(bx) {
+    var isBr = function (n) { return n && n.nodeType === 1 && n.tagName === 'BR'; };
+    var isBlk = function (n) { return n && n.nodeType === 1 && /^(DIV|P)$/.test(n.tagName); };
+    rtLines(bx).forEach(function (l) {
+      if (!l.first) return;
+      var mk = l.text.match(/^\s*(\u2022\s*|\d+[.)]\s+)/);
+      // the block that holds just this line, if any
+      var top = l.texts[0]; while (top.parentNode && top.parentNode !== bx && !isBlk(top.parentNode)) top = top.parentNode;
+      var par = top.parentNode, blk = par && par !== bx && rtLines(par).length <= 1 ? par : null;
+      if (!mk) { if (blk && blk.classList.contains('rt-li')) { blk.classList.remove('rt-li'); blk.style.paddingLeft = ''; blk.style.textIndent = ''; } return; }
+      if (!blk) {
+        // wrap the line: from the node after the previous <br> to the node before the next <br>
+        var a = top, z = top;
+        while (a.previousSibling && !isBr(a.previousSibling) && !isBlk(a.previousSibling)) a = a.previousSibling;
+        while (z.nextSibling && !isBr(z.nextSibling) && !isBlk(z.nextSibling)) z = z.nextSibling;
+        blk = document.createElement('div'); a.parentNode.insertBefore(blk, a);
+        var n = a; while (n) { var nx = n.nextSibling; blk.appendChild(n); if (n === z) break; n = nx; }
+        if (isBr(blk.nextSibling)) blk.parentNode.removeChild(blk.nextSibling);
+        if (isBr(blk.previousSibling)) blk.parentNode.removeChild(blk.previousSibling);
+      }
+      var w = rtMarkW(mk[0], l.first.parentNode || bx);
+      blk.classList.add('rt-li'); blk.style.paddingLeft = w + 'px'; blk.style.textIndent = (-w) + 'px';
+    });
   }
   function rtLineKind(bx) { var a = rtLinesInSel(bx, rtLines(bx))[0]; return a ? (a.bul ? 'ul' : a.num ? 'ol' : '') : ''; }
   function rtState() {
@@ -1342,6 +1371,7 @@
     var exec = function (cmd, val) { try { document.execCommand('styleWithCSS', false, false); } catch (e) { /* older engines */ } document.execCommand(cmd, false, val); };
     // a font tag from execCommand('fontSize') uses the 1-7 scale: turn it into a pixel size
     var fixSize = function (px) { box.querySelectorAll('font[size="7"]').forEach(function (el) { el.removeAttribute('size'); el.style.fontSize = px + 'px'; }); };
+    Array.prototype.forEach.call(boxes, function (bx) { if ((RT_TARGETS[+bx.getAttribute('data-rt-i')] || [])[0] && ((RT_TARGETS[+bx.getAttribute('data-rt-i')][0].style.align) || 'center') === 'left') rtHang(bx); });
     Array.prototype.forEach.call(boxes, function (bx) {
       var use = function () { if (box !== bx) { box = bx; rtRange = null; } };
       bx.addEventListener('focus', use);

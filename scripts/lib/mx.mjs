@@ -180,11 +180,29 @@ function geoXml(g, isEdge) {
   if (g.offset) inner += `<mxPoint x="${r2(g.offset.x)}" y="${r2(g.offset.y)}" as="offset"/>`;
   return inner ? `<mxGeometry${a} as="geometry">${inner}</mxGeometry>` : `<mxGeometry${a} as="geometry"/>`;
 }
+// draw.io draws HTML labels itself, so a list item is written as a block with a hanging indent
+// (padding-left + negative text-indent, the CSS way): wrapped lines line up with the text there too.
+function hangHtml(v, st) {
+  if (!v || !st || st.html !== '1' || (st.align || 'center') !== 'left' || /<div|text-indent/i.test(v)) return v;
+  const segs = String(v).split(/<br\s*\/?>/i);
+  if (!segs.some((g) => LIST_MARK.test(decodeEntities(g.replace(/<[^>]+>/g, ''))))) return v;
+  const base = num(st.fontSize, 12), fam = st.fontFamily || null, bold0 = !!(num(st.fontStyle, 0) & 1);
+  let out = '';
+  for (const g of segs) {
+    const txt = decodeEntities(g.replace(/<[^>]+>/g, '')), mk = txt.match(LIST_MARK);
+    if (!mk) { out += (out && !/<\/div>$/.test(out) ? '<br>' : '') + g; continue; }
+    const sz = g.match(/font-size:\s*([0-9.]+)px/i), size = sz ? +sz[1] : base, bold = bold0 || /^(\s*<[^>]+>)*\s*<b>/i.test(g);
+    const w = Math.round(textWidth(mk[0], size, bold, fam) * 10) / 10;
+    out += `<div style="padding-left:${w}px;text-indent:-${w}px">${g}</div>`;
+  }
+  return out;
+}
 function cellXml(c) {
   const isEdge = !!c.edge;
   let a = '';
   const hasData = c.link || c.tooltip || (c.data && Object.keys(c.data).length);
-  if (!hasData) { a += ` id="${escXml(c.id)}"`; if (c.value !== undefined && (c.vertex || c.edge)) a += ` value="${escXml(c.value || '')}"`; }
+  const val = c.vertex ? hangHtml(c.value, c.style) : c.value;
+  if (!hasData) { a += ` id="${escXml(c.id)}"`; if (c.value !== undefined && (c.vertex || c.edge)) a += ` value="${escXml(val || '')}"`; }
   if (c.vertex || c.edge) a += ` style="${escXml(styleStr(c.style || {}))}"`;
   if (c.vertex) a += ' vertex="1"';
   if (c.edge) a += ' edge="1"';
@@ -198,7 +216,7 @@ function cellXml(c) {
   const data = Object.assign({}, c.data || {});
   if (c.link) data.link = c.link;
   if (c.tooltip) data.tooltip = c.tooltip;
-  let w = ` label="${escXml(c.value || '')}"`;
+  let w = ` label="${escXml(val || '')}"`;
   for (const k of Object.keys(data)) w += ` ${k}="${escXml(data[k])}"`;
   const tag = c.wrapper || 'UserObject';
   return `<${tag}${w} id="${escXml(c.id)}">${cell}</${tag}>`;
@@ -347,12 +365,15 @@ function mkLine(runs) {
   }
   return { runs: out, w, size };
 }
-function wrapRuns(runs, maxW) {
+// hang: list items ("\u2022 " or "1. ") wrap their later lines under the text, not under the marker (a hanging indent,
+// as in Word and Google Docs), so every line after the first has that much less room.
+function wrapRuns(runs, maxW0, hang = 0) {
   const lines = [];
-  let cur = [], curW = 0;
+  let cur = [], curW = 0, maxW = maxW0;
   const flush = () => {
     while (cur.length && cur[cur.length - 1].text === ' ') cur.pop();
     lines.push(mkLine(cur)); cur = []; curW = 0;
+    maxW = Math.max(8, maxW0 - hang);
   };
   for (const r of runs) {
     const parts = r.text.split(/( +)/).filter((p) => p !== '');
@@ -379,6 +400,7 @@ function wrapRuns(runs, maxW) {
   if (cur.length || !lines.length) flush();
   return lines;
 }
+const LIST_MARK = /^\s*(\u2022\s*|\d+[.)]\s+)/;
 // Returns { lines:[{runs,w,size,rule?}], w, h, lineHeights[] } for a cell label.
 export function layoutLabel(value, st, wrapWidth) {
   const size = num(st.fontSize, 12);
@@ -391,14 +413,21 @@ export function layoutLabel(value, st, wrapWidth) {
   const lines = [];
   for (const p of paras) {
     if (p.rule) { lines.push({ rule: true, runs: [], w: 0, size: 0, h: 9 }); continue; }
-    const ls = wrap ? wrapRuns(p.runs, wrapWidth) : [mkLine(p.runs)];
+    // a left-aligned list item hangs: its wrapped lines start where its text starts
+    let hang = 0;
+    if (wrap && (st.align || 'center') === 'left' && p.runs.length) {
+      const txt = p.runs.map((r) => r.text).join(''), mk = txt.match(LIST_MARK);
+      if (mk) { const r0 = p.runs.find((r) => r.text.trim()) || p.runs[0]; hang = textWidth(mk[0], r0.size, r0.bold, r0.fam); }
+    }
+    const ls = wrap ? wrapRuns(p.runs, wrapWidth, hang) : [mkLine(p.runs)];
+    ls.forEach((l, i) => { if (i > 0 && hang) l.ind = hang; });
     for (const l of ls) { l.h = Math.round((l.size || size) * 1.2 * 100) / 100; lines.push(l); }
     // space before the first line and after the last line of a block (div margin-top / margin-bottom)
     if (p.before && ls.length) { ls[0].pt = p.before; ls[0].h += p.before; }
     if (p.after && ls.length) { const z = ls[ls.length - 1]; z.pb = p.after; z.h += p.after; }
   }
   let w = 0, h = 0;
-  for (const l of lines) { w = Math.max(w, l.w); h += l.h; }
+  for (const l of lines) { w = Math.max(w, l.w + (l.ind || 0)); h += l.h; }
   return { lines, w, h };
 }
 export function measureLabel(value, st, wrapWidth) {
@@ -832,7 +861,8 @@ export function renderSvg(page, opts = {}) {
       if (l.rule) { s += `<path d="M${f1(padL)},${f1(ty + 4.5)}H${f1(bw - padR)}" stroke="${C(st.strokeColor, 'stroke', '#999999')}" stroke-width="1" fill="none" opacity="0.6"/>`; ty += l.h; continue; }
       if (l.runs.length) {
         const base = ty + (l.pt || 0) + (l.h - (l.pt || 0) - (l.pb || 0)) / 2 + (l.size || 12) * 0.355;
-        let t = `<text x="${f1(ax)}" y="${f1(base)}" text-anchor="${anchor}" font-family="${fam}" font-size="${f1(l.size)}" fill="${fc}"${op}${st.letterSpacing ? ` letter-spacing="${num(st.letterSpacing, 0)}"` : ''} xml:space="preserve">`;
+        const lx = align === 'left' ? ax + (l.ind || 0) : ax;
+        let t = `<text x="${f1(lx)}" y="${f1(base)}" text-anchor="${anchor}" font-family="${fam}" font-size="${f1(l.size)}" fill="${fc}"${op}${st.letterSpacing ? ` letter-spacing="${num(st.letterSpacing, 0)}"` : ''} xml:space="preserve">`;
         const own = (r) => r.fam && r.fam !== (st.fontFamily || null);
         const single = l.runs.length === 1 && !l.runs[0].bold && !l.runs[0].italic && !l.runs[0].underline && !l.runs[0].color && l.runs[0].size === l.size && !own(l.runs[0]);
         if (single) t += escText(l.runs[0].text);
