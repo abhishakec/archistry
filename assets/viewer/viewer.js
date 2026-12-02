@@ -398,6 +398,10 @@
     arSW: '<path d="M3 12h18"/><path d="m6 9-3 3 3 3"/><path d="m18 9 3 3-3 3"/>',
     arSH: '<path d="M12 3v18"/><path d="m9 6 3-3 3 3"/><path d="m9 18 3 3 3-3"/>',
     noColour: '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
+    bRect: '<rect x="4" y="8" width="16" height="9" rx="2.5"/>',
+    bCircle: '<circle cx="12" cy="12" r="7"/>',
+    bIn: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="13" y="7" width="5" height="4" rx="1" fill="currentColor"/>',
+    bEdge: '<rect x="3" y="7" width="15" height="13" rx="3"/><circle cx="18" cy="7" r="3.5" fill="currentColor"/>',
     alignLeft: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
     alignCenter: '<path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/>',
     alignRight: '<path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/>',
@@ -599,23 +603,48 @@
   function badgeHtml(text, col) { return '<font style="font-family:JetBrains Mono;font-size:8px" color="' + col + '">' + esc(text) + '</font>'; }
   function badgeW(text) { var m = null; try { m = MX.measureLabel(badgeHtml(text, '#000000'), { html: '1', fontFamily: 'JetBrains Mono', fontSize: '8' }, 0); } catch (e) { m = null; } return Math.max(20, Math.ceil((m ? m.w : String(text).length * 5) + 10)); }
   function badgePos(b) { return (b && b.style.sfdBadgePos) || 'tr'; }
+  function badgeOnEdge(b) { return !!(b && b.style.sfdBadgeEdge === '1'); }
+  function badgeCircle(b) { return !!(b && 'ellipse' in b.style); }
+  // a badge sits inside a corner (a small margin in), or on the edge, centred on the corner point
   function placeBadge(card, b, pos) {
-    var g = card.geo, w = b.geo.w, h = b.geo.h, m = 6, t = 5;
-    b.geo.x = Math.round(pos === 'tl' || pos === 'bl' ? m : g.w - w - m);
-    b.geo.y = Math.round(pos === 'bl' || pos === 'br' ? g.h - h - t : t);
+    var g = card.geo, w = b.geo.w, h = b.geo.h, m = 6, t = 5, edge = badgeOnEdge(b);
+    var right = !(pos === 'tl' || pos === 'bl'), bottom = pos === 'bl' || pos === 'br';
+    if (edge) { b.geo.x = Math.round((right ? g.w : 0) - w / 2); b.geo.y = Math.round((bottom ? g.h : 0) - h / 2); }
+    else { b.geo.x = Math.round(right ? g.w - w - m : m); b.geo.y = Math.round(bottom ? g.h - h - t : t); }
     if (pos === 'tr') delete b.style.sfdBadgePos; else b.style.sfdBadgePos = pos;
+    badgeRoom(card);
+  }
+  // size from the text: a rounded tag, or a circle as wide as it is tall
+  function sizeBadge(b) {
+    var w = badgeW(plain(b.value) || '1');
+    if (badgeCircle(b)) { var d = Math.max(18, w - 2); b.geo.w = d; b.geo.h = d; } else { b.geo.w = w; b.geo.h = 14; }
   }
   function setBadgeText(card, b, text) {
     var col = MX.normColor(b.style.fontColor) || badgeColour(card), pos = badgePos(b);
     b.value = badgeHtml(text, col); b.style.html = '1';
-    b.geo.w = badgeW(text); placeBadge(card, b, pos);
+    sizeBadge(b); placeBadge(card, b, pos);
+  }
+  function setBadgeShape(card, b, circle) {
+    var st = b.style;
+    if (circle) { st.ellipse = ''; delete st.rounded; delete st.arcSize; delete st.absoluteArcSize; }
+    else { delete st.ellipse; st.rounded = '1'; st.arcSize = '4'; st.absoluteArcSize = '1'; }
+    sizeBadge(b); placeBadge(card, b, badgePos(b));
+  }
+  // The card's own text keeps clear of a badge inside its top right corner only; anywhere else the text gets the room back.
+  function badgeRoom(card) {
+    var st = card.style; if (!plain(card.value)) return;
+    var b = badgeOf(card), needs = b && !badgeOnEdge(b) && badgePos(b) === 'tr';
+    var R = parseFloat(st.spacingRight);
+    if (needs) {
+      if (st.sfdBadgeR) { st.spacingRight = st.sfdBadgeR; delete st.sfdBadgeR; }
+      else if (!isFinite(R) || R < b.geo.w + 10) st.spacingRight = String(b.geo.w + 14);
+    } else if (!st.sfdBadgeR && isFinite(R) && R >= 24) { st.sfdBadgeR = String(R); st.spacingRight = '10'; }
   }
   // Removing a badge gives its room back to the card's text; adding one takes it again.
   function removeBadge(card) {
     var b = badgeOf(card); if (!b) return;
-    var st = card.style, R = parseFloat(st.spacingRight);
-    if (plain(card.value) && isFinite(R) && R >= b.geo.w + 4 && badgePos(b).charAt(0) === 't') { st.sfdBadgeR = String(R); st.spacingRight = '10'; }
     var cs = page().cells, i = cs.indexOf(b); if (i >= 0) cs.splice(i, 1);
+    badgeRoom(card);
   }
   function addBadge(card) {
     var n = page().cells.filter(isBadge).length + 1, col = badgeColour(card), text = String(n);
@@ -625,8 +654,6 @@
     var cs = page().cells, at = cs.indexOf(card), after = at; cs.forEach(function (k, i) { if (k.parent === card.id) after = Math.max(after, i); });
     cs.splice(after + 1, 0, b);
     placeBadge(card, b, 'tr');
-    var st = card.style;
-    if (plain(card.value)) { if (st.sfdBadgeR) { st.spacingRight = st.sfdBadgeR; delete st.sfdBadgeR; } else if ((parseFloat(st.spacingRight) || 0) < b.geo.w + 10) st.spacingRight = String(b.geo.w + 14); }
     return b;
   }
   /* --------------------------------------------------------------- key -- */
@@ -881,6 +908,13 @@
       '<span class="fl">Space evenly</span><div class="seg two">' + btn('across', 'arDH', 'Across', 'Equal gaps from left to right (3 or more shapes)', n < 3) + btn('down', 'arDV', 'Down', 'Equal gaps from top to bottom (3 or more shapes)', n < 3) + '</div>' +
       '<span class="fl">Match size</span><div class="seg two">' + btn('samew', 'arSW', 'Same width', 'Make every shape as wide as the widest') + btn('sameh', 'arSH', 'Same height', 'Make every shape as tall as the tallest') + '</div></section>';
   }
+  function bRow(id, b, key, name, dflt, canNone) {
+    var raw = b.style[key], none = raw === 'none', v = MX.normColor(raw) || dflt;
+    return '<div class="crow"><span class="cname">' + name + '</span>' +
+      '<label class="cswatch' + (none ? ' none' : '') + '" title="Pick a ' + name.toLowerCase() + ' colour"><span class="chip" style="background:' + (none ? 'transparent' : v) + '"></span><input type="color" id="' + id + '" data-bkey="' + key + '" value="' + v + '" aria-label="Badge ' + name.toLowerCase() + ' colour"></label>' +
+      '<input type="text" class="chex" data-hex="' + id + '" value="' + (none ? '' : v) + '" placeholder="' + (none ? 'none' : '#rrggbb') + '" maxlength="7" spellcheck="false" aria-label="Badge ' + name.toLowerCase() + ' colour as hex">' +
+      (canNone ? '<button type="button" class="cnone' + (none ? ' on' : '') + '" data-bnone="' + key + '" title="No ' + name.toLowerCase() + '" aria-pressed="' + none + '">' + ic('noColour') + '</button>' : '<span></span>') + '</div>';
+  }
   function segBtns(attr, items, cur) { return '<div class="seg" role="group">' + items.map(function (it) { var on = it[0] === cur; return '<button type="button" class="seg-b' + (on ? ' on' : '') + '" ' + attr + '="' + it[0] + '" title="' + esc(it[3] || it[2]) + '" aria-pressed="' + on + '">' + ic(it[1]) + '<span>' + esc(it[2]) + '</span></button>'; }).join('') + '</div>'; }
   function renderInspector() {
     var h = '';
@@ -948,7 +982,10 @@
           if (bdg) {
             h += '<section class="ip-sec"><h4>Badge</h4><button type="button" class="h4-act danger" id="i-bdel" title="Remove the badge; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' +
               '<span class="fl">Text</span><input type="text" id="i-btext" maxlength="12" value="' + esc(plain(bdg.value)) + '" placeholder="1">' +
-              '<span class="fl">Corner</span>' + segBtns('data-bpos', [['tl', 'bTL', 'Top left'], ['tr', 'bTR', 'Top right'], ['bl', 'bBL', 'Bottom left'], ['br', 'bBR', 'Bottom right']], badgePos(bdg)) + '</section>';
+              '<div class="grid2"><div><span class="fl">Shape</span>' + segBtns('data-bshape', [['rect', 'bRect', 'Tag'], ['circle', 'bCircle', 'Circle']], badgeCircle(bdg) ? 'circle' : 'rect') + '</div>' +
+              '<div><span class="fl">Place</span>' + segBtns('data-bedge', [['in', 'bIn', 'Inside'], ['edge', 'bEdge', 'On edge', 'Centred on the corner, half outside the card']], badgeOnEdge(bdg) ? 'edge' : 'in') + '</div></div>' +
+              '<span class="fl">Corner</span>' + segBtns('data-bpos', [['tl', 'bTL', 'Top left'], ['tr', 'bTR', 'Top right'], ['bl', 'bBL', 'Bottom left'], ['br', 'bBR', 'Bottom right']], badgePos(bdg)) +
+              '<span class="fl">Colours</span><div class="cgrid">' + bRow('b-fill', bdg, 'fillColor', 'Fill', '#ffffff', true) + bRow('b-stroke', bdg, 'strokeColor', 'Border', '#0176d3', true) + bRow('b-font', bdg, 'fontColor', 'Text', '#0176d3', false) + '</div></section>';
           } else h += '<section class="ip-sec"><h4>Badge</h4><div class="stack">' + ibtn('i-badd', 'plus', 'Add a badge', 'Add a small numbered tag in the top right corner') + '</div></section>';
         }
         if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + segBtns('data-ico', [['default', 'icoDefault', 'As drawn'], ['left', 'icoLeft', 'Left'], ['tl', 'icoTL', 'Top left'], ['tr', 'icoTR', 'Top right'], ['right', 'icoRight', 'Right'], ['hidden', 'icoHide', 'Hide']], iconPos(c)) + '</section>';
@@ -1095,6 +1132,19 @@
     }
     on('i-bdel', 'click', function () { var card = cells[0]; if (!badgeOf(card)) return; pushUndo(); removeBadge(card); render(); toast('Badge removed'); });
     inspector.querySelectorAll('[data-bpos]').forEach(function (x) { x.onclick = function () { var card = cells[0], b = badgeOf(card); if (!b) return; pushUndo(); placeBadge(card, b, x.getAttribute('data-bpos')); render(); }; });
+    inspector.querySelectorAll('[data-bshape]').forEach(function (x) { x.onclick = function () { var card = cells[0], b = badgeOf(card); if (!b) return; pushUndo(); setBadgeShape(card, b, x.getAttribute('data-bshape') === 'circle'); render(); }; });
+    inspector.querySelectorAll('[data-bedge]').forEach(function (x) { x.onclick = function () { var card = cells[0], b = badgeOf(card); if (!b) return; pushUndo(); if (x.getAttribute('data-bedge') === 'edge') b.style.sfdBadgeEdge = '1'; else delete b.style.sfdBadgeEdge; placeBadge(card, b, badgePos(b)); render(); }; });
+    var bcOnce = false;
+    inspector.querySelectorAll('[data-bkey]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var card = cells[0], b = badgeOf(card); if (!b) return; if (!bcOnce) { pushUndo(); bcOnce = true; }
+        var k = inp.getAttribute('data-bkey'); b.style[k] = inp.value;
+        if (k === 'fontColor') setBadgeText(card, b, plain(b.value) || '1'); // the number's colour is written into the badge text
+        softRender();
+      });
+      inp.addEventListener('change', function () { bcOnce = false; });
+    });
+    inspector.querySelectorAll('[data-bnone]').forEach(function (x) { x.onclick = function () { var card = cells[0], b = badgeOf(card); if (!b) return; pushUndo(); b.style[x.getAttribute('data-bnone')] = 'none'; render(); }; });
     on('i-badd', 'click', function () { pushUndo(); addBadge(cells[0]); render(); var t = $('#i-btext'); if (t) { t.focus(); t.select(); } });
     inspector.querySelectorAll('[data-along]').forEach(function (b) { b.onclick = function () { pushUndo(); setLabelT(cells[0], alongT(cells[0], b.getAttribute('data-along'))); render(); }; });
     var al = $('#i-along');
