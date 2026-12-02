@@ -68,6 +68,14 @@ Reading order, left to right: users and channels → the agent with its reasonin
 engine, global instructions, guardrails and variables → topics → the actions
 each topic can run → grounding data and systems.
 
+Look: every box carries its own left-set sans text. Action, channel and system
+cards are 32px icon tiles on the left with a bold title and a grey detail line;
+action cards are tinted by kind and share one height. The agent zone has its own
+header (icon tile, eyebrow from `agent.type`, title from `agent.name`, subtitle
+from `agent.description`); topic cards show eyebrow, title and **Scope**, with a
+solid blue "Instruction diagram" tag. In the HTML editor any zone can take the
+same header: select it to add an icon, eyebrow, title and subtitle.
+
 | Field                                                     | Meaning                                                                                                                                                                                     |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `agent.name`, `type`, `description`                       | The agent card                                                                                                                                                                              |
