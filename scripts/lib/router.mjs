@@ -30,8 +30,8 @@ class Heap {
 }
 
 const snapG = (v) => snap(v);
-function sidePoint(n, side, frac) {
-  const snap = (v) => (frac === 0.5 ? v : snapG(v)); // a centre port sits exactly on the centre of its side
+function sidePoint(n, side, frac, exact) {
+  const snap = (v) => (frac === 0.5 || exact ? v : snapG(v)); // a centre port sits exactly on the centre of its side
   if (side === 'E') return { x: n.x + n.w, y: snap(n.y + n.h * frac) };
   if (side === 'W') return { x: n.x, y: snap(n.y + n.h * frac) };
   if (side === 'S') return { x: snap(n.x + n.w * frac), y: n.y + n.h };
@@ -45,7 +45,7 @@ function sidePoint(n, side, frac) {
  *   soft:  [{x,y,w,h,cost}] regions lines should avoid (zone titles, legends)
  * returns Map(id -> { exit:{side,fx,fy}, entry:{side,fx,fy}, points:[{x,y}], path:[{x,y}], label:{t,x,y}|null })
  */
-export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds = null, align = false }) {
+export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds = null, align = false, exact = false }) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const n of nodes) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + n.w); y1 = Math.max(y1, n.y + n.h); }
@@ -172,6 +172,18 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { if (i < 0 || j < 0 || i >= W || j >= H) continue; if (horiz) usedH[j * W + i] = 1; else usedV[j * W + i] = 1; }
     }
   }
+  // exact mode: a port off the 10px lattice leaves a small jog where the line joins the lattice.
+  // The run leaving each port is moved onto the port itself, so a straight link stays straight.
+  function dejog(pts) {
+    const n = pts.length; if (n < 3) return;
+    const fix = (from, step) => {
+      const p = pts[from], q = pts[from + step];
+      const ax = Math.abs(p.x - q.x) >= Math.abs(p.y - q.y) ? 'y' : 'x'; // the run is horizontal: move its y
+      const v0 = q[ax]; if (v0 === p[ax] || Math.abs(v0 - p[ax]) >= G) return;
+      for (let i = from + step; i > 0 && i < n - 1 && pts[i][ax] === v0; i += step) pts[i][ax] = p[ax];
+    };
+    fix(0, 1); fix(n - 1, -1);
+  }
   function compress(pts) {
     const out = [];
     for (const p of pts) {
@@ -188,7 +200,7 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
     return { e, d: Math.abs(a.x - b.x) + Math.abs(a.y - b.y) };
   }).sort((p, q) => p.d - q.d).map((p) => p.e);
 
-  const portsFor = (n, sides, fixed) => sideList(sides).map(([s, cost]) => { const f = fixed && fixed.side === s ? fixed.frac : 0.5; const p = sidePoint(n, s, f); return { x: p.x, y: p.y, side: s, cost }; });
+  const portsFor = (n, sides, fixed) => sideList(sides).map(([s, cost]) => { const f = fixed && fixed.side === s ? fixed.frac : 0.5; const p = sidePoint(n, s, f, !!(fixed && fixed.exact)); return { x: p.x, y: p.y, side: s, cost }; });
 
   // pass 1 — choose sides with centred ports
   const pass1 = new Map();
@@ -238,6 +250,8 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
       if (list.length === 1) { fixedPort.set(list[0].e.id + '|' + list[0].end, { side, frac: 0.5 }); continue; } // a lone connector: side centre
       const co = list.map((it) => ({ it, c: ideal.has(it.e.id) ? ideal.get(it.e.id) : Math.min(hi, Math.max(lo, snap(farOf(it)))) }));
       co.sort((p, q) => p.c - q.c || farOf(p.it) - farOf(q.it));
+      // exact mode: ports on a shared side spread evenly over it (1/3 and 2/3 for two), off the grid if need be
+      if (exact) { co.forEach((x, i) => fixedPort.set(x.it.e.id + '|' + x.it.end, { side, frac: (i + 1) / (co.length + 1), exact: true })); continue; }
       const min = 2 * G;
       for (let i = 1; i < co.length; i++) if (co[i].c - co[i - 1].c < min) co[i].c = co[i - 1].c + min;
       const over = co[co.length - 1].c - hi;
@@ -278,8 +292,21 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
     if (!r) r = search(portsFor(a, e.fromSides), portsFor(b, e.toSides), nodeIndex.get(e.from), nodeIndex.get(e.to));
     if (!r) r = search(portsFor(a, null), portsFor(b, null), nodeIndex.get(e.from), nodeIndex.get(e.to));
     if (!r) { out.set(e.id, null); continue; }
-    mark(r.pts);
-    const path = compress(r.pts);
+    if (exact) dejog(r.pts);
+    let path = compress(r.pts);
+    // exact mode: a Z-shaped link (out one side, in the opposite side) turns in the middle of the gap between the boxes
+    if (exact && path.length === 4) {
+      const [p0, p1, p2, p3] = path, ss = r.startPort.side, gs = r.goalPort.side;
+      const free = (seg) => !nodes.some((n) => seg.x0 < n.x + n.w && seg.x1 > n.x && seg.y0 < n.y + n.h && seg.y1 > n.y);
+      if (((ss === 'E' && gs === 'W') || (ss === 'W' && gs === 'E')) && p1.x === p2.x && p0.y === p1.y && p2.y === p3.y) {
+        const x = Math.round((p0.x + p3.x) / 2);
+        if (free({ x0: x - 1, x1: x + 1, y0: Math.min(p1.y, p2.y), y1: Math.max(p1.y, p2.y) })) { path = [p0, { x, y: p1.y }, { x, y: p2.y }, p3]; }
+      } else if (((ss === 'S' && gs === 'N') || (ss === 'N' && gs === 'S')) && p1.y === p2.y && p0.x === p1.x && p2.x === p3.x) {
+        const y = Math.round((p0.y + p3.y) / 2);
+        if (free({ x0: Math.min(p1.x, p2.x), x1: Math.max(p1.x, p2.x), y0: y - 1, y1: y + 1 })) { path = [p0, { x: p1.x, y }, { x: p2.x, y }, p3]; }
+      }
+    }
+    mark(path);
     const fr = (n, p) => ({ fx: n.w ? (p.x - n.x) / n.w : 0.5, fy: n.h ? (p.y - n.y) / n.h : 0.5 });
     out.set(e.id, { exit: Object.assign({ side: r.startPort.side }, fr(a, path[0])), entry: Object.assign({ side: r.goalPort.side }, fr(b, path[path.length - 1])), points: path.slice(1, -1), path });
     for (let s = 1; s < path.length; s++) segsAll.push({ a: path[s - 1], b: path[s], id: e.id });

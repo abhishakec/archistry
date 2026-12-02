@@ -239,7 +239,7 @@ export class Diagram {
       l._lm = m;
       req.push({ id: l._id, from: l.from, to: l.to, fromSides: l.fromSides, toSides: l.toSides, labelW: m ? m.w + 8 : 0, labelH: m ? m.h + 4 : 0 });
     }
-    const res = route({ nodes, edges: req, soft: (opts.soft || []).concat(this.soft), bendCost: opts.bendCost, bounds: opts.bounds, align: true });
+    const res = route({ nodes, edges: req, soft: (opts.soft || []).concat(this.soft), bendCost: opts.bendCost, bounds: opts.bounds, align: true, exact: !!opts.exact });
     const made = [];
     // beside the line, never on it: above a horizontal segment, to the right of a vertical one
     const lift = (r, l) => {

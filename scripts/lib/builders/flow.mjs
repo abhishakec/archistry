@@ -31,7 +31,28 @@ function cardSpec(n) {
 const chipWidth = (d, n) => Math.ceil((textWidth(String(n.number).toUpperCase(), 8, false, d.skin.mono) + 14) / 4) * 4;
 const iconWidth = (c) => (c.icon && resolveIcon(c.icon) ? 22 + 8 : 0);
 const titleWidth = (d, c) => Math.ceil(textWidth(String(c.label || c.id || ''), 12, true, d.skin.sans) * 1.04) + 2;
+// Agent Instruction Diagram step: no icon, the label centred over the full card (10px each side), and the number
+// in a small circle centred on the top-right corner, outside the text (the user's edited reference, 2026-12-02).
+const aidCardSpec = (n) => Object.assign(cardSpec(n), { icon: undefined });
+const aidChip = (d, n) => Math.max(18, Math.ceil(textWidth(String(n.number).toUpperCase(), 8, false, d.skin.mono) + 10) - 2);
+function aidSize(d, n) {
+  const c = aidCardSpec(n);
+  const w = n.width ? up20(n.width) : 220;
+  const m = measure(cardLabel(d, c), { fontSize: 12 }, w - 20);
+  return { w, h: Math.max(64, Math.ceil((m.h + 20) / 4) * 4) };
+}
+function drawAidCard(d, n, box, parent) {
+  const c = Object.assign(aidCardSpec(n), { id: n.id });
+  const st = cardStyle(d, c, {});
+  const cell = d.node({ id: d.uid(c.id), x: box.x, y: box.y, w: box.w, h: box.h, value: cardLabel(d, c), parent, link: c.link, tooltip: c.tooltip || c.note,
+    style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, container: '1', collapsible: '0', recursiveResize: '0', fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: 'center', verticalAlign: 'middle', spacingLeft: 10, spacingRight: 10 } });
+  const bk = d.kind(c.kind || 'salesforce', false), col = bk.strong || bk.stroke, D = aidChip(d, n);
+  d.node({ id: d.uid(cell.id + '_badge'), x: box.w - Math.round(D / 2), y: -Math.round(D / 2), w: D, h: D, value: `<font style="font-family:${d.skin.mono};font-size:8px" color="${col}">${h(String(n.number).toUpperCase())}</font>`, parent: cell.id, connectable: '0',
+    style: { ellipse: '', fillColor: '#ffffff', strokeColor: col, strokeWidth: 1, fontFamily: d.skin.mono, fontSize: 8, fontColor: col, whiteSpace: undefined, part: '1', sfdBadge: '1', sfdBadgeEdge: '1' } });
+  return cell;
+}
 function badgedSize(d, n) {
+  if (n._aid) return aidSize(d, n);
   const c = cardSpec(n);
   const o = { minW: n.width ? up20(n.width) : 200, maxW: n.width ? up20(n.width) : 220, minH: 56 };
   const sz = measureCard(d, c, o);
@@ -115,7 +136,7 @@ function drawNode(d, n, box, parent) {
   if (k === 'event') { const c = col || d.kind('purple'); return mk({ shape: 'doubleEllipse', perimeter: 'ellipsePerimeter', fillColor: '#ffffff', strokeColor: c.strong || c.stroke, fontSize: 10 }); }
   if (k === 'commit') { const c = col || d.kind('salesforce'); return mk({ ellipse: '', fillColor: c.strong || c.stroke, strokeColor: c.strong || c.stroke, noLabel: '1' }, ''); }
   if (k === 'note') { const c = d.kind('warning', false); return mk({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: c.fill, strokeColor: c.stroke, strokeWidth: 1, fontSize: 11, fontColor: d.ink.sub, align: 'left', spacingLeft: 8, spacingRight: 8 }); }
-  if (UPN_KINDS[k] && n.number !== undefined) return drawBadgedCard(d, n, box, parent);
+  if (UPN_KINDS[k] && n.number !== undefined) return n._aid ? drawAidCard(d, n, box, parent) : drawBadgedCard(d, n, box, parent);
   return drawCard(d, Object.assign(cardSpec(n), { id: n.id }), box, parent, {});
 }
 
@@ -204,7 +225,14 @@ export function drawFlow(d, spec, opts = {}) {
   }
   if (!nodes.length) throw new Error('flow spec has no nodes');
   for (const e of edges) { if (!byId.has(e.from)) throw new Error(`edge refers to unknown node "${e.from}"`); if (!byId.has(e.to)) throw new Error(`edge refers to unknown node "${e.to}"`); }
-  for (const n of nodes) { if (!n.id) throw new Error('every flow node needs an id'); if (lanes.length && !laneIds.has(n.lane)) n.lane = lanes[0].id; Object.assign(n, { _s: sizeNode(d, n) }); }
+  const aid = !!opts.aid;
+  for (const n of nodes) { if (!n.id) throw new Error('every flow node needs an id'); if (lanes.length && !laneIds.has(n.lane)) n.lane = lanes[0].id; if (aid) n._aid = true; Object.assign(n, { _s: sizeNode(d, n) }); }
+  // Agent Instruction Diagram: every step card has one size (the largest)
+  if (aid) {
+    const st = nodes.filter((n) => UPN_KINDS[n.kind || 'task'] && n.number !== undefined);
+    const W = Math.max(0, ...st.map((n) => n._s.w)), H = Math.max(0, ...st.map((n) => n._s.h));
+    for (const n of st) n._s = { w: W, h: H };
+  }
 
   // ---- ranks (longest path over forward edges)
   const out = new Map(nodes.map((n) => [n.id, []]));
@@ -326,6 +354,14 @@ export function drawFlow(d, spec, opts = {}) {
       for (const [r, st] of stacks) {
         const total = st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1);
         let c = off + (LR ? LANE_TITLE : 0) + Math.round((size - xtra - (LR ? LANE_TITLE : 0) - total) / 2);
+        // Agent Instruction Diagram: steps sit in the middle of the whole lane, unless that would put one (or its
+        // corner badge) under the lane title
+        if (aid && LR) {
+          const title = String(L.label || L.id).toUpperCase(), titleR = -24 + Math.ceil(textWidth(title, 7, false, d.skin.mono)) + title.length + 30;
+          const c2 = off + Math.round((size - xtra - total) / 2);
+          const under = st.some((n) => colPos[r] + Math.round((colMain[r] - mainSize(n)) / 2) < titleR + 4) && c2 - off - (st.some((n) => n.number !== undefined) ? 9 : 0) < LANE_TITLE;
+          if (!under) c = c2;
+        }
         for (const n of st) { pos.set(n.id, { m: colPos[r] + Math.round((colMain[r] - mainSize(n)) / 2), c }); c += crossSize(n) + sep; }
       }
       laneBox.set(L.id, { off, size });
@@ -364,6 +400,25 @@ export function drawFlow(d, spec, opts = {}) {
       }
       for (const [, p] of placedBand) { p.c = p.c - lo + bandOff; p._center = p._center - lo + bandOff; }
       bandOff += hi - lo + (spec.bandGap || 100);
+    }
+  }
+
+  // Agent Instruction Diagram: links leaving one side of a step spread evenly over it (1/3, 2/3 ...). An end circle
+  // fed straight from such a side moves level with its own port, so that link stays one straight line.
+  if (aid && lanes.length && LR) {
+    for (const t of nodes) {
+      if (t.kind !== 'end') continue;
+      const ins = fwd.filter((e) => e.to === t.id && byId.get(e.from).lane === t.lane && byId.get(e.from)._r < t._r);
+      if (ins.length !== 1) continue;
+      const a = byId.get(ins[0].from), pa = pos.get(a.id), pt = pos.get(t.id);
+      const outs = fwd.filter((e) => e.from === a.id && byId.get(e.to)._r > a._r && !(laneIdx.get(byId.get(e.to).lane) !== laneIdx.get(a.lane) && pos.get(e.to).m + byId.get(e.to)._s.w / 2 === pa.m + a._s.w / 2));
+      if (outs.length < 2) continue;
+      const cy = (id) => pos.get(id).c + byId.get(id)._s.h / 2;
+      outs.sort((p, q) => cy(p.to) - cy(q.to));
+      const i = outs.findIndex((e) => e.to === t.id);
+      const want = pa.c + (a._s.h * (i + 1)) / (outs.length + 1);
+      const lb = laneBox.get(t.lane), c = want - t._s.h / 2;
+      if (c >= lb.off + 2 && c + t._s.h <= lb.off + lb.size - 2) pt.c = c;
     }
   }
 
@@ -454,7 +509,7 @@ export function drawFlow(d, spec, opts = {}) {
     }
     links.push({ from: cells.get(e.from).id, to: cells.get(e.to).id, label: e._lines ? e._lines.map(h).join('<br>') : '', style: st, fromSides, toSides, tooltip: e.tooltip });
   }
-  if (links.length) placeLabelsAbove(d, d.routeEdges(links, [...cells.values()]).concat(manual), [...cells.values()]);
+  if (links.length) placeLabelsAbove(d, d.routeEdges(links, [...cells.values()], aid ? { exact: true } : {}).concat(manual), [...cells.values()]);
   else if (manual.length) placeLabelsAbove(d, manual, [...cells.values()]);
   return { cells, LR };
 }
@@ -483,35 +538,43 @@ export function drawAid(d, spec) {
   }
   const flowSpec = { direction: spec.direction || 'LR', nodes: steps, edges: spec.flows || spec.edges || [], wrap: spec.wrap === undefined ? (lanes ? 0 : 4) : spec.wrap, gap: spec.gap, bandGap: 80 };
   if (lanes) flowSpec.lanes = lanes;
-  drawFlow(d, flowSpec);
+  drawFlow(d, flowSpec, { aid: true });
   // bounding box of what we just drew
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity;
   for (const c of d.cells) { if (c.vertex && c.parent === '1') { x0 = Math.min(x0, c.geo.x); y0 = Math.min(y0, c.geo.y); x1 = Math.max(x1, c.geo.x + c.geo.w); } if (c.edge) for (const p of c.geo.points || []) { y0 = Math.min(y0, p.y); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); } }
   const t = spec.topic || {};
   const panels = [];
   const cap = (txt) => `<font style="font-family:${d.skin.mono};font-size:8px;letter-spacing:1px" color="${d.ink.sub}">${h(txt)}</font>`;
+  // panel text: 6px after each eyebrow, around the topic name and before every later subheading (user's edit, 2026-12-02)
+  const SP = 6;
+  const block = (inner, top, bot) => `<div style="${top ? `margin-top:${SP}px;` : ''}${bot ? `margin-bottom:${SP}px;` : ''}">${inner}</div>`;
+  const sections = (list) => list.map(([head, body], i) => (i ? `<br>${block(head, true, false)}` : `${head}<br>`) + body).join('');
   if (t.name || t.classification || t.scope) {
-    let v = `${cap('TOPIC · JOB TO BE DONE')}<br><b><font style="font-size:14px">${h(t.name || spec.title || 'Topic')}</font></b>`;
-    if (t.classification) v += `<br>${small('<b>Classification description</b>', d.ink.sub, 10)}<br>${small(h(t.classification), d.ink.text, 11)}`;
-    if (t.scope) v += `<br>${small('<b>Scope</b>', d.ink.sub, 10)}<br>${small(h(t.scope), d.ink.text, 11)}`;
+    const name = `<b><font style="font-size:14px">${h(t.name || spec.title || 'Topic')}</font></b>`;
+    const secs = [];
+    if (t.classification) secs.push([small('<b>Classification description</b>', d.ink.sub, 10), small(h(t.classification), d.ink.text, 11)]);
+    if (t.scope) secs.push([small('<b>Scope</b>', d.ink.sub, 10), small(h(t.scope), d.ink.text, 11)]);
+    const v = `${cap('TOPIC · JOB TO BE DONE')}<br>${block(name, true, true)}` + sections(secs);
     panels.push({ v, w: 440, kind: 'ai', icon: 'product/agentforce' });
   }
   const guard = spec.guardrails || [];
   if (guard.length) {
-    const v = `${cap('GUARDRAILS · ALWAYS / NEVER')}` + guard.map((g) => `<br>${small('• ' + h(g), d.ink.text, 11)}`).join('');
+    // each guardrail hangs: wrapped lines line up with the text after the bullet
+    const hw = Math.round(textWidth('• ', 11, false, d.skin.sans) * 10) / 10;
+    const v = block(cap('GUARDRAILS · ALWAYS / NEVER'), false, true) + guard.map((g) => `<div style="padding-left:${hw}px;text-indent:-${hw}px">${small('• ' + h(g), d.ink.text, 11)}</div>`).join('');
     panels.push({ v, w: 380, kind: 'security', icon: 'utility/lock' });
   }
   const io = [];
-  if (spec.inputs && spec.inputs.length) io.push(`${small('<b>Variables / inputs</b>', d.ink.sub, 10)}<br>${small(spec.inputs.map(h).join(' · '), d.ink.text, 11)}`);
-  if (spec.data && spec.data.length) io.push(`${small('<b>Grounding data</b>', d.ink.sub, 10)}<br>${small(spec.data.map(h).join(' · '), d.ink.text, 11)}`);
-  if (io.length) panels.push({ v: `${cap('CONTEXT')}<br>` + io.join('<br>'), w: 300, kind: 'data', icon: 'product/data_360' });
+  if (spec.inputs && spec.inputs.length) io.push([small('<b>Variables / inputs</b>', d.ink.sub, 10), small(spec.inputs.map(h).join(' · '), d.ink.text, 11)]);
+  if (spec.data && spec.data.length) io.push([small('<b>Grounding data</b>', d.ink.sub, 10), small(spec.data.map(h).join(' · '), d.ink.text, 11)]);
+  if (io.length) panels.push({ v: block(cap('CONTEXT'), false, true) + sections(io), w: 300, kind: 'data', icon: 'product/data_360' });
   if (panels.length) {
     const span = x1 - x0;
     if (span > 600) { const pw = Math.max(280, Math.min(560, Math.floor((span - 24 * (panels.length - 1)) / panels.length))); for (const p of panels) p.w = pw; }
     for (const p of panels) p.h = up20(measure(p.v, { fontSize: 11 }, p.w - 62).h * 1.2 + 36);
     const ph = Math.max(...panels.map((p) => p.h));
     let px = snap10(x0);
-    const py = snap10(y0) - ph - 40;
+    const py = snap10(y0) - ph - 30; // the same 30px as between the header and the panels
     for (const p of panels) {
       const k = d.kind(p.kind, false);
       const cell = d.node({ id: d.uid('panel'), x: px, y: py, w: p.w, h: ph, value: p.v, connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 0.8, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'top', spacingLeft: 44, spacingTop: 8, spacingRight: 10, container: '1', collapsible: '0' } });
