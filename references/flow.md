@@ -110,6 +110,12 @@ the node.
 | `main: true`          | terracotta arrow: the one main path (use sparingly) |
 | `note`                | dotted line, no arrow                               |
 
+The key explains every connector look except the plain solid arrow: each kind
+above adds one key line ("Exception / failure path", "Message / event (async)",
+"Optional / alternative path", "Integration / API call", "Main path", "Note /
+comment"). Set `"meaning": "..."` on an edge to word its key line yourself. A
+build warns when a styled connector is not explained by the key.
+
 Label every edge that leaves a gateway ("Yes", "No", "> 15%"). Keep labels to a
 few words; long labels wrap at about 150px.
 

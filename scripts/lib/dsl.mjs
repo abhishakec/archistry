@@ -201,7 +201,8 @@ export class Diagram {
     if (!r) { this.warnings.push(`icon not found: ${key}`); return null; }
     return this.node({ id: id || this.uid('ico'), x, y, w: size, h: size, value: '', parent, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(r.entry.uri), part: '1', pointerEvents: '0' } });
   }
-  edge({ id, source, target, value = '', style = {}, points, exit, entry, sourcePoint, targetPoint, labelT, labelOffset, parent = '1', tooltip }) {
+  // meaning: what a connector's look stands for ("Failure path"); the key shows one line per look that has a meaning
+  edge({ id, source, target, value = '', style = {}, points, exit, entry, sourcePoint, targetPoint, labelT, labelOffset, parent = '1', tooltip, meaning }) {
     const base = { html: '1', rounded: '1', strokeColor: this.ink.line, strokeWidth: 1.2, fontSize: 9, fontColor: this.ink.sub, endArrow: 'block', endFill: '1', endSize: 5, jumpStyle: ['arc', 'gap', 'sharp', 'none'].includes(this.spec && this.spec.crossings) ? this.spec.crossings : 'arc', jumpSize: 8 }; // house rule: a connector hops over another where they cross, so the crossing reads clearly
     const st = Object.assign(base, { fontFamily: this.skin.sans }, style);
     if (exit) { st.exitX = round4(exit.fx); st.exitY = round4(exit.fy); st.exitDx = exit.dx || 0; st.exitDy = exit.dy || 0; }
@@ -213,6 +214,7 @@ export class Diagram {
     if (sourcePoint) geo.sourcePoint = sourcePoint;
     if (targetPoint) geo.targetPoint = targetPoint;
     const c = { id: id || this.uid('e'), value, style: st, edge: true, parent, source: source || null, target: target || null, geo };
+    if (meaning) c.meaning = meaning;
     if (id) this.ids.add(id);
     if (tooltip) c.tooltip = tooltip;
     this.cells.push(c);
@@ -256,10 +258,10 @@ export class Diagram {
       const r = res.get(l._id);
       if (!r) {
         this.warnings.push(`no clean route for ${l.from} -> ${l.to}; drawn with draw.io auto-routing`);
-        made.push(this.edge({ id: l._id, source: l.from, target: l.to, value: l.label || '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, l.style), tooltip: l.tooltip }));
+        made.push(this.edge({ id: l._id, source: l.from, target: l.to, value: l.label || '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, l.style), tooltip: l.tooltip, meaning: l.meaning }));
         continue;
       }
-      made.push(this.edge({ id: l._id, source: l.from, target: l.to, value: l.label || '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, l.style), points: r.points, exit: r.exit, entry: r.entry, labelT: r.label ? r.label.t : undefined, labelOffset: lift(r, l), tooltip: l.tooltip }));
+      made.push(this.edge({ id: l._id, source: l.from, target: l.to, value: l.label || '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, l.style), points: r.points, exit: r.exit, entry: r.entry, labelT: r.label ? r.label.t : undefined, labelOffset: lift(r, l), tooltip: l.tooltip, meaning: l.meaning }));
     }
     return made;
   }
@@ -368,20 +370,62 @@ function shiftAll(d, dx, dy) {
     if (c.edge) for (const p of [...(c.geo.points || []), c.geo.sourcePoint, c.geo.targetPoint]) if (p) { p.x += dx; p.y += dy; }
   }
 }
-// Key entries for the diagram: custom list, or the colour kinds / line styles / extras the builder used.
-// Returns [] when the key would not carry meaning (fewer than two colours and two line styles).
+// A connector's look as a short key: colour, dash, start and end marks, weight. '' is the plain dark arrow,
+// which every reader already understands, so it never gets a key line (user rule, 2026-12-02).
+const DARK = new Set(['#5c5c5c', '#514f4d', '#032d60', '#000000', '#444444', '#3e3e3c']);
+export function lineLook(st) {
+  const p = [];
+  const col = String(st.strokeColor || '').toLowerCase();
+  if (col && col !== 'none' && !DARK.has(col)) p.push('colour ' + col);
+  if (st.dashed === '1' || st.dashed === 1) p.push('dash ' + (st.dashPattern || '3 3'));
+  if (st.startArrow && st.startArrow !== 'none') p.push('start ' + st.startArrow + (String(st.startFill) === '0' ? ' hollow' : ''));
+  const ea = st.endArrow || 'block';
+  if (ea === 'none') p.push('no arrow');
+  else if (!['block', 'classic'].includes(ea) || String(st.endFill) === '0') p.push('end ' + ea + (String(st.endFill) === '0' ? ' hollow' : ''));
+  if (+st.strokeWidth >= 2) p.push('width ' + st.strokeWidth);
+  return p.join(', ');
+}
+const keyLineStyle = (it) => Object.assign({ endArrow: 'block', endFill: '1', endSize: 5 }, LINE_STYLES[it.line] ? LINE_STYLES[it.line].style : (it.style || {}));
+const LOOK_KEYS = ['strokeColor', 'strokeWidth', 'dashed', 'dashPattern', 'startArrow', 'startFill', 'startSize', 'endArrow', 'endFill', 'endSize'];
+// Key entries for the diagram: custom list, or the colour kinds / line styles / extras the builder used, plus one line
+// for every connector look that carries a meaning. Returns [] when the key would not carry meaning.
 function legendItems(d) {
   const spec = d.spec;
   if (spec.legend === false) return [];
-  const items = [];
+  let items = [];
   const custom = Array.isArray(spec.legend) ? spec.legend : null;
   if (custom) { for (const it of custom) items.push({ kind: it.kind, label: it.label, line: it.line }); return items.filter((i) => i.label); }
   for (const [k, label] of d.usedKinds) items.push({ kind: k, label: (spec.legendLabels && spec.legendLabels[k]) || label });
   for (const [k, v] of d.usedLines) items.push({ line: k, label: (spec.legendLabels && spec.legendLabels[k]) || v.label });
   for (const it of d.legendExtra) items.push(it);
+  items = items.filter((i) => !i.line || lineLook(keyLineStyle(i)));
+  const have = new Set(items.filter((i) => i.line).map((i) => lineLook(keyLineStyle(i))));
+  for (const c of d.cells) {
+    if (!c.edge || !c.meaning) continue;
+    const look = lineLook(c.style);
+    if (!look || have.has(look)) continue;
+    have.add(look);
+    const style = {}; for (const k of LOOK_KEYS) if (c.style[k] !== undefined) style[k] = c.style[k];
+    items.push({ line: 'x', style, label: c.meaning });
+  }
   const colourItems = items.filter((i) => i.kind || i.swatch).length, lineItems = items.filter((i) => i.line).length;
-  if (colourItems < 2 && lineItems < 2 && !d.legendExtra.length && spec.legend !== true) return [];
+  if (colourItems < 2 && !lineItems && !d.legendExtra.length && spec.legend !== true) return [];
   return items;
+}
+// Connectors (edges between two shapes) whose look is not plain and is not explained by a key line.
+function unkeyedLooks(d) {
+  const spec = d.spec;
+  if (spec.legend === false || Array.isArray(spec.legend)) return [];
+  const have = new Set(legendItems(d).filter((i) => i.line).map((i) => lineLook(keyLineStyle(i))));
+  const out = new Map();
+  for (const c of d.cells) {
+    if (!c.edge || !c.source || !c.target) continue;
+    const look = lineLook(c.style);
+    // a bare line without an arrow (tree branches) is a plain connector too
+    if (!look || look === 'no arrow' || have.has(look)) continue;
+    if (!out.has(look)) out.set(look, c.id);
+  }
+  return [...out].map(([look, id]) => `connector look "${look}" (for example ${id}) is not in the key: give it a meaning so the key explains it`);
 }
 let KS = { row: 18, sw: 11, line: 26, fs: 9 };
 const setKeyScale = () => { KS = { row: 18, sw: 11, line: 26, fs: 9 }; };
@@ -576,6 +620,7 @@ export function finishPage(d, opts = {}) {
     const nrm = (t) => String(t || '').toLowerCase().replace(/[-_:/]+/g, ' ').replace(/\s+/g, ' ').trim();
     if (eyebrow && d.spec.title && nrm(d.spec.title).includes(nrm(eyebrow))) d.warnings.push('the title repeats the diagram type, which the eyebrow already shows: name the subject instead (for example "Order Status", not "Order Status Agent Instruction Diagram")');
   }
+  for (const w of unkeyedLooks(d)) d.warnings.push(w);
   const spec = d.spec;
   const M = 40;
   const bb = contentBBox(d);

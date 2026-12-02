@@ -470,13 +470,16 @@ export function drawFlow(d, spec, opts = {}) {
   for (const e of edges) {
     const a = byId.get(e.from), b = byId.get(e.to);
     const st = { fontSize: 9, labelBackgroundColor: 'none' };
-    if (e.kind === 'note') Object.assign(st, { endArrow: 'none', dashed: '1', dashPattern: '2 3', strokeWidth: 1 });
-    else if (e.kind === 'exception' || e.kind === 'error') Object.assign(st, { strokeColor: d.kind('danger', false).strong, fontColor: d.kind('danger', false).strong });
-    else if (e.kind === 'message' || e.kind === 'async') Object.assign(st, { dashed: '1', dashPattern: '6 4', endArrow: 'open' });
-    else if (e.kind === 'optional') Object.assign(st, { dashed: '1', dashPattern: '4 4' });
-    else if (e.kind === 'api' || e.kind === 'integration') Object.assign(st, { strokeColor: LINK, fontColor: LINK });
-    if (e.main) Object.assign(st, { strokeColor: ACCENT, fontColor: ACCENT });
-    if (e.color) st.strokeColor = d.kind(e.color, false).strong;
+    // every look but the plain arrow carries a meaning, which the key shows (spec "meaning" overrides the wording)
+    let meaning;
+    if (e.kind === 'note') { Object.assign(st, { endArrow: 'none', dashed: '1', dashPattern: '2 3', strokeWidth: 1 }); meaning = 'Note / comment'; }
+    else if (e.kind === 'exception' || e.kind === 'error') { Object.assign(st, { strokeColor: d.kind('danger', false).strong, fontColor: d.kind('danger', false).strong }); meaning = 'Exception / failure path'; }
+    else if (e.kind === 'message' || e.kind === 'async') { Object.assign(st, { dashed: '1', dashPattern: '6 4', endArrow: 'open' }); meaning = 'Message / event (async)'; }
+    else if (e.kind === 'optional') { Object.assign(st, { dashed: '1', dashPattern: '4 4' }); meaning = 'Optional / alternative path'; }
+    else if (e.kind === 'api' || e.kind === 'integration') { Object.assign(st, { strokeColor: LINK, fontColor: LINK }); meaning = 'Integration / API call'; }
+    if (e.main) { Object.assign(st, { strokeColor: ACCENT, fontColor: ACCENT }); meaning = 'Main path'; }
+    if (e.color) { st.strokeColor = d.kind(e.color, false).strong; meaning = d.palette.kindKey(e.color) === 'danger' ? 'Exception / failure path' : d.kind(e.color, false).label || meaning; }
+    if (e.meaning) meaning = e.meaning;
     let fromSides, toSides;
     const isBack = back.has(e) || b._r < a._r;
     const gw = a.kind === 'gateway' || a.kind === 'decision';
@@ -505,7 +508,7 @@ export function drawFlow(d, spec, opts = {}) {
             const fy = busy && !['gateway', 'decision', 'event'].includes(b.kind) ? 0.25 : 0.5, gx = colPos[b._r] - 24;
             pts = [{ x: sx, y: cy }, { x: gx, y: cy }, { x: gx, y: pb.c + Math.round(b._s.h * fy) }]; entry = { fx: 0, fy };
           }
-          const ed = d.edge({ id: d.uid(`e_${e.from}_${e.to}`), source: cells.get(e.from).id, target: cells.get(e.to).id, value: e._lines ? e._lines.map(h).join('<br>') : '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, st), points: pts, exit: { fx: 0.5, fy: top ? 0 : 1 }, entry, tooltip: e.tooltip });
+          const ed = d.edge({ id: d.uid(`e_${e.from}_${e.to}`), source: cells.get(e.from).id, target: cells.get(e.to).id, value: e._lines ? e._lines.map(h).join('<br>') : '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, st), points: pts, exit: { fx: 0.5, fy: top ? 0 : 1 }, entry, tooltip: e.tooltip, meaning });
           manual.push(ed);
           continue;
         }
@@ -527,7 +530,7 @@ export function drawFlow(d, spec, opts = {}) {
         if (LR) { fromSides = { N: 0, S: 0, W: 6 }; toSides = { N: 0, S: 0, E: 6 }; } else { fromSides = { E: 0, W: 0, N: 6 }; toSides = { E: 0, W: 0, S: 6 }; }
       }
     }
-    links.push({ from: cells.get(e.from).id, to: cells.get(e.to).id, label: e._lines ? e._lines.map(h).join('<br>') : '', style: st, fromSides, toSides, tooltip: e.tooltip });
+    links.push({ from: cells.get(e.from).id, to: cells.get(e.to).id, label: e._lines ? e._lines.map(h).join('<br>') : '', style: st, fromSides, toSides, tooltip: e.tooltip, meaning });
   }
   if (links.length) {
     const made = d.routeEdges(links, [...cells.values()], aid ? { exact: true } : {}).concat(manual);

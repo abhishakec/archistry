@@ -132,7 +132,7 @@ export function build(spec, ctx) {
     }
     const cyPort = topicCell.geo.y + t._h / 2;
     const L1 = trunk1 - (bx + BW), L2 = Math.abs(cyPort - agentMidY), L3 = cx - trunk1;
-    d.edge({ id: d.uid('e_classify'), source: agentCell.id, target: topicCell.id, value: t._lines.map(h).join('<br>'), style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, t._esc ? { dashed: '1', dashPattern: dotted } : {}), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, points: L2 < 1 ? [] : [{ x: trunk1, y: agentMidY }, { x: trunk1, y: cyPort }], labelT: (L1 + L2 + L3 * 0.5) / (L1 + L2 + L3), labelOffset: { x: 0, y: -Math.round(t._lines.length * 5.75 + 8) } });
+    d.edge({ id: d.uid('e_classify'), source: agentCell.id, target: topicCell.id, value: t._lines.map(h).join('<br>'), style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, t._esc ? { dashed: '1', dashPattern: dotted } : {}), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, points: L2 < 1 ? [] : [{ x: trunk1, y: agentMidY }, { x: trunk1, y: cyPort }], labelT: (L1 + L2 + L3 * 0.5) / (L1 + L2 + L3), labelOffset: { x: 0, y: -Math.round(t._lines.length * 5.75 + 8) }, meaning: t._esc ? 'Escalation route' : undefined });
     const actsH = t._acts.reduce((s, a) => s + a._s.h + AG, -AG);
     // the action stack is centred exactly on the topic: a lone or middle action's line runs straight (user's edit)
     let ay2 = Math.round(cyPort - actsH / 2);
@@ -177,7 +177,7 @@ export function build(spec, ctx) {
     for (const p of placed) { const c = drawCard(d, p.x, { x: 16, y: p.y - zTop, w: EW - 32, h: p.x._s.h }, zone2.id, o); dataCells.set(p.x.id || p.x.label, c); }
     const links = [];
     const obstacles = [...dataCells.values()];
-    for (const t of topics) for (const a of t._acts) for (const u of [].concat(a.uses || [])) { const target = dataCells.get(u); if (!target) { d.warnings.push(`action "${a.label}" uses unknown data source "${u}"`); continue; } if (!obstacles.includes(a._cell)) obstacles.push(a._cell); links.push({ from: a._cell.id, to: target.id, style: { dashed: '1', dashPattern: dotted, startArrow: 'open', endArrow: 'open', strokeColor: LINK, strokeWidth: 1.2, arcSize: 8 }, fromSides: 'E', toSides: 'W' }); }
+    for (const t of topics) for (const a of t._acts) for (const u of [].concat(a.uses || [])) { const target = dataCells.get(u); if (!target) { d.warnings.push(`action "${a.label}" uses unknown data source "${u}"`); continue; } if (!obstacles.includes(a._cell)) obstacles.push(a._cell); links.push({ from: a._cell.id, to: target.id, style: { dashed: '1', dashPattern: dotted, startArrow: 'open', endArrow: 'open', strokeColor: LINK, strokeWidth: 1.2, arcSize: 8 }, fromSides: 'E', toSides: 'W', meaning: 'Grounding: action reads or writes the system' }); }
     if (links.length) d.routeEdges(links, obstacles, { exact: true });
   }
   // trust layer band
