@@ -64,7 +64,7 @@ export function build(spec, ctx) {
   // ---- columns C/D: topics and their actions
   // the action card is wide enough for its title plus the badge chip (2 x chip width), so the chip never touches the title
   const CW = 260, DW = 210;
-  const GAP_BC = 160, GAP_CD = 50, ROWGAP = 20;
+  const GAP_BC = 160, GAP_CD = 50, ROWGAP = 20, AG = 18;
   for (const t of topics) {
     t._eyebrow = ((t._esc ? 'Escalation' : 'Topic ' + t._n) + ' · job to be done').toUpperCase();
     t._detail = t.scope ? wrapChars('Scope ' + t.scope, 42) : [];
@@ -72,8 +72,16 @@ export function build(spec, ctx) {
     t._lines = t.classification ? wrapPlain(t.classification, GAP_BC - 56, 9) : [];
     t._acts = (t.actions || []).map((a) => (typeof a === 'string' ? { label: a } : Object.assign({}, a)));
     for (const a of t._acts) { const ak = ACTION_KINDS[String(a.kind || 'flow').toLowerCase()] || ACTION_KINDS.flow; a._ak = ak; a._card = { label: a.label, sub: a.target || ak.tag, icon: a.icon || ak.icon, kind: ak.color }; a._s = measureCard(d, a._card, { minW: DW, maxW: DW, minH: 48 }); }
-    const actsH = t._acts.reduce((s, a) => s + a._s.h + 12, -12);
+    const actsH = t._acts.reduce((s, a) => s + a._s.h + AG, -AG);
     t._rowH = up10(Math.max(t._h, actsH, t._lines.length * 11.5 + 24));
+  }
+  const bary = new Map();
+  topics.forEach((t, i) => t._acts.forEach((a) => [].concat(a.uses || []).forEach((u) => { const b = bary.get(u) || []; b.push(i); bary.set(u, b); })));
+  const actKey = (a) => Math.min(...[].concat(a.uses).map((u) => { const b = bary.get(u); return b.reduce((s, v) => s + v, 0) / b.length; }));
+  for (const t of topics) {
+    const slots = t._acts.map((a, i) => ([].concat(a.uses || []).length ? i : -1)).filter((i) => i >= 0);
+    const g = slots.map((i) => t._acts[i]).sort((p, q) => actKey(p) - actKey(q));
+    slots.forEach((i, j) => { t._acts[i] = g[j]; });
   }
   const rowsH = topics.reduce((s, t) => s + t._rowH + ROWGAP, -ROWGAP);
   const totalH = Math.max(BH, rowsH, AH);
@@ -85,12 +93,14 @@ export function build(spec, ctx) {
     const ay = snap10((totalH - AH) / 2);
     zoneA = zone(d, 'users_channels', ax, ay, AW, AH, 'Users & channels', 'user');
     let y = 34;
-    for (const p of people) { drawCard(d, Object.assign({ kind: 'user', role: 'channel' }, p), { x: 16, y, w: AW - 32, h: p._s.h }, zoneA.id, cardO); y += p._s.h + 16; }
+    for (const p of people) { const pc = drawCard(d, Object.assign({ kind: 'user', role: 'channel' }, p), { x: 16, y, w: AW - 32, h: p._s.h }, zoneA.id, cardO); Object.assign(pc.style, { fillColor: '#ffffff', strokeColor: d.ink.text }); y += p._s.h + 16; }
   }
   // B
   const by = snap10((totalH - BH) / 2);
   const agentCell = zone(d, 'agent', bx, by, BW, BH, agent.type || 'Agentforce agent', 'ai');
-  drawCard(d, headCard, { x: 16, y: 30, w: IN, h: headS.h }, agentCell.id, { minW: IN, maxW: IN });
+  Object.assign(agentCell.style, { fillColor: '#eef1ff', strokeColor: '#3a49da' });
+  const headCell = drawCard(d, headCard, { x: 16, y: 30, w: IN, h: headS.h }, agentCell.id, { minW: IN, maxW: IN });
+  Object.assign(headCell.style, { fillColor: '#ffffff', strokeColor: d.ink.text });
   let sy = 30 + headS.h + 12;
   for (const s of sections) {
     const st = cardStyle(d, { kind: s.kind }, {});
@@ -113,10 +123,15 @@ export function build(spec, ctx) {
     const tcy = ty + t._rowH / 2;
     const topicCell = drawCard(d, { id: 'topic_' + slug(t.name), label: t.name, icon: t.icon || (t._esc ? ESC_ICON : TOPIC_ICON), kind, lines: [t._eyebrow, ...t._detail], link: t._pageId ? 'data:page/id,' + t._pageId : undefined, tooltip: t._pageId ? 'Open the Agent Instruction Diagram for this topic' : t.note }, { x: cx, y: snap10(tcy - t._h / 2), w: CW, h: t._h }, '1', { minW: CW, maxW: CW });
     if (t._pageId) d.node({ id: d.uid('drill'), x: CW - 132, y: t._h - 24, w: 120, h: 16, value: 'Instruction diagram ▸', parent: topicCell.id, connectable: '0', link: 'data:page/id,' + t._pageId, style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: GOLDEN.link, strokeWidth: 0.8, fontFamily: d.skin.mono, fontColor: GOLDEN.link, fontSize: 8, whiteSpace: undefined, part: '1' } });
+    if (t._pageId) {
+      const kids = d.cells.filter((c) => c.parent === topicCell.id && c.geo);
+      const top = Math.min(...kids.map((c) => c.geo.y)), bot = Math.max(...kids.map((c) => c.geo.y + c.geo.h)), dy = Math.round((t._h - (bot - top)) / 2 - top);
+      for (const c of kids) c.geo.y += dy;
+    }
     const cyPort = topicCell.geo.y + t._h / 2;
     const L1 = trunk1 - (bx + BW), L2 = Math.abs(cyPort - agentMidY), L3 = cx - trunk1;
     d.edge({ id: d.uid('e_classify'), source: agentCell.id, target: topicCell.id, value: t._lines.map(h).join('<br>'), style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, t._esc ? { dashed: '1', dashPattern: dotted } : {}), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, points: L2 < 1 ? [] : [{ x: trunk1, y: agentMidY }, { x: trunk1, y: cyPort }], labelT: (L1 + L2 + L3 * 0.5) / (L1 + L2 + L3), labelOffset: { x: 0, y: -(t._lines.length * 5.75 + 6) } });
-    const actsH = t._acts.reduce((s, a) => s + a._s.h + 12, -12);
+    const actsH = t._acts.reduce((s, a) => s + a._s.h + AG, -AG);
     let ay2 = snap10(tcy - actsH / 2);
     const trunk2 = cx + CW + 30;
     for (const a of t._acts) {
@@ -125,7 +140,7 @@ export function build(spec, ctx) {
       a._cell = cell;
       const acy = ay2 + a._s.h / 2;
       d.edge({ id: d.uid('e_action'), source: topicCell.id, target: cell.id, style: { edgeStyle: 'orthogonalEdgeStyle', arcSize: 8 }, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, points: Math.abs(acy - cyPort) < 1 ? [] : [{ x: trunk2, y: cyPort }, { x: trunk2, y: acy }] });
-      ay2 += a._s.h + 12;
+      ay2 += a._s.h + AG;
     }
     ty += t._rowH + ROWGAP;
   }
@@ -147,14 +162,20 @@ export function build(spec, ctx) {
     const ordered = data.map((x, i) => [x, i]).sort((p, q) => (p[0]._pos - q[0]._pos) || (p[1] - q[1])).map((p) => p[0]);
     const EW = Math.max(...data.map((x) => x._s.w)) + 32;
     const EH = 34 + ordered.reduce((s, x) => s + x._s.h + 16, -16) + 16;
-    const zone2 = zone(d, 'grounding', ex, snap10((totalH - EH) / 2), EW, EH, 'Grounding & systems', 'data');
-    let y = 34;
+    const users = new Map();
+    for (const t of topics) for (const a of t._acts) for (const u of [].concat(a.uses || [])) { const l = users.get(u) || []; l.push(a._cell.geo.y + a._cell.geo.h / 2); users.set(u, l); }
+    let prev = -1e9;
+    const placed = ordered.map((x) => { const l = users.get(x.id || x.label); return { x, want: l ? (Math.min(...l) + Math.max(...l)) / 2 - x._s.h / 2 : null }; })
+      .sort((p, q) => (p.want === null) - (q.want === null) || (p.want || 0) - (q.want || 0))
+      .map((p) => { const y = Math.round(Math.max(p.want === null ? prev : p.want, prev)); prev = y + p.x._s.h + 16; return { x: p.x, y }; });
+    const zTop = placed.length ? placed[0].y - 34 : snap10((totalH - EH) / 2);
+    const zone2 = zone(d, 'grounding', ex, zTop, EW, prev - zTop, 'Grounding & systems', 'data');
     const dataCells = new Map();
-    for (const x of ordered) { const c = drawCard(d, x, { x: 16, y, w: EW - 32, h: x._s.h }, zone2.id, o); dataCells.set(x.id || x.label, c); y += x._s.h + 16; }
+    for (const p of placed) { const c = drawCard(d, p.x, { x: 16, y: p.y - zTop, w: EW - 32, h: p.x._s.h }, zone2.id, o); dataCells.set(p.x.id || p.x.label, c); }
     const links = [];
     const obstacles = [...dataCells.values()];
     for (const t of topics) for (const a of t._acts) for (const u of [].concat(a.uses || [])) { const target = dataCells.get(u); if (!target) { d.warnings.push(`action "${a.label}" uses unknown data source "${u}"`); continue; } if (!obstacles.includes(a._cell)) obstacles.push(a._cell); links.push({ from: a._cell.id, to: target.id, style: { dashed: '1', dashPattern: dotted, endArrow: 'open', strokeColor: LINK, strokeWidth: 1.2, arcSize: 8 }, fromSides: 'E', toSides: 'W' }); }
-    if (links.length) d.routeEdges(links, obstacles);
+    if (links.length) d.routeEdges(links, obstacles, { exact: true });
   }
   // trust layer band
   if ((spec.trustLayer || []).length) {
