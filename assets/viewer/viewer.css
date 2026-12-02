@@ -441,3 +441,20 @@ body.editing #inspector.open { padding: 0; }
 #inspector .ipick:hover { border-color: var(--accent); background: var(--hover); transform: translateY(-1px); }
 #inspector .ipick img { width: 100%; height: 100%; object-fit: contain; }
 #inspector label.ibtn { cursor: pointer; margin: 0; }
+
+/* text size: a button showing the size, opening a styled list (replaces the plain dropdown) */
+#inspector .rt-tool > .rt-size { position: relative; padding: 0; }
+#inspector .rt-sizebtn { width: 100%; height: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); font: 600 12px/1 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; padding: 0 2px; transition: background .15s, box-shadow .15s; }
+#inspector .rt-sizebtn .ic { width: 11px; height: 11px; opacity: .55; }
+#inspector .rt-sizebtn:hover, #inspector .rt-sizebtn[aria-expanded="true"] { background: var(--panel); box-shadow: 0 1px 2px rgba(3, 45, 96, .14); }
+#inspector .rt-sizepop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 148px; max-height: 300px; overflow: auto; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 28px rgba(3, 45, 96, .18), 0 2px 6px rgba(3, 45, 96, .08); animation: pop-in .12s ease-out; }
+#inspector .rt-sizepop[hidden] { display: none; }
+#inspector .rt-sizecustom { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; padding: 2px 4px 6px; margin: 0 0 4px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--sub); }
+#inspector .rt-sizecustom input { height: 26px; padding: 0 6px; border-radius: 6px; text-align: right; }
+#inspector .rt-sizecustom i { font-style: normal; font-size: 11px; }
+#inspector .rt-sizeopt { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: 13px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
+#inspector .rt-sizeopt span { font-size: 11px; color: var(--sub); }
+#inspector .rt-sizeopt .ic { width: 13px; height: 13px; color: var(--accent); visibility: hidden; }
+#inspector .rt-sizeopt:hover { background: var(--hover); }
+#inspector .rt-sizeopt.on { color: var(--accent); font-weight: 600; background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+#inspector .rt-sizeopt.on .ic { visibility: visible; }

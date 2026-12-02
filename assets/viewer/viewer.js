@@ -581,7 +581,29 @@
     });
   }
   function rtLineKind(bx) { var a = rtLinesInSel(bx, rtLines(bx))[0]; return a ? (a.bul ? 'ul' : a.num ? 'ol' : '') : ''; }
+  function rtBoxBase(bx) { var t = (RT_TARGETS[+(bx && bx.getAttribute('data-rt-i')) || 0] || [])[0]; return t ? (parseFloat(t.style.fontSize) || 12) : 12; }
+  function rtSizeAt() {
+    var bx = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('rt-box') ? document.activeElement : inspector.querySelector('.rt-box');
+    if (!bx) return 12;
+    var sel = window.getSelection(), n = sel.rangeCount ? sel.anchorNode : null;
+    if (!n || !bx.contains(n)) {
+      // nothing in the box picked yet: the size most of its text is in (by length), counting the box's own size for plain text
+      var base = rtBoxBase(bx), tally = {}, tw = document.createTreeWalker(bx, NodeFilter.SHOW_TEXT), t;
+      while ((t = tw.nextNode())) {
+        var len = t.nodeValue.replace(/\s+/g, '').length; if (!len) continue;
+        var e2 = t.parentNode, sz = base; while (e2 && e2 !== bx) { if (e2.style && e2.style.fontSize) { sz = Math.round(parseFloat(e2.style.fontSize)); break; } e2 = e2.parentNode; }
+        tally[sz] = (tally[sz] || 0) + len;
+      }
+      var best = base, bn = -1; Object.keys(tally).forEach(function (k) { if (tally[k] > bn) { bn = tally[k]; best = +k; } });
+      return best;
+    }
+    var el = n.nodeType === 3 ? n.parentNode : n;
+    while (el && el !== bx) { if (el.style && el.style.fontSize) return Math.round(parseFloat(el.style.fontSize)); el = el.parentNode; }
+    return rtBoxBase(bx);
+  }
+  function rtSizeShow() { var v = document.getElementById('rt-sizeval'); if (v) v.textContent = rtSizeAt(); }
   function rtState() {
+    rtSizeShow();
     var a = document.activeElement; if (!a || !a.classList || !a.classList.contains('rt-box')) return;
     var map = { bold: 'bold', italic: 'italic', underline: 'underline' }, lk = rtLineKind(a);
     inspector.querySelectorAll('.rt-btn[data-rt]').forEach(function (b) {
@@ -1004,7 +1026,9 @@
         abtn('left', 'alignLeft', 'Align left') + abtn('center', 'alignCenter', 'Centre') + abtn('right', 'alignRight', 'Align right') +
         vbtn('top', 'vTop', 'Top of the box') + vbtn('middle', 'vMiddle', 'Middle of the box') + vbtn('bottom', 'vBottom', 'Bottom of the box') +
         '<button type="button" class="rt-btn" id="rt-space" title="Space before and after the lines you are in" aria-label="Line spacing" aria-expanded="false">' + ic('spacing') + '</button>' +
-        '<label class="rt-size" title="Text size: of the selected words, or of the whole box when nothing is selected"><select id="rt-size" aria-label="Text size"><option value="">Aa</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + ' px</option>'; }).join('') + '</select>' + ic('chevron') + '</label>' +
+        '<div class="rt-size" id="rt-sizewrap"><button type="button" class="rt-sizebtn" id="rt-sizebtn" title="Text size: of the selected words, or of the whole box when nothing is selected" aria-haspopup="listbox" aria-expanded="false"><span id="rt-sizeval">12</span>' + ic('chevron') + '</button>' +
+          '<div class="rt-sizepop" id="rt-sizepop" role="listbox" aria-label="Text size" hidden><label class="rt-sizecustom"><span>Size</span><input type="number" id="rt-sizein" min="4" max="200" step="1" aria-label="Custom size in pixels"><i>px</i></label>' +
+          [8,9,10,11,12,13,14,16,18,20,24,30,36,48].map(function (n) { return '<button type="button" class="rt-sizeopt" role="option" data-size="' + n + '">' + n + '<span>px</span>' + ic('check') + '</button>'; }).join('') + '</div></div>' +
         '<div class="rt-space" id="rt-spacerow" hidden><span class="rs-t">' + ic('spacing') + 'Space</span>' +
           '<label class="rs-f"><span>Before</span><input type="number" id="rt-sb" min="0" max="60" step="2" value="0" aria-label="Space before, in pixels"><i>px</i></label>' +
           '<label class="rs-f"><span>After</span><input type="number" id="rt-sa" min="0" max="60" step="2" value="0" aria-label="Space after, in pixels"><i>px</i></label></div>' +
@@ -1682,8 +1706,8 @@
     Array.prototype.forEach.call(boxes, function (bx) { bx.addEventListener('focus', function () { alignState(+bx.getAttribute('data-rt-i')); }); });
     var rst = $('#rt-reset'); if (rst) rst.onclick = function () { var cs = Array.from(S.sel).map(cellById).filter(Boolean); if (cs.length === 1) resetText(RT_CARD ? cs[0] : RT_TARGETS[0][0]); };
     inspector.querySelectorAll('[data-rt-del]').forEach(function (b) { b.onclick = function () { removeCardLine(+b.getAttribute('data-rt-del')); }; });
-    var size = $('#rt-size'); if (size) size.addEventListener('change', function () {
-      var px = +size.value; if (!px) return;
+    var applySize = function (px) {
+      if (!(px > 0)) return;
       restore();
       var sel = window.getSelection(), none = !sel.rangeCount || sel.getRangeAt(0).collapsed || !box.contains(sel.anchorNode);
       if (none) {
@@ -1691,10 +1715,31 @@
         if (!once) { pushUndo(); once = true; }
         (RT_CARD ? RT_TARGETS.reduce(function (a, x) { return a.concat(x); }, []) : (RT_TARGETS[+box.getAttribute('data-rt-i')] || [])).forEach(function (c) { c.style.fontSize = String(px); });
         Array.prototype.forEach.call(boxes, function (bx) { bx.querySelectorAll('[style*="font-size"]').forEach(function (el) { el.style.fontSize = ''; }); bx.querySelectorAll('font[size]').forEach(function (el) { el.removeAttribute('size'); }); if (RT_CARD || bx === box) saveBox(bx); });
-        size.value = ''; softRender(); return;
+        softRender(); rtSizeShow(); return;
       }
-      exec('fontSize', '7'); fixSize(px); size.value = ''; keep(); save();
-    });
+      exec('fontSize', '7'); fixSize(px); keep(); save(); rtSizeShow();
+    };
+    var sbtn = $('#rt-sizebtn'), spop = $('#rt-sizepop'), sin = $('#rt-sizein');
+    if (sbtn) {
+      var sClose = function () { spop.hidden = true; sbtn.setAttribute('aria-expanded', 'false'); };
+      // the menu keeps the text selection: nothing in it takes focus on mousedown except the custom box
+      sbtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      sbtn.addEventListener('click', function () {
+        var open = spop.hidden; if (!open) { sClose(); return; }
+        keep(); var cur = rtSizeAt(); sin.value = cur || '';
+        spop.querySelectorAll('[data-size]').forEach(function (o) { var on = +o.getAttribute('data-size') === cur; o.classList.toggle('on', on); o.setAttribute('aria-selected', on ? 'true' : 'false'); });
+        spop.hidden = false; sbtn.setAttribute('aria-expanded', 'true');
+        var on = spop.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+      });
+      spop.querySelectorAll('[data-size]').forEach(function (o) {
+        o.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        o.addEventListener('click', function () { sClose(); applySize(+o.getAttribute('data-size')); });
+      });
+      sin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var v = Math.round(+sin.value); sClose(); applySize(v); } if (e.key === 'Escape') sClose(); });
+      document.addEventListener('mousedown', function (e) { if (!spop.hidden && !e.target.closest('#rt-sizewrap')) sClose(); }, true);
+      spop.addEventListener('keydown', function (e) { if (e.key === 'Escape') { sClose(); sbtn.focus(); } });
+    }
+    rtSizeShow();
     var col = $('#rt-color'); if (col) col.addEventListener('input', function () { var sw = inspector.querySelector('.rt-swatch'); if (sw) sw.style.background = col.value; restore(); exec('foreColor', col.value); keep(); save(); });
     inspector.querySelectorAll('.cswatch input').forEach(function (inp) { inp.addEventListener('input', function () {
       var row = inp.closest('.crow'); if (!row) return;
