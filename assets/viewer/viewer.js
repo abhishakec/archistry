@@ -37,6 +37,7 @@
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
     help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     chevron: '<path d="m6 9 6 6 6-6"/>',
+    pages: '<rect x="8" y="3" width="12" height="15" rx="2"/><path d="M16 21H6a2 2 0 0 1-2-2V7"/>',
     band: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 10h18"/><path d="M3 6.5h18"/><path d="M7 17h10"/>',
     plain: '<path d="M4 6h16"/><path d="M4 11h10"/><path d="M4 18h16" stroke-dasharray="2 3"/>',
     image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
@@ -74,23 +75,37 @@
     '<button class="btn icon" id="helpbtn" title="Shortcuts (?)" aria-label="Shortcuts">' + tic('help') + '</button>' +
     '</div></div><div id="stage"></div><aside id="inspector"></aside>' +
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
-    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">What you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><nav class="h-tabs" role="tablist"><button type="button" class="h-tab on" role="tab" data-htab="explore" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Explore</span></button><button type="button" class="h-tab" role="tab" data-htab="shapes" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/></svg><span>Shapes</span></button><button type="button" class="h-tab" role="tab" data-htab="text" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span>Text</span></button><button type="button" class="h-tab" role="tab" data-htab="connectors" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/></svg><span>Connectors</span></button><button type="button" class="h-tab" role="tab" data-htab="save" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Save</span></button></nav><div class="h-body"><section class="h-pane on" data-hpane="explore" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit the diagram to the window</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box by its text</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a box</span></div><div class="hk-d">See what comes into it and what it feeds</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade all but the box and its connections</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors in the direction of flow</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd></div><div class="hk-d">Switch between light and dark</div></div><div class="hk"><div class="hk-k"><kbd>P</kbd></div><div class="hk-d">Present full screen</div></div></section><section class="h-pane" data-hpane="shapes" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Turn edit mode on or off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move a box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Handles</span></div><div class="hk-d">Resize from a corner or from the middle of a side</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Select several boxes (or Shift and drag a frame)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">With several selected: align, distribute, same size</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd> <kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Undo and redo</div></div></section><section class="h-pane" data-hpane="text" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit the text of a box in the side panel</div></div><div class="hk"><div class="hk-k"><span class="pnl">Toolbar</span></div><div class="hk-d">Bold, italic, underline, code font, colour and size</div></div><div class="hk"><div class="hk-k"><span class="pnl">Lists</span></div><div class="hk-d">Bullets or numbers; Enter adds an item, Enter twice ends the list</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">Left, centre or right and top, middle or bottom, for the whole box</div></div><div class="hk"><div class="hk-k"><span class="pnl">Space</span></div><div class="hk-d">Room above or below the lines you pick</div></div><div class="hk"><div class="hk-k"><span class="pnl">Icon</span></div><div class="hk-d">Move the icon of a box to another corner, or hide it</div></div><div class="hk"><div class="hk-k"><span class="pnl">Badge</span></div><div class="hk-d">Edit, move, remove or add the number tag of a card</div></div><div class="hk"><div class="hk-k"><span class="pnl">Key</span></div><div class="hk-d">Select the key to rename, recolour, add or remove items</div></div></section><section class="h-pane" data-hpane="connectors" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the start, then the end</div></div><div class="hk"><div class="hk-k"><span class="mouse">Squares</span></div><div class="hk-d">Drag to move a straight part of the line</div></div><div class="hk"><div class="hk-k"><span class="mouse">Dots</span></div><div class="hk-d">Drag to move a bend; double-click the line to add one</div></div><div class="hk"><div class="hk-k"><span class="mouse">Ends</span></div><div class="hk-d">Slide along the box, or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Crossing dot</span></div><div class="hk-d">Choose which of two lines hops over the other</div></div><div class="hk"><div class="hk-k"><span class="pnl">Label position</span></div><div class="hk-d">Above, on or below the line; at its start, centre or end</div></div><div class="hk"><div class="hk-k"><span class="pnl">Route</span></div><div class="hk-d">Straighten, reverse, crossing style</div></div></section><section class="h-pane" data-hpane="save" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d">Save HTML: a new copy of this file with your edits</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">Download .drawio for draw.io, diagrams.net or VS Code</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">PNG, JPG or SVG for documents and slides; print to PDF</div></div><div class="hk"><div class="hk-k"><span class="mouse">Page tabs</span></div><div class="hk-d">Switch pages; a box with a link opens its drill-down page</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Follow a link while editing</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
+    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">What you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><nav class="h-tabs" role="tablist"><button type="button" class="h-tab on" role="tab" data-htab="explore" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Explore</span></button><button type="button" class="h-tab" role="tab" data-htab="shapes" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/></svg><span>Shapes</span></button><button type="button" class="h-tab" role="tab" data-htab="text" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span>Text</span></button><button type="button" class="h-tab" role="tab" data-htab="connectors" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/></svg><span>Connectors</span></button><button type="button" class="h-tab" role="tab" data-htab="save" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Save</span></button></nav><div class="h-body"><section class="h-pane on" data-hpane="explore" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit the diagram to the window</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box by its text</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a box</span></div><div class="hk-d">See what comes into it and what it feeds</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade all but the box and its connections</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors in the direction of flow</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd></div><div class="hk-d">Switch between light and dark</div></div><div class="hk"><div class="hk-k"><kbd>P</kbd></div><div class="hk-d">Present full screen</div></div></section><section class="h-pane" data-hpane="shapes" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Turn edit mode on or off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move a box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Handles</span></div><div class="hk-d">Resize from a corner or from the middle of a side</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Select several boxes (or Shift and drag a frame)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">With several selected: align, distribute, same size</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd> <kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Undo and redo</div></div></section><section class="h-pane" data-hpane="text" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit the text of a box in the side panel: Title and Body (Eyebrow and Subtitle in the header)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Toolbar</span></div><div class="hk-d">Bold, italic, underline, code font, colour and size</div></div><div class="hk"><div class="hk-k"><span class="pnl">Lists</span></div><div class="hk-d">Bullets or numbers; Enter adds an item, Enter twice ends the list</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">Left, centre or right and top, middle or bottom, for the whole box</div></div><div class="hk"><div class="hk-k"><span class="pnl">Space</span></div><div class="hk-d">Room above or below the lines you pick</div></div><div class="hk"><div class="hk-k"><span class="pnl">Icon</span></div><div class="hk-d">Put the icon left, right, above or below the title, or hide it</div></div><div class="hk"><div class="hk-k"><span class="pnl">Badge</span></div><div class="hk-d">Edit, move, remove or add the number tag of a card</div></div><div class="hk"><div class="hk-k"><span class="pnl">Key</span></div><div class="hk-d">Select the key to rename, recolour, add or remove items</div></div></section><section class="h-pane" data-hpane="connectors" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the start, then the end</div></div><div class="hk"><div class="hk-k"><span class="mouse">Squares</span></div><div class="hk-d">Drag to move a straight part of the line</div></div><div class="hk"><div class="hk-k"><span class="mouse">Dots</span></div><div class="hk-d">Drag to move a bend; double-click the line to add one</div></div><div class="hk"><div class="hk-k"><span class="mouse">Ends</span></div><div class="hk-d">Slide along the box, or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Crossing dot</span></div><div class="hk-d">Choose which of two lines hops over the other</div></div><div class="hk"><div class="hk-k"><span class="pnl">Label position</span></div><div class="hk-d">Above, on or below the line, with a distance slider; at its start, centre or end</div></div><div class="hk"><div class="hk-k"><span class="pnl">Route</span></div><div class="hk-d">Straighten, reverse, crossing style</div></div></section><section class="h-pane" data-hpane="save" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d">Save HTML: a new copy of this file with your edits</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">Download .drawio for draw.io, diagrams.net or VS Code</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">PNG, JPG or SVG for documents and slides; print to PDF</div></div><div class="hk"><div class="hk-k"><span class="mouse">Page tabs</span></div><div class="hk-d">Switch pages; a box with a link opens its drill-down page</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Follow a link while editing</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
   var stage = $('#stage'), inspector = $('#inspector'), svg = null;
 
   /* ------------------------------------------------------------ model -- */
   function page() { return file.pages[S.page]; }
   function cellById(id) { var cs = page().cells; for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i]; return null; }
+  // A part (part=1) is normally a piece of its parent: a text line, an icon, a badge, a rule. A part that is itself a
+  // visible panel (a real fill or border, big enough to read as a box) is a unit of its own, so it can be picked and edited.
+  // Header pieces, key swatches and the coloured band at the top of a class box (full width of its parent) stay parts.
+  function isPanelPart(k) {
+    if (!k || !k.vertex || k.style.part !== '1' || !k.geo || k.geo.relative) return false;
+    var st = k.style, real = function (v) { return !!v && v !== 'none'; };
+    if (!real(st.fillColor) && !real(st.strokeColor)) return false;
+    if (st.shape === 'image' || 'text' in st || 'ellipse' in st || k.geo.w < 60 || k.geo.h < 28 || isBadge(k)) return false;
+    if (inHeader(k) || insideKey(k, null)) return false;
+    var p = cellById(k.parent);
+    if (!p || !p.vertex || !p.geo) return false;
+    if (k.geo.w > p.geo.w - 8) return false; // a band across the whole parent (class head) belongs to it
+    return true;
+  }
   function resolveUnit(id) {
     var c = cellById(id), guard = 0;
-    while (c && c.vertex && c.style.part === '1' && guard++ < 10) { var p = cellById(c.parent); if (!p || !p.vertex) break; c = p; }
+    while (c && c.vertex && c.style.part === '1' && !isPanelPart(c) && guard++ < 10) { var p = cellById(c.parent); if (!p || !p.vertex) break; c = p; }
     return c;
   }
   function descendants(id, out) { out = out || []; page().cells.forEach(function (c) { if (c.parent === id) { out.push(c); descendants(c.id, out); } }); return out; }
   function plain(v) { var d = document.createElement('div'); d.innerHTML = String(v || '').replace(/<br\s*\/?>/gi, ' '); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
   function isUnit(c, kids) {
-    if (!c.vertex || c.style.part === '1') return false;
+    if (!c.vertex || (c.style.part === '1' && !isPanelPart(c))) return false;
     var ks = kids.get(c.id) || [];
-    for (var i = 0; i < ks.length; i++) if (ks[i].vertex && ks[i].style.part !== '1' && ks[i].connectable !== '0') return false;
+    for (var i = 0; i < ks.length; i++) if (ks[i].vertex && ((ks[i].style.part !== '1' && ks[i].connectable !== '0') || isPanelPart(ks[i]))) return false;
     return true;
   }
   var uidN = 0;
@@ -298,7 +313,7 @@
     return ids;
   }
   // real contents of a box: descendants other than decorative parts (the icon inside a card)
-  function contentsOf(id) { return descendants(id).filter(function (c) { return c.style.part !== '1'; }); }
+  function contentsOf(id) { return descendants(id).filter(function (c) { return c.style.part !== '1' || isPanelPart(c); }); }
   function hasConnectors(id) {
     var family = new Set([id]); descendants(id).forEach(function (c) { family.add(c.id); });
     return page().cells.some(function (c) { return c.edge && (family.has(c.source) || family.has(c.target)); });
@@ -318,7 +333,12 @@
     var p = page();
     $('#title').textContent = document.title;
     var tabs = $('#tabs');
-    if (file.pages.length > 1) tabs.innerHTML = file.pages.map(function (pg, i) { return '<button class="btn' + (i === S.page ? ' on' : '') + '" data-page="' + i + '">' + esc(pg.name) + '</button>'; }).join(''); else tabs.innerHTML = '';
+    // view mode: a row of tabs; edit mode (busy bar): one Pages menu listing them top to bottom
+    var np = file.pages.length, pmOpen = tabs.querySelector('.menu.open');
+    tabs.innerHTML = np > 1 ? '<span class="pg-tabs">' + file.pages.map(function (pg, i) { return '<button class="btn' + (i === S.page ? ' on' : '') + '" data-page="' + i + '">' + esc(pg.name) + '</button>'; }).join('') + '</span>' +
+      '<div class="menu pg-menu"><button class="btn tb" data-menu aria-haspopup="menu" title="Page: ' + esc(file.pages[S.page].name) + '" aria-label="Pages, ' + esc(file.pages[S.page].name) + '">' + tic('pages') + '<span class="pg-n">' + (S.page + 1) + ' / ' + np + '</span>' + tic('chevron') + '</button><div class="pop" role="menu"><div class="pop-h">Pages</div>' +
+      file.pages.map(function (pg, i) { return '<button data-page="' + i + '" role="menuitemradio" aria-checked="' + (i === S.page) + '"' + (i === S.page ? ' class="cur"' : '') + '>' + tic('pages') + '<span class="mi-t">' + esc(pg.name) + '</span>' + tic('check') + '</button>'; }).join('') + '</div></div>' : '';
+    if (pmOpen) closeMenus();
     var idx = MX.indexPage(p), nodes = 0, edges = 0;
     p.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) edges++; else if (c.connectable !== '0' && isUnit(c, idx.kids) && !('text' in c.style)) nodes++; });
     $('#st-count').textContent = nodes + ' boxes · ' + edges + ' connectors' + (file.pages.length > 1 ? ' · page ' + (S.page + 1) + ' of ' + file.pages.length : '');
@@ -367,6 +387,8 @@
     icoTL: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="6" y="7" width="4" height="4" rx="1" fill="currentColor"/>',
     icoTR: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="14" y="7" width="4" height="4" rx="1" fill="currentColor"/>',
     icoRight: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="14" y="10" width="4" height="4" rx="1" fill="currentColor"/>',
+    icoAbove: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="10" y="6.5" width="4" height="4" rx="1" fill="currentColor"/><path d="M8 15h8"/>',
+    icoBelow: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8"/><rect x="10" y="13.5" width="4" height="4" rx="1" fill="currentColor"/>',
     icoHide: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 5 16 14"/>',
     lblAbove: '<path d="M3 16h18"/><path d="M7 9h10"/><path d="M9 6h6"/>',
     lblOn: '<path d="M3 12h4"/><path d="M17 12h4"/><rect x="8" y="9" width="8" height="6" rx="1.5"/>',
@@ -421,7 +443,7 @@
   // boxes: the text group (and an icon beside it) moves to the top, the middle or the bottom of the card.
   // The text of a shape is its own label, or the text boxes that are parts of it (title, detail lines). Shapes that only sit
   // inside it (the cards in a zone) have their own controls, so they are not listed with it.
-  function isTextPart(k) { return !!(k && k.vertex && !k.edge && (k.style.part === '1' || 'text' in k.style || k.connectable === '0') && !(k.style.shape === 'image' && k.style.image) && !isBadge(k)); }
+  function isTextPart(k) { return !!(k && k.vertex && !k.edge && (k.style.part === '1' || 'text' in k.style || k.connectable === '0') && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !isPanelPart(k)); }
   function ownTexts(c) { return page().cells.filter(function (k) { return k.parent === c.id && isTextPart(k) && plain(k.value) && !keyOf(k) && !insideKey(k, c); }); }
   function holdsShapes(c) { return page().cells.some(function (k) { return k.parent === c.id && k.vertex && !isTextPart(k) && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !k.style.sfdLabelOf; }); }
   function vGroup(card) {
@@ -446,7 +468,8 @@
       if (v === 'middle') delete c.style.verticalAlign; else c.style.verticalAlign = v;
       // an icon beside the text (not in a corner, not hidden) follows it up or down
       var ico = iconOf(c), p = iconPos(c);
-      if (ico && (p === 'default' || p === 'left' || p === 'right')) {
+      if (ico && plain(c.value) && (p === 'left' || p === 'right' || p === 'above' || p === 'below')) placeIcon(c, p);
+      else if (ico && (p === 'default' || p === 'left' || p === 'right')) {
         var st = c.style; if (!st.sfdIcoBase) st.sfdIcoBase = [ico.geo.x, ico.geo.y, st.spacingLeft === undefined ? '' : st.spacingLeft, st.spacingRight === undefined ? '' : st.spacingRight, st.spacingTop === undefined ? '' : st.spacingTop].join(',');
         var pt = 2 + (parseFloat(st.spacingTop) || 0), pb = 2 + (parseFloat(st.spacingBottom) || 0), sh = ico.geo.h, H = c.geo.h;
         ico.geo.y = Math.round(v === 'top' ? Math.max(6, pt) : v === 'bottom' ? H - sh - Math.max(6, pb) : (H - sh) / 2);
@@ -462,36 +485,18 @@
   // A card's text, piece by piece (its own text, or the inner text boxes: eyebrow, title, detail lines), with each
   // piece's look, so the side panel can show the card the way it reads on the canvas instead of one run-on line.
   function cardParts(c) {
-    var src = plain(c.value) ? [c] : ownTexts(c);
     var out = [];
-    src.forEach(function (k) {
-      var st = k.style, fsz = parseFloat(st.fontSize) || 12, fst = +st.fontStyle || 0;
-      var cellMono = /mono|courier|consol/i.test(st.fontFamily || ''), cellSpaced = parseFloat(st.letterSpacing) > 0;
-      var html = k.style.html === '1' ? cleanRich(k.value) : esc(k.value || '').replace(/\n/g, '<br>');
-      // one piece per line: a line's own size, weight and font say whether it is an eyebrow, a title or a detail
-      html.split(/<br\s*\/?>/i).forEach(function (ln) {
-        var d = document.createElement('div'); d.innerHTML = ln;
-        var text = (d.textContent || '').replace(/\s+/g, ' ').trim(); if (!text) return;
-        var size = 0, mono = cellMono, spaced = cellSpaced, boldLen = 0;
-        d.querySelectorAll('[style],[face]').forEach(function (el) {
-          var css = (el.getAttribute('style') || '') + ';font-family:' + (el.getAttribute('face') || '');
-          var m = css.match(/font-size\s*:\s*([0-9.]+)/i); if (m) size = Math.max(size, +m[1]);
-          if (/font-family\s*:[^;]*mono/i.test(css)) mono = true;
-          if (/letter-spacing\s*:\s*[1-9]/i.test(css)) spaced = true;
-        });
-        d.querySelectorAll('b,strong').forEach(function (el) { boldLen += (el.textContent || '').trim().length; });
-        out.push({ cell: k, text: text, html: ln, size: size || fsz, bold: !!(fst & 1) || boldLen >= text.length * 0.8, mono: mono, spaced: spaced });
-      });
+    (plain(c.value) ? [c] : ownTexts(c)).forEach(function (k) {
+      tmParseCell(k).segs.forEach(function (ln) { var o = tmLook(ln, k.style); if (!o.blank) out.push({ cell: k, text: o.text, html: cleanRich(ln), size: o.size, bold: o.bold, mono: o.mono, spaced: o.spaced }); });
     });
     return out;
   }
   function cardTitle(c) {
     var ps = cardParts(c); if (!ps.length) return { title: c.id, eyebrow: '', rest: [] };
-    var ti = 0; ps.forEach(function (p, i) { var a = ps[ti]; if (p.size > a.size || (p.size === a.size && p.bold && !a.bold && a.mono)) ti = i; });
-    // a small mono or letter-spaced line above the title is the eyebrow (TOPIC · JOB TO BE DONE)
-    if (ti > 0 || ps.length === 1) { /* keep */ } else if (ps.length > 1 && (ps[0].mono || ps[0].spaced) && ps[1].size >= ps[0].size) ti = 1;
-    var eb = ti > 0 ? ps.slice(0, ti).filter(function (p) { return p.mono || p.spaced || p.size < ps[ti].size; }).map(function (p) { return p.text; }).join(' \u00b7 ') : '';
-    return { title: ps[ti].text, eyebrow: eb, rest: ps.slice(ti + 1), all: ps, ti: ti };
+    var M = tmBuild(c), E = tmEntries(M), nb = function (a, z) { return E.slice(a, z).filter(function (e) { return !e.look.blank; }); };
+    var tb = M.boxes.filter(function (k) { return k.kind === 'title'; })[0], eb = M.boxes.filter(function (k) { return k.kind === 'eyebrow'; })[0];
+    var ti = nb(0, tb.a).length, tn = nb(tb.a, tb.a + tb.n).length || 1;
+    return { title: ps.slice(ti, ti + tn).map(function (p) { return p.text; }).join(' ') || c.id, eyebrow: eb && eb.n ? nb(eb.a, eb.a + eb.n).map(function (e) { return e.look.text; }).join(' · ') : '', rest: ps.slice(ti + tn), all: ps, ti: ti };
   }
   function unitName(c) { var t = plain(c.value); if (!t && c.vertex) { var k = descendants(c.id).filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || c.id; }
   // light the toolbar buttons for the formatting at the cursor
@@ -799,42 +804,98 @@
       '<div class="stack"><label class="ibtn" title="Use your own SVG, PNG or JPG">' + ic('plus') + '<span>Upload an icon</span><input type="file" id="i-icoup" accept="image/svg+xml,image/png,image/jpeg" hidden></label></div>';
   }
   function iconPos(c) { return (c && c.style.sfdIco) || 'default'; }
+  function tmTitleRect(M, E, tb, frame) {
+    var st = Object.assign({}, frame.style, { html: '1' }), g = frame.geo, own = frame === M.c;
+    var sp = parseFloat(st.spacing); if (!isFinite(sp)) sp = 2;
+    var padL = sp + (parseFloat(st.spacingLeft) || 0), padR = sp + (parseFloat(st.spacingRight) || 0), padT = sp + (parseFloat(st.spacingTop) || 0), padB = sp + (parseFloat(st.spacingBottom) || 0);
+    var avail = Math.max(8, g.w - padL - padR), P = tmParseCell(frame);
+    var inF = E.slice(tb.a, tb.a + tb.n).filter(function (e) { return e.cell === frame; });
+    if (!inF.length) return null;
+    var i0 = inF[0].i, i1 = inF[inF.length - 1].i;
+    var lay = function (h) { try { return h ? MX.layoutLabel(h, st, avail) : { h: 0, w: 0, lines: [] }; } catch (e) { return { h: 0, w: 0, lines: [] }; } };
+    var H = lay(tmJoin(P.segs, P.seps)).h, preH = lay(tmJoin(P.segs.slice(0, i0), P.seps.slice(0, Math.max(0, i0 - 1)))).h, T = lay(tmJoin(P.segs.slice(i0, i1 + 1), P.seps.slice(i0, i1)));
+    if (!T.lines.length) return null;
+    var va = st.verticalAlign || 'middle', ty0 = va === 'top' ? padT : va === 'bottom' ? g.h - padB - H : padT + (g.h - padT - padB - H) / 2;
+    var pt0 = T.lines[0].pt || 0, pbN = T.lines[T.lines.length - 1].pb || 0, al = st.align || 'center';
+    var x = al === 'left' ? padL : al === 'right' ? g.w - padR - T.w : padL + (avail - T.w) / 2;
+    var ox = own ? 0 : g.x, oy = own ? 0 : g.y;
+    return { x: x + ox, y: ty0 + preH + pt0 + oy, w: T.w, h: Math.max(8, T.h - pt0 - pbN), top: ty0 + oy, bottom: ty0 + H + oy };
+  }
+  function icoKids(card) { return page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k.geo && !k.geo.relative && isTextPart(k); }); }
   function placeIcon(card, pos) {
     var ico = iconOf(card); if (!ico) return;
-    var st = card.style, g = card.geo, s = ico.geo.w, sh = ico.geo.h;
-    if (!st.sfdIcoBase) st.sfdIcoBase = [ico.geo.x, ico.geo.y, st.spacingLeft === undefined ? '' : st.spacingLeft, st.spacingRight === undefined ? '' : st.spacingRight, st.spacingTop === undefined ? '' : st.spacingTop].join(',');
-    var b = st.sfdIcoBase.split(','), ix = +b[0], iy = +b[1];
-    var num = function (v) { return v === '' ? null : +v; }, L = num(b[2]), R = num(b[3]), T = num(b[4]);
-    var setSp = function (k, v) { if (v === null || v === undefined) delete st[k]; else st[k] = String(Math.round(v)); };
-    setSp('spacingLeft', L); setSp('spacingRight', R); setSp('spacingTop', T);
-    delete ico.style.opacity;
-    var m = Math.max(6, Math.min(ix, 14));
-    var badge = page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k !== ico && k.geo && k.geo.y < 12 && k.geo.x > g.w * 0.6 && k.geo.w < 40; })[0];
-    var topY = badge ? Math.round(badge.geo.y + badge.geo.h + 4) : m;
-    var cx0 = Math.min(ix, 12), cxR = Math.round(g.w - s - Math.min(ix, 12));
-    var topAligned = (st.verticalAlign || 'middle') === 'top';
-    var midY = Math.max(badge ? Math.round(badge.geo.y + badge.geo.h + 4) : 0, Math.round((g.h - sh) / 2)), rightX = Math.round(g.w - s - ix);
-    // the box's own text: only when its left spacing was keeping clear of the icon
-    var ownText = !!plain(card.value), clearL = ownText && L !== null && L >= ix + s;
-    var gapT = clearL ? Math.max(8, L - (ix + s)) : 0;
-    // inner text boxes beside the icon (a title next to it)
-    var kids = page().cells.filter(function (k) { if (!k.vertex || k.parent !== card.id || k === ico || isBadge(k) || !k.geo || k.geo.relative || !plain(k.value)) return false; var bx = k.style.sfdIcoX !== undefined ? +k.style.sfdIcoX : k.geo.x, cy = k.geo.y + k.geo.h / 2; return bx >= ix + s - 2 && cy >= iy - 4 && cy <= iy + sh + 4; });
-    kids.forEach(function (k) { if (k.style.sfdIcoX === undefined) k.style.sfdIcoX = String(k.geo.x); k.geo.x = +k.style.sfdIcoX; });
-    var kx0 = kids.length ? Math.min.apply(null, kids.map(function (k) { return k.geo.x; })) : 0, kx1 = kids.length ? Math.max.apply(null, kids.map(function (k) { return k.geo.x + k.geo.w; })) : 0;
-    var gapK = kids.length ? Math.max(4, kx0 - (ix + s)) : 0, centred = kids.length && Math.abs((ix + kx1) / 2 - g.w / 2) < 8;
-    var slide = function (dx) { kids.forEach(function (k) { k.geo.x = Math.round(k.geo.x + dx); }); };
-    if (pos === 'default') { ico.geo.x = ix; ico.geo.y = iy; delete st.sfdIco; return; }
-    st.sfdIco = pos;
-    if (pos === 'left') { ico.geo.x = ix; ico.geo.y = midY; return; }
-    if (pos === 'tl') { ico.geo.x = cx0; ico.geo.y = m; if (clearL && topAligned) { setSp('spacingLeft', gapT + 2); setSp('spacingTop', (T || 0) + sh + 4); } if (kids.length) slide(centred ? -(s + gapK) / 2 : -(s + gapK)); return; }
-    if (pos === 'tr') { ico.geo.x = badge ? Math.round(badge.geo.x - s - 6) : cxR; ico.geo.y = badge ? Math.round(badge.geo.y) : m; if (clearL) { setSp('spacingLeft', gapT + 2); if (topAligned) setSp('spacingTop', (T || 0) + sh + 4); else setSp('spacingRight', Math.max(R || 0, g.w - ico.geo.x + 6)); } if (kids.length) slide(centred ? -(s + gapK) / 2 : -(s + gapK)); return; }
-    if (pos === 'right') {
-      ico.geo.y = midY;
-      if (clearL) { setSp('spacingLeft', gapT + 2); setSp('spacingRight', Math.max(R || 0, L)); }
-      if (kids.length) { slide(-(s + gapK)); ico.geo.x = centred ? Math.round(kx1 - (s + gapK) + gapK) : rightX; ico.geo.y = iy; } else ico.geo.x = rightX;
-      return;
+    var st = card.style, g = card.geo, s = ico.geo.w, sh = ico.geo.h, own = !!plain(card.value), kids = own ? [] : icoKids(card);
+    var spv = parseFloat(st.spacing); if (!isFinite(spv)) spv = 2;
+    var getSp = function (k) { return st[k] === undefined ? '' : st[k]; };
+    if (!st.sfdIcoBase || (!st.sfdIco && pos !== 'default')) {
+    kids.forEach(function (k) { if (k.style.sfdIcoX !== undefined) { k.geo.x = +k.style.sfdIcoX; delete k.style.sfdIcoX; } });
+    st.sfdIcoBase = [ico.geo.x, ico.geo.y, getSp('spacingLeft'), getSp('spacingRight'), getSp('spacingTop'), getSp('spacingBottom')].join(',');
+    if (!own) st.sfdIcoG = [Math.round(g.h)].concat(kids.map(function (k) { return [k.id, k.geo.x, k.geo.y, k.geo.w, k.geo.h].join(','); })).join('~');
     }
-    if (pos === 'hidden') { ico.geo.x = ix; ico.geo.y = iy; ico.style.opacity = '0'; if (clearL) setSp('spacingLeft', gapT + 2); if (kids.length) slide(centred ? -(s + gapK) / 2 : -(s + gapK)); }
+    var b = st.sfdIcoBase.split(','), ix = +b[0], iy = +b[1], num = function (v) { return v === '' || v === undefined ? null : +v; };
+    var L = num(b[2]), R = num(b[3]), T = num(b[4]), B = b.length > 5 ? num(b[5]) : num(getSp('spacingBottom'));
+    var setSp = function (k, v) { if (v === null || v === undefined) delete st[k]; else st[k] = String(Math.round(v)); };
+    setSp('spacingLeft', L); setSp('spacingRight', R); setSp('spacingTop', T); setSp('spacingBottom', B);
+    delete ico.style.opacity; delete st.sfdIco;
+    ico.geo.x = ix; ico.geo.y = iy;
+    if (!own && st.sfdIcoG) {
+    var tk = st.sfdIcoG.split('~'), h0 = +tk[0];
+    tk.slice(1).forEach(function (t) { var p = t.split(','), k = kids.filter(function (x) { return x.id === p[0]; })[0]; if (k) { k.geo.x = +p[1]; k.geo.y = +p[2]; k.geo.w = +p[3]; k.geo.h = +p[4]; } });
+    var low = 0; kids.forEach(function (k) { low = Math.max(low, k.geo.y + k.geo.h); });
+    var want = Math.max(h0, Math.ceil(low + 8)), dh = want - g.h;
+    if (dh) { g.h = want; makeRoom(card, dh); }
+    }
+    if (pos === 'default') return;
+    st.sfdIco = pos;
+    var M = tmBuild(card, false), E = tmEntries(M), tb = M.boxes.filter(function (x) { return x.kind === 'title'; })[0];
+    var frame = tb && tb.n ? E[tb.a].cell : null, rect;
+    var leftBase = ix + s / 2 <= g.w / 2, Lf = leftBase ? R : L, Rf = leftBase ? R : L;
+    if (pos === 'hidden') {
+    if (own) { setSp('spacingLeft', Lf); setSp('spacingRight', Rf); }
+    else {
+    var beside = kids.filter(function (k) { var kcy = k.geo.y + k.geo.h / 2; return k.geo.x >= ix + s - 2 && kcy >= iy - 4 && kcy <= iy + sh + 4; });
+    if (beside.length) {
+    var kx0 = Math.min.apply(null, beside.map(function (k) { return k.geo.x; })), kx1 = Math.max.apply(null, beside.map(function (k) { return k.geo.x + k.geo.w; }));
+    var gap = Math.max(4, kx0 - (ix + s)), centred = Math.abs((ix + kx1) / 2 - g.w / 2) < 8, dx = centred ? -(s + gap) / 2 : -(s + gap);
+    beside.forEach(function (k) { k.geo.x = Math.round(k.geo.x + dx); });
+    }
+    }
+    ico.style.opacity = '0'; return;
+    }
+    if (own) {
+    var need = s + 16, titleBox = tb && tb.n ? tb : null;
+    var calc = function () { return frame && titleBox ? tmTitleRect(M, tmEntries(M), titleBox, frame) : null; };
+    var clampX = function (x) { return Math.round(Math.max(6, Math.min(g.w - s - 6, x))); };
+    if (pos === 'left') { setSp('spacingLeft', Math.max(Lf || 0, need - spv)); setSp('spacingRight', Rf); rect = calc(); ico.geo.x = clampX(rect ? rect.x - 8 - s : 8); ico.geo.y = Math.round(rect ? rect.y + rect.h / 2 - sh / 2 : iy); }
+    else if (pos === 'right') { setSp('spacingLeft', Lf); setSp('spacingRight', Math.max(Rf || 0, need - spv)); rect = calc(); ico.geo.x = clampX(rect ? rect.x + rect.w + 8 : g.w - s - 8); ico.geo.y = Math.round(rect ? rect.y + rect.h / 2 - sh / 2 : iy); }
+    else if (pos === 'above') { setSp('spacingLeft', Lf); setSp('spacingRight', Rf); setSp('spacingTop', Math.max(T || 0, 6 + s + 4 - spv)); rect = calc(); ico.geo.x = clampX(rect ? rect.x + rect.w / 2 - s / 2 : (g.w - s) / 2); ico.geo.y = Math.round(rect ? rect.top - 4 - s : 6); }
+    else if (pos === 'below') { setSp('spacingLeft', Lf); setSp('spacingRight', Rf); setSp('spacingBottom', Math.max(B || 0, 6 + s + 4 - spv)); rect = calc(); ico.geo.x = clampX(rect ? rect.x + rect.w / 2 - s / 2 : (g.w - s) / 2); ico.geo.y = Math.round(rect ? rect.bottom + 4 : g.h - s - 6); }
+    return;
+    }
+    if (!frame) return;
+    rect = tmTitleRect(M, E, tb, frame);
+    var shiftAll = function (dy) { kids.forEach(function (k) { k.geo.y = Math.round(k.geo.y + dy); }); };
+    var grow = function (dh) { if (dh > 0) { g.h += dh; makeRoom(card, dh); } };
+    if (pos === 'left') {
+    var x = rect.x - 8 - s;
+    if (x < 6) { var dl = 6 - x; frame.geo.x = Math.round(frame.geo.x + dl); frame.geo.w = Math.max(20, Math.round(frame.geo.w - dl)); rect = tmTitleRect(M, E, tb, frame); x = Math.max(6, rect.x - 8 - s); }
+    ico.geo.x = Math.round(x); ico.geo.y = Math.round(rect.y + rect.h / 2 - sh / 2);
+    } else if (pos === 'right') {
+    var xr = rect.x + rect.w + 8;
+    if (xr + s > g.w - 6) { var dr = xr + s + 6 - g.w; frame.geo.x = Math.round(Math.max(2, frame.geo.x - dr)); rect = tmTitleRect(M, E, tb, frame); xr = Math.min(g.w - s - 6, rect.x + rect.w + 8); }
+    ico.geo.x = Math.round(xr); ico.geo.y = Math.round(rect.y + rect.h / 2 - sh / 2);
+    } else if (pos === 'above') {
+    var top = rect.y; kids.forEach(function (k) { if (k !== frame && k.geo.y + k.geo.h <= frame.geo.y + 1) top = Math.min(top, k.geo.y); });
+    var dy = Math.max(0, 6 + s + 4 - top);
+    if (dy) { shiftAll(dy); var low2 = 0; kids.forEach(function (k) { low2 = Math.max(low2, k.geo.y + k.geo.h); }); grow(Math.max(0, Math.ceil(low2 + 8 - g.h))); rect = tmTitleRect(M, E, tb, frame); top += dy; }
+    ico.geo.x = Math.round(Math.max(6, Math.min(g.w - s - 6, rect.x + rect.w / 2 - s / 2))); ico.geo.y = Math.round(top - 4 - s);
+    } else if (pos === 'below') {
+    var tb0 = rect.y + rect.h, fb = frame.geo.y + frame.geo.h, under = kids.filter(function (k) { return k !== frame && k.geo.y >= fb - 1; });
+    if (under.length) { var dyb = Math.max(0, Math.ceil(tb0 + 4 + s + 6 - Math.min.apply(null, under.map(function (k) { return k.geo.y; })))); under.forEach(function (k) { k.geo.y = Math.round(k.geo.y + dyb); }); }
+    var low3 = tb0 + 4 + s; kids.forEach(function (k) { low3 = Math.max(low3, k.geo.y + k.geo.h); });
+    grow(Math.max(0, Math.ceil(low3 + 8 - g.h)));
+    ico.geo.x = Math.round(Math.max(6, Math.min(g.w - s - 6, rect.x + rect.w / 2 - s / 2))); ico.geo.y = Math.round(tb0 + 4);
+    }
   }
   /* ------------------------------------------------ connector label place -- */
   function labelCellOf(e) { return page().cells.filter(function (v) { return v.vertex && v.style && v.style.sfdLabelOf === e.id; })[0] || null; }
@@ -844,14 +905,47 @@
     var u = L[k] ? d / L[k] : 0, a = P[k], b = P[k + 1];
     return { p: { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }, k: k };
   }
+  // How far the label sits from its line (px, negative = above, or left of an up-down line). A distance set with the slider is
+  // kept in sfdLabelD; the Above / On line / Below presets work it out from the size of the label.
+  function labelD(e, w, h, hz, where) {
+    if (e.style.sfdLabelD !== undefined && isFinite(+e.style.sfdLabelD)) return +e.style.sfdLabelD;
+    var m = hz ? h / 2 + 3 : w / 2 + 5;
+    return where === 'above' ? -m : where === 'below' ? m : 0;
+  }
+  function labelBgOn(e, lv, on) {
+    var canvasBg = '#ffffff';
+    if (lv) { if (on) { lv.style.fillColor = canvasBg; var cs = page().cells, li = cs.indexOf(lv); if (li >= 0) { cs.splice(li, 1); cs.push(lv); } } else if (lv.style.fillColor === canvasBg) lv.style.fillColor = 'none'; }
+    else if (e.value) { if (on) e.style.labelBackgroundColor = canvasBg; else if (e.style.labelBackgroundColor === canvasBg) delete e.style.labelBackgroundColor; }
+  }
+  function labelDistInfo(e) {
+    var P = S.last && S.last.edges.get(e.id); if (!P || P.length < 2) return null;
+    var lv = labelCellOf(e), C, A, k;
+    if (lv) { var bb = S.last.bounds.get(lv.id); if (!bb) return null; C = { x: bb.x + bb.w / 2, y: bb.y + bb.h / 2 }; var nr = nearestOn(P, C); A = nr.p; k = nr.k; }
+    else if (e.value) { var pa = pointAt(P, ((+e.geo.x || 0) + 1) / 2), off = e.geo.offset || { x: 0, y: 0 }; A = pa.p; k = pa.k; C = { x: A.x + off.x, y: A.y + off.y }; }
+    else return null;
+    var hz = Math.abs(P[k + 1].y - P[k].y) < Math.abs(P[k + 1].x - P[k].x), sz = labelSize(e);
+    return { A: A, hz: hz, d: Math.round(hz ? C.y - A.y : C.x - A.x), w: sz.w, h: sz.h, lv: lv };
+  }
+  function labelDRange(e, info) { var m = Math.max(info.hz ? info.h / 2 + 3 : info.w / 2 + 5, Math.abs(info.d)); return Math.max(40, Math.ceil(m / 10) * 10 + 10); }
+  function setLabelD(e, d, info) {
+    if (!info) return;
+    d = Math.round(d);
+    var where = Math.abs(d) < 2 ? 'on' : d < 0 ? 'above' : 'below';
+    if (info.lv) {
+      var lv = info.lv, cx = info.A.x + (info.hz ? 0 : d), cy = info.A.y + (info.hz ? d : 0), po = parentOff(lv);
+      lv.geo.x = Math.round(cx - lv.geo.w / 2 - po.x); lv.geo.y = Math.round(cy - lv.geo.h / 2 - po.y);
+    } else { e.geo.offset = info.hz ? { x: 0, y: d } : { x: d, y: 0 }; e.geo.y = 0; }
+    labelBgOn(e, info.lv, where === 'on');
+    e.style.sfdLabelPos = where; e.style.sfdLabelD = String(d);
+  }
+  function labelDistUi(e) {
+    var info = labelDistInfo(e); if (!info) return '';
+    var R = labelDRange(e, info);
+    return '<span class="fl">Distance from line <span class="fl-h">above is negative</span></span><div class="along"><input type="range" id="i-dist" min="' + (-R) + '" max="' + R + '" step="1" value="' + info.d + '" aria-label="Distance of the label from the line, in pixels"><output id="i-dist-v">' + info.d + ' px</output></div>';
+  }
   function labelPos(e) {
     if (e.style.sfdLabelPos) return e.style.sfdLabelPos;
-    var lv = labelCellOf(e), P = S.last && S.last.edges.get(e.id); if (!P || P.length < 2) return 'above';
-    var C, A, k;
-    if (lv) { var bb = S.last.bounds.get(lv.id); if (!bb) return 'above'; C = { x: bb.x + bb.w / 2, y: bb.y + bb.h / 2 }; var nr = nearestOn(P, C); A = nr.p; k = nr.k; }
-    else { var pa = pointAt(P, ((+e.geo.x || 0) + 1) / 2), off = e.geo.offset || { x: 0, y: 0 }; A = pa.p; k = pa.k; C = { x: A.x + off.x, y: A.y + off.y }; }
-    var hz = Math.abs(P[k + 1].y - P[k].y) < Math.abs(P[k + 1].x - P[k].x), d = hz ? C.y - A.y : C.x - A.x;
-    return Math.abs(d) < 2 ? 'on' : d < 0 ? 'above' : 'below';
+    var i = labelDistInfo(e); return !i ? 'above' : Math.abs(i.d) < 2 ? 'on' : i.d < 0 ? 'above' : 'below';
   }
   function placeLabel(e, where) {
     var P = S.last && S.last.edges.get(e.id); if (!P || P.length < 2) return;
@@ -859,9 +953,8 @@
     if (lv) {
       var bb = S.last.bounds.get(lv.id); if (!bb) return;
       var nr = nearestOn(P, { x: bb.x + bb.w / 2, y: bb.y + bb.h / 2 }), A = nr.p, a = P[nr.k], b = P[nr.k + 1];
-      var hz = Math.abs(b.y - a.y) < Math.abs(b.x - a.x), cx = A.x, cy = A.y;
-      if (where === 'above') { if (hz) cy -= lv.geo.h / 2 + gap; else cx -= lv.geo.w / 2 + gap + 2; }
-      if (where === 'below') { if (hz) cy += lv.geo.h / 2 + gap; else cx += lv.geo.w / 2 + gap + 2; }
+      var hz = Math.abs(b.y - a.y) < Math.abs(b.x - a.x), cx = A.x, cy = A.y, dd = labelD(e, lv.geo.w, lv.geo.h, hz, where);
+      if (hz) cy += dd; else cx += dd;
       var po = parentOff(lv);
       lv.geo.x = Math.round(cx - lv.geo.w / 2 - po.x); lv.geo.y = Math.round(cy - lv.geo.h / 2 - po.y);
       if (where === 'on') { lv.style.fillColor = canvasBg; var cs = page().cells, li = cs.indexOf(lv); if (li >= 0) { cs.splice(li, 1); cs.push(lv); } } else if (lv.style.fillColor === canvasBg) lv.style.fillColor = 'none';
@@ -869,8 +962,8 @@
       var pa = pointAt(P, ((+e.geo.x || 0) + 1) / 2), q = P[pa.k], r = P[pa.k + 1];
       var hz2 = Math.abs(r.y - q.y) < Math.abs(r.x - q.x);
       var lst = Object.assign({ fontSize: '11' }, e.style, { whiteSpace: undefined, spacing: '0' }), m = MX.measureLabel(e.value, lst, 0);
-      var dy = m.h / 2 + gap, dx = m.w / 2 + gap + 2;
-      e.geo.offset = where === 'on' ? { x: 0, y: 0 } : hz2 ? { x: 0, y: where === 'above' ? -dy : dy } : { x: where === 'above' ? -dx : dx, y: 0 };
+      var d2 = labelD(e, m.w, m.h, hz2, where);
+      e.geo.offset = hz2 ? { x: 0, y: d2 } : { x: d2, y: 0 };
       e.geo.y = 0;
       if (where === 'on') e.style.labelBackgroundColor = canvasBg; else if (e.style.labelBackgroundColor === canvasBg) delete e.style.labelBackgroundColor;
     }
@@ -907,9 +1000,8 @@
     var pos = labelPos(e), lv = labelCellOf(e);
     if (lv) {
       var pa = pointAt(P, t), q = P[pa.k], r = P[pa.k + 1], hz = Math.abs(r.y - q.y) < Math.abs(r.x - q.x), gap = 3;
-      var cx = pa.p.x, cy = pa.p.y;
-      if (pos === 'above') { if (hz) cy -= lv.geo.h / 2 + gap; else cx -= lv.geo.w / 2 + gap + 2; }
-      if (pos === 'below') { if (hz) cy += lv.geo.h / 2 + gap; else cx += lv.geo.w / 2 + gap + 2; }
+      var cx = pa.p.x, cy = pa.p.y, dd = labelD(e, lv.geo.w, lv.geo.h, hz, pos); void gap;
+      if (hz) cy += dd; else cx += dd;
       var po = parentOff(lv);
       lv.geo.x = Math.round(cx - lv.geo.w / 2 - po.x); lv.geo.y = Math.round(cy - lv.geo.h / 2 - po.y);
     } else {
@@ -1061,7 +1153,7 @@
         h += '</section><section class="ip-sec"><h4>Route</h4><div class="grid2">' + ibtn('i-reroute', 'route', 'Straighten', 'Clear the bends and let the line route itself') + ibtn('i-flip', 'swap', 'Reverse', 'Swap the start and the end') + '</div></section>';
         if (cells.length === 1 && (c.value || labelCellOf(c))) h += '<section class="ip-sec"><h4>Label position</h4>' + segBtns('data-lp', [['above', 'lblAbove', 'Above', 'Above the line (left of an up-down line)'], ['on', 'lblOn', 'On line', 'On the line, with a background'], ['below', 'lblBelow', 'Below', 'Below the line (right of an up-down line)']], labelPos(c)) +
           '<span class="fl">Along the line</span>' + segBtns('data-along', [['start', 'alStart', 'Start', 'Near where the connector starts'], ['centre', 'alCentre', 'Centre', 'The middle of the connector'], ['end', 'alEnd', 'End', 'Near where the connector ends']], alongNow(c)) +
-          '<div class="along"><input type="range" id="i-along" min="0" max="100" step="1" value="' + Math.round(labelT(c) * 100) + '" aria-label="Label position along the connector"><output id="i-along-v">' + Math.round(labelT(c) * 100) + '%</output></div></section>';
+          '<div class="along"><input type="range" id="i-along" min="0" max="100" step="1" value="' + Math.round(labelT(c) * 100) + '" aria-label="Label position along the connector"><output id="i-along-v">' + Math.round(labelT(c) * 100) + '%</output></div>' + labelDistUi(c) + '</section>';
         var js = st.jumpStyle || 'none', jz = String(parseFloat(st.jumpSize) || 8);
         var jopt = function (v, t) { return '<option value="' + v + '"' + (js === v ? ' selected' : '') + '>' + t + '</option>'; };
         var zopt = function (v, t) { return '<option value="' + v + '"' + (jz === v ? ' selected' : '') + '>' + t + '</option>'; };
@@ -1083,7 +1175,7 @@
           } else h += '<section class="ip-sec"><h4>Badge</h4><div class="stack">' + ibtn('i-badd', 'plus', 'Add a badge', 'Add a small numbered tag in the top right corner') + '</div></section>';
         }
         if (cells.length === 1 && !iconOf(c) && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && !holdsShapes(c) && c.geo && c.geo.w >= 80 && c.geo.h >= 36) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
-        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + segBtns('data-ico', [['default', 'icoDefault', 'As drawn'], ['left', 'icoLeft', 'Left'], ['tl', 'icoTL', 'Top left'], ['tr', 'icoTR', 'Top right'], ['right', 'icoRight', 'Right'], ['hidden', 'icoHide', 'Hide']], iconPos(c)) + '</section>';
+        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']], iconPos(c)) + '</section>';
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'Bring to front', 'Draw it above the shapes it overlaps') + ibtn('i-back', 'back', 'Send to back', 'Draw it behind the shapes it overlaps') + '</div></section>' +
         '<section class="ip-sec"><h4>Actions</h4><div class="grid2">' + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
@@ -1238,7 +1330,7 @@
       delete card.style.sfdIco;
       labelFix(ls); render(); toast('Icon removed');
     });
-    inspector.querySelectorAll('[data-ico]').forEach(function (b) { b.onclick = function () { pushUndo(); var ls = labelSnap(); wantH(cells[0]); placeIcon(cells[0], b.getAttribute('data-ico')); fitText(cells[0]); labelFix(ls); render(); }; });
+    inspector.querySelectorAll('[data-ico]').forEach(function (b) { b.onclick = function () { pushUndo(); var ls = labelSnap(), card = cells[0], pos = b.getAttribute('data-ico'); wantH(card); placeIcon(card, pos); if (plain(card.value)) { fitText(card); placeIcon(card, pos); } labelFix(ls); render(); }; });
     var kb = cells.length === 1 ? keyOf(cells[0]) : null;
     if (kb) {
       var kOnce = false, kUndo = function () { if (!kOnce) { pushUndo(); kOnce = true; } };
@@ -1296,7 +1388,19 @@
       });
       al.addEventListener('change', function () { alOnce = false; render(); });
     }
-    inspector.querySelectorAll('[data-lp]').forEach(function (b) { b.onclick = function () { pushUndo(); placeLabel(cells[0], b.getAttribute('data-lp')); render(); }; });
+    var di = $('#i-dist');
+    if (di) {
+      var dOnce = false, dInfo = null;
+      di.addEventListener('input', function () {
+        if (!dOnce) { pushUndo(); dOnce = true; dInfo = labelDistInfo(cells[0]); }
+        setLabelD(cells[0], +di.value, dInfo);
+        var o = $('#i-dist-v'); if (o) o.textContent = di.value + ' px';
+        softRender();
+        inspector.querySelectorAll('[data-lp]').forEach(function (x) { var on = x.getAttribute('data-lp') === cells[0].style.sfdLabelPos; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      });
+      di.addEventListener('change', function () { dOnce = false; dInfo = null; render(); });
+    }
+    inspector.querySelectorAll('[data-lp]').forEach(function (b) { b.onclick = function () { pushUndo(); delete cells[0].style.sfdLabelD; placeLabel(cells[0], b.getAttribute('data-lp')); render(); }; });
     inspector.querySelectorAll('[data-arr]').forEach(function (b) { b.onclick = function () { if (b.disabled) return; var snap = MX.serializeMxfile(file), ls = labelSnap(); if (arrangeShapes(b.getAttribute('data-arr'))) { S.undo.push(snap); if (S.undo.length > 80) S.undo.shift(); S.redo = []; S.dirty = true; labelFix(ls); render(); } }; });
     on('i-front', 'click', function () { arrange(true); });
     on('i-back', 'click', function () { arrange(false); });
@@ -1359,7 +1463,7 @@
   }
   // What the text boxes edit: the selected cells' own text, or, for a card whose text sits in inner text boxes
   // (title, detail lines), one box per inner text.
-  var RT_TARGETS = [], RT_CARD = null;
+  var RT_TARGETS = [], RT_CARD = null, RT_M = null;
   function kidsIn(pg, id) { var out = [], ids = {}; ids[id] = 1; var grew = true; while (grew) { grew = false; pg.cells.forEach(function (k) { if (!ids[k.id] && k.parent && ids[k.parent]) { ids[k.id] = 1; out.push(k); grew = true; } }); } return out; }
   // A card grew (dy > 0) or shrank (dy < 0) at its bottom edge. Everything directly below it moves by the same amount,
   // a zone drawn around it resizes, and whatever sits below that zone moves too, so nothing overlaps and gaps stay even.
@@ -1483,20 +1587,6 @@
     });
   }
 
-  function removeCardLine(j) {
-    var card = RT_CARD; if (!card || j < 1) return;
-    var cell = RT_TARGETS[j] && RT_TARGETS[j][0]; if (!cell) return;
-    pushUndo();
-    var lsnap = labelSnap();
-    var cells = page().cells, h = cell.geo.h, y = cell.geo.y;
-    cells.splice(cells.indexOf(cell), 1);
-    cells.forEach(function (k) { if (k.parent === cell.parent && k.vertex && k.geo && k.geo.y > y + 0.5 && k.style.image === undefined) k.geo.y -= h; });
-    var h0 = card.geo.h;
-    card.geo.h = Math.max(24, card.geo.h - h);
-    makeRoom(card, card.geo.h - h0);
-    labelFix(lsnap);
-    S.sel = new Set([card.id]); render();
-  }
   function resetText(c) {
     var op = ORIG && ORIG.pages[S.page]; if (!op) return;
     var oc = op.cells.filter(function (x) { return x.id === c.id; })[0];
@@ -1515,18 +1605,223 @@
     labelFix(lsnap);
     render(); toast('Text restored');
   }
+  /* ----------------------------------------- text model: Eyebrow, Title, Body -- */
+  var TM_SP12 = '<font style="font-size:12px"> </font>', TM_SP4 = '<font style="font-size:4px"> </font>';
+  function tmSplit(html) {
+    var s = String(html || ''), segs = [], seps = [], at = 0, m, stack = [];
+    var re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(\/?)>/g;
+    while ((m = re.exec(s))) {
+    var close = m[1] === '/', tag = m[2].toLowerCase();
+    if (tag === 'br') { if (!stack.length) { segs.push(s.slice(at, m.index)); seps.push(m[0]); at = m.index + m[0].length; } continue; }
+    if (close) {
+    var k = stack.lastIndexOf(tag); if (k >= 0) stack.length = k;
+    if (k >= 0 && !stack.length && (tag === 'div' || tag === 'p')) {
+    var end = m.index + m[0].length, nb = /^<br\s*\/?>/i.exec(s.slice(end));
+    segs.push(s.slice(at, end));
+    if (nb) { seps.push(nb[0]); at = end + nb[0].length; re.lastIndex = at; } else { seps.push(''); at = end; }
+    }
+    continue;
+    }
+    if (m[3] !== '/' && !/^(img|hr|input|wbr)$/.test(tag)) stack.push(tag);
+    }
+    if (at >= s.length && segs.length && seps[seps.length - 1] === '') { seps.pop(); } else segs.push(s.slice(at));
+    return { segs: segs, seps: seps };
+  }
+  function tmParseCell(k) {
+    var v = String(k.value === undefined || k.value === null ? '' : k.value);
+    if (!v) return { segs: [], seps: [] };
+    if (k.style.html === '1') return tmSplit(v);
+    var segs = v.split('\n').map(esc); return { segs: segs, seps: segs.slice(1).map(function () { return '<br>'; }) };
+  }
+  function tmJoin(segs, seps) { return segs.map(function (s, i) { return s + (i < seps.length ? seps[i] : ''); }).join(''); }
+  function tmSetCell(k, segs, seps) { k.value = tmJoin(segs, seps); k.style.html = '1'; }
+  function tmBlank(h) { return !plain(h) && !/<img/i.test(String(h || '')); }
+  function tmLook(seg, st) {
+    var d = document.createElement('div'); d.innerHTML = seg;
+    var text = (d.textContent || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+    var fst = +st.fontStyle || 0, size = 0, boldLen = 0, color = '';
+    var o = { text: text, blank: !text, bold: !!(fst & 1), mono: /mono|courier|consol/i.test(st.fontFamily || ''), spaced: parseFloat(st.letterSpacing) > 0 };
+    d.querySelectorAll('[style],[face],[color]').forEach(function (el) {
+    var css = (el.getAttribute('style') || '') + ';font-family:' + (el.getAttribute('face') || '');
+    var m = css.match(/font-size\s*:\s*([0-9.]+)/i); if (m) size = Math.max(size, +m[1]);
+    if (/font-family\s*:[^;]*mono/i.test(css)) o.mono = true;
+    if (/letter-spacing\s*:\s*[1-9]/i.test(css)) o.spaced = true;
+    if (/font-weight\s*:\s*(bold|[6-9]00)/i.test(css)) boldLen += (el.textContent || '').trim().length;
+    if (!color) color = el.getAttribute('color') || ((css.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i) || [])[1] || '');
+    });
+    d.querySelectorAll('b,strong').forEach(function (el) { boldLen += (el.textContent || '').trim().length; });
+    o.size = size || parseFloat(st.fontSize) || 12;
+    if (text && boldLen >= text.length * 0.8) o.bold = true;
+    o.key = [o.size, o.bold ? 1 : 0, o.mono ? 1 : 0, o.spaced ? 1 : 0, String(color).toLowerCase()].join('|');
+    return o;
+  }
+  function tmEntries(M) {
+    var E = [];
+    M.srcs.forEach(function (k) {
+    var P = tmParseCell(k);
+    P.segs.forEach(function (s, i) { E.push({ cell: k, i: i, html: s, sepAfter: i < P.seps.length ? P.seps[i] : '<br>', look: tmLook(s, k.style) }); });
+    });
+    return E;
+  }
+  function tmRaw(E, a, n) { var out = ''; for (var i = a; i < a + n; i++) out += E[i].html + (i < a + n - 1 ? E[i].sepAfter : ''); return out; }
+  var tmProm = function (g) { return g.look.size * (g.look.bold ? 1.12 : 1); };
+  function tmClassify(E, hdr) {
+    var groups = [];
+    E.forEach(function (e, i) {
+    if (e.look.blank) return;
+    var g = groups[groups.length - 1];
+    if (g && g.z === i && g.cell === e.cell && g.look.key === e.look.key) g.z = i + 1; else groups.push({ a: i, z: i + 1, cell: e.cell, look: e.look });
+    });
+    var boxes = [];
+    if (!groups.length) boxes = [{ kind: 'eyebrow', a: 0, n: 0 }, { kind: 'title', a: E.length, n: 0 }, { kind: 'body', a: E.length, n: 0 }];
+    else {
+    var ti = 0; groups.forEach(function (g, i) { if (tmProm(g) > tmProm(groups[ti]) + 0.01) ti = i; });
+    var eb = function (g) { return g.look.mono || g.look.spaced; }, ttl = function (g) { return g.look.bold || g.look.size >= 12; };
+    if (ti !== 0 && eb(groups[0]) && !ttl(groups[1])) ti = 0;
+    var T = groups[ti], last = groups[groups.length - 1];
+    boxes = [
+    ti > 0 ? { kind: 'eyebrow', a: groups[0].a, n: groups[ti - 1].z - groups[0].a } : { kind: 'eyebrow', a: T.a, n: 0 },
+    { kind: 'title', a: T.a, n: T.z - T.a },
+    ti < groups.length - 1 ? { kind: 'body', a: groups[ti + 1].a, n: last.z - groups[ti + 1].a } : { kind: 'body', a: T.z, n: 0 }
+    ];
+    }
+    return boxes.filter(function (b) { return b.kind !== 'eyebrow' || b.n > 0 || hdr; });
+  }
+  function tmBuild(c, noBody) {
+    var kids = c.vertex && !plain(c.value) ? ownTexts(c) : [];
+    var M = { c: c, srcs: kids.length ? kids : [c], hdr: c.style.sfdHeader === 'top', noBody: !!noBody, h0: {}, need0: {} };
+    M.multi = M.srcs.length > 1; M.part = M.srcs[0] !== c;
+    var E = tmEntries(M);
+    M.boxes = tmClassify(E, M.hdr);
+    if (M.noBody) M.boxes = M.boxes.filter(function (b) { return b.kind !== 'body' || b.n > 0; });
+    var st0 = M.srcs[0].style, fsz = parseFloat(st0.fontSize) || 12;
+    M.boxes.forEach(function (b) {
+    b.label = { eyebrow: 'Eyebrow', title: 'Title', body: M.hdr ? 'Subtitle' : 'Body' }[b.kind]; b.ph = 'Add ' + b.label.toLowerCase();
+    var raw = tmRaw(E, b.a, b.n); b.cur = cleanRich(raw);
+    if (b.n === 0 && (!M.part || M.hdr)) {
+    if (M.hdr && b.kind === 'eyebrow') b.defWrap = ['<font style="font-family:JetBrains Mono;font-size:11px" color="#5c5c5c">', '</font>'];
+    else if (M.hdr && b.kind === 'body') b.defWrap = ['<font style="font-size:15px" color="' + (MX.normColor(st0.fontColor) || '#032d60') + '">', '</font>'];
+    else if (b.kind === 'body') b.defWrap = ['<font style="font-size:' + Math.max(8, Math.round(fsz * 0.85)) + 'px">', '</font>'];
+    }
+    });
+    if (M.part) { M.srcs.forEach(function (k) { M.h0[k.id] = k.geo.h; M.need0[k.id] = tmNeed(k); }); M.card0H = c.geo.h; M.bottom0 = tmBottom(M); }
+    return M;
+  }
+  function tmNeed(k) {
+    if (!k.value) return 0;
+    var st = k.style, sp = parseFloat(st.spacing); if (!isFinite(sp)) sp = 2;
+    var pl = sp + (parseFloat(st.spacingLeft) || 0), pr = sp + (parseFloat(st.spacingRight) || 0), pt = sp + (parseFloat(st.spacingTop) || 0), pb = sp + (parseFloat(st.spacingBottom) || 0);
+    var lay; try { lay = MX.layoutLabel(k.value, Object.assign({}, st, { html: '1' }), Math.max(8, k.geo.w - pl - pr)); } catch (e) { return 0; }
+    return lay.h + pt + pb;
+  }
+  function tmBottom(M) { var b = 0; M.srcs.forEach(function (k) { if (k.geo && k.value) b = Math.max(b, k.geo.y + k.geo.h); }); return b; }
+  function tmTargets(M) {
+    var E = tmEntries(M);
+    RT_TARGETS = M.boxes.map(function (b) {
+    var cs = []; E.slice(b.a, b.a + b.n).forEach(function (e) { if (cs.indexOf(e.cell) < 0) cs.push(e.cell); });
+    if (!cs.length) cs = [b.hint && page().cells.indexOf(b.hint) >= 0 ? b.hint : (M.multi && E.length ? E[Math.max(0, Math.min(E.length - 1, b.a - 1))].cell : M.srcs[0])];
+    return cs;
+    });
+  }
+  function tmReplace(k, i0, i1, neu) {
+    var P = tmParseCell(k), segs, seps;
+    if (neu.segs.length) { segs = P.segs.slice(0, i0).concat(neu.segs, P.segs.slice(i1 + 1)); seps = P.seps.slice(0, i0).concat(neu.seps, P.seps.slice(i1)); }
+    else {
+    segs = P.segs.slice(0, i0).concat(P.segs.slice(i1 + 1));
+    seps = i0 > 0 ? P.seps.slice(0, i0 - 1).concat(P.seps.slice(i1)) : P.seps.slice(i1 + 1);
+    if (segs.length && seps.length > segs.length - 1) seps.length = segs.length - 1;
+    }
+    tmSetCell(k, segs, seps);
+  }
+  function tmInsertAt(k, idx, neu) {
+    var P = tmParseCell(k), L = P.segs.length, seps = [];
+    var segs = P.segs.slice(0, idx).concat(neu.segs, P.segs.slice(idx));
+    if (idx > 0) { seps = seps.concat(P.seps.slice(0, idx - 1)); seps.push(idx - 1 < P.seps.length ? P.seps[idx - 1] : '<br>'); }
+    seps = seps.concat(neu.seps);
+    if (idx < L) { seps.push('<br>'); seps = seps.concat(P.seps.slice(idx)); }
+    tmSetCell(k, segs, seps);
+  }
+  function tmAddPart(M, ref, neu) {
+    var card = M.c, rs = ref.style, g = ref.geo, wide = g.w >= card.geo.w * 0.6;
+    var st = { html: '1', whiteSpace: 'wrap', fontFamily: /mono/i.test(rs.fontFamily || '') ? 'Inter' : (rs.fontFamily || 'Inter'), fillColor: 'none', strokeColor: 'none', fontSize: String(Math.max(8, Math.round((parseFloat(rs.fontSize) || 12) * 0.85))), fontColor: rs.fontColor || '#032d60', align: wide ? (rs.align || 'center') : 'center', verticalAlign: 'top', spacingLeft: '0', spacingRight: '0', part: '1' };
+    var nx = wide ? g.x : 6, nw = wide ? g.w : card.geo.w - 12;
+    var cell = { id: newId(card.id + '_body'), vertex: true, parent: card.id, connectable: '0', value: tmJoin(neu.segs, neu.seps), style: st, geo: { x: nx, y: g.y + g.h, w: nw, h: 14, relative: false } };
+    cell.geo.h = Math.max(14, Math.ceil(tmNeed(cell)));
+    var cs = page().cells, at = cs.indexOf(ref), after = at; cs.forEach(function (k, i) { if (k.parent === card.id) after = Math.max(after, i); });
+    cs.splice(after + 1, 0, cell);
+    M.srcs.splice(M.srcs.indexOf(ref) + 1, 0, cell);
+    M.h0[cell.id] = cell.geo.h; M.need0[cell.id] = tmNeed(cell);
+    return cell;
+  }
+  function tmDropPart(M, k) {
+    var cs = page().cells, i = cs.indexOf(k); if (i >= 0) cs.splice(i, 1);
+    var j = M.srcs.indexOf(k); if (j >= 0) M.srcs.splice(j, 1);
+  }
+  function tmFitParts(M) {
+    var card = M.c; if (!M.part || page().cells.indexOf(card) < 0) return;
+    var ls = labelSnap(), ks = M.srcs.filter(function (k) { return k.geo && page().cells.indexOf(k) >= 0; }).sort(function (a, b) { return a.geo.y - b.geo.y; });
+    ks.forEach(function (k) {
+    var need = tmNeed(k), prev = M.need0[k.id] === undefined ? need : M.need0[k.id], h0 = M.h0[k.id] === undefined ? k.geo.h : M.h0[k.id];
+    var slack = prev > 0 ? h0 - prev : 0, nh = Math.max(h0, Math.ceil(need + slack)), d = nh - k.geo.h;
+    if (need && d !== 0) { var yb = k.geo.y + k.geo.h; k.geo.h = nh; ks.forEach(function (o) { if (o !== k && o.geo.y >= yb - 1) o.geo.y += d; }); }
+    });
+    var want = Math.max(M.card0H, M.card0H + Math.max(0, tmBottom(M) - M.bottom0)), dh = want - card.geo.h;
+    if (dh) { card.geo.h = want; makeRoom(card, dh); }
+    labelFix(ls);
+  }
+  function tmFit(M) { if (M.part) tmFitParts(M); else fitText(M.c); }
+  function tmWrite(M, bi, html) {
+    var box = M.boxes[bi];
+    var blank = tmBlank(html);
+    if (!blank && box.defWrap && !/<font/i.test(html)) html = box.defWrap[0] + html + box.defWrap[1];
+    var neu = blank ? { segs: [], seps: [] } : tmSplit(html), E = tmEntries(M), R = E.slice(box.a, box.a + box.n), after = function (delta) { M.boxes.forEach(function (b, j) { if (j > bi) b.a += delta; }); };
+    if (box.n > 0) {
+    var cellsIn = []; R.forEach(function (e) { if (cellsIn.indexOf(e.cell) < 0) cellsIn.push(e.cell); });
+    if (cellsIn.length === 1) { tmReplace(R[0].cell, R[0].i, R[R.length - 1].i, neu); if (blank) box.hint = R[0].cell; }
+    else if (neu.segs.length === R.length) R.forEach(function (e, j) { tmReplace(e.cell, e.i, e.i, { segs: [neu.segs[j]], seps: [] }); });
+    else {
+    var first = cellsIn[0], inFirst = R.filter(function (e) { return e.cell === first; });
+    tmReplace(first, inFirst[0].i, inFirst[inFirst.length - 1].i, neu); if (blank) box.hint = first;
+    cellsIn.slice(1).forEach(function (k) { var rs = R.filter(function (e) { return e.cell === k; }); tmReplace(k, rs[0].i, rs[rs.length - 1].i, { segs: [], seps: [] }); if (!k.value) tmDropPart(M, k); });
+    }
+    after(neu.segs.length - R.length); box.n = neu.segs.length;
+    } else if (!blank) {
+    var segs = neu.segs.slice(), seps = neu.seps.slice(), lead = 0, k;
+    if (!M.part || M.hdr) {
+    k = M.srcs[0];
+    if (M.hdr && box.kind === 'eyebrow' && !(E[box.a] && E[box.a].look.blank)) { segs.push(TM_SP12); seps.push('<br>'); }
+    if (M.hdr && box.kind === 'body' && !(box.a > 0 && E[box.a - 1] && E[box.a - 1].look.blank)) { segs.unshift(TM_SP4); seps.unshift('<br>'); lead = 1; }
+    tmInsertAt(k, Math.min(box.a, tmParseCell(k).segs.length), { segs: segs, seps: seps });
+    box.a += lead; after(segs.length); box.n = neu.segs.length;
+    } else if (box.kind === 'body' || box.kind === 'title') {
+    var ref = E.length ? E[Math.max(0, Math.min(E.length - 1, box.a - 1))].cell : M.srcs[0];
+    if (box.hint && page().cells.indexOf(box.hint) >= 0 && !box.hint.value) { k = box.hint; tmSetCell(k, neu.segs, neu.seps); if (M.srcs.indexOf(k) < 0) M.srcs.splice(M.srcs.indexOf(ref) + 1, 0, k); }
+    else k = tmAddPart(M, ref, neu);
+    after(neu.segs.length); box.n = neu.segs.length;
+    } else { k = M.srcs[0]; tmInsertAt(k, 0, neu); after(neu.segs.length); box.n = neu.segs.length; }
+    }
+    box.cur = cleanRich(html);
+    tmFit(M);
+    tmTargets(M);
+  }
   function richBoxes(cells) {
-    // a connector whose label is drawn as its own text box (sfdLabelOf): edit that label
-    if (cells.length === 1 && cells[0].edge) { var lv = page().cells.filter(function (v) { return v.vertex && v.style && v.style.sfdLabelOf === cells[0].id; })[0]; if (lv) cells = [lv]; }
+    RT_M = null;
+    var labelEdge = false;
+    if (cells.length === 1 && cells[0].edge) { var lv = labelCellOf(cells[0]); if (lv) cells = [lv]; labelEdge = true; }
     var c = cells[0];
-    var kids = cells.length === 1 && c.vertex && !plain(c.value) ? ownTexts(c) : [];
-    RT_TARGETS = kids.length ? kids.map(function (k) { return [k]; }) : [cells];
-    RT_CARD = kids.length ? c : null;
+    if (cells.length > 1) {
+    RT_TARGETS = [cells]; RT_CARD = null;
     RT_TARGETS.forEach(function (t) { t.forEach(function (x) { if (RT_V0[x.id] === undefined) RT_V0[x.id] = x.value; }); });
-    return RT_TARGETS.map(function (t, j) {
-      var lab = kids.length ? (j === 0 ? 'Title' : 'Line ' + j + ' <button type="button" class="rt-x" data-rt-del="' + j + '" title="Remove this line" aria-label="Remove line ' + j + '">' + ic('x') + '</button>') : '';
-      return (lab ? '<div class="rt-lab">' + lab + '</div>' : '') + '<div class="rt-box" data-rt-i="' + j + '" contenteditable="true" spellcheck="true" style="text-align:' + ((t[0].style.align) || 'center') + '">' + richFrom(t[0]) + '</div>';
-    }).join('') + '';
+    return '<div class="rt-box" data-rt-i="0" contenteditable="true" spellcheck="true" style="text-align:' + ((c.style.align) || 'center') + '">' + richFrom(c) + '</div>';
+    }
+    var M = RT_M = tmBuild(c, labelEdge || !!c.edge);
+    RT_CARD = M.part ? c : null;
+    tmTargets(M);
+    RT_TARGETS.forEach(function (t) { t.forEach(function (x) { if (RT_V0[x.id] === undefined) RT_V0[x.id] = x.value; }); });
+    return M.boxes.map(function (b, j) {
+    var al = (RT_TARGETS[j][0].style.align) || 'center';
+    return '<div class="rt-lab">' + esc(b.label) + '</div><div class="rt-box" data-rt-i="' + j + '" data-rt-kind="' + b.kind + '" data-ph="' + esc(b.ph) + '" contenteditable="true" spellcheck="true" style="text-align:' + al + '">' + b.cur + '</div>';
+    }).join('');
   }
   var AUTO_H = {}, RT_V0 = {};
   // The height a box needs for its text: at least the height it had, plus whatever its text grew by since.
@@ -1571,7 +1866,12 @@
   function bindRich() {
     var boxes = inspector.querySelectorAll('.rt-box'); if (!boxes.length) return;
     var once = false, box = boxes[0];
-    var saveBox = function (bx) { var t = RT_TARGETS[+bx.getAttribute('data-rt-i')] || []; var v = cleanRich(bx.innerHTML); if (!once) { pushUndo(); once = true; } t.forEach(function (c) { c.value = v; c.style.html = '1'; fitText(c); }); softRender(); };
+    if (RT_M) { var ti0 = RT_M.boxes.map(function (b) { return b.kind; }).indexOf('title'); if (ti0 > 0) box = boxes[ti0]; }
+    var saveBox = function (bx) {
+      var j = +bx.getAttribute('data-rt-i'), v = cleanRich(bx.innerHTML);
+      if (RT_M && RT_M.boxes[j]) { if (v === RT_M.boxes[j].cur) return; if (!once) { pushUndo(); once = true; } tmWrite(RT_M, j, v); softRender(); return; }
+      var t = RT_TARGETS[j] || []; if (!once) { pushUndo(); once = true; } t.forEach(function (c) { c.value = v; c.style.html = '1'; fitText(c); }); softRender();
+    };
     var save = function () { saveBox(box); };
     var keep = function () { var sel = window.getSelection(); if (sel.rangeCount && box.contains(sel.anchorNode)) rtRange = sel.getRangeAt(0).cloneRange(); };
     var restore = function () { box.focus(); if (rtRange && box.contains(rtRange.startContainer)) { var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rtRange); } };
@@ -1706,7 +2006,6 @@
     }
     Array.prototype.forEach.call(boxes, function (bx) { bx.addEventListener('focus', function () { alignState(+bx.getAttribute('data-rt-i')); }); });
     var rst = $('#rt-reset'); if (rst) rst.onclick = function () { var cs = Array.from(S.sel).map(cellById).filter(Boolean); if (cs.length === 1) resetText(RT_CARD ? cs[0] : RT_TARGETS[0][0]); };
-    inspector.querySelectorAll('[data-rt-del]').forEach(function (b) { b.onclick = function () { removeCardLine(+b.getAttribute('data-rt-del')); }; });
     var applySize = function (px) {
       if (!(px > 0)) return;
       restore();
@@ -1714,8 +2013,12 @@
       if (none) {
         // nothing selected: the whole box takes the size (its own size, and any sizes set inside it)
         if (!once) { pushUndo(); once = true; }
-        (RT_CARD ? RT_TARGETS.reduce(function (a, x) { return a.concat(x); }, []) : (RT_TARGETS[+box.getAttribute('data-rt-i')] || [])).forEach(function (c) { c.style.fontSize = String(px); });
-        Array.prototype.forEach.call(boxes, function (bx) { bx.querySelectorAll('[style*="font-size"]').forEach(function (el) { el.style.fontSize = ''; }); bx.querySelectorAll('font[size]').forEach(function (el) { el.removeAttribute('size'); }); if (RT_CARD || bx === box) saveBox(bx); });
+        // the focused box only. When its lines share one text cell with the other boxes, the size is written around the lines, not on the cell
+        var shared = RT_M && RT_M.srcs.length === 1 && RT_M.boxes.length > 1;
+        if (!shared) (RT_TARGETS[+box.getAttribute('data-rt-i')] || []).forEach(function (c) { c.style.fontSize = String(px); });
+        box.querySelectorAll('[style*="font-size"]').forEach(function (el) { el.style.fontSize = ''; }); box.querySelectorAll('font[size]').forEach(function (el) { el.removeAttribute('size'); });
+        if (shared) box.innerHTML = '<font style="font-size:' + px + 'px">' + box.innerHTML + '</font>';
+        saveBox(box);
         softRender(); rtSizeShow(); return;
       }
       exec('fontSize', '7'); fixSize(px); keep(); save(); rtSizeShow();
