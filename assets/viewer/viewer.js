@@ -397,6 +397,7 @@
     arDV: '<path d="M3 4h18"/><path d="M3 20h18"/><rect x="7" y="9" width="10" height="6" rx="1"/>',
     arSW: '<path d="M3 12h18"/><path d="m6 9-3 3 3 3"/><path d="m18 9 3 3-3 3"/>',
     arSH: '<path d="M12 3v18"/><path d="m9 6 3-3 3 3"/><path d="m9 18 3 3 3-3"/>',
+    noColour: '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
     alignLeft: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
     alignCenter: '<path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/>',
     alignRight: '<path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/>',
@@ -905,19 +906,26 @@
         abtn('left', 'alignLeft', 'Align left') + abtn('center', 'alignCenter', 'Centre') + abtn('right', 'alignRight', 'Align right') +
         vbtn('top', 'vTop', 'Top of the box') + vbtn('middle', 'vMiddle', 'Middle of the box') + vbtn('bottom', 'vBottom', 'Bottom of the box') +
         '<button type="button" class="rt-btn" id="rt-space" title="Space before and after the lines you are in" aria-label="Line spacing" aria-expanded="false">' + ic('spacing') + '</button>' +
-        '<label class="rt-size" title="Size of the selected words"><select id="rt-size" aria-label="Text size"><option value="">Aa</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + ' px</option>'; }).join('') + '</select>' + ic('chevron') + '</label>' +
+        '<label class="rt-size" title="Text size: of the selected words, or of the whole box when nothing is selected"><select id="rt-size" aria-label="Text size"><option value="">Aa</option>' + [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30].map(function (n) { return '<option value="' + n + '">' + n + ' px</option>'; }).join('') + '</select>' + ic('chevron') + '</label>' +
         '<div class="rt-space" id="rt-spacerow" hidden><span class="rs-t">' + ic('spacing') + 'Space</span>' +
           '<label class="rs-f"><span>Before</span><input type="number" id="rt-sb" min="0" max="60" step="2" value="0" aria-label="Space before, in pixels"><i>px</i></label>' +
           '<label class="rs-f"><span>After</span><input type="number" id="rt-sa" min="0" max="60" step="2" value="0" aria-label="Space after, in pixels"><i>px</i></label></div>' +
         '</div>' + richBoxes(cells) + '<p class="ip-hint ip-info">' + ic('info') + '<span>Select words, then format them. Alignment applies to the whole shape.</span></p></section>';
       // colour
       h += '<section class="ip-sec"><h4>Colour</h4>';
-      if (!isEdge) h += '<div class="swatches" role="group" aria-label="Salesforce palette">' + KINDS.map(function (k, i) { return '<button type="button" class="sw" data-kind="' + i + '" title="' + k[2] + '" aria-label="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></button>'; }).join('') + '</div>';
-      var chip = function (id, name, v) { return '<label class="cp" title="' + name + ' ' + v + '"><span class="chip" style="background:' + v + '"></span><span>' + name + '</span><input type="color" id="' + id + '" value="' + v + '" aria-label="' + name + ' colour"></label>'; };
-      h += '<div class="cp-row' + (isEdge ? ' two' : '') + '">' + (isEdge ? '' : chip('i-fill', 'Fill', hex(st.fillColor, '#ffffff'))) + chip('i-stroke', 'Line', hex(st.strokeColor, '#000000')) + chip('i-font', 'Text', hex(st.fontColor, '#000000')) + '</div></section>';
+      if (!isEdge) h += '<span class="fl">Salesforce palette</span><div class="swatches" role="group" aria-label="Salesforce palette">' + KINDS.map(function (k, i) { return '<button type="button" class="sw" data-kind="' + i + '" title="' + k[2] + '" aria-label="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></button>'; }).join('') + '</div>';
+      // any colour, not only the palette: a picker, a hex box to type or paste into, and "none" for fill and border
+      var crow = function (id, key, name, dflt, canNone) {
+        var raw = st[key], none = raw === 'none', v = hex(raw, dflt);
+        return '<div class="crow"><span class="cname">' + name + '</span>' +
+          '<label class="cswatch' + (none ? ' none' : '') + '" title="Pick a ' + name.toLowerCase() + ' colour"><span class="chip" style="background:' + (none ? 'transparent' : v) + '"></span><input type="color" id="' + id + '" value="' + v + '" aria-label="' + name + ' colour"></label>' +
+          '<input type="text" class="chex" data-hex="' + id + '" value="' + (none ? '' : v) + '" placeholder="' + (none ? 'none' : '#rrggbb') + '" maxlength="7" spellcheck="false" aria-label="' + name + ' colour as hex">' +
+          (canNone ? '<button type="button" class="cnone' + (none ? ' on' : '') + '" data-none="' + key + '" title="No ' + name.toLowerCase() + '" aria-pressed="' + none + '">' + ic('noColour') + '</button>' : '<span></span>') + '</div>';
+      };
+      h += '<span class="fl">Custom</span><div class="cgrid">' + (isEdge ? '' : crow('i-fill', 'fillColor', 'Fill', '#ffffff', true)) + crow('i-stroke', 'strokeColor', isEdge ? 'Line' : 'Border', '#000000', !isEdge) + crow('i-font', 'fontColor', 'Text', '#000000', false) + '</div></section>';
       // line
-      h += '<section class="ip-sec"><h4>Line</h4><div class="grid2"><div><span class="fl">Font size</span><input type="number" id="i-fs" min="6" max="72" value="' + (parseFloat(st.fontSize) || 12) + '"></div><div><span class="fl">Line width</span><input type="number" id="i-sw" min="0" max="12" step="0.5" value="' + (parseFloat(st.strokeWidth) || 1) + '"></div></div>';
-      h += '<span class="fl">Line style</span><select id="i-dash"><option value="">Solid</option><option value="6 4"' + (st.dashed === '1' && st.dashPattern !== '1 3' ? ' selected' : '') + '>Dashed</option><option value="1 3"' + (st.dashed === '1' && st.dashPattern === '1 3' ? ' selected' : '') + '>Dotted</option></select>';
+      h += '<section class="ip-sec"><h4>' + (isEdge ? 'Line' : 'Border') + '</h4><div class="grid2"><div><span class="fl">Width</span><input type="number" id="i-sw" min="0" max="12" step="0.5" value="' + (parseFloat(st.strokeWidth) || 1) + '"></div>';
+      h += '<div><span class="fl">Style</span><select id="i-dash"><option value="">Solid</option><option value="6 4"' + (st.dashed === '1' && st.dashPattern !== '1 3' ? ' selected' : '') + '>Dashed</option><option value="1 3"' + (st.dashed === '1' && st.dashPattern === '1 3' ? ' selected' : '') + '>Dotted</option></select></div></div>';
       if (isEdge) {
         var arrows = ['none', 'block', 'open', 'classic', 'diamond', 'oval', 'ERzeroToMany', 'ERzeroToOne', 'ERmandOne', 'ERmany', 'ERone'];
         var opt = function (v) { return arrows.map(function (a) { return '<option' + (a === v ? ' selected' : '') + '>' + a + '</option>'; }).join(''); };
@@ -946,7 +954,7 @@
         if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + segBtns('data-ico', [['default', 'icoDefault', 'As drawn'], ['left', 'icoLeft', 'Left'], ['tl', 'icoTL', 'Top left'], ['tr', 'icoTR', 'Top right'], ['right', 'icoRight', 'Right'], ['hidden', 'icoHide', 'Hide']], iconPos(c)) + '</section>';
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'To front') + ibtn('i-back', 'back', 'To back') + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
-      var TABOF = { 'Text': 'text', 'Label position': 'text', 'Icon': 'text', 'Badge': 'text', 'Key items': 'text', 'Colour': 'style', 'Line': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size and link': 'layout', 'Arrange': 'layout' };
+      var TABOF = { 'Text': 'text', 'Label position': 'text', 'Icon': 'text', 'Badge': 'text', 'Key items': 'text', 'Colour': 'style', 'Line': 'style', 'Border': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size and link': 'layout', 'Arrange': 'layout' };
       h = h.replace(/<section class="ip-sec"><h4>([^<]+)<\/h4>/g, function (m, t) { return '<section class="ip-sec" data-tab="' + (TABOF[t] || 'style') + '" role="tabpanel"><h4>' + t + '</h4>'; });
       var nShapes = selShapes().length, multi = nShapes >= 2 ? arrangeSection(nShapes) : '';
       // picking a second shape opens the Layout tab, where the arrange controls live (once per new group)
@@ -1014,7 +1022,19 @@
     on('i-fill', 'input', change(function (c, v) { if (c.vertex) c.style.fillColor = v; }));
     on('i-stroke', 'input', change(function (c, v) { c.style.strokeColor = v; }));
     on('i-font', 'input', change(function (c, v) { c.style.fontColor = v; }));
-    on('i-fs', 'input', change(function (c, v) { if (+v > 0) c.style.fontSize = String(+v); }));
+    inspector.querySelectorAll('[data-hex]').forEach(function (t) {
+      var apply = function () {
+        var v = t.value.trim(); if (v && v.charAt(0) !== '#') v = '#' + v;
+        if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map(function (x) { return x + x; }).join('');
+        if (!/^#[0-9a-f]{6}$/i.test(v)) { t.classList.add('bad'); return; }
+        t.classList.remove('bad'); t.value = v.toLowerCase();
+        var pk = $('#' + t.getAttribute('data-hex')); pk.value = v.toLowerCase(); pk.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      t.addEventListener('change', apply); t.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+    });
+    inspector.querySelectorAll('[data-none]').forEach(function (b) {
+      b.onclick = function () { var k = b.getAttribute('data-none'); pushUndo(); cells.forEach(function (c) { if (k === 'fillColor' && !c.vertex) return; c.style[k] = 'none'; }); render(); };
+    });
     on('i-sw', 'input', change(function (c, v) { c.style.strokeWidth = String(+v); }));
     on('i-dash', 'change', change(function (c, v) { if (v) { c.style.dashed = '1'; c.style.dashPattern = v; } else { delete c.style.dashed; delete c.style.dashPattern; } }));
     on('i-sa', 'change', change(function (c, v) { if (c.edge) { c.style.startArrow = v; c.style.startFill = /^ER/.test(v) ? '0' : '1'; if (/^ER/.test(v)) c.style.startSize = '10'; } }));
@@ -1500,8 +1520,27 @@
     Array.prototype.forEach.call(boxes, function (bx) { bx.addEventListener('focus', function () { alignState(+bx.getAttribute('data-rt-i')); }); });
     var rst = $('#rt-reset'); if (rst) rst.onclick = function () { var cs = Array.from(S.sel).map(cellById).filter(Boolean); if (cs.length === 1) resetText(RT_CARD ? cs[0] : RT_TARGETS[0][0]); };
     inspector.querySelectorAll('[data-rt-del]').forEach(function (b) { b.onclick = function () { removeCardLine(+b.getAttribute('data-rt-del')); }; });
-    var size = $('#rt-size'); if (size) size.addEventListener('change', function () { var px = +size.value; if (!px) return; restore(); exec('fontSize', '7'); fixSize(px); size.value = ''; keep(); save(); });
+    var size = $('#rt-size'); if (size) size.addEventListener('change', function () {
+      var px = +size.value; if (!px) return;
+      restore();
+      var sel = window.getSelection(), none = !sel.rangeCount || sel.getRangeAt(0).collapsed || !box.contains(sel.anchorNode);
+      if (none) {
+        // nothing selected: the whole box takes the size (its own size, and any sizes set inside it)
+        if (!once) { pushUndo(); once = true; }
+        (RT_CARD ? RT_TARGETS.reduce(function (a, x) { return a.concat(x); }, []) : (RT_TARGETS[+box.getAttribute('data-rt-i')] || [])).forEach(function (c) { c.style.fontSize = String(px); });
+        Array.prototype.forEach.call(boxes, function (bx) { bx.querySelectorAll('[style*="font-size"]').forEach(function (el) { el.style.fontSize = ''; }); bx.querySelectorAll('font[size]').forEach(function (el) { el.removeAttribute('size'); }); if (RT_CARD || bx === box) saveBox(bx); });
+        size.value = ''; softRender(); return;
+      }
+      exec('fontSize', '7'); fixSize(px); size.value = ''; keep(); save();
+    });
     var col = $('#rt-color'); if (col) col.addEventListener('input', function () { var sw = inspector.querySelector('.rt-swatch'); if (sw) sw.style.background = col.value; restore(); exec('foreColor', col.value); keep(); save(); });
+    inspector.querySelectorAll('.cswatch input').forEach(function (inp) { inp.addEventListener('input', function () {
+      var row = inp.closest('.crow'); if (!row) return;
+      var ch = row.querySelector('.chip'); if (ch) ch.style.background = inp.value;
+      inp.parentNode.classList.remove('none');
+      var hx = row.querySelector('.chex'); if (hx) { hx.value = inp.value; hx.placeholder = '#rrggbb'; hx.classList.remove('bad'); }
+      var nb = row.querySelector('.cnone'); if (nb) { nb.classList.remove('on'); nb.setAttribute('aria-pressed', 'false'); }
+    }); });
     inspector.querySelectorAll('.cp input').forEach(function (inp) { inp.addEventListener('input', function () { var ch = inp.parentNode.querySelector('.chip'); if (ch) ch.style.background = inp.value; inp.parentNode.title = inp.parentNode.textContent.trim() + ' ' + inp.value; }); });
     Array.prototype.forEach.call(boxes, function (bx) { bx.addEventListener('keyup', rtState); bx.addEventListener('mouseup', rtState); bx.addEventListener('focus', rtState); });
   }
