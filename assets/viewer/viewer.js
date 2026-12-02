@@ -916,6 +916,28 @@
       (canNone ? '<button type="button" class="cnone' + (none ? ' on' : '') + '" data-bnone="' + key + '" title="No ' + name.toLowerCase() + '" aria-pressed="' + none + '">' + ic('noColour') + '</button>' : '<span></span>') + '</div>';
   }
   function segBtns(attr, items, cur) { return '<div class="seg" role="group">' + items.map(function (it) { var on = it[0] === cur; return '<button type="button" class="seg-b' + (on ? ' on' : '') + '" ' + attr + '="' + it[0] + '" title="' + esc(it[3] || it[2]) + '" aria-pressed="' + on + '">' + ic(it[1]) + '<span>' + esc(it[2]) + '</span></button>'; }).join('') + '</div>'; }
+  /* ------------------------------------------------- collapsible sections -- */
+  // Every section of the side panel opens by default; clicking its heading folds it. The choice is kept by section name
+  // (and in this browser for next time), so it holds while moving between shapes and tabs.
+  var FOLDED = {};
+  try { FOLDED = JSON.parse(localStorage.getItem('archistry.folded') || '{}') || {}; } catch (e) { FOLDED = {}; }
+  function foldKey(h4) { return (h4.textContent || '').replace(/\d+/g, 'N').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function makeFoldable() {
+    inspector.querySelectorAll('.ip-sec > h4').forEach(function (h4) {
+      var sec = h4.parentNode, key = foldKey(h4);
+      if (!h4.querySelector('.fold-ic')) h4.insertAdjacentHTML('afterbegin', '<svg class="ic fold-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+      h4.setAttribute('role', 'button'); h4.setAttribute('tabindex', '0');
+      var set = function (folded) { sec.classList.toggle('folded', folded); h4.setAttribute('aria-expanded', folded ? 'false' : 'true'); };
+      set(!!FOLDED[key]);
+      var toggle = function () {
+        var folded = !sec.classList.contains('folded'); set(folded);
+        if (folded) FOLDED[key] = 1; else delete FOLDED[key];
+        try { localStorage.setItem('archistry.folded', JSON.stringify(FOLDED)); } catch (e) { /* storage blocked: still works for this visit */ }
+      };
+      h4.addEventListener('click', toggle);
+      h4.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+  }
   function renderInspector() {
     var h = '';
     if (S.editing && S.sel.size) {
@@ -1012,6 +1034,7 @@
         };
       });
       bindInspector(cells);
+      makeFoldable();
       return;
     }
     if (!S.editing && S.focus) {
@@ -1043,6 +1066,7 @@
         if (!ins.length && !outs.length) h += '<section class="ip-sec"><h4>Connections</h4><p class="vw-empty">' + ic('route') + '<span>Nothing connects to this box.</span></p></section>';
         h += '<section class="ip-sec"><p class="ip-hint">Click the canvas to clear. Press <kbd>E</kbd> to edit this diagram.</p></section>';
         inspector.innerHTML = h; inspector.classList.add('open');
+        makeFoldable();
         inspector.querySelectorAll('[data-go]').forEach(function (li) { li.onclick = function () { var u = resolveUnit(li.getAttribute('data-go')); if (u) { S.focus = u.id; centerOn(u.id); applyHighlight(); renderInspector(); } }; });
         var ob = $('#i-open'); if (ob) ob.onclick = function () { openLink(f.link); };
         return;

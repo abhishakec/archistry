@@ -406,3 +406,15 @@ body.editing #inspector.open { padding: 0; }
 /* badge shape and place: two choices each, side by side */
 #inspector .seg:has([data-bshape]), #inspector .seg:has([data-bedge]) { grid-template-columns: 1fr 1fr; gap: 4px; }
 #inspector .seg-b[data-bshape], #inspector .seg-b[data-bedge] { height: 46px; font-size: 11px; white-space: nowrap; }
+
+/* collapsible sections: the heading folds its section; buttons beside it keep working */
+#inspector .ip-sec > h4 { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; border-radius: 6px; margin-left: -4px; padding: 2px 4px; transition: color .15s, background .15s; }
+#inspector .ip-sec > h4:hover { color: var(--ink); background: var(--hover); }
+#inspector .ip-sec > h4:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#inspector .fold-ic { width: 13px; height: 13px; flex: none; transition: transform .18s; }
+#inspector .ip-sec.folded > h4 .fold-ic { transform: rotate(-90deg); }
+#inspector .ip-sec.folded > :not(h4):not(.h4-act) { display: none !important; }
+#inspector .ip-sec.folded { padding-bottom: 10px; }
+#inspector .ip-sec.folded > h4 { margin-bottom: 0; }
+#inspector .ip-sec > .h4-act { z-index: 1; }
+@media (prefers-reduced-motion: reduce) { #inspector .fold-ic, #inspector .ip-sec > h4 { transition: none; } }
