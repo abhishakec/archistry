@@ -2090,6 +2090,9 @@ return { decodeEntities, escXml, parseXml, parseStyle, styleStr, parseMxfile, se
     var allOn = pick.every(function (l) { return kind === 'ul' ? l.bul : l.num; });
     pick.forEach(function (l) { rtStrip(l); if (!allOn) rtMark(l, kind === 'ul' ? '\u2022 ' : '1. '); });
     rtRenumber(bx);
+    // changing the text of a line drops the selection off it: select the same lines again, so the next click reaches them all
+    var ft = pick[0].texts.filter(function (t) { return bx.contains(t); }), lt = pick[pick.length - 1].texts.filter(function (t) { return bx.contains(t); });
+    if (ft.length && lt.length) { try { var r = document.createRange(), e = lt[lt.length - 1]; r.setStart(ft[0], 0); r.setEnd(e, e.nodeValue.length); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (x) { /* nodes gone */ } }
     return true;
   }
   function rtLineKind(bx) { var a = rtLinesInSel(bx, rtLines(bx))[0]; return a ? (a.bul ? 'ul' : a.num ? 'ol' : '') : ''; }
