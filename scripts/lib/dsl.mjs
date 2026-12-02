@@ -293,6 +293,22 @@ export function cardLabel(d, c) { // plain HTML of the card text (used for toolt
   const mono = (t) => `<font style="font-family:${d.skin.mono};font-size:9px" color="${d.ink.sub}">${t}</font>`;
   return [`<b>${h(c.label || c.id || '')}</b>`, ...cardLines(c).map((l) => mono(h(l)))].join('<br>');
 }
+// The title row: icon beside the title, always. A title too wide for the card wraps into lines beside the icon,
+// and the icon sits level with the middle of those lines (user, 2026-12-02: no icon parked in the corner).
+const TITLE_LH = 15;
+function titleRow(d, title, hasIcon, w) {
+  const G = CARD_GEO, iw = hasIcon ? G.icon + G.gap : 0, room = w - 8 - iw;
+  const tw0 = (t) => textWidth(t, 12, true, d.skin.sans);
+  let rows = [title];
+  if (tw0(title) + 2 > room) {
+    rows = []; let cur = '';
+    for (const word of title.split(/\s+/)) { const t = cur ? cur + ' ' + word : word; if (cur && tw0(t) + 2 > room) { rows.push(cur); cur = word; } else cur = t; }
+    if (cur) rows.push(cur);
+  }
+  const tw = Math.min(room, Math.ceil(Math.max(...rows.map(tw0)) * 1.04) + 2);
+  const rowH = Math.max(hasIcon ? G.icon : G.titleH, rows.length > 1 ? rows.length * TITLE_LH : 0);
+  return { rows, tw, iw, rowW: iw + tw, rowH };
+}
 export function measureCard(d, c, o = {}) {
   const icon = c.icon && resolveIcon(c.icon) ? 1 : 0;
   const lines = cardLines(c);
@@ -300,7 +316,7 @@ export function measureCard(d, c, o = {}) {
   const lineW = Math.max(0, ...lines.map((l) => textWidth(l, 9, false, d.skin.mono)));
   const minW = o.minW || 160, maxW = o.maxW || 260;
   const w = clamp(up4(Math.max(titleW, lineW) + 2 * CARD_GEO.pad + 8), minW, maxW);
-  const bodyH = (icon ? CARD_GEO.icon : CARD_GEO.titleH) + (lines.length ? 4 + CARD_GEO.sub * lines.length : 0);
+  const bodyH = titleRow(d, String(c.label || c.id || ''), icon, w).rowH + (lines.length ? 4 + CARD_GEO.sub * lines.length : 0);
   return { w, h: Math.max(o.minH || 48, up4(bodyH + 24)) };
 }
 export function drawCard(d, c, box, parent = '1', o = {}) {
@@ -308,24 +324,17 @@ export function drawCard(d, c, box, parent = '1', o = {}) {
   const iconR = c.icon ? resolveIcon(c.icon) : null;
   if (c.icon && !iconR && d.warnings && !d.warnings.includes(`icon not found: ${c.icon}`)) d.warnings.push(`icon not found: ${c.icon}`);
   const lines = cardLines(c), title = String(c.label || c.id || '');
-  const G = CARD_GEO, tw = Math.ceil(textWidth(title, 12, true, d.skin.sans) * 1.04) + 2;
-  const rowW = (iconR ? G.icon + G.gap : 0) + tw, rowH = iconR ? G.icon : G.titleH;
+  const G = CARD_GEO;
+  const { rows, tw, iw, rowW, rowH } = titleRow(d, title, !!iconR, box.w);
   const bH = rowH + (lines.length ? 4 + G.sub * lines.length : 0);
   const style = Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, container: '1', collapsible: '0', recursiveResize: '0' }, c.dashed ? { dashed: '1' } : {}, o.style || {}, c.style || {});
-  let cell;
-  if (rowW > box.w - 12) { // a long title wraps inside the card instead of sitting on one row
-    Object.assign(style, { fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: 'center', verticalAlign: 'middle', spacingLeft: iconR ? 30 : 8, spacingRight: 8 });
-    cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: cardLabel(d, c), parent, style, link: c.link, tooltip: c.tooltip || c.note });
-    if (iconR) d.icon(iconR.key, 8, 8, G.icon, cell.id);
-  } else {
-    cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: '', parent, style, link: c.link, tooltip: c.tooltip || c.note });
-    const top = Math.round((box.h - bH) / 2), x0 = Math.round((box.w - rowW) / 2);
-    if (iconR) d.icon(iconR.key, x0, top, G.icon, cell.id);
-    d.node({ id: d.uid(cell.id + '_title'), x: x0 + (iconR ? G.icon + G.gap : 0), y: top, w: tw + 4, h: rowH, value: `<b>${h(title)}</b>`, parent: cell.id, connectable: '0',
-      style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
-    lines.forEach((ln, n) => d.node({ id: d.uid(cell.id + '_sub'), x: 6, y: top + rowH + 4 + n * G.sub, w: box.w - 12, h: G.sub, value: `<font style="font-family:${d.skin.mono};font-size:9px" color="${d.ink.sub}">${h(ln)}</font>`, parent: cell.id, connectable: '0',
-      style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.mono, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } }));
-  }
+  const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: '', parent, style, link: c.link, tooltip: c.tooltip || c.note });
+  const top = Math.max(4, Math.round((box.h - bH) / 2)), x0 = Math.round((box.w - rowW) / 2);
+  if (iconR) d.icon(iconR.key, x0, top + Math.round((rowH - G.icon) / 2), G.icon, cell.id);
+  d.node({ id: d.uid(cell.id + '_title'), x: x0 + iw, y: top, w: tw + 4, h: rowH, value: `<b>${rows.map(h).join('<br>')}</b>`, parent: cell.id, connectable: '0',
+    style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: iconR || rows.length < 2 ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
+  lines.forEach((ln, n) => d.node({ id: d.uid(cell.id + '_sub'), x: 6, y: top + rowH + 4 + n * G.sub, w: box.w - 12, h: G.sub, value: `<font style="font-family:${d.skin.mono};font-size:9px" color="${d.ink.sub}">${h(ln)}</font>`, parent: cell.id, connectable: '0',
+    style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.mono, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } }));
   if (c.badge) {
     const bk = d.kind(c.badgeKind || (c.kind ? c.kind : 'salesforce'), false);
     // golden badge: a small white chip with a 1.2px hairline in the kind colour, inside the card's top-right corner
