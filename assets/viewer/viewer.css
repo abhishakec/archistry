@@ -434,3 +434,10 @@ body.editing #inspector.open { padding: 0; }
 #inspector .rc-tr .rc-ic { border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
 #inspector .rc-br .rc-ic { border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 6px; }
 #inspector .rc-bl .rc-ic { border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 6px; }
+
+/* icon picker */
+#inspector .ipicks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 8px; }
+#inspector .ipick { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; padding: 6px; transition: border-color .15s, transform .12s, background .15s; }
+#inspector .ipick:hover { border-color: var(--accent); background: var(--hover); transform: translateY(-1px); }
+#inspector .ipick img { width: 100%; height: 100%; object-fit: contain; }
+#inspector label.ibtn { cursor: pointer; margin: 0; }

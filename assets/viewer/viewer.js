@@ -751,6 +751,31 @@
       '<p class="ip-hint ip-info">' + ic('info') + '<span>Click a swatch to change its colour. The key lays itself out again as you edit.</span></p></section>';
   }
   function iconOf(c) { if (!c || !c.vertex) return null; return page().cells.filter(function (k) { return k.vertex && k.parent === c.id && k.style.shape === 'image' && k.style.image && k.geo && !k.geo.relative; })[0] || null; }
+  var REMOVED_ICONS = [];
+  function iconUris() {
+    var seen = []; REMOVED_ICONS.forEach(function (u) { if (seen.indexOf(u) < 0) seen.push(u); });
+    file.pages.forEach(function (p) { p.cells.forEach(function (c) { if (c.vertex && c.style.shape === 'image' && c.style.image && seen.indexOf(c.style.image) < 0) seen.push(c.style.image); }); });
+    return seen;
+  }
+  // An icon comes back where the old one was (the text makes room again); a card that never had one gets it at the left.
+  function addIcon(card, uri) {
+    var st = card.style, sz = 22;
+    var ico = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 8, y: Math.round((card.geo.h - sz) / 2), w: sz, h: sz, relative: false } };
+    var cs = page().cells, at = cs.indexOf(card), after = at; cs.forEach(function (k, i) { if (k.parent === card.id) after = Math.max(after, i); });
+    cs.splice(after + 1, 0, ico);
+    if (st.sfdIcoBase) { placeIcon(card, 'default'); return ico; }
+    if (plain(card.value)) { var L = parseFloat(st.spacingLeft) || 0; if (L < 8 + sz + 8) st.spacingLeft = String(8 + sz + 8); }
+    else { // inner text boxes beside the left edge slide right to make room
+      page().cells.forEach(function (k) { if (k.parent === card.id && k !== ico && isTextPart(k) && k.geo && k.geo.x < 8 + sz + 6 && k.geo.y < ico.geo.y + sz && k.geo.y + k.geo.h > ico.geo.y) { var d = 8 + sz + 8 - k.geo.x; k.geo.x += d; k.geo.w = Math.max(20, k.geo.w - d); } });
+    }
+    return ico;
+  }
+  function iconPicker() {
+    var uris = iconUris();
+    var grid = uris.slice(0, 30).map(function (u, i) { var src = u.replace(/^(data:image\/[a-z+.-]+),/, '$1;base64,'); if (/;base64;base64,/.test(src)) src = src.replace(';base64;base64,', ';base64,'); return '<button type="button" class="ipick" data-addico="' + i + '" title="Use this icon"><img src="' + src + '" alt=""></button>'; }).join('');
+    return (uris.length ? '<span class="fl">Pick an icon</span><div class="ipicks">' + grid + '</div>' : '<p class="ip-hint">This diagram has no icons yet.</p>') +
+      '<div class="stack"><label class="ibtn" title="Use your own SVG, PNG or JPG">' + ic('plus') + '<span>Upload an icon</span><input type="file" id="i-icoup" accept="image/svg+xml,image/png,image/jpeg" hidden></label></div>';
+  }
   function iconPos(c) { return (c && c.style.sfdIco) || 'default'; }
   function placeIcon(card, pos) {
     var ico = iconOf(card); if (!ico) return;
@@ -1033,6 +1058,7 @@
               '<span class="fl">Colours</span><div class="cgrid">' + bRow('b-fill', bdg, 'fillColor', 'Fill', '#ffffff', true) + bRow('b-stroke', bdg, 'strokeColor', 'Border', '#0176d3', true) + bRow('b-font', bdg, 'fontColor', 'Text', '#0176d3', false) + '</div></section>';
           } else h += '<section class="ip-sec"><h4>Badge</h4><div class="stack">' + ibtn('i-badd', 'plus', 'Add a badge', 'Add a small numbered tag in the top right corner') + '</div></section>';
         }
+        if (cells.length === 1 && !iconOf(c) && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && !holdsShapes(c) && c.geo && c.geo.w >= 80 && c.geo.h >= 36) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
         if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + segBtns('data-ico', [['default', 'icoDefault', 'As drawn'], ['left', 'icoLeft', 'Left'], ['tl', 'icoTL', 'Top left'], ['tr', 'icoTR', 'Top right'], ['right', 'icoRight', 'Right'], ['hidden', 'icoHide', 'Hide']], iconPos(c)) + '</section>';
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'To front') + ibtn('i-back', 'back', 'To back') + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
@@ -1165,8 +1191,22 @@
       });
       inp.addEventListener('change', function () { radOnce = false; });
     });
+    inspector.querySelectorAll('[data-addico]').forEach(function (b) { b.onclick = function () { var u = iconUris()[+b.getAttribute('data-addico')]; if (!u) return; pushUndo(); var ls = labelSnap(); addIcon(cells[0], u); fitText(cells[0]); labelFix(ls); render(); }; });
+    var up = $('#i-icoup');
+    if (up) up.addEventListener('change', function () {
+      var fl = up.files && up.files[0]; if (!fl) return;
+      if (fl.size > 400 * 1024) { toast('That image is over 400 KB; pick a smaller one'); return; }
+      var rd = new FileReader();
+      rd.onload = function () {
+        // draw.io keeps images in the style, where ";" separates keys, so the data URI is written without ";base64"
+        var uri = String(rd.result).replace(/^(data:image\/[a-z+.-]+);base64,/, '$1,');
+        pushUndo(); var ls = labelSnap(); addIcon(cells[0], uri); fitText(cells[0]); labelFix(ls); render(); toast('Icon added');
+      };
+      rd.readAsDataURL(fl);
+    });
     on('i-icodel', 'click', function () {
       var card = cells[0], ico = iconOf(card); if (!ico) return;
+      if (ico.style.image && REMOVED_ICONS.indexOf(ico.style.image) < 0) REMOVED_ICONS.unshift(ico.style.image);
       pushUndo(); var ls = labelSnap();
       placeIcon(card, 'hidden'); // the text moves into the room the icon had
       var cs = page().cells, i = cs.indexOf(ico); if (i >= 0) cs.splice(i, 1);
