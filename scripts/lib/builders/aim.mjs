@@ -201,7 +201,7 @@ export function build(spec, ctx) {
     drawAid(d2, sub);
     let x0 = Infinity, y0 = Infinity;
     for (const c of d2.cells) if (c.vertex && c.parent === '1') { x0 = Math.min(x0, c.geo.x); y0 = Math.min(y0, c.geo.y); }
-    d2.node({ id: d2.uid('back'), x: x0, y: y0 - 44, w: 200, h: 22, value: '◂ Back to Agent Interaction Map', link: 'data:page/id,' + firstPageId, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: GOLDEN.link, strokeWidth: 0.8, fontFamily: d2.skin.mono, fontColor: GOLDEN.link, fontSize: 8, whiteSpace: undefined } });
+    d2.node({ id: d2.uid('back'), x: x0, y: y0 - 44, w: 200, h: 22, value: '<b>◂ Back to Agent Interaction Map</b>', link: 'data:page/id,' + firstPageId, connectable: '0', style: { rounded: '1', arcSize: 18, absoluteArcSize: '1', fillColor: GOLDEN.link, strokeColor: 'none', fontFamily: d2.skin.sans, fontColor: '#ffffff', fontSize: 10, whiteSpace: undefined } });
     pages.push(finishPage(d2, { id: t._pageId, name: t.name }));
     for (const w of d2.warnings) d.warnings.push(w);
   }
