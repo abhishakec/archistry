@@ -3,7 +3,7 @@
 // can run and what grounds them. Topics that carry "steps" get their own Agent Instruction Diagram page,
 // linked from the topic box (drill-down). Approach inspired by Elements.cloud's AIM / AID diagrams.
 // Golden look: soft mono-caps zones for people, the agent and data & systems; hairline cards with icons; grey connectors.
-import { Diagram, finishPage, measure, measureCard, drawCard, cardStyle, h, small, up10, up20, snap10, textWidth, wrapPlain, GOLDEN, bodyGap } from '../dsl.mjs';
+import { Diagram, finishPage, measure, measureCard, drawCard, cardStyle, h, small, up10, up20, snap10, textWidth, wrapPlain, GOLDEN, bodyGap, LOOK, zoneBox, tile, tileH, tint } from '../dsl.mjs';
 import { drawAid } from './flow.mjs';
 
 const ACTION_KINDS = {
@@ -20,26 +20,11 @@ const TOPIC_ICON = 'generic/workflow', ESC_ICON = 'generic/headset';
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'topic';
 const wrapChars = (text, n) => { const out = []; let cur = ''; for (const w of String(text).split(/\s+/).filter(Boolean)) { if (cur && (cur + ' ' + w).length > n) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } if (cur) out.push(cur); return out; };
 
-// The AIM look (user, 2026-12-02, from the archistry.dev example): every box carries its own sans text, left set;
-// cards have the icon on the left (32px tile, centred on the card height), tinted fills and rounder corners;
-// zones carry a bold sentence-case label; the agent zone has an icon, eyebrow, title and subtitle of its own.
-const SUB = '#5c5c5c', GREYLINE = '#969492';
+// The house look (user, 2026-12-02/03) lives in dsl.mjs: own-text tiles with the icon on the left, tinted fills,
+// zones with a bold sentence-case label. This page was its reference.
+const SUB = LOOK.sub, GREYLINE = LOOK.greyline;
 const lbl = (t) => h(String(t));
-function zone(d, id, x, y, w, hh, label, fill, stroke, o = {}) {
-  return d.node({ id: d.uid(id), x, y, w, h: hh, value: label ? `<b>${lbl(label)}</b>` : '', connectable: '0', style: Object.assign({ rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: fill, strokeColor: stroke, strokeWidth: 1.5, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 13, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, o) });
-}
-const tileValue = (c) => `<b>${lbl(c.label)}</b>` + (c.sub ? '<br>' + bodyGap(`<font style="font-size:11px" color="${SUB}">${lbl(c.sub)}</font>`) : '');
-// height of an own-text card: its text as the renderer wraps it, 10px above and below, at least 60
-function tileH(d, c, w) {
-  const m = measure(tileValue(c), { fontFamily: d.skin.sans, fontSize: 13, align: 'left', whiteSpace: 'wrap' }, w - (c.icon ? 52 : 14) - 8 - 4);
-  return Math.max(60, Math.ceil((m.h + 20) / 2) * 2);
-}
-function tile(d, c, box, parent, fill, stroke) {
-  const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: tileValue(c), parent, link: c.link, tooltip: c.tooltip, style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: fill, strokeColor: stroke, strokeWidth: 1.5, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: c.icon ? 52 : 14, spacingRight: 8, container: '1', collapsible: '0', recursiveResize: '0' } });
-  if (c.icon) d.icon(c.icon, 10, Math.round((box.h - 32) / 2), 32, cell.id);
-  return cell;
-}
-const tint = (d, kind) => { const k = d.kind(kind, false); return [k.fill, k.strong || k.stroke]; };
+const zone = zoneBox;
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);

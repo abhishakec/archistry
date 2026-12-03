@@ -324,6 +324,28 @@ export function measureCard(d, c, o = {}) {
   const bodyH = titleRow(d, String(c.label || c.id || ''), icon, w).rowH + (lines.length ? 4 + CARD_GEO.sub * lines.length : 0);
   return { w, h: Math.max(o.minH || 48, up4(bodyH + 24)) };
 }
+/* ------------------------------------------------------- the house look -- */
+// User, 2026-12-02/03 (from the archistry.dev Agent Interaction Map): every box carries its own left-set sans
+// text; cards are tiles with a 32px icon on the left (centred on the card height), a bold title and a grey detail
+// line, tinted fills and rounder corners; zones and lanes carry a bold sentence-case label at the top left.
+export const LOOK = { sub: '#5c5c5c', greyline: '#969492', title: 13, detail: 11, icon: 32, cardArc: 16, zoneArc: 20, stroke: 1.5 };
+const lookLbl = (t) => h(String(t));
+export function zoneBox(d, id, x, y, w, hh, label, fill, stroke, o = {}) {
+  return d.node({ id: d.uid(id), x, y, w, h: hh, value: label ? `<b>${lookLbl(label)}</b>` : '', connectable: '0', style: Object.assign({ rounded: '1', arcSize: LOOK.zoneArc, absoluteArcSize: '1', fillColor: fill, strokeColor: stroke, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, o) });
+}
+export const tileValue = (c) => `<b>${lookLbl(c.label)}</b>` + (c.sub ? '<br>' + bodyGap(`<font style="font-size:${LOOK.detail}px" color="${LOOK.sub}">${lookLbl(c.sub)}</font>`) : '');
+// height of a tile: its text as the renderer wraps it, 10px above and below, at least 60
+export function tileH(d, c, w) {
+  const m = measure(tileValue(c), { fontFamily: d.skin.sans, fontSize: LOOK.title, align: 'left', whiteSpace: 'wrap' }, w - (c.icon ? 52 : 14) - 8 - 4);
+  return Math.max(60, Math.ceil((m.h + 20) / 2) * 2);
+}
+export function tile(d, c, box, parent, fill, stroke) {
+  const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: tileValue(c), parent, link: c.link, tooltip: c.tooltip, style: { rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: fill, strokeColor: stroke, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'middle', spacingLeft: c.icon ? 52 : 14, spacingRight: 8, container: '1', collapsible: '0', recursiveResize: '0' } });
+  if (c.icon) d.icon(c.icon, 10, Math.round((box.h - LOOK.icon) / 2), LOOK.icon, cell.id);
+  return cell;
+}
+export const tint = (d, kind) => { const k = d.kind(kind, false); return [k.fill, k.strong || k.stroke]; };
+
 export function drawCard(d, c, box, parent = '1', o = {}) {
   const st = cardStyle(d, c, o);
   const iconR = c.icon ? resolveIcon(c.icon) : null;
