@@ -629,6 +629,14 @@
   function linkTagOf(c) { return c && c.vertex ? page().cells.filter(function (k) { return k.parent === c.id && isLinkTag(k); })[0] || null : null; }
   function linkPos(card, t) { var mid = t.geo.x + t.geo.w / 2 - card.geo.w / 2; return Math.abs(mid) < 3 ? 'c' : mid < 0 ? 'l' : 'r'; }
   function placeLink(card, t, pos) { var W = card.geo.w, w = t.geo.w; t.geo.x = Math.round(pos === 'l' ? 12 : pos === 'c' ? (W - w) / 2 : W - w - 12); }
+  function addLinkTag(card) {
+    var t = { id: newId(card.id + '_link'), vertex: true, parent: card.id, connectable: '0', value: '', link: card.link || 'https://', style: { html: '1', rounded: '1', arcSize: '18', absoluteArcSize: '1', fillColor: '#0176d3', strokeColor: 'none', fontFamily: 'Inter', fontColor: '#ffffff', fontSize: '9', fontStyle: '1', part: '1' }, geo: { x: 0, y: Math.max(4, card.geo.h - 26), w: 80, h: 18, relative: false } };
+    if (!card.link) card.link = t.link;
+    card.geo.h += 24; card.style.sfdLinkGrow = '24'; makeRoom(card, 24); t.geo.y = card.geo.h - 26; // room for the tag under the text
+    var cs = page().cells, at = cs.indexOf(card); cs.forEach(function (k, i) { if (k.parent === card.id) at = Math.max(at, i); }); cs.splice(at + 1, 0, t);
+    t.geo.x = card.geo.w; setLinkText(card, t, 'Open link \u25b8'); placeLink(card, t, 'r');
+    return t;
+  }
   function setLinkText(card, t, text) {
     var pos = linkPos(card, t), m = null, st = t.style;
     t.value = esc(text);
@@ -1258,11 +1266,12 @@
           } else h += '<section class="ip-sec"><h4>Badge</h4><div class="stack">' + ibtn('i-badd', 'plus', 'Add a badge', 'Add a small numbered tag in the top right corner') + '</div></section>';
         }
         var lt = cells.length === 1 && linkTagOf(c);
-        if (cells.length === 1 && c.vertex) h += '<section class="ip-sec"><h4>Link</h4>' + (c.link || lt ? '<button type="button" class="h4-act danger" id="i-ldel" title="Remove the link (and its tag)">' + ic('trash') + '<span>Remove</span></button>' : '') +
+        if (cells.length === 1 && c.vertex && !c.link && !lt) h += '<section class="ip-sec"><h4>Link</h4><div class="stack">' + ibtn('i-ladd', 'plus', 'Add a link', 'Add a link tag to this shape; clicking the shape or the tag opens it') + '</div></section>';
+        else if (cells.length === 1 && c.vertex) h += '<section class="ip-sec"><h4>Link</h4><button type="button" class="h4-act danger" id="i-ldel" title="Remove the link and its tag">' + ic('trash') + '<span>Remove</span></button>' +
           '<span class="fl">URL or page</span><input type="text" id="i-link" value="' + esc(c.link || (lt && lt.link) || '') + '" placeholder="https:// or data:page/id,\u2026">' +
-          (lt ? '<span class="fl">Text</span><input type="text" id="i-ltext" maxlength="40" value="' + esc(plain(lt.value)) + '">' +
+          (lt ? '<span class="fl">Label</span><input type="text" id="i-ltext" maxlength="40" value="' + esc(plain(lt.value)) + '">' +
           '<span class="fl">Position</span>' + segBtns('data-lpos', [['l', 'bBL', 'Bottom left'], ['c', 'bBC', 'Bottom centre'], ['r', 'bBR', 'Bottom right']], linkPos(c, lt)) +
-          '<span class="fl">Colours</span><div class="cgrid" data-lk>' + bRow('l-fill', lt, 'fillColor', 'Fill', '#ffffff', true) + bRow('l-stroke', lt, 'strokeColor', 'Border', '#0176d3', true) + bRow('l-font', lt, 'fontColor', 'Text', '#0176d3', false) + '</div>' : '<p class="ip-hint">Clicking the shape opens the link. A link to another page of this file is data:page/id, then the page id.</p>') + '</section>';
+          '<span class="fl">Colours</span><div class="cgrid" data-lk>' + bRow('l-fill', lt, 'fillColor', 'Fill', '#ffffff', true) + bRow('l-stroke', lt, 'strokeColor', 'Border', '#0176d3', true) + bRow('l-font', lt, 'fontColor', 'Text', '#0176d3', false) + '</div>' : '<div class="stack">' + ibtn('i-ladd', 'plus', 'Show a link tag', 'Add a tag on the shape for this link') + '</div>') + '<p class="ip-hint">A web address, or data:page/id, then a page id to open another page of this file.</p></section>';
         if (cells.length === 1 && !iconOf(c) && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (!holdsShapes(c) || isZone(c)) && c.geo && c.geo.w >= 80 && c.geo.h >= 36) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
         if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + (isZone(c) ? '' : segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']], iconPos(c))) + '</section>';
       }
@@ -1471,7 +1480,8 @@
       ltx.addEventListener('change', function () { lOnce = false; render(); });
     }
     inspector.querySelectorAll('[data-lpos]').forEach(function (x) { x.onclick = function () { var card = cells[0], t = linkTagOf(card); if (!t) return; pushUndo(); placeLink(card, t, x.getAttribute('data-lpos')); render(); }; });
-    on('i-ldel', 'click', function () { var card = cells[0], t = linkTagOf(card); pushUndo(); delete card.link; if (t) page().cells.splice(page().cells.indexOf(t), 1); render(); toast('Link removed'); });
+    on('i-ldel', 'click', function () { var card = cells[0], t = linkTagOf(card); pushUndo(); delete card.link; if (t) page().cells.splice(page().cells.indexOf(t), 1); var gr = +card.style.sfdLinkGrow || 0; if (gr) { card.geo.h -= gr; makeRoom(card, -gr); delete card.style.sfdLinkGrow; } render(); toast('Link removed'); });
+    on('i-ladd', 'click', function () { pushUndo(); addLinkTag(cells[0]); render(); var u = $('#i-link'); if (u) { u.focus(); u.select(); } });
     on('i-badd', 'click', function () { pushUndo(); addBadge(cells[0]); render(); var t = $('#i-btext'); if (t) { t.focus(); t.select(); } });
     inspector.querySelectorAll('[data-along]').forEach(function (b) { b.onclick = function () { pushUndo(); setLabelT(cells[0], alongT(cells[0], b.getAttribute('data-along'))); render(); }; });
     var al = $('#i-along');

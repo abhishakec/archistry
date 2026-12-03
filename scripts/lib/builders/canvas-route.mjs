@@ -310,11 +310,16 @@ export function routeAll({ links, boxes, zones = [], titles = [] }) {
         if (!pinned.has(l.id + '|' + end) || given(l, end) !== undefined) continue;
         const box = end === 'from' ? A : B, side = end === 'from' ? c0.exit : c0.entry, base = end === 'from' ? fa0 : ta0;
         const len = horiz(side) ? box.h : box.w;
-        for (let off = 4; off <= len / 4; off += 4) for (const sg of [1, -1]) tries.push({ end, v: base + sg * off, off });
+        for (let off = 4; off <= len / 2 - 12; off += 4) for (const sg of [1, -1]) tries.push({ end, v: base + sg * off, off });
+      }
+      // a straight link (both ports on one line) slides as one, so it stays straight
+      if (fa0 === ta0 && OPP[c0.exit] === c0.entry && pinned.has(l.id + '|from') && pinned.has(l.id + '|to') && given(l, 'from') === undefined && given(l, 'to') === undefined) {
+        const ra = range(A, c0.exit), rb = range(B, c0.entry), lo = Math.max(ra[0], rb[0]) + 12, hi = Math.min(ra[1], rb[1]) - 12;
+        for (let off = 4; off <= 60; off += 4) for (const sg of [1, -1]) { const v = fa0 + sg * off; if (v >= lo && v <= hi) tries.push({ end: 'both', v, off: off - 2 }); }
       }
       tries.sort((p, q) => p.off - q.off);
       for (const t of tries) {
-        const fa = t.end === 'from' ? t.v : fa0, ta = t.end === 'to' ? t.v : ta0;
+        const fa = t.end === 'from' || t.end === 'both' ? t.v : fa0, ta = t.end === 'to' || t.end === 'both' ? t.v : ta0;
         const cand = attempt(l, [c0.exit], [c0.entry], () => [fa], () => [ta], false);
         if (cand && !hitsTitle(cand)) { best = cand; break; }
       }

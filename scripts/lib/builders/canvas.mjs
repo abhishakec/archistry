@@ -100,10 +100,10 @@ export function build(spec, ctx) {
       // room between two columns for the connector labels, clear of the zone borders on either side
       const here = zonesOf(k), there = zonesOf(nx), cross = [...here].some((z) => !there.has(z)) || [...there].some((z) => !here.has(z));
       let need = 0;
-      for (const l of links0) { const a = cards.find((c) => c.id === l.from), b = cards.find((c) => c.id === l.to); if (!a || !b || !l.label) continue; if (Math.min(a.col, b.col) === k && Math.max(a.col, b.col) === nx) need = Math.max(need, up4(textWidth(String(l.label), 9, false, T.sans) * 1.04 + 8)); }
+      for (const l of links0) { const a = cards.find((c) => c.id === l.from), b = cards.find((c) => c.id === l.to); if (!a || !b || !l.label) continue; if (Math.min(a.col, b.col) === k && Math.max(a.col, b.col) === nx) { const lw = up4(textWidth(String(l.label), 9, false, T.sans) * 1.04 + 8); need = Math.max(need, Math.abs((a.y + a.h / 2) - (b.y + b.h / 2)) > 12 ? lw * 2 - 16 : lw); } }
       if (!need) return;
       const have = Math.min(...byCol.get(nx).map((c) => c.x)) - Math.max(...byCol.get(k).map((c) => c.x + c.w)) + (growth.get(k) || 0) * 0;
-      const rights = byCol.get(k).map((c) => c.x + c.w), want = need + (cross ? 44 : 16) + (Math.max(...rights) - Math.min(...rights));
+      const rights = byCol.get(k).map((c) => c.x + c.w), want = need + (cross ? 64 : 16) + (Math.max(...rights) - Math.min(...rights));
       if (have < want) acc += want - have;
     });
     for (const c of cards) { c.x += shift.get(c.col) || 0; if (c._nw2) c.w = c._nw2; }

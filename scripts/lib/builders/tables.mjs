@@ -297,7 +297,7 @@ export function build(spec, ctx) {
     return { from: cells.get(r.from).id, to: cells.get(r.to).id, label: r.label ? h(r.label) : '', style: st, tooltip: r.note };
   });
   if (links.length) {
-    const made = d.routeEdges(links, [...cells.values()], { bendCost: 18 });
+    const made = d.routeEdges(links, [...cells.values()], { bendCost: 18, exact: true });
     for (const ed of made) liftLabel(d, ed, cells);
   }
   for (const [label, kind] of kindsSeen) {

@@ -189,7 +189,7 @@ export function build(spec, ctx) {
     if (!a || !b) { d.warnings.push(`dependency skipped — unknown bar id: ${!a ? dep.from : dep.to}`); continue; }
     deps.push({ from: a.id, to: b.id, fromSides: { E: 0, S: 6, N: 6 }, toSides: { W: 0, N: 6, S: 6 }, style: { strokeColor: d.ink.line, strokeWidth: 1.2, endArrow: 'block', endSize: 5, arcSize: 8 } });
   }
-  if (deps.length) d.routeEdges(deps, allBars.concat(labelCells), { bendCost: 8, soft: [{ x: 0, y: 0, w: LW + totalW, h: headH, cost: 60 }, { x: 0, y: 0, w: LW, h: bottom, cost: 60 }, ...guardX.slice(0, (spec.milestones || []).length).map((g) => ({ x: LW + g - 3, y: headH, w: 6, h: bottom - headH, cost: 400 }))] });
+  if (deps.length) d.routeEdges(deps, allBars.concat(labelCells), { bendCost: 8, exact: true, soft: [{ x: 0, y: 0, w: LW + totalW, h: headH, cost: 60 }, { x: 0, y: 0, w: LW, h: bottom, cost: 60 }, ...guardX.slice(0, (spec.milestones || []).length).map((g) => ({ x: LW + g - 3, y: headH, w: 6, h: bottom - headH, cost: 400 }))] });
   const statuses = new Set();
   for (const l of lanes) for (const b of l.bars || []) if (b.status && STATUS_KIND[String(b.status).toLowerCase()]) statuses.add(String(b.status).toLowerCase());
   for (const s of statuses) { const k = d.kind(STATUS_KIND[s], false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(k.strong || k.stroke, 0.13), strokeColor: k.strong || k.stroke, strokeWidth: 1.2 } }, label: s.charAt(0).toUpperCase() + s.slice(1) }); }

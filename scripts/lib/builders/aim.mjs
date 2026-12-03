@@ -93,17 +93,20 @@ export function build(spec, ctx) {
   const totalH = Math.max(BH, rowsH, AH);
 
   const ax = 0, bx = AW ? AW + 96 : 0, cx = bx + BW + GAP_BC, dx = cx + CW + GAP_CD;
+  // the agent zone sits so its midline meets a topic exactly when they are within a few px (no small kink on that classification line)
+  let by0 = snap10((totalH - BH) / 2);
+  { let yy = snap10((totalH - rowsH) / 2); for (const t of topics) { const tcy = yy + t._rowH / 2, port = snap10(tcy - t._h / 2) + t._h / 2, dd = port - (by0 + BH / 2); if (Math.abs(dd) > 0.5 && Math.abs(dd) < 14) { by0 += Math.round(dd); break; } yy += t._rowH + ROWGAP; } }
   // A
   let zoneA = null;
   if (people.length) {
     // centred on the agent zone, so the request line runs straight between the two side centres (user's edit)
-    const ay = snap10((totalH - BH) / 2) + Math.round((BH - AH) / 2);
+    const ay = by0 + Math.round((BH - AH) / 2);
     zoneA = zone(d, 'users_channels', ax, ay, AW, AH, 'Users & channels', '#ffffff', d.ink.text);
     let y = 46;
     for (const p of people) { tile(d, p, { x: 20, y, w: PW, h: p._h }, zoneA.id, '#ffffff', GREYLINE); y += p._h + 16; }
   }
   // B
-  const by = snap10((totalH - BH) / 2);
+  const by = by0;
   const agentCell = zone(d, 'agent', bx, by, BW, BH, null, '#eef1ff', '#3a49da', { strokeWidth: 2, fontSize: 12, spacingLeft: 66, spacingTop: 12, spacingRight: 12, shadow: '1' });
   agentCell.value = headV;
   d.icon(agent.icon || 'standard/agent_astro', 16, 16, 38, agentCell.id);

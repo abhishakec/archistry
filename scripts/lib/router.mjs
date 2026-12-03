@@ -295,6 +295,40 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
     if (exact) dejog(r.pts);
     let path = compress(r.pts);
     // exact mode: a Z-shaped link (out one side, in the opposite side) turns in the middle of the gap between the boxes
+    // house look: but first, when the two ends are only a little apart, slide the end that sits alone at its side's
+    // centre onto the other end's line (12px clear of the corners), so the link runs straight
+    const diag = path.some((p, i) => i > 0 && Math.abs(p.x - path[i - 1].x) > 0.5 && Math.abs(p.y - path[i - 1].y) > 0.5);
+    if (exact && (path.length >= 4 || diag)) {
+      const p0 = path[0], p3 = path[path.length - 1], ss = r.startPort.side, gs = r.goalPort.side;
+      const clear = (seg) => !nodes.some((n) => n !== a && n !== b && seg.x0 < n.x + n.w && seg.x1 > n.x && seg.y0 < n.y + n.h && seg.y1 > n.y);
+      const horiz = (ss === 'E' && gs === 'W') || (ss === 'W' && gs === 'E'), vert = (ss === 'S' && gs === 'N') || (ss === 'N' && gs === 'S');
+      if (horiz || vert) {
+        const k = horiz ? 'y' : 'x', lo = (n) => (horiz ? n.y : n.x) + 12, hi = (n) => (horiz ? n.y + n.h : n.x + n.w) - 12, mid = (n) => (horiz ? n.y + n.h / 2 : n.x + n.w / 2);
+        const off = Math.abs(p0[k] - p3[k]);
+        if (off > 0.5 && off < 30) {
+          let q0 = null, q3 = null;
+          if (Math.abs(p0[k] - mid(a)) < 1 && p3[k] >= lo(a) && p3[k] <= hi(a)) { q0 = Object.assign({}, p0, { [k]: p3[k] }); q3 = p3; }
+          else if (Math.abs(p3[k] - mid(b)) < 1 && p0[k] >= lo(b) && p0[k] <= hi(b)) { q0 = p0; q3 = Object.assign({}, p3, { [k]: p0[k] }); }
+          if (q0 && clear({ x0: Math.min(q0.x, q3.x), x1: Math.max(q0.x, q3.x), y0: Math.min(q0.y, q3.y) - 1, y1: Math.max(q0.y, q3.y) + 1 })) path = [q0, q3];
+          else if (path.length > 4 || diag) { // neither end may slide: one clean bend halfway, no small steps
+            const m = Math.round(((horiz ? p0.x : p0.y) + (horiz ? p3.x : p3.y)) / 2);
+            const z = horiz ? [p0, { x: m, y: p0.y }, { x: m, y: p3.y }, p3] : [p0, { x: p0.x, y: m }, { x: p3.x, y: m }, p3];
+            if (z.every((p, i) => i === 0 || clear({ x0: Math.min(z[i - 1].x, p.x) - 1, x1: Math.max(z[i - 1].x, p.x) + 1, y0: Math.min(z[i - 1].y, p.y) - 1, y1: Math.max(z[i - 1].y, p.y) + 1 }))) path = z;
+          }
+        }
+      }
+    }
+    // exact mode: a path with a small step (an inner run under 14px) between a side port and a top/bottom port
+    // becomes a plain L when that L is clear
+    if (exact && path.length >= 4 && path.some((p, i) => i > 1 && i < path.length - 1 && Math.hypot(p.x - path[i - 1].x, p.y - path[i - 1].y) < 14)) {
+      const p0 = path[0], p3 = path[path.length - 1], ss = r.startPort.side, gs = r.goalPort.side, sh = ss === 'E' || ss === 'W', gh = gs === 'E' || gs === 'W';
+      if (sh !== gh) {
+        const c = sh ? { x: p3.x, y: p0.y } : { x: p0.x, y: p3.y };
+        const fwd = (p, side, q) => (side === 'E' ? q.x > p.x : side === 'W' ? q.x < p.x : side === 'S' ? q.y > p.y : q.y < p.y);
+        const clearL = (u, v) => !nodes.some((n) => n !== a && n !== b && Math.min(u.x, v.x) - 1 < n.x + n.w && Math.max(u.x, v.x) + 1 > n.x && Math.min(u.y, v.y) - 1 < n.y + n.h && Math.max(u.y, v.y) + 1 > n.y);
+        if (fwd(p0, ss, c) && fwd(p3, gs, c) && clearL(p0, c) && clearL(c, p3)) path = [p0, c, p3];
+      }
+    }
     if (exact && path.length === 4) {
       const [p0, p1, p2, p3] = path, ss = r.startPort.side, gs = r.goalPort.side;
       const free = (seg) => !nodes.some((n) => seg.x0 < n.x + n.w && seg.x1 > n.x && seg.y0 < n.y + n.h && seg.y1 > n.y);

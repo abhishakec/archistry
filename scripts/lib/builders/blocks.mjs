@@ -107,7 +107,7 @@ export function build(spec, ctx) {
   if (mainJourney) d.legendExtra.push({ line: 'x', style: { strokeColor: T.accent, endArrow: 'block', endFill: '1' }, label: 'Main journey' });
   if (routed.length) {
     const ends = new Set(routed.flatMap((l) => [l.from, l.to]));
-    d.routeEdges(routed, obstacles.concat([...cellOf.values()].filter((c) => ends.has(c.id) && !obstacles.includes(c))));
+    d.routeEdges(routed, obstacles.concat([...cellOf.values()].filter((c) => ends.has(c.id) && !obstacles.includes(c))), { exact: true });
   }
 
   // the legend names statuses as the spec wrote them, unless legendLabels says otherwise

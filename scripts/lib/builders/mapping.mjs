@@ -82,18 +82,25 @@ export function build(spec, ctx) {
     const order = [...down, ...up], n = order.length;
     order.forEach((l, i) => {
       const sx = l.ltr ? l.pa.x + l.pa.w : l.pa.x, tx = l.ltr ? l.pb.x : l.pb.x + l.pb.w;
-      const lo = Math.min(sx, tx) + 14, hi = Math.max(sx, tx) - 14;
+      let lo = Math.min(sx, tx) + 14, hi = Math.max(sx, tx) - 14;
+      // lanes run in the gap between the two stage zones, and a label's first run leaves room for it clear of the zone border
+      const fs0 = frames[rowStage.get(l.m.from)], ft = frames[rowStage.get(l.m.to)];
+      if (fs0 && ft && fs0 !== ft) {
+        const off = l.m.label ? Math.ceil(textWidth(String(l.m.label), 9, false, SANS) * 1.04) + 20 : 14;
+        const l2 = l.ltr ? fs0.x + fs0.w + off : ft.x + ft.w + 14, h2 = l.ltr ? ft.x - 14 : fs0.x - off;
+        if (l2 < h2) { lo = l2; hi = h2; l.edge = l.ltr ? fs0.x + fs0.w : fs0.x; }
+      }
       l.mx = lo + ((i + 1) / (n + 1)) * (hi - lo);
     });
   }
   const lineColor = (mk) => (mk.color === 'link' ? GOLDEN.link : mk.color === 'accent' ? GOLDEN.accent : d.ink.line);
   const seen = new Map();
-  for (const { m, a, b, pa, pb, ltr, bend, mx } of links) {
+  for (const { m, a, b, pa, pb, ltr, bend, mx, edge } of links) {
     const mk = MAP_KINDS[m.kind] || MAP_KINDS[m.label ? 'transform' : 'direct'];
     seen.set(mk.label, mk);
     const sy = pa.y + pa.h / 2, ty = pb.y + pb.h / 2, sx = ltr ? pa.x + pa.w : pa.x, tx = ltr ? pb.x : pb.x + pb.w;
     let labelT = 0.5; // the label sits on the middle of the first horizontal run
-    if (bend) { const s1 = Math.abs(mx - sx), len = s1 + Math.abs(ty - sy) + Math.abs(tx - mx); labelT = s1 / 2 / len; }
+    if (bend) { const s1 = Math.abs(mx - sx), len = s1 + Math.abs(ty - sy) + Math.abs(tx - mx), from0 = edge === undefined ? sx : edge; labelT = (Math.abs((from0 + mx) / 2 - sx)) / len; }
     d.edge({ id: d.uid('map'), source: a.id, target: b.id, value: m.label ? h(m.label) : '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', rounded: '1', arcSize: 8, strokeColor: lineColor(mk), strokeWidth: 1.2, endSize: 5, fontSize: 9, labelBackgroundColor: 'none' }, mk.style), exit: { fx: ltr ? 1 : 0, fy: 0.5 }, entry: { fx: ltr ? 0 : 1, fy: 0.5 }, points: bend ? [{ x: mx, y: sy }, { x: mx, y: ty }] : [], labelT: m.label ? labelT : undefined, labelOffset: m.label ? { x: 0, y: -9 } : undefined, tooltip: m.note });
   }
   for (const [label, mk] of seen) d.legendExtra.push({ line: 'x', style: Object.assign({ strokeColor: lineColor(mk) }, mk.style), label });
