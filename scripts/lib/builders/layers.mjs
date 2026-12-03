@@ -8,10 +8,10 @@
 //     trust: { label, models: [{ label, icon? }] },
 //     icons?: { name: "catalog/key" } }  (an icon value may be a name from this map or a catalogue key)
 // Icons that do not resolve are left out and the layout keeps their space.
-import { Diagram, finishPage, h, resolveIcon as resolveKey, styleImage, mixHex, textWidth } from '../dsl.mjs';
+import { Diagram, finishPage, h, resolveIcon as resolveKey, styleImage, mixHex, textWidth, LOOK } from '../dsl.mjs';
 
 const LABEL_W = 120, LABEL_GAP = 80, BAND_PAD = 16, PANEL_W = 780, SIDE_W = 230, BAND_GAP = 16, PANEL_INSET = 12;
-const ICON = 22, TILE_ICON = 28, TILE_CAP_H = 26, SIDE_ICON = 28, SIDE_GAP = 14;
+const ICON = 22, TILE_ICON = 28, TILE_CAP_H = 28, SIDE_ICON = 28, SIDE_GAP = 14;
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
@@ -83,21 +83,21 @@ export function build(spec, ctx) {
   for (const L of layers) {
     const k = L._kind, strong = k.strong || k.stroke;
     const band = d.node({ id: d.uid('band_' + (L.id || L.title)), x: bandX, y, w: bandW, h: L._h, value: '', connectable: '0',
-      style: { rounded: '1', arcSize: 14, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0' } });
+      style: { rounded: '1', arcSize: LOOK.zoneArc, absoluteArcSize: '1', fillColor: k.fill, strokeColor: strong, strokeWidth: LOOK.stroke, container: '1', collapsible: '0', recursiveResize: '0' } });
     const panelH = L._h - 2 * PANEL_INSET;
     const panel = d.node({ id: d.uid('panel_' + (L.id || L.title)), x: BAND_PAD, y: PANEL_INSET, w: PANEL_W, h: panelH, value: '', parent: band.id, connectable: '0',
-      style: { rounded: '1', arcSize: 10, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: mixHex(strong, 0.2), strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0' } });
+      style: { rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: mixHex(strong, 0.35), strokeWidth: LOOK.stroke, container: '1', collapsible: '0', recursiveResize: '0' } });
     // header: icon + bold name, centred
     const ico = L.icon ? resolveIcon(L.icon) : null;
-    const nameW = Math.ceil(tw(L.title, 14, true) * 1.04) + 4;
+    const nameW = Math.ceil(tw(L.title, LOOK.title, true) * 1.04) + 4;
     const rowW = (ico ? ICON + 8 : 0) + nameW;
     const contentH = 24 + (L._rows.length ? 8 + L._rows.length * (TILE_ICON + 4 + TILE_CAP_H) + (L._rows.length - 1) * 14 : L._lines.length ? 6 + 16 * L._lines.length : 0);
     const top = Math.round((panelH - contentH) / 2);
     const x0 = Math.round((PANEL_W - rowW) / 2);
     if (ico) icon(L.icon, x0, top + 1, ICON, panel.id);
-    label(x0 + (ico ? ICON + 8 : 0), top, nameW, 24, `<b>${h(L.title)}</b>`, { fontSize: 14, align: 'left' }, panel.id);
+    label(x0 + (ico ? ICON + 8 : 0), top, nameW, 24, `<b>${h(L.title)}</b>`, { fontSize: LOOK.title, align: 'left' }, panel.id);
     if (L._lines.length) {
-      L._lines.forEach((ln, i) => label(12, top + 30 + i * 16, PANEL_W - 24, 16, ln.map(h).join(SEP), { fontSize: 11, fontColor: ink.sub }, panel.id));
+      L._lines.forEach((ln, i) => label(12, top + 30 + i * 16, PANEL_W - 24, 16, ln.map(h).join(SEP), { fontSize: LOOK.detail, fontColor: LOOK.sub }, panel.id));
     }
     if (L._rows.length) {
       const tileW = innerW / L._cols;
@@ -109,8 +109,8 @@ export function build(spec, ctx) {
           const tx = 12 + ci * tileW;
           const g = group(tx, ty, tileW, TILE_ICON + 4 + TILE_CAP_H, panel.id);
           if (tile.icon) icon(tile.icon, Math.round((tileW - TILE_ICON) / 2), 0, TILE_ICON, g.id);
-          const lines = wrapWords(tile.label || '', tileW - 6, 10).slice(0, 2);
-          label(0, TILE_ICON + 4, tileW, TILE_CAP_H, lines.map(h).join('<br>'), { fontSize: 10, verticalAlign: 'top', fontColor: ink.text }, g.id);
+          const lines = wrapWords(tile.label || '', tileW - 6, 11).slice(0, 2);
+          label(0, TILE_ICON + 4, tileW, TILE_CAP_H, lines.map(h).join('<br>'), { fontSize: 11, verticalAlign: 'top', fontColor: ink.text }, g.id);
         });
         ty += TILE_ICON + 4 + TILE_CAP_H + 14;
       });
@@ -122,7 +122,7 @@ export function build(spec, ctx) {
       let sy = Math.round((panelH - s._h) / 2);
       s._titleLines.forEach((ln, i) => label(8, sy + i * 17, SIDE_W - 16, 17, `<b>${h(ln)}</b>`, { fontSize: 13 }, sg.id));
       sy += s._titleLines.length * 17;
-      if (s._subLines.length) { sy += 4; s._subLines.forEach((ln, i) => label(8, sy + i * 15, SIDE_W - 16, 15, h(ln), { fontSize: 11, fontColor: ink.sub }, sg.id)); sy += s._subLines.length * 15; }
+      if (s._subLines.length) { sy += 4; s._subLines.forEach((ln, i) => label(8, sy + i * 15, SIDE_W - 16, 15, h(ln), { fontSize: LOOK.detail, fontColor: LOOK.sub }, sg.id)); sy += s._subLines.length * 15; }
       if (s._icons.length) {
         sy += 10;
         const cols = s._cols, step = SIDE_ICON + 18;

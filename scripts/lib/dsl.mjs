@@ -281,12 +281,13 @@ export function cardStyle(d, c, o = {}) {
   const kind = c.kind || o.kind || (role !== 'card' ? CARD_ROLE_KIND[role] : null) || 'neutral';
   const k = d.kind(kind);
   const strong = k.strong || k.stroke;
-  const base = { fill: '#ffffff', stroke: kind === 'neutral' ? d.ink.border : strong, w: 1.2 };
-  if (role === 'focal') return Object.assign(base, { fill: mixHex(strong, 0.08), stroke: strong, w: 1.6 });
-  if (role === 'store') return Object.assign(base, { fill: mixHex(strong, 0.06) });
-  if (role === 'external') return Object.assign(base, { fill: '#fafaf9', stroke: mixHex(strong, 0.75) });
-  if (role === 'channel') return Object.assign(base, { fill: mixHex(strong, 0.07), stroke: mixHex(strong, 0.85) });
-  return base;
+  // house look: a card is tinted by its kind with the strong colour as its border; an outside system is white with
+  // a grey border; a channel is white with its kind's border (so the key still reads); the focal card stands out
+  if (kind === 'neutral') return { fill: '#ffffff', stroke: LOOK.greyline, w: LOOK.stroke };
+  if (role === 'focal') return { fill: mixHex(strong, 0.08), stroke: strong, w: 2 };
+  if (role === 'external') return { fill: '#ffffff', stroke: LOOK.greyline, w: LOOK.stroke };
+  if (role === 'channel') return { fill: '#ffffff', stroke: strong, w: LOOK.stroke };
+  return { fill: k.fill || mixHex(strong, 0.06), stroke: strong, w: LOOK.stroke };
 }
 const CARD_GEO = { icon: 22, gap: 8, sub: 14, titleH: 16, pad: 14 };
 export function cardLabel(d, c) { // plain HTML of the card text (used for tooltips and measuring)
@@ -314,15 +315,22 @@ function titleRow(d, title, hasIcon, w) {
   const rowH = Math.max(hasIcon ? G.icon : G.titleH, rows.length > 1 ? rows.length * TITLE_LH : 0);
   return { rows, tw, iw, rowW: iw + tw, rowH };
 }
-export function measureCard(d, c, o = {}) {
-  const icon = c.icon && resolveIcon(c.icon) ? 1 : 0;
+// A card's own text: bold title, then the detail lines in grey sans under a clear gap.
+export function cardValue(d, c) {
   const lines = cardLines(c);
-  const titleW = textWidth(String(c.label || c.id || ''), 12, true, d.skin.sans) * 1.04 + (icon ? CARD_GEO.icon + CARD_GEO.gap : 0) + (c.badge ? 2 * (Math.ceil(textWidth(String(c.badge).toUpperCase(), 8, false, d.skin.mono) + 14) + 14) : 0);
-  const lineW = Math.max(0, ...lines.map((l) => textWidth(l, 9, false, d.skin.mono)));
+  return `<b>${h(c.label || c.id || '')}</b>` + (lines.length ? '<br>' + bodyGap(`<font style="font-size:${LOOK.detail}px" color="${LOOK.sub}">${lines.map(h).join('<br>')}</font>`) : '');
+}
+const cardBadgeW = (d, c) => (c.badge ? up4(textWidth(String(c.badge).toUpperCase(), 9, true, d.skin.sans) + 14) : 0);
+const cardPads = (d, c, icon) => ({ l: icon ? 52 : 14, r: c.badge ? cardBadgeW(d, c) + 12 : 8 });
+export function measureCard(d, c, o = {}) {
+  const icon = !!(c.icon && resolveIcon(c.icon));
+  const lines = cardLines(c), P = cardPads(d, c, icon);
+  const titleW = textWidth(String(c.label || c.id || ''), LOOK.title, true, d.skin.sans);
+  const lineW = Math.max(0, ...lines.map((l) => textWidth(l, LOOK.detail, false, d.skin.sans)));
   const minW = o.minW || 160, maxW = o.maxW || 260;
-  const w = clamp(up4(Math.max(titleW, lineW) + 2 * CARD_GEO.pad + 8), minW, maxW);
-  const bodyH = titleRow(d, String(c.label || c.id || ''), icon, w).rowH + (lines.length ? 4 + CARD_GEO.sub * lines.length : 0);
-  return { w, h: Math.max(o.minH || 48, up4(bodyH + 24)) };
+  const w = clamp(up4(Math.max(titleW, lineW) + P.l + P.r + 8), minW, maxW);
+  const m = measure(cardValue(d, c), { fontFamily: d.skin.sans, fontSize: LOOK.title, align: 'left', whiteSpace: 'wrap' }, w - P.l - P.r - 4);
+  return { w, h: Math.max(o.minH || 48, 56, up4(m.h + 20)) };
 }
 /* ------------------------------------------------------- the house look -- */
 // User, 2026-12-02/03 (from the archistry.dev Agent Interaction Map): every box carries its own left-set sans
@@ -350,23 +358,14 @@ export function drawCard(d, c, box, parent = '1', o = {}) {
   const st = cardStyle(d, c, o);
   const iconR = c.icon ? resolveIcon(c.icon) : null;
   if (c.icon && !iconR && d.warnings && !d.warnings.includes(`icon not found: ${c.icon}`)) d.warnings.push(`icon not found: ${c.icon}`);
-  const lines = cardLines(c), title = String(c.label || c.id || '');
-  const G = CARD_GEO;
-  const { rows, tw, iw, rowW, rowH } = titleRow(d, title, !!iconR, box.w);
-  const bH = rowH + (lines.length ? 4 + G.sub * lines.length : 0);
-  const style = Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, container: '1', collapsible: '0', recursiveResize: '0' }, c.dashed ? { dashed: '1' } : {}, o.style || {}, c.style || {});
-  const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: '', parent, style, link: c.link, tooltip: c.tooltip || c.note });
-  const top = Math.max(4, Math.round((box.h - bH) / 2)), x0 = Math.round((box.w - rowW) / 2);
-  if (iconR) d.icon(iconR.key, x0, top + Math.round((rowH - G.icon) / 2), G.icon, cell.id);
-  d.node({ id: d.uid(cell.id + '_title'), x: x0 + iw, y: top, w: tw + 4, h: rowH, value: `<b>${rows.map(h).join('<br>')}</b>`, parent: cell.id, connectable: '0',
-    style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: iconR || rows.length < 2 ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
-  lines.forEach((ln, n) => d.node({ id: d.uid(cell.id + '_sub'), x: 6, y: top + rowH + 4 + n * G.sub, w: box.w - 12, h: G.sub, value: `<font style="font-family:${d.skin.mono};font-size:9px" color="${d.ink.sub}">${h(ln)}</font>`, parent: cell.id, connectable: '0',
-    style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.mono, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } }));
+  const P = cardPads(d, c, !!iconR);
+  const style = Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'middle', spacingLeft: P.l, spacingRight: P.r, container: '1', collapsible: '0', recursiveResize: '0' }, c.dashed ? { dashed: '1' } : {}, o.style || {}, c.style || {});
+  const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: cardValue(d, c), parent, style, link: c.link, tooltip: c.tooltip || c.note });
+  if (iconR) d.icon(iconR.key, 10, Math.round((box.h - LOOK.icon) / 2), LOOK.icon, cell.id);
   if (c.badge) {
-    const bk = d.kind(c.badgeKind || (c.kind ? c.kind : 'salesforce'), false);
-    // golden badge: a small white chip with a 1.2px hairline in the kind colour, inside the card's top-right corner
-    const bw = up4(textWidth(String(c.badge).toUpperCase(), 8, false, d.skin.mono) + 14);
-    d.node({ id: d.uid(cell.id + '_badge'), x: box.w - bw - 6, y: 5, w: bw, h: 14, value: `<font style="font-family:${d.skin.mono};font-size:8px" color="${bk.strong || bk.stroke}">${h(String(c.badge).toUpperCase())}</font>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 4, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: bk.strong || bk.stroke, strokeWidth: 1, fontFamily: d.skin.mono, fontSize: 8, fontColor: bk.strong || bk.stroke, whiteSpace: undefined, part: '1' } });
+    const bk = d.kind(c.badgeKind || (c.kind ? c.kind : 'salesforce'), false), col = bk.strong || bk.stroke, bw = cardBadgeW(d, c);
+    // a small white chip in the kind colour, inside the card's top-right corner
+    d.node({ id: d.uid(cell.id + '_badge'), x: box.w - bw - 6, y: 6, w: bw, h: 16, value: `<b>${h(String(c.badge).toUpperCase())}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: col, strokeWidth: 1.2, fontFamily: d.skin.sans, fontSize: 9, fontColor: col, whiteSpace: undefined, part: '1' } });
   }
   return cell;
 }

@@ -55,42 +55,9 @@ function drawAidCard(d, n, box, parent) {
 }
 function badgedSize(d, n) {
   if (n._aid) return aidSize(d, n);
-  const c = cardSpec(n);
-  const o = { minW: n.width ? up20(n.width) : 200, maxW: n.width ? up20(n.width) : 220, minH: 56 };
-  const sz = measureCard(d, c, o);
-  const bw = chipWidth(d, n);
-  if (iconWidth(c) + titleWidth(d, c) + 2 * (bw + 12) <= sz.w) return sz;
-  const m = measure(cardLabel(d, c), { fontSize: 12 }, sz.w - (iconWidth(c) ? 38 : 8) - (bw + 14));
-  return { w: sz.w, h: Math.max(sz.h, Math.ceil((m.h + 20) / 4) * 4) };
+  return measureCard(d, cardSpec(n), { minW: n.width ? up20(n.width) : 200, maxW: n.width ? up20(n.width) : 240, minH: 56 });
 }
-function drawBadgedCard(d, n, box, parent) {
-  const c = Object.assign(cardSpec(n), { id: n.id });
-  const st = cardStyle(d, c, {});
-  const iconR = c.icon ? resolveIcon(c.icon) : null;
-  const bw = chipWidth(d, n), G = { icon: 22, gap: 8, sub: 14, titleH: 16 };
-  const title = String(c.label || c.id || ''), lines = cardLines(c);
-  const style = { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, container: '1', collapsible: '0', recursiveResize: '0' };
-  let cell;
-  if (iconWidth(c) + titleWidth(d, c) + 2 * (bw + 12) <= box.w) {
-    cell = d.node({ id: d.uid(c.id), x: box.x, y: box.y, w: box.w, h: box.h, value: '', parent, style, link: c.link, tooltip: c.tooltip || c.note });
-    const tw = titleWidth(d, c), rowW = (iconR ? G.icon + G.gap : 0) + tw, rowH = iconR ? G.icon : G.titleH;
-    const bH = rowH + (lines.length ? 4 + G.sub * lines.length : 0);
-    const top = Math.round((box.h - bH) / 2), x0 = Math.round((box.w - rowW) / 2);
-    if (iconR) d.icon(iconR.key, x0, top, G.icon, cell.id);
-    d.node({ id: d.uid(cell.id + '_title'), x: x0 + (iconR ? G.icon + G.gap : 0), y: top, w: tw + 4, h: rowH, value: `<b>${h(title)}</b>`, parent: cell.id, connectable: '0',
-      style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
-    lines.forEach((ln, i) => d.node({ id: d.uid(cell.id + '_sub'), x: 6, y: top + rowH + 4 + i * G.sub, w: box.w - 12, h: G.sub, value: `<font style="font-family:${d.skin.mono};font-size:9px" color="${d.ink.sub}">${h(ln)}</font>`, parent: cell.id, connectable: '0',
-      style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.mono, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } }));
-  } else {
-    cell = d.node({ id: d.uid(c.id), x: box.x, y: box.y, w: box.w, h: box.h, value: cardLabel(d, c), parent, link: c.link, tooltip: c.tooltip || c.note,
-      style: Object.assign({}, style, { fontFamily: d.skin.sans, fontSize: 12, fontColor: d.ink.text, align: 'center', verticalAlign: 'middle', spacingLeft: iconR ? 38 : 8, spacingRight: bw + 14 }) });
-    if (iconR) d.icon(iconR.key, 8, Math.round((box.h - G.icon) / 2), G.icon, cell.id);
-  }
-  const bk = d.kind(c.kind || 'salesforce', false), col = bk.strong || bk.stroke;
-  d.node({ id: d.uid(cell.id + '_badge'), x: box.w - bw - 6, y: 5, w: bw, h: 14, value: `<font style="font-family:${d.skin.mono};font-size:8px" color="${col}">${h(String(n.number).toUpperCase())}</font>`, parent: cell.id, connectable: '0',
-    style: { rounded: '1', arcSize: 4, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: col, strokeWidth: 1, fontFamily: d.skin.mono, fontSize: 8, fontColor: col, whiteSpace: undefined, part: '1' } });
-  return cell;
-}
+function drawBadgedCard(d, n, box, parent) { return drawCard(d, Object.assign(cardSpec(n), { id: n.id }), box, parent, {}); }
 
 function sizeNode(d, n) {
   if (UPN_KINDS[n.kind || 'task'] && n.number !== undefined) return badgedSize(d, n);
@@ -115,29 +82,25 @@ function sizeNode(d, n) {
   if (k === 'note') { const m = measure(h(label), { fontSize: 11 }, 150); return { w: 180, h: Math.max(48, up20(m.h + 20)) }; }
   const c = cardSpec(n);
   const o = UPN_KINDS[k] ? { minW: n.width ? up20(n.width) : 200, maxW: n.width ? up20(n.width) : 220, minH: 56 } : { minW: 160, maxW: 280, minH: 48 };
-  const sz = measureCard(d, c, o);
-  const icon = c.icon && resolveIcon(c.icon) ? 30 : 8;
-  const tw = textWidth(String(c.label || c.id || ''), 12, true, d.skin.sans) * 1.04 + (c.icon && resolveIcon(c.icon) ? 30 : 0);
-  if (tw > sz.w - 12) { const m = measure(cardLabel(d, c), { fontSize: 12 }, sz.w - 8 - icon); sz.h = Math.max(sz.h, Math.ceil((m.h + 18) / 4) * 4); }
-  return sz;
+  return measureCard(d, c, o);
 }
 
 function drawNode(d, n, box, parent) {
   const k = n.kind || 'task';
   const col = n.color ? d.kind(n.color) : null;
   const id = d.uid(n.id);
-  const base = { fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, strokeWidth: 1.2 };
+  const base = { fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, strokeWidth: LOOK.stroke };
   const mk = (style, value) => d.node({ id, x: box.x, y: box.y, w: box.w, h: box.h, value: value === undefined ? h(n.label || '') : value, parent, style: Object.assign({}, base, style, n.style || {}), link: n.link, tooltip: n.tooltip || n.note });
   const rnd = { rounded: '1', arcSize: 100, absoluteArcSize: '1' };
   // a labelled start or end pill can carry an icon at its left edge, like a card
   const pillIcon = (cell) => { const r = n.icon && resolveIcon(n.icon); if (r) d.icon(r.key, 12, Math.round((box.h - 18) / 2), 18, cell.id); return cell; };
   const ico = n.icon && resolveIcon(n.icon) ? { spacingLeft: 30 } : {};
   if (k === 'start') { const c = col || d.kind('success'); return pillIcon(mk(Object.assign({}, rnd, ico, { fillColor: c.fill, strokeColor: c.strong || c.stroke }), n.label ? h(n.label) : '')); }
-  if (k === 'end') { const c = col || { fill: d.ink.muted, strong: d.ink.text }; return pillIcon(mk(Object.assign({}, rnd, ico, { fillColor: c.fill, strokeColor: c.strong || c.stroke, strokeWidth: 1.6 }), n.label ? h(n.label) : '')); }
+  if (k === 'end') { const c = col || { fill: d.ink.muted, strong: d.ink.text }; return pillIcon(mk(Object.assign({}, rnd, ico, { fillColor: c.fill, strokeColor: c.strong || c.stroke, strokeWidth: 2 }), n.label ? h(n.label) : '')); }
   if (k === 'gateway' || k === 'decision') { const c = col || d.kind('warning'); const small2 = (n.label || '').length <= 2; return mk({ rhombus: '', fillColor: '#ffffff', strokeColor: c.strong || c.stroke, fontSize: small2 ? 14 : 12, fontStyle: small2 ? 1 : 0 }); }
   if (k === 'event') { const c = col || d.kind('purple'); return mk({ shape: 'doubleEllipse', perimeter: 'ellipsePerimeter', fillColor: '#ffffff', strokeColor: c.strong || c.stroke, fontSize: 10 }); }
   if (k === 'commit') { const c = col || d.kind('salesforce'); return mk({ ellipse: '', fillColor: c.strong || c.stroke, strokeColor: c.strong || c.stroke, noLabel: '1' }, ''); }
-  if (k === 'note') { const c = d.kind('warning', false); return mk({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: c.fill, strokeColor: c.stroke, strokeWidth: 1, fontSize: 11, fontColor: d.ink.sub, align: 'left', spacingLeft: 8, spacingRight: 8 }); }
+  if (k === 'note') { const c = d.kind('warning', false); return mk({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: c.fill, strokeColor: c.strong || c.stroke, strokeWidth: LOOK.stroke, fontSize: 11, fontColor: d.ink.sub, align: 'left', spacingLeft: 10, spacingRight: 10 }); }
   if (UPN_KINDS[k] && n.number !== undefined) return n._aid ? drawAidCard(d, n, box, parent) : drawBadgedCard(d, n, box, parent);
   return drawCard(d, Object.assign(cardSpec(n), { id: n.id }), box, parent, {});
 }
@@ -389,7 +352,7 @@ export function drawFlow(d, spec, opts = {}) {
         for (const n of st) { pos.set(n.id, { m: colPos[r] + Math.round((colMain[r] - mainSize(n)) / 2), c }); c += crossSize(n) + sep; }
       }
       laneBox.set(L.id, { off, size });
-      off += size + 24; // room between lanes for a label on a link that crosses from one lane to the next
+      off += size + 32; // room between lanes for a label on a link that crosses from one lane to the next
     }
   } else {
     const preds = new Map(nodes.map((n) => [n.id, []]));
@@ -451,10 +414,12 @@ export function drawFlow(d, spec, opts = {}) {
   const laneCells = new Map();
   if (lanes.length) {
     const pad = 24;
+    // swimlanes: the lane titles get a column of their own, so no card or line sits under a title (the AID keeps its own layout)
+    const padL = LR && !aid ? Math.max(pad, 40 + Math.max(...lanes.map((L) => Math.ceil(textWidth(String(L.label || L.id), LOOK.title, true, d.skin.sans))))) : pad;
     for (const L of lanes) {
       const lb = laneBox.get(L.id);
       const k = d.kind(L.kind || 'neutral', !!L.kind);
-      const geo = LR ? { x: -pad, y: lb.off, w: mainTotal + pad * 2, h: lb.size } : { x: lb.off, y: -pad - LANE_TITLE, w: lb.size, h: mainTotal + pad * 2 + LANE_TITLE };
+      const geo = LR ? { x: -padL, y: lb.off, w: mainTotal + padL + pad, h: lb.size } : { x: lb.off, y: -pad - LANE_TITLE, w: lb.size, h: mainTotal + pad * 2 + LANE_TITLE };
       // house look: a zone with its own bold sentence-case label, a soft tint and the kind's strong border
       const cell = zoneBox(d, 'lane_' + L.id, geo.x, geo.y, geo.w, geo.h, String(L.label || L.id), L.kind ? k.fill : '#fafaf9', L.kind ? (k.strong || k.stroke) : LOOK.greyline);
       laneCells.set(L.id, { cell, geo });
@@ -536,7 +501,7 @@ export function drawFlow(d, spec, opts = {}) {
     links.push({ from: cells.get(e.from).id, to: cells.get(e.to).id, label: e._lines ? e._lines.map(h).join('<br>') : '', style: st, fromSides, toSides, tooltip: e.tooltip, meaning });
   }
   if (links.length) {
-    const made = d.routeEdges(links, [...cells.values()], aid ? { exact: true } : {}).concat(manual);
+    const made = d.routeEdges(links, [...cells.values()], { exact: true }) /* house look: straight lines, no snapping jogs */.concat(manual);
     // AID: links sharing one side of a step (ports off the side centre) get their labels on the outer sides
     const fanSide = new Map();
     if (aid) {

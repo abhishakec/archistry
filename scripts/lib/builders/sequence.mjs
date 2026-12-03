@@ -1,11 +1,10 @@
 // sequence.mjs — sequence diagrams (golden look): integration call order, OAuth flows, agent conversations.
 // Participants are golden cards with an icon, lifelines dashed hairlines, messages 1.2px connectors with sentence-case
 // labels above the line, activations thin soft bars, notes and fragments soft zones with mono caps titles.
-import { Diagram, finishPage, measure, h, up10, snap10, textWidth, wrapPlain, measureCard, drawCard, GOLDEN } from '../dsl.mjs';
+import { Diagram, finishPage, measure, h, up10, snap10, textWidth, wrapPlain, measureCard, drawCard, GOLDEN, LOOK } from '../dsl.mjs';
 
-const MONO = GOLDEN.mono;
-const mono = (t, size, color) => `<font style="font-family:${MONO};font-size:${size}px" color="${color}">${t}</font>`;
-const LBL = 9, LBL_LH = 11.5;
+const cap = (t) => `<font style="font-size:10px" color="${LOOK.sub}"><b>${t}</b></font>`;
+const LBL = 11, LBL_LH = 14;
 const NOTE_W = 190, NOTE_GAP = 14; // a single-lifeline note starts NOTE_GAP right of its lifeline (clear of the 4px activation bars)
 
 export function build(spec, ctx) {
@@ -102,7 +101,7 @@ export function build(spec, ctx) {
   for (const r of rows) {
     r.y0 = y;
     if (r.type === 'msg') { const lh = r.lines.length * LBL_LH; r.h = r.a === r.b ? up10(Math.max(50, lh + 28)) : up10(Math.max(40, lh + 28)); r.y = r.a === r.b ? y + 14 : y + r.h - 12; }
-    else if (r.type === 'note') { const w = r.over.length > 1 ? Math.abs(cx[idx.get(r.over[r.over.length - 1])] - cx[idx.get(r.over[0])]) + 120 : 190; r.w = w; const m = measure(h(r.text), { fontSize: 10 }, w - 40); r.hh = up10(m.h + 22); r.h = r.hh + 16; }
+    else if (r.type === 'note') { const w = r.over.length > 1 ? Math.abs(cx[idx.get(r.over[r.over.length - 1])] - cx[idx.get(r.over[0])]) + 120 : 190; r.w = w; const m = measure(h(r.text), { fontFamily: d.skin.sans, fontSize: 11 }, w - 40); r.hh = up10(m.h + 30); r.h = r.hh + 16; }
     else if (r.type === 'divider') r.h = 40;
     else if (r.type === 'fragStart') { r.h = 34; r.fr.y0 = y; }
     else if (r.type === 'fragSep') { r.h = 28; r.fr.seps.push({ y: y + 4, label: r.label }); }
@@ -122,13 +121,13 @@ export function build(spec, ctx) {
     let x1 = snap10(Math.min(right + 30, cx[hi] + 90 + (hi === parts.length - 1 ? rightPad : 0)) - inset);
     // label chips start 14px right of the frame's first lifeline (clear of its activation bars) and sit on a white chip,
     // so no lifeline runs through the text; the frame widens if a chip would stick out
-    const chipAt = (y, t) => ({ x: cx[lo] + 14, y, text: t, w: Math.ceil(textWidth(t, 7, false, MONO) + t.length + 14) });
+    const chipAt = (y, t) => ({ x: cx[lo] + 14, y, text: t, w: Math.ceil(textWidth(t, 10, true, d.skin.sans) + 14) });
     const title = String(f.kind).toUpperCase() + (f.label ? '  ' + String(f.label).toUpperCase() : '');
     const chips = [chipAt(f.y0 + 4, title)];
     for (const s of f.seps) chips.push(chipAt(s.y + 4, String(s.label).toUpperCase()));
     x1 = Math.max(x1, Math.max(...chips.map((c) => c.x + c.w)) + 14);
-    d.node({ id: d.uid('frag'), x: x0, y: f.y0, w: x1 - x0, h: f.y1 - f.y0, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: fk.fill, strokeColor: fk.stroke, strokeWidth: 0.8 } });
-    for (const s of f.seps) d.edge({ id: d.uid('fragsep'), style: { endArrow: 'none', dashed: '1', dashPattern: '4 3', strokeColor: fk.stroke, strokeWidth: 0.8 }, sourcePoint: { x: x0, y: s.y }, targetPoint: { x: x1, y: s.y } });
+    d.node({ id: d.uid('frag'), x: x0, y: f.y0, w: x1 - x0, h: f.y1 - f.y0, value: '', connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: fk.fill, strokeColor: fk.strong || fk.stroke, strokeWidth: LOOK.stroke } });
+    for (const s of f.seps) d.edge({ id: d.uid('fragsep'), style: { endArrow: 'none', dashed: '1', dashPattern: '4 3', strokeColor: fk.strong || fk.stroke, strokeWidth: 1 }, sourcePoint: { x: x0, y: s.y }, targetPoint: { x: x1, y: s.y } });
     fragTitles.push(...chips);
   }
 
@@ -157,15 +156,15 @@ export function build(spec, ctx) {
   const active = (p, yy) => bars.some((b) => b.p === p && yy >= b.y0 - 0.5 && yy <= b.y1 + 0.5);
 
   // fragment titles sit above the lifelines, on the zone wash, so a dashed line never runs through the text
-  for (const t of fragTitles) d.node({ id: d.uid('fragtitle'), x: t.x, y: t.y, w: t.w, h: 12, value: mono(h(t.text), 7, GOLDEN.soft), connectable: '0', style: { fillColor: '#ffffff', strokeColor: 'none', fontFamily: MONO, fontSize: 7, fontColor: GOLDEN.soft, letterSpacing: 1, align: 'left', verticalAlign: 'middle', spacingLeft: 2, spacingRight: 0, whiteSpace: undefined } });
+  for (const t of fragTitles) d.node({ id: d.uid('fragtitle'), x: t.x, y: t.y - 1, w: t.w, h: 16, value: cap(h(t.text)), connectable: '0', style: { fillColor: '#ffffff', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 10, fontColor: LOOK.sub, align: 'left', verticalAlign: 'middle', spacingLeft: 2, spacingRight: 0, whiteSpace: undefined } });
 
   // ---- messages, notes, dividers
   const danger = d.kind('danger', false).strong;
   for (const r of rows) {
     if (r.type === 'divider') {
       d.edge({ id: d.uid('div'), style: { endArrow: 'none', dashed: '1', dashPattern: '6 4', strokeColor: d.ink.border, strokeWidth: 0.8 }, sourcePoint: { x: left - 20, y: r.y0 + 20 }, targetPoint: { x: right + 20, y: r.y0 + 20 } });
-      const t = String(r.label).toUpperCase(), w = up10(textWidth(t, 8, false, MONO) + t.length * 1.2 + 24);
-      d.node({ id: d.uid('divl'), x: snap10((left + right) / 2 - w / 2), y: r.y0 + 12, w, h: 16, value: mono(h(t), 8, GOLDEN.soft), connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: d.ink.border, strokeWidth: 0.8, fontFamily: MONO, fontSize: 8, fontColor: GOLDEN.soft, letterSpacing: 1, whiteSpace: undefined } });
+      const t = String(r.label), w = up10(textWidth(t, 10, true, d.skin.sans) + 28);
+      d.node({ id: d.uid('divl'), x: snap10((left + right) / 2 - w / 2), y: r.y0 + 12, w, h: 16, value: `<b>${h(t)}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: LOOK.greyline, strokeWidth: 1.2, fontFamily: d.skin.sans, fontSize: 10, fontColor: LOOK.sub, whiteSpace: undefined } });
       continue;
     }
     if (r.type === 'note') {
@@ -174,7 +173,7 @@ export function build(spec, ctx) {
       const wk = d.kind('warning', false);
       // one lifeline: the note sits in the free gap to its right; several: it spans them (drawn opaque, above the lifelines)
       const nx = ids.length === 1 ? cx[ids[0]] + NOTE_GAP : snap10(mid - r.w / 2);
-      d.node({ id: d.uid('note'), x: nx, y: r.y0 + 6, w: r.w, h: r.hh, value: h(r.text), connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: wk.fill, strokeColor: wk.stroke, strokeWidth: 0.8, fontFamily: GOLDEN.sans, fontSize: 10, fontColor: d.ink.text, align: 'left', spacingLeft: 8, spacingRight: 8 } });
+      d.node({ id: d.uid('note'), x: nx, y: r.y0 + 6, w: r.w, h: r.hh, value: h(r.text), connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: wk.fill, strokeColor: wk.strong || wk.stroke, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontSize: 11, fontColor: d.ink.text, align: 'left', spacingLeft: 8, spacingRight: 8 } });
       continue;
     }
     if (r.type !== 'msg') continue;

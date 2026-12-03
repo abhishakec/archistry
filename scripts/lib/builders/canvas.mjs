@@ -7,7 +7,7 @@
 //     cards: [{ id, zone, col, row, rows?, label, lines?, icon, kind?, role?, status?, badge?, w?, h? }],
 //     links: [{ from, to, label, role?: data | main | api | dashed, exit?, entry?, fromAt?, toAt?, mid? }],
 //     lineLabels: { main: "Main journey", ... }, columnGaps: { "<col>": px } }
-import { Diagram, finishPage, h, drawCard, resolveIcon, mixHex } from '../dsl.mjs';
+import { Diagram, finishPage, h, drawCard, resolveIcon, mixHex, zoneBox, tint, measureCard, cardLines, LOOK } from '../dsl.mjs';
 import { textWidth } from '../mx.mjs';
 import { layoutGrid, autoPlace } from './grid.mjs';
 import { routeAll, placeLabels } from './canvas-route.mjs';
@@ -56,8 +56,8 @@ export function build(spec, ctx) {
   const roleOf = (c) => { const r = String(c.role || 'card').toLowerCase(); return ROLES.has(r) ? r : ROLE_ALIAS[r] || 'card'; };
   const linkRoleOf = (l) => { const r = String(l.role || 'data').toLowerCase(); return LINKS[r] ? r : LINK_ALIAS[r] || 'data'; };
   const usedLinkRoles = new Set();
-  const mono = (t, size, color) => `<font style="font-family:${T.mono};font-size:${size}px" color="${color}">${t}</font>`;
-  const titleRect = (z) => ({ x: z.x + 10, y: z.y + 4, w: up4(textWidth(String(z.label).toUpperCase(), 7, false, T.mono) + String(z.label).length + 14), h: 16 });
+  const zoneTitleW = (z) => Math.ceil(textWidth(String(z.label), LOOK.title, true, T.sans) + 2);
+  const titleRect = (z) => ({ x: z.x + 14, y: z.y + 9, w: zoneTitleW(z), h: 18 });
 
   if (!(spec.cards || []).length) throw new Error('layout "canvas" needs "cards": [{ id, zone, col, row, label }]');
   const links0 = spec.links || [];
@@ -66,6 +66,49 @@ export function build(spec, ctx) {
   const g = layoutGrid({ zones: spec.zones || [], cards: autoPlace({ maxCols: spec.flowSpec ? 7 : 3, zones: spec.zones || [], cards: sized, links: links0 }), links: links0, T, columnGaps: spec.columnGaps || {}, fitSpans: sized.some((c) => /^(terminal|decision)$/i.test(c.role || '')) });
   const zones = g.zones.filter((z) => typeof z.x === 'number'), cards = g.cards;
   for (const w of g.warnings) d.warnings.push(w);
+  const statusOf = (c) => (c.status ? STATUS[String(c.status).toLowerCase()] : null);
+  const chipW = (txt) => up4(textWidth(String(txt).toUpperCase(), 10, true, T.sans) + 18);
+  // size every card from its measured text (title, detail, badge chip) so nothing clips: it grows taller where the text wraps
+  // and wider only where the title needs it; a wider column pushes the columns (and zones) to its right along.
+  const zoneLeft = new Map(zones.map((z) => { const m = cards.filter((c) => c.zone === z.id); return [z.id, m.length ? Math.min(...m.map((c) => c.x)) - z.x : 0]; }));
+  const growth = new Map();
+  for (const c of cards) {
+    if (!c.id || /^terminal$/i.test(c.role || '')) continue;
+    const st = statusOf(c), badge = c.badge === undefined ? (st && st.badge) : c.badge;
+    const cc = Object.assign({}, c, { badge: undefined });
+    const titleNeed = Math.ceil(textWidth(String(c.label || c.id), LOOK.title, true, T.sans) * 1.04) + 2 + (c.icon ? 52 : 14) + (badge ? chipW(badge) + 12 : 8) + 4;
+    const lineNeed = Math.max(0, ...cardLines(c).map((l) => textWidth(l, LOOK.detail, false, T.sans))) + (c.icon ? 52 : 14) + (badge ? chipW(badge) + 12 : 8) + 8;
+    const nw = Math.max(c.w, up4(Math.min(Math.max(titleNeed, lineNeed), Math.max(c.w, 300))));
+    const m = measureCard(d, Object.assign({}, cc, badge ? { badge: 'x'.repeat(4) } : {}), { minW: nw, maxW: nw, minH: c.h });
+    const extra = badge ? Math.max(0, chipW(badge) - up4(textWidth('XXXX', 9, true, T.sans) + 14)) : 0;
+    const mm = extra ? measureCard(d, Object.assign({}, cc, { badge: 'x'.repeat(4) }), { minW: nw, maxW: nw, minH: c.h }) : m;
+    const nh = Math.max(c.h, mm.h);
+    if (nh > c.h) { c.y -= Math.floor((nh - c.h) / 2 / 4) * 4; c.h = nh; }
+    growth.set(c.col, Math.max(growth.get(c.col) || 0, nw - c.w));
+    c._nw2 = nw;
+  }
+  {
+    const cols = [...new Set(cards.map((c) => c.col))].sort((x, y) => x - y);
+    const shift = new Map();
+    let acc = 0;
+    const byCol = new Map(cols.map((k) => [k, cards.filter((c) => c.col === k)]));
+    const zonesOf = (k) => new Set(byCol.get(k).map((c) => c.zone).filter(Boolean));
+    cols.forEach((k, i) => {
+      shift.set(k, acc); acc += growth.get(k) || 0;
+      const nx = cols[i + 1];
+      if (nx === undefined) return;
+      // room between two columns for the connector labels, clear of the zone borders on either side
+      const here = zonesOf(k), there = zonesOf(nx), cross = [...here].some((z) => !there.has(z)) || [...there].some((z) => !here.has(z));
+      let need = 0;
+      for (const l of links0) { const a = cards.find((c) => c.id === l.from), b = cards.find((c) => c.id === l.to); if (!a || !b || !l.label) continue; if (Math.min(a.col, b.col) === k && Math.max(a.col, b.col) === nx) need = Math.max(need, up4(textWidth(String(l.label), 9, false, T.sans) * 1.04 + 8)); }
+      if (!need) return;
+      const have = Math.min(...byCol.get(nx).map((c) => c.x)) - Math.max(...byCol.get(k).map((c) => c.x + c.w)) + (growth.get(k) || 0) * 0;
+      const rights = byCol.get(k).map((c) => c.x + c.w), want = need + (cross ? 44 : 16) + (Math.max(...rights) - Math.min(...rights));
+      if (have < want) acc += want - have;
+    });
+    for (const c of cards) { c.x += shift.get(c.col) || 0; if (c._nw2) c.w = c._nw2; }
+    for (const z of zones) { const m = cards.filter((c) => c.zone === z.id); if (m.length) z.x = Math.min(...m.map((c) => c.x)) - zoneLeft.get(z.id); }
+  }
 
   // A connector that is alone on its side starts at that side's centre. Where two such cards face each other a little off
   // level, the connector would jog; move the smaller card onto the other's centre line so it runs straight (kept only when
@@ -142,27 +185,22 @@ export function build(spec, ctx) {
   for (const z of zones) { // keep every zone around its cards
     const m = cards.filter((c) => c.zone === z.id);
     if (!m.length) continue;
-    const top = Math.min(...m.map((c) => c.y)) - 36, bottom = Math.max(...m.map((c) => c.y + c.h)) + 16;
+    const top = Math.min(...m.map((c) => c.y)) - 46, bottom = Math.max(...m.map((c) => c.y + c.h)) + 16;
     if (top < z.y) { z.h += z.y - top; z.y = top; }
     if (bottom > z.y + z.h) z.h = bottom - z.y;
+    const right = Math.max(...m.map((c) => c.x + c.w)) + 16;
+    if (right > z.x + z.w) z.w = right - z.x;
+    if (z.label && z.w < zoneTitleW(z) + 28) z.w = zoneTitleW(z) + 28;
   }
 
   const box = new Map(), cellOf = new Map();
   const blocks = { zones: [], cards: [], edges: [], labels: [] };
   const mark = (arr, fn) => { const a = d.cells.length; fn(); arr.push(...d.cells.splice(a)); };
 
-  // ---- zones: a soft wash of the kind with a light hairline and a mono title
+  // ---- zones: the house zone box (bold sentence-case title, tint wash, strong border)
   for (const z of zones) {
-    const zk = d.kind(z.kind || 'neutral', false);
-    mark(blocks.zones, () => {
-      const cell = d.node({ id: d.uid(z.id || 'zone_' + (z.label || '')), x: z.x, y: z.y, w: z.w, h: z.h, value: '', connectable: '0',
-        style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: zk.fill, strokeColor: zk.stroke, strokeWidth: 0.8, container: '1', collapsible: '0', recursiveResize: '0' } });
-      if (z.label) {
-        const lw = up4(textWidth(String(z.label).toUpperCase(), 7, false, T.mono) + String(z.label).length + 14);
-        d.node({ id: d.uid(cell.id + '_label'), x: 10, y: 4, w: lw, h: 12, value: mono(h(String(z.label).toUpperCase()), 7, T.soft), parent: cell.id, connectable: '0',
-          style: { fillColor: 'none', strokeColor: 'none', fontFamily: T.mono, fontSize: 7, fontColor: T.soft, letterSpacing: 1, align: 'left', verticalAlign: 'middle', spacingLeft: 6, spacingRight: 0, part: '1' } });
-      }
-    });
+    const zt = tint(d, z.kind || 'neutral'), neutral = !z.kind || d.palette.kindKey(z.kind) === 'neutral';
+    mark(blocks.zones, () => { zoneBox(d, z.id || 'zone_' + (z.label || ''), z.x, z.y, z.w, z.h, z.label || '', neutral ? '#ffffff' : zt[0], neutral ? LOOK.greyline : zt[1]); });
   }
 
   // ---- cards (shared helpers: the same drawing every golden engine uses)
@@ -174,11 +212,17 @@ export function build(spec, ctx) {
     if (c.status && !st) d.warnings.push(`card "${c.id}": unknown status "${c.status}" (use new, keep, retire or gap)`);
     const kind = c.kind || (st ? st.kind : DEFAULT_KIND[role]);
     if (st) statusSeen.set(String(c.status).toLowerCase(), st); else plainKinds.add(d.palette.kindKey(kind));
-    const spec1 = Object.assign({}, c, { role: role === 'terminal' ? 'channel' : role === 'decision' ? 'card' : role, kind }, st ? { badge: c.badge === undefined ? st.badge : c.badge, badgeKind: c.badgeKind || kind } : {});
+    const badge = st ? (c.badge === undefined ? st.badge : c.badge) : c.badge;
+    const spec1 = Object.assign({}, c, { role: role === 'terminal' ? 'channel' : role === 'decision' ? 'card' : role, kind, badge: undefined });
     if (c.icon && !resolveIcon(c.icon)) d.warnings.push(`icon not found: ${c.icon}`);
-    const tw = Math.ceil(textWidth(String(c.label || c.id), 12, true, T.sans) * 1.04) + 2;
-    if ((c.icon ? 30 : 0) + tw > c.w - 12) d.warnings.push(`card "${c.id}": the title is wider than the card — widen it or shorten the title`);
-    mark(blocks.cards, () => { cellOf.set(c.id, drawCard(d, spec1, { x: c.x, y: c.y, w: c.w, h: c.h }, '1', role === 'terminal' ? { style: { arcSize: Math.round(c.h / 2) } } : {})); });
+    const tw = Math.ceil(textWidth(String(c.label || c.id), LOOK.title, true, T.sans) * 1.04) + 2;
+    if ((c.icon ? 44 : 0) + tw > c.w - 12) d.warnings.push(`card "${c.id}": the title is wider than the card; widen it or shorten the title`);
+    const bw = badge ? chipW(badge) : 0, bk = badge ? d.kind(c.badgeKind || kind, false) : null, bcol = bk && (bk.strong || bk.stroke);
+    mark(blocks.cards, () => {
+      const cell = drawCard(d, spec1, { x: c.x, y: c.y, w: c.w, h: c.h }, '1', role === 'terminal' ? { style: { arcSize: Math.round(c.h / 2) } } : badge ? { style: { spacingRight: bw + 12 } } : {});
+      cellOf.set(c.id, cell);
+      if (badge) d.node({ id: d.uid(cell.id + '_badge'), x: c.w - bw - 8, y: 8, w: bw, h: 18, value: `<b>${h(String(badge).toUpperCase())}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: bcol, strokeWidth: 1.2, fontFamily: T.sans, fontSize: 10, fontColor: bcol, align: 'center', verticalAlign: 'middle', whiteSpace: undefined, part: '1' } });
+    });
     box.set(c.id, { x: c.x, y: c.y, w: c.w, h: c.h });
   }
 

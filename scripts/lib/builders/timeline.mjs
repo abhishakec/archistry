@@ -1,8 +1,8 @@
 // timeline.mjs (golden look) — time-accurate plans: roadmap, project-plan (gantt), release-plan, cutover-plan.
-import { Diagram, finishPage, h, up10, snap10, clamp, textWidth, mixHex, GOLDEN } from '../dsl.mjs';
+import { Diagram, finishPage, h, up10, snap10, clamp, textWidth, mixHex, GOLDEN, LOOK } from '../dsl.mjs';
 
 const DAY = 86400000;
-const mono = (t, size, color) => `<font style="font-family:${GOLDEN.mono};font-size:${size}px" color="${color}">${t}</font>`;
+const cap = (t, color = LOOK.sub) => `<font style="font-size:10px" color="${color}"><b>${t}</b></font>`;
 const parseDate = (s) => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) throw new Error(`invalid date "${s}" — use YYYY-MM-DD`); return Date.UTC(+m[1], +m[2] - 1, +m[3]); };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const STATUS_KIND = { done: 'success', complete: 'success', 'in progress': 'salesforce', active: 'salesforce', planned: 'external', 'at risk': 'warning', risk: 'warning', blocked: 'danger', late: 'danger' };
@@ -71,15 +71,15 @@ export function build(spec, ctx) {
     }
     return [a, Math.max(b, a + BAR_MIN)];
   };
-  const HROW = 22;
+  const HROW = 24;
   const headH = headerRows.length * HROW;
   const SOFT = GOLDEN.soft, ACCENT = GOLDEN.accent;
-  const monoStyle = (size, color, extra = {}) => Object.assign({ fillColor: 'none', strokeColor: 'none', fontFamily: GOLDEN.mono, fontSize: size, fontColor: color, letterSpacing: 1, whiteSpace: undefined }, extra);
+  const monoStyle = (size, color, extra = {}) => Object.assign({ fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: size, fontColor: color, whiteSpace: undefined }, extra);
   // time axis: mono caps, small type, a hairline under each row; no filled header blocks
   headerRows.forEach((row, ri) => {
     for (const c of row) {
       const t = String(c.label).toUpperCase();
-      d.node({ id: d.uid('hd'), x: LW + c.x, y: ri * HROW, w: c.w, h: HROW, value: mono(h(t), c.group ? 8 : 7, c.group ? d.ink.text : SOFT), connectable: '0', style: monoStyle(c.group ? 8 : 7, c.group ? d.ink.text : SOFT, { align: c.group ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: c.group ? 6 : 0 }) });
+      d.node({ id: d.uid('hd'), x: LW + c.x, y: ri * HROW, w: c.w, h: HROW, value: cap(h(t)), connectable: '0', style: monoStyle(10, LOOK.sub, { align: c.group ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: c.group ? 6 : 0 }) });
     }
     d.edge({ id: d.uid('hd_rule'), style: { endArrow: 'none', strokeColor: d.ink.border, strokeWidth: 0.6, rounded: '0' }, sourcePoint: { x: LW, y: (ri + 1) * HROW }, targetPoint: { x: LW + totalW, y: (ri + 1) * HROW } });
     if (row[0] && row[0].group) for (const c of row.slice(1)) d.edge({ id: d.uid('hd_tick'), style: { endArrow: 'none', strokeColor: d.ink.border, strokeWidth: 0.6, rounded: '0' }, sourcePoint: { x: LW + c.x, y: ri * HROW + 4 }, targetPoint: { x: LW + c.x, y: (ri + 1) * HROW } });
@@ -131,9 +131,8 @@ export function build(spec, ctx) {
     }
     const rowsN = Math.max(1, subs.length);
     const lh = LPAD * 2 + rowsN * ROWH + (rowsN - 1) * ROWGAP;
-    d.node({ id: d.uid('lane_' + (lane.label || li)), x: 0, y, w: LW + totalW, h: lh, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 0.8, pointerEvents: '0' } });
-    const lt = String(lane.label || '').toUpperCase();
-    d.node({ id: d.uid('lane_title'), x: 8, y, w: LW - 16, h: lh, value: mono(h(lt), 8, d.ink.text) + (lane.sub ? '<br>' + `<font style="font-family:${GOLDEN.sans};font-size:9px" color="${d.ink.sub}">${h(lane.sub)}</font>` : ''), connectable: '0', style: monoStyle(8, d.ink.text, { align: 'left', verticalAlign: 'middle', spacingLeft: 6, spacingRight: 4 }) });
+    d.node({ id: d.uid('lane_' + (lane.label || li)), x: 0, y, w: LW + totalW, h: lh, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: LOOK.stroke, pointerEvents: '0' } });
+    d.node({ id: d.uid('lane_title'), x: 8, y, w: LW - 16, h: lh, value: `<b>${h(String(lane.label || ''))}</b>` + (lane.sub ? '<br>' + `<font style="font-size:11px" color="${LOOK.sub}">${h(lane.sub)}</font>` : ''), connectable: '0', style: monoStyle(LOOK.title, d.ink.text, { align: 'left', verticalAlign: 'middle', spacingLeft: 6, spacingRight: 4, whiteSpace: 'wrap' }) });
     const y0 = y;
     deferred.push(() => { const y = y0;
     for (const it of items) {
@@ -143,10 +142,10 @@ export function build(spec, ctx) {
       const by = y + LPAD + it.r * (ROWH + ROWGAP);
       const w = it.x1 - it.x0;
       const value = it.mode === 'inside' ? `<b>${h(b.label || '')}</b>` : it.mode === 'wrap' ? `<b>${it.lines.map(h).join('<br>')}</b>` : '';
-      const cell = d.node({ id: d.uid(b.id || 'bar_' + (b.label || '')), x: LW + it.x0, y: by, w, h: ROWH, value, style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: mixHex(strong, 0.13), strokeColor: strong, strokeWidth: 1.2, fontFamily: GOLDEN.sans, fontColor: d.ink.text, fontSize: it.mode === 'wrap' ? 10 : 11, whiteSpace: undefined, spacing: it.mode === 'wrap' ? 0 : undefined, container: b.progress ? '1' : undefined, collapsible: b.progress ? '0' : undefined }, tooltip: b.note });
+      const cell = d.node({ id: d.uid(b.id || 'bar_' + (b.label || '')), x: LW + it.x0, y: by, w, h: ROWH, value, style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: bk.fill || mixHex(strong, 0.13), strokeColor: strong, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: it.mode === 'wrap' ? 10 : 11, whiteSpace: undefined, spacing: it.mode === 'wrap' ? 0 : undefined, container: b.progress ? '1' : undefined, collapsible: b.progress ? '0' : undefined }, tooltip: b.note });
       if (b.progress) d.node({ id: d.uid('prog'), x: 4, y: ROWH - 6, w: Math.max(4, (w - 8) * clamp(b.progress, 0, 1)), h: 3, value: '', parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: strong, strokeColor: 'none', part: '1' } });
-      if (it.mode === 'right') labelCells.push(d.text(LW + it.x1 + 6, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontFamily: GOLDEN.sans, fontSize: 11, verticalAlign: 'middle', whiteSpace: undefined }));
-      if (it.mode === 'left') labelCells.push(d.text(LW + it.x0 - it.lw - 2, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontFamily: GOLDEN.sans, fontSize: 11, verticalAlign: 'middle', align: 'right', whiteSpace: undefined }));
+      if (it.mode === 'right') labelCells.push(d.text(LW + it.x1 + 6, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontFamily: d.skin.sans, fontSize: 11, verticalAlign: 'middle', whiteSpace: undefined }));
+      if (it.mode === 'left') labelCells.push(d.text(LW + it.x0 - it.lw - 2, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontFamily: d.skin.sans, fontSize: 11, verticalAlign: 'middle', align: 'right', whiteSpace: undefined }));
       if (b.id) barCells.set(b.id, cell);
       allBars.push(cell);
     }
@@ -157,8 +156,8 @@ export function build(spec, ctx) {
       if (it.m.id) barCells.set(it.m.id, c);
       allBars.push(c);
       labelCells.push(it.left
-        ? d.text(LW + it.mx - 12 - it.lw, by, it.lw, ROWH, h(it.m.label || ''), { fontFamily: GOLDEN.sans, fontSize: 10, verticalAlign: 'middle', align: 'right', whiteSpace: undefined })
-        : d.text(LW + it.mx + 12, by, it.lw, ROWH, h(it.m.label || ''), { fontFamily: GOLDEN.sans, fontSize: 10, verticalAlign: 'middle', whiteSpace: undefined }));
+        ? d.text(LW + it.mx - 12 - it.lw, by, it.lw, ROWH, h(it.m.label || ''), { fontFamily: d.skin.sans, fontSize: 10, verticalAlign: 'middle', align: 'right', whiteSpace: undefined })
+        : d.text(LW + it.mx + 12, by, it.lw, ROWH, h(it.m.label || ''), { fontFamily: d.skin.sans, fontSize: 10, verticalAlign: 'middle', whiteSpace: undefined }));
     }
     });
     y += lh + LGAP;
@@ -169,8 +168,8 @@ export function build(spec, ctx) {
   // global milestones + today
   const vline = (x, label, color, dashed) => {
     d.edge({ id: d.uid('vl'), style: { endArrow: 'none', strokeColor: color, strokeWidth: 1.2, dashed: dashed ? '1' : '0', dashPattern: '4 3', rounded: '0' }, sourcePoint: { x: LW + x, y: headH - 4 }, targetPoint: { x: LW + x, y: bottom + 8 } });
-    const t = String(label).toUpperCase(), w = up10(textWidth(t, 8, false, GOLDEN.mono) + t.length * 1.2 + 20);
-    d.node({ id: d.uid('vl_tag'), x: snap10(LW + x - w / 2), y: bottom + 8, w, h: 16, value: mono(h(t), 8, color), connectable: '0', style: monoStyle(8, color, { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: color, strokeWidth: 1 }) });
+    const t = String(label), w = up10(textWidth(t, 10, true, d.skin.sans) + 20);
+    d.node({ id: d.uid('vl_tag'), x: snap10(LW + x - w / 2), y: bottom + 8, w, h: 16, value: `<b>${h(t)}</b>`, connectable: '0', style: monoStyle(10, color, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: color, strokeWidth: 1.2 }) });
   };
   for (const m of spec.milestones || []) vline(X.point(m.date !== undefined ? m.date : m.at), m.label || '', d.kind(m.kind || 'external', false).strong, true);
   if (spec.today) vline(X.point(spec.today), spec.todayLabel || 'Today', ACCENT, false);
@@ -180,7 +179,7 @@ export function build(spec, ctx) {
     for (const p of spec.phases) {
       const k = d.kind(p.kind || 'purple', false);
       const x0 = X.start(p.start), x1 = X.end(p.end);
-      d.node({ id: d.uid('phase_' + p.label), x: LW + x0, y: -30, w: x1 - x0, h: 22, value: mono(h(String(p.label).toUpperCase()), 8, d.ink.text), connectable: '0', style: monoStyle(8, d.ink.text, { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 0.8, align: 'left', verticalAlign: 'middle', spacingLeft: 10 }) });
+      d.node({ id: d.uid('phase_' + p.label), x: LW + x0, y: -34, w: x1 - x0, h: 26, value: `<b>${h(String(p.label))}</b>`, connectable: '0', style: monoStyle(LOOK.title, d.ink.text, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: LOOK.stroke, align: 'left', verticalAlign: 'middle', spacingLeft: 12 }) });
     }
   }
   // dependencies: routed around the bars

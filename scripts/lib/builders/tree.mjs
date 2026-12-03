@@ -1,5 +1,5 @@
 // tree.mjs — tidy hierarchies: org-chart, role-hierarchy, governance model, work/process breakdown.
-import { Diagram, finishPage, measureCard, drawCard, cardLines, h, snap10, textWidth } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, cardLines, h, snap10, textWidth, LOOK } from '../dsl.mjs';
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
@@ -8,9 +8,9 @@ export function build(spec, ctx) {
   if (!roots || !roots.length) throw new Error('tree spec needs "root" (or "roots")');
   // LR trees run wide: tighter gaps between siblings and levels; leaves stack from two up, and a branch with more
   // than four leaves lays them out in two columns (a grid), so the tree grows sideways rather than down
-  const gapSib = spec.gapX || (TB ? 24 : 14), gapLevel = spec.gapY || (TB ? 56 : 40);
+  const gapSib = spec.gapX || (TB ? 24 : 20), gapLevel = spec.gapY || (TB ? 56 : 40);
   const stackAt = spec.compactLeaves === false ? Infinity : (spec.stackAt || (TB ? 4 : 2));
-  const gridOK = !TB && spec.compactLeaves !== false, GRID_MIN = 4, ROW = 12, COLGAP = 16;
+  const gridOK = !TB && spec.compactLeaves !== false, GRID_MIN = 4, ROW = 12, COLGAP = 16, stepOf = (hh) => Math.ceil((hh + ROW) / 10) * 10; // rows sit on the 10px grid with an even gap of at least ROW
   // nodeWidth is the minimum card width; cards grow to fit one-line titles (up to 260) so the icon always sits beside the title
   const o = { minW: spec.nodeWidth || 160, maxW: Math.max(260, spec.nodeWidth || 0), minH: 48 };
   const all = [];
@@ -41,14 +41,14 @@ export function build(spec, ctx) {
     for (const k of kids) measureTree(k);
     if (n._grid) { // leaves in two columns, row by row; the grid is as tall as half the leaves
       const rows = Math.ceil(kids.length / 2), kh = Math.max(...kids.map((k) => k._h)), kw = Math.max(...kids.map((k) => k._w));
-      n._gridH = rows * kh + (rows - 1) * ROW;
+      n._gridH = rows * stepOf(kh) - (stepOf(kh) - kh);
       n._span = Math.max(cross(n), n._gridH);
       n._deep = main(n) + gapLevel + 2 * kw + COLGAP;
       return;
     }
     if (n._stack) {
       if (TB) { n._span = Math.max(cross(n), INDENT + Math.max(...kids.map((k) => k._w))); n._deep = main(n) + kids.reduce((s, k) => s + k._h + STEP, 0) + STEP; }
-      else { n._span = Math.max(cross(n), kids.reduce((s, k) => s + k._h + ROW, -ROW)); n._deep = main(n) + gapLevel + Math.max(...kids.map((k) => k._w)); }
+      else { n._span = Math.max(cross(n), kids.reduce((s, k) => s + stepOf(k._h), 0) - (stepOf(kids[0]._h) - kids[0]._h)); n._deep = main(n) + gapLevel + Math.max(...kids.map((k) => k._w)); }
       return;
     }
     const sum = kids.reduce((s, k) => s + k._span, 0) + gapSib * (kids.length - 1);
@@ -75,13 +75,13 @@ export function build(spec, ctx) {
     if (n._grid) {
       const kh = Math.max(...kids.map((k) => k._h)), kw = Math.max(...kids.map((k) => k._w));
       const top = c0 + (n._span - n._gridH) / 2;
-      kids.forEach((k, i) => pos.set(k, { m: levelPos[n._depth + 1] + (i % 2) * (kw + COLGAP), c: snap10(top + Math.floor(i / 2) * (kh + ROW)) }));
+      kids.forEach((k, i) => pos.set(k, { m: levelPos[n._depth + 1] + (i % 2) * (kw + COLGAP), c: snap10(top) + Math.floor(i / 2) * stepOf(kh) }));
       return;
     }
     if (n._stack) {
       const p = pos.get(n);
       if (TB) { let y = p.m + main(n) + STEP; for (const k of kids) { pos.set(k, { m: y, c: p.c + INDENT }); y += k._h + STEP; } }
-      else { const total = kids.reduce((s, k) => s + k._h + ROW, -ROW); let y = p.c + cross(n) / 2 - total / 2; for (const k of kids) { pos.set(k, { m: levelPos[n._depth + 1], c: snap10(y) }); y += k._h + ROW; } }
+      else { const total = kids.reduce((s, k) => s + stepOf(k._h), 0) - (stepOf(kids[0]._h) - kids[0]._h); let y = snap10(p.c + cross(n) / 2 - total / 2); for (const k of kids) { pos.set(k, { m: levelPos[n._depth + 1], c: y }); y += stepOf(k._h); } }
       return;
     }
     const sum = kids.reduce((s, k) => s + k._span, 0) + gapSib * (kids.length - 1);
@@ -107,7 +107,7 @@ export function build(spec, ctx) {
       const b = cells.get(k).geo;
       let exit, entry, points;
       if (n._grid && n._kids.indexOf(k) % 2 === 1) { // right-hand column: the bus runs over the gap above the leaf and drops onto its top edge
-        const mx = snap10(a.x + a.w + gapLevel / 2), gy = b.y - ROW / 2;
+        const mx = snap10(a.x + a.w + gapLevel / 2), gy = b.y - (stepOf(b._h) - b._h) / 2;
         exit = { fx: 1, fy: 0.5 }; entry = { fx: 0.5, fy: 0 }; points = [{ x: mx, y: a.y + a.h / 2 }, { x: mx, y: gy }, { x: b.x + b.w / 2, y: gy }];
       } else if (n._stack && TB) { const x = a.x + 15; exit = { fx: 15 / a.w, fy: 1 }; entry = { fx: 0, fy: 0.5 }; points = [{ x, y: b.y + b.h / 2 }]; }
       else if (TB) { const my = snap10(a.y + a.h + gapLevel / 2); exit = { fx: 0.5, fy: 1 }; entry = { fx: 0.5, fy: 0 }; points = Math.abs((a.x + a.w / 2) - (b.x + b.w / 2)) < 1 ? [] : [{ x: a.x + a.w / 2, y: my }, { x: b.x + b.w / 2, y: my }]; }
@@ -134,7 +134,7 @@ export function build(spec, ctx) {
         const k = d.kind(spec.levelKind || 'neutral', false);
         const b = TB ? { x: X0 - 16, y: r.y0 - 22, w: X1 - X0 + 32, h: r.y1 - r.y0 + 32 } : { x: r.x0 - 16, y: Y0 - 22, w: r.x1 - r.x0 + 32, h: Y1 - Y0 + 32 };
         const z = d.node({ id: d.uid('level_' + i), x: b.x, y: b.y, w: b.w, h: b.h, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: spec.levelKind ? k.fill : '#fafaf9', strokeColor: spec.levelKind ? k.stroke : '#e6e4e1', strokeWidth: 0.8, container: '1', collapsible: '0', recursiveResize: '0' } });
-        d.node({ id: d.uid('level_t'), x: 4, y: 3, w: Math.ceil(textWidth(String(lab).toUpperCase(), 7, false, d.skin.mono)) + String(lab).length + 14, h: 14, value: h(String(lab).toUpperCase()), parent: z.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.mono, fontSize: 7, fontColor: d.ink.sub, letterSpacing: 1, align: 'left', verticalAlign: 'middle', spacingLeft: 6, part: '1', whiteSpace: undefined } });
+        d.node({ id: d.uid('level_t'), x: 4, y: 3, w: Math.ceil(textWidth(String(lab).toUpperCase(), 10, true, d.skin.sans)) + 20, h: 16, value: '<b>' + h(String(lab).toUpperCase()) + '</b>', parent: z.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 10, fontColor: LOOK.sub, align: 'left', verticalAlign: 'middle', spacingLeft: 6, part: '1', whiteSpace: undefined } });
         bands.push(z, d.cells[d.cells.length - 1]);
       });
       for (const c of bands) d.cells.splice(d.cells.indexOf(c), 1);

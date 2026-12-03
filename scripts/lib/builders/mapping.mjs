@@ -1,7 +1,7 @@
 // mapping.mjs — field-level mapping between stages (source -> DLO -> DMO, legacy -> Salesforce, API payload -> object).
-// Golden look: stage zones as soft washes with a mono caps title, hairline object tables (icon beside the title,
-// mono field rows), grey rounded elbow connectors, sentence-case labels.
-import { Diagram, finishPage, h, up20, textWidth, resolveIcon, GOLDEN } from '../dsl.mjs';
+// House look: stage zones with a bold sentence-case title and grey sub-line, rounded object tables (32px icon tile,
+// bold title, grey API line, mono field rows), grey rounded elbow connectors, sentence-case labels.
+import { Diagram, finishPage, h, up20, textWidth, resolveIcon, GOLDEN, LOOK, zoneBox, tint, tileValue } from '../dsl.mjs';
 
 const MAP_KINDS = {
   direct: { color: null, label: 'Direct mapping', style: {} },
@@ -11,7 +11,7 @@ const MAP_KINDS = {
   lookup: { color: null, label: 'Lookup / reference resolution', style: { dashed: '1', dashPattern: '4 3' } },
   default: { color: null, label: 'Default / constant value', style: { dashed: '1', dashPattern: '1 3' } },
 };
-const ROW = 24, ICON = 22, GAPI = 8, SEP = '#e6e4e1';
+const ROW = 24, ICON = LOOK.icon, GAPI = 8, TOP = 60, SEP = '#e6e4e1';
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
@@ -22,54 +22,47 @@ export function build(spec, ctx) {
   const mapped = new Set();
   for (const m of spec.maps || []) { mapped.add(m.from); mapped.add(m.to); }
   const tableW = (t) => {
-    const fw = Math.max(0, ...(t.fields || []).map((f) => { const o = typeof f === 'string' ? { name: f } : f; return textWidth(o.name, 10, !!o.key, MONO) + (o.type ? textWidth(o.type, 8, false, MONO) + 14 : 0); }));
-    const head = Math.max(textWidth(t.label || t.id, 12, true, SANS) * 1.04 + (t.icon ? ICON + GAPI : 0), t.api && t.api !== t.label ? textWidth(t.api, 9, false, MONO) : 0);
-    return Math.min(340, Math.max(180, up20(Math.max(fw + 32, head + 32))));
+    const fw = Math.max(0, ...(t.fields || []).map((f) => { const o = typeof f === 'string' ? { name: f } : f; return textWidth(o.name, 10, !!o.key, MONO) + (o.type ? textWidth(o.type, 10, false, SANS) + 14 : 0); }));
+    const head = Math.max(textWidth(t.label || t.id, LOOK.title, true, SANS) * 1.04, t.api && t.api !== t.label ? textWidth(t.api, LOOK.detail, false, SANS) : 0) + (t.icon ? 52 : 14) + 12;
+    return Math.min(360, Math.max(200, up20(Math.max(fw + 32, head))));
   };
   const gap = spec.gap || ((spec.maps || []).some((m) => m.label) ? 150 : 96);
-  const HEAD = stages.some((st) => (st.tables || []).some((t) => t.api && t.api !== t.label)) ? 52 : 40;
+  const HEAD = stages.some((st) => (st.tables || []).some((t) => t.api && t.api !== t.label)) ? 56 : 48;
   let x = 0, maxH = 0;
   const frames = [];
   stages.forEach((st, si) => {
     const k = d.kind(st.kind || 'neutral', false);
     const w = Math.max(...(st.tables || []).map(tableW), 180);
-    let y = 46;
+    let y = TOP;
     const zoneX = x;
     for (const t of st.tables || []) {
       const fields = (t.fields || []).map((f) => (typeof f === 'string' ? { name: f } : f));
-      const hh = HEAD + fields.length * ROW;
+      const hh = HEAD + fields.length * ROW + 12;
       const iconR = t.icon ? resolveIcon(t.icon) : null;
       const strong = k.strong || k.stroke;
-      const cell = d.node({ id: d.uid(t.id || t.label), x: zoneX + 20, y, w, h: hh, value: '', style: { swimlane: '', startSize: HEAD, rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: k.fill, swimlaneFillColor: '#ffffff', strokeColor: strong, strokeWidth: 1.2, collapsible: '0', container: '1', recursiveResize: '0' } });
-      // header: icon beside the title, centred; the API name in mono below
-      const title = String(t.label || t.id), tw = Math.ceil(textWidth(title, 12, true, SANS) * 1.04) + 2;
-      const rowW = (iconR ? ICON + GAPI : 0) + tw, hasApi = t.api && t.api !== t.label;
-      const bH = (iconR ? ICON : 16) + (hasApi ? 14 : 0), top = Math.round((HEAD - bH) / 2), x0 = Math.round((w - rowW) / 2);
-      if (iconR) d.icon(iconR.key, x0, top, ICON, cell.id);
-      d.node({ id: d.uid(cell.id + '_title'), x: x0 + (iconR ? ICON + GAPI : 0), y: top, w: tw + 4, h: iconR ? ICON : 16, value: `<b>${h(title)}</b>`, parent: cell.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: SANS, fontSize: 12, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, part: '1', whiteSpace: undefined } });
-      if (hasApi) d.node({ id: d.uid(cell.id + '_api'), x: 6, y: top + (iconR ? ICON : 16), w: w - 12, h: 14, value: h(t.api), parent: cell.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: MONO, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle', part: '1', whiteSpace: undefined } });
+      const hasApi = t.api && t.api !== t.label;
+      const cell = d.node({ id: d.uid(t.id || t.label), x: zoneX + 20, y, w, h: hh, value: tileValue({ label: t.label || t.id, sub: hasApi ? t.api : '' }), style: { swimlane: '', startSize: HEAD, rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: k.fill, swimlaneFillColor: '#ffffff', strokeColor: strong, strokeWidth: LOOK.stroke, fontFamily: SANS, fontSize: LOOK.title, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: iconR ? 52 : 14, spacingRight: 8, collapsible: '0', container: '1', recursiveResize: '0' } });
+      if (iconR) d.icon(iconR.key, 10, Math.round((HEAD - ICON) / 2), ICON, cell.id);
       fields.forEach((f, i) => {
         const ref = `${t.id || t.label}.${f.name}`;
         const on = mapped.has(ref) || !(spec.maps || []).length;
         let v = f.key ? '<b>' + h(f.name) + '</b>' : h(f.name);
-        if (f.type) v += `  <font style="font-size:8px" color="${d.ink.sub}">${h(f.type)}</font>`;
+        if (f.type) v += `  <font face="${SANS}" style="font-size:10px" color="${d.ink.sub}">${h(f.type)}</font>`;
         const rc = d.node({ id: d.uid(ref), x: 0, y: HEAD + i * ROW, w, h: ROW, value: v, parent: cell.id, style: { text: '', fillColor: '#ffffff', strokeColor: SEP, strokeWidth: 0.8, fontFamily: MONO, align: 'left', verticalAlign: 'middle', spacingLeft: 12, fontSize: 10, fontColor: on ? d.ink.text : '#a0a0a0', whiteSpace: undefined, part: '1', points: '[[0,0.5],[1,0.5]]', portConstraint: 'eastwest' } });
         rowCell.set(ref, rc); rowStage.set(ref, si);
       });
-      y += hh + 16;
+      y += hh + 20;
     }
     frames.push({ st, k, x: zoneX, w: w + 40 });
-    maxH = Math.max(maxH, y - 16 + 20);
+    maxH = Math.max(maxH, y - 20 + 20);
     x += w + 40 + gap;
   });
-  // stage zones go behind the tables: soft wash, light hairline, mono caps title
+  // stage zones go behind the tables: tinted fill, kind border, bold title with a grey sub-line
   const zoneCells = [];
   for (const f of frames) {
     const before = d.cells.length;
-    const z = d.node({ id: d.uid('stage_' + (f.st.label || 's')), x: f.x, y: 0, w: f.w, h: maxH, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: f.k.fill, strokeColor: f.k.stroke, strokeWidth: 0.8, container: '1', collapsible: '0', recursiveResize: '0' } });
-    const lab = String(f.st.label || '').toUpperCase();
-    d.node({ id: d.uid('stage_t'), x: 4, y: 3, w: f.w - 12, h: 16, value: h(lab), parent: z.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: MONO, fontSize: 7, fontColor: d.ink.sub, letterSpacing: 1, align: 'left', verticalAlign: 'top', spacingLeft: 6, spacingTop: 4, part: '1' } });
-    if (f.st.sub) d.node({ id: d.uid('stage_sub'), x: 4, y: 20, w: f.w - 12, h: 14, value: h(f.st.sub), parent: z.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: SANS, fontSize: 9, fontColor: d.ink.sub, align: 'left', verticalAlign: 'middle', spacingLeft: 6, part: '1', whiteSpace: undefined } });
+    const z = zoneBox(d, 'stage_' + (f.st.label || 's'), f.x, 0, f.w, maxH, f.st.label || '', f.k.fill, f.k.strong || f.k.stroke);
+    if (f.st.sub) z.value = z.value + '<br><div style="margin-top:3px"><font style="font-size:' + LOOK.detail + 'px" color="' + LOOK.sub + '">' + h(f.st.sub) + '</font></div>';
     zoneCells.push(...d.cells.splice(before));
   }
   d.cells.unshift(...zoneCells);

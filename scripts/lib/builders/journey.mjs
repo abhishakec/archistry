@@ -1,10 +1,10 @@
 // journey.mjs (golden look) — phase x row grids: customer-journey map (with emotion curve) and service-blueprint.
 // Phases are soft zones with mono caps titles, rows are soft lanes, cells are golden cards, the emotion curve a thin line.
-import { Diagram, finishPage, measure, h, small, up10, clamp, textWidth, resolveIcon, mixHex, GOLDEN } from '../dsl.mjs';
+import { Diagram, finishPage, measure, h, small, up10, clamp, textWidth, resolveIcon, mixHex, GOLDEN, LOOK } from '../dsl.mjs';
 
-const mono = (t, size, color) => `<font style="font-family:${GOLDEN.mono};font-size:${size}px" color="${color}">${t}</font>`;
-const sans = (t, size, color) => `<font style="font-family:${GOLDEN.sans};font-size:${size}px" color="${color}">${t}</font>`;
-const monoStyle = (size, color, extra = {}) => Object.assign({ fillColor: 'none', strokeColor: 'none', fontFamily: GOLDEN.mono, fontSize: size, fontColor: color, letterSpacing: 1, whiteSpace: undefined }, extra);
+const cap = (t, color = LOOK.sub) => `<font style="font-size:10px" color="${color}"><b>${t}</b></font>`;
+const sans = (t, size, color) => `<font style="font-size:${size}px" color="${color}">${t}</font>`;
+const monoStyle = (size, color, extra = {}) => Object.assign({ fillColor: 'none', strokeColor: 'none', fontSize: size, fontColor: color, whiteSpace: undefined }, extra);
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
@@ -20,28 +20,28 @@ export function build(spec, ctx) {
   if (p) {
     const ek = d.kind('external', false);
     const iconR = resolveIcon(p.icon || 'utility/user');
-    let v = `<b><font style="font-size:14px">${h(p.name || 'Persona')}</font></b>`;
+    let v = `<b>${h(p.name || 'Persona')}</b>`;
     if (p.role) v += '  ' + small(h(p.role), d.ink.sub, 11);
     if (p.goal) v += `<br>${small('<b>Goal:</b> ' + h(p.goal), d.ink.text, 11)}`;
     if (p.scenario) v += `<br>${small('<b>Scenario:</b> ' + h(p.scenario), d.ink.text, 11)}`;
-    const hh = up10(measure(v, { fontSize: 12 }, W - 80).h + 24);
-    const c = d.node({ id: d.uid('persona'), x: 0, y, w: W, h: hh, value: v, connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: ek.fill, strokeColor: ek.stroke, strokeWidth: 0.8, fontFamily: GOLDEN.sans, fontColor: d.ink.text, fontSize: 12, align: 'left', spacingLeft: 62, container: '1', collapsible: '0' } });
+    const hh = up10(measure(v, { fontFamily: d.skin.sans, fontSize: 13 }, W - 80).h + 24);
+    const c = d.node({ id: d.uid('persona'), x: 0, y, w: W, h: hh, value: v, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: ek.fill, strokeColor: ek.strong || ek.stroke, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 13, align: 'left', spacingLeft: 62, container: '1', collapsible: '0' } });
     if (iconR) d.icon(iconR.key, 14, Math.round((hh - 32) / 2), 32, c.id);
     y += hh + 16;
   }
   // phases: soft zones with a mono caps title
-  const PH = 40;
+  const PH = phases.some((ph) => ph.sub) ? 56 : 44;
   phases.forEach((ph, i) => {
     const k = d.kind(ph.kind || 'salesforce', false);
-    const v = mono(h(String(ph.label).toUpperCase()), 8, d.ink.text) + (ph.sub ? '<br>' + sans(h(ph.sub), 9, d.ink.sub) : '');
-    d.node({ id: d.uid('phase_' + ph.label), x: LW + i * CW + 2, y, w: CW - 8, h: PH, value: v, connectable: '0', style: monoStyle(8, d.ink.text, { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.stroke, strokeWidth: 0.8, align: 'left', verticalAlign: 'middle', spacingLeft: 10, spacingRight: 6 }) });
+    const v = `<b>${h(String(ph.label))}</b>` + (ph.sub ? '<br>' + sans(h(ph.sub), 11, LOOK.sub) : '');
+    d.node({ id: d.uid('phase_' + ph.label), x: LW + i * CW + 2, y, w: CW - 8, h: PH, value: v, connectable: '0', style: monoStyle(LOOK.title, d.ink.text, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: LOOK.stroke, align: 'left', verticalAlign: 'middle', spacingLeft: 12, spacingRight: 6 }) });
   });
-  d.text(0, y, LW - 10, PH, mono(h(String(spec.phaseLabel || 'Stage').toUpperCase()), 8, SOFT), monoStyle(8, SOFT, { verticalAlign: 'middle', spacingLeft: 8 }));
+  d.text(0, y, LW - 10, PH, cap(h(String(spec.phaseLabel || 'Stage').toUpperCase())), monoStyle(10, LOOK.sub, { verticalAlign: 'middle', spacingLeft: 8 }));
   y += PH + 10;
   const emo = spec.emotion || null;
   const lane = (yy, hh, label, sub, k) => {
-    d.node({ id: d.uid('lane_' + label), x: 0, y: yy, w: W - 4, h: hh, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: k ? k.fill : '#fafaf9', strokeColor: k ? k.stroke : '#e5e5e5', strokeWidth: 0.8, pointerEvents: '0' } });
-    d.node({ id: d.uid('lane_title'), x: 8, y: yy, w: LW - 12, h: hh, value: mono(h(String(label || '').toUpperCase()), 8, d.ink.text) + (sub ? '<br>' + sans(h(sub), 9, d.ink.sub) : ''), connectable: '0', style: monoStyle(8, d.ink.text, { align: 'left', verticalAlign: 'middle', spacingLeft: 6, spacingRight: 4 }) });
+    d.node({ id: d.uid('lane_' + label), x: 0, y: yy, w: W - 4, h: hh, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: k ? k.fill : '#fafaf9', strokeColor: k ? (k.strong || k.stroke) : LOOK.greyline, strokeWidth: LOOK.stroke, pointerEvents: '0' } });
+    d.node({ id: d.uid('lane_title'), x: 8, y: yy, w: LW - 12, h: hh, value: `<b>${h(String(label || ''))}</b>` + (sub ? '<br>' + sans(h(sub), 11, LOOK.sub) : ''), connectable: '0', style: monoStyle(LOOK.title, d.ink.text, { align: 'left', verticalAlign: 'middle', spacingLeft: 6, spacingRight: 4, whiteSpace: 'wrap' }) });
   };
   const drawEmotion = (yy) => {
     const EH = 120;
@@ -60,7 +60,7 @@ export function build(spec, ctx) {
       const worst = pt === low && pt.sc < 0;
       const col = worst ? GOLDEN.accent : d.ink.text;
       d.node({ id: d.uid('emo_pt'), x: pt.x - 5, y: pt.y - 5, w: 10, h: 10, value: '', connectable: '0', style: { ellipse: '', fillColor: worst ? col : '#ffffff', strokeColor: col, strokeWidth: 1.2 } });
-      if (pt.label) d.text(pt.x - CW / 2 + 8, pt.y + 9, CW - 20, 28, small(h(pt.label), worst ? GOLDEN.accent : d.ink.sub, 9), { align: 'center', verticalAlign: 'top', fontFamily: GOLDEN.sans, fontSize: 9 });
+      if (pt.label) d.text(pt.x - CW / 2 + 8, pt.y + 9, CW - 20, 28, small(h(pt.label), worst ? GOLDEN.accent : d.ink.sub, 9), { align: 'center', verticalAlign: 'top', fontFamily: d.skin.sans, fontSize: 9 });
     }
     return EH + 8;
   };
@@ -68,8 +68,8 @@ export function build(spec, ctx) {
   for (const r of rows) {
     if (r.divider !== undefined) {
       d.edge({ id: d.uid('divider'), style: { endArrow: 'none', strokeColor: d.ink.border, dashed: '1', dashPattern: '6 4', strokeWidth: 0.8, rounded: '0' }, sourcePoint: { x: 0, y: y + 10 }, targetPoint: { x: W - 4, y: y + 10 } });
-      const t = String(r.divider).toUpperCase(), tw = up10(textWidth(t, 8, false, GOLDEN.mono) + t.length * 1.2 + 20);
-      d.node({ id: d.uid('divider_tag'), x: W - tw - 20, y: y + 2, w: tw, h: 16, value: mono(h(t), 8, SOFT), connectable: '0', style: monoStyle(8, SOFT, { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: d.ink.border, strokeWidth: 0.8 }) });
+      const t = String(r.divider), tw = up10(textWidth(t, 10, true, d.skin.sans) + 24);
+      d.node({ id: d.uid('divider_tag'), x: W - tw - 20, y: y + 2, w: tw, h: 16, value: `<b>${h(t)}</b>`, connectable: '0', style: monoStyle(10, LOOK.sub, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: LOOK.greyline, strokeWidth: 1.2 }) });
       y += 24; continue;
     }
     if (r.emotion && emo) { y += drawEmotion(y); emotionDone = true; continue; }
@@ -83,22 +83,22 @@ export function build(spec, ctx) {
         const list = [].concat(c || []).map(String);
         let cx = 8, cy = 8;
         const out = [];
-        for (const t of list) { const w = clamp(up10(textWidth(t, 10) + 18), 40, CW - 28); if (cx + w > CW - 20 && cx > 8) { cx = 8; cy += 26; } out.push({ t, x: cx, y: cy, w }); cx += w + 6; }
+        for (const t of list) { const w = clamp(up10(textWidth(t, 10, true) + 22), 40, CW - 28); if (cx + w > CW - 20 && cx > 8) { cx = 8; cy += 26; } out.push({ t, x: cx, y: cy, w }); cx += w + 6; }
         rh = Math.max(rh, cy + 36);
         return out;
       }
       const list = [].concat(c || []).map(String);
       const v = list.length > 1 ? list.map((t) => '• ' + h(t)).join('<br>') : h(list[0] || '');
-      rh = Math.max(rh, measure(v, { fontSize: 11 }, CW - 40).h + 20);
+      rh = Math.max(rh, measure(v, { fontFamily: d.skin.sans, fontSize: 12 }, CW - 40).h + 24);
       return v;
     });
     rh = up10(rh);
     lane(y, rh + 16, r.label || '', r.sub, r.kind ? k : null);
     for (let i = 0; i < n; i++) {
-      const cell = d.node({ id: d.uid('jc'), x: LW + i * CW + 2, y: y + 8, w: CW - 8, h: rh, value: chips ? '' : (prepared[i] || ''), connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strong, strokeWidth: 1.2, fontFamily: GOLDEN.sans, fontColor: d.ink.text, fontSize: 11, align: 'left', verticalAlign: chips ? 'top' : 'middle', spacingLeft: 10, spacingRight: 8, container: chips ? '1' : undefined, collapsible: chips ? '0' : undefined } });
+      const cell = d.node({ id: d.uid('jc'), x: LW + i * CW + 2, y: y + 8, w: CW - 8, h: rh, value: chips ? '' : (prepared[i] || ''), connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strong, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, align: 'left', verticalAlign: chips ? 'top' : 'middle', spacingLeft: 10, spacingRight: 8, container: chips ? '1' : undefined, collapsible: chips ? '0' : undefined } });
       if (chips) for (const ch of prepared[i] || []) {
         const ck = d.kind(r.chipKind || r.kind || 'salesforce', false);
-        d.node({ id: d.uid('chip'), x: ch.x + 4, y: ch.y + 4, w: ch.w, h: 20, value: h(ch.t), parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: ck.fill, strokeColor: ck.strong || ck.stroke, strokeWidth: 1, fontFamily: GOLDEN.sans, fontColor: d.ink.text, fontSize: 10, whiteSpace: undefined, part: '1' } });
+        d.node({ id: d.uid('chip'), x: ch.x + 4, y: ch.y + 4, w: ch.w, h: 20, value: `<b>${h(ch.t)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: ck.strong || ck.stroke, strokeWidth: 1.2, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 10, whiteSpace: undefined, part: '1' } });
       }
     }
     y += rh + 16 + 8;

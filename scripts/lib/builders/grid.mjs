@@ -16,7 +16,7 @@ const up4 = (v) => Math.ceil(v / 4 - 1e-9) * 4;
 /** natural card width from its title row (icon + title) and detail lines */
 export function naturalWidth(c, T) {
   const title = String(c.label || c.id || '');
-  const badgeText = c.badge || c.status || ''; const badgeW = badgeText ? Math.ceil(textWidth(String(badgeText).toUpperCase(), 8, false, T.mono) + 14) + 6 : 0; // the corner chip must not touch the title
+  const badgeText = c.badge || c.status || ''; const badgeW = badgeText ? Math.ceil(textWidth(String(badgeText).toUpperCase(), 9, true, T.sans) + 14) + 6 : 0; // the corner chip must not touch the title
   const titleW = textWidth(title, 12, true, T.sans) * 1.04 + (c.icon ? 30 : 0) + 2 * (badgeW + 8);
   const lineW = Math.max(0, ...(Array.isArray(c.lines) ? c.lines : c.sub ? String(c.sub).split('\n') : []).map((l) => String(l).length * 5.5));
   return Math.min(GRID.maxCardW, Math.max(GRID.minCardW, up4(Math.max(titleW, lineW) + GRID.cardPadX * 2)));
@@ -53,7 +53,7 @@ export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps =
     const members = cs.filter((c) => c.zone === z.id);
     if (!members.length || !z.label) continue;
     const ks = [...new Set(members.map((c) => c.col))].sort((a, b) => a - b);
-    const need = textWidth(String(z.label).toUpperCase(), 7, false, T.mono) + String(z.label).length * 1 + 44;
+    const need = textWidth(String(z.label), 13, true, T.sans) + 44;
     const span = ks.reduce((s, k) => s + colW.get(k), 0) + 2 * GRID.zonePad;
     if (span < need) colW.set(ks[0], colW.get(ks[0]) + up4(need - span));
   }

@@ -1,7 +1,7 @@
 // wireframe.mjs — low-fidelity Lightning page / screen wireframes with numbered annotations.
-import { Diagram, finishPage, measure, h, small, up10, snap10, textWidth, resolveIcon, GOLDEN } from '../dsl.mjs';
+import { Diagram, finishPage, measure, h, small, up10, snap10, textWidth, resolveIcon, GOLDEN, LOOK } from '../dsl.mjs';
 
-const MONO = GOLDEN.mono, SANS = GOLDEN.sans;
+const SANS = GOLDEN.sans;
 const TYPE_ICON = { highlights: 'standard/record', 'record-detail': 'standard/record', fields: 'standard/record', form: 'standard/record', 'related-list': 'generic/list_checks', 'related-lists': 'generic/list_checks', list: 'generic/list_checks', chart: 'standard/report', kpi: 'standard/report', feed: 'standard/question_feed', activity: 'generic/activity', flow: 'standard/flow', lwc: 'standard/custom', custom: 'standard/custom', agent: 'product/agentforce', knowledge: 'standard/knowledge', text: 'generic/file_text', image: 'doctype/image', map: 'generic/map_pin', search: 'generic/search' };
 
 const GREY = { line: '#c9c7c5', soft: '#ececec', skel: '#e4e4e4', bg: '#fafafa', head: '#fafaf9', zone: '#e5e5e5' };
@@ -15,9 +15,9 @@ export function build(spec, ctx) {
   const PAD = mobile ? 10 : 14, GAP = mobile ? 10 : 14;
   const notes = [];
   let y = 0;
-  const frame = d.node({ id: d.uid('frame'), x: 0, y: 0, w: W, h: 100, value: '', connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: GREY.bg, strokeColor: GREY.zone, strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0' } });
+  const frame = d.node({ id: d.uid('frame'), x: 0, y: 0, w: W, h: 100, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: GREY.bg, strokeColor: GREY.line, strokeWidth: LOOK.stroke, container: '1', collapsible: '0', recursiveResize: '0' } });
   const box = (x, yy, w, hh, value, style, tip) => d.node({ id: d.uid('w'), x, y: yy, w, h: hh, value: value || '', parent: frame.id, connectable: '0', style: Object.assign({ fillColor: '#ffffff', strokeColor: GREY.line, strokeWidth: 1.2, fontColor: d.ink.text, fontSize: 11 }, style), tooltip: tip });
-  const mono = (x, yy, w, hh, text, size = 8, color = d.ink.sub) => box(x, yy, w, hh, h(text), { fillColor: 'none', strokeColor: 'none', fontFamily: MONO, fontSize: size, fontColor: color, letterSpacing: 1, align: 'left', whiteSpace: undefined });
+  const mono = (x, yy, w, hh, text, size = 10, color = LOOK.sub) => box(x, yy, w, hh, `<b>${h(text)}</b>`, { fillColor: 'none', strokeColor: 'none', fontFamily: SANS, fontSize: size, fontColor: color, align: 'left', whiteSpace: undefined });
   const skel = (x, yy, w, hh = 8, c = GREY.skel) => box(x, yy, Math.max(4, w), hh, '', { fillColor: c, strokeColor: 'none', rounded: '1', arcSize: 6, absoluteArcSize: '1' });
   // global header
   if (spec.chrome !== false) {
@@ -62,7 +62,7 @@ export function build(spec, ctx) {
     const t = c.type || 'custom';
     const custom = t === 'lwc' || t === 'flow' || t === 'custom' || t === 'agent';
     const k = t === 'agent' ? d.kind('ai', false) : custom ? d.kind('purple', false) : null;
-    box(x, yy, w, hh, '', { rounded: '1', arcSize: 6, absoluteArcSize: '1', strokeColor: k ? (k.strong || k.stroke) : GREY.line, dashed: custom ? '1' : '0', dashPattern: '5 3', fillColor: '#ffffff' }, c.note);
+    box(x, yy, w, hh, '', { rounded: '1', arcSize: 16, absoluteArcSize: '1', strokeWidth: LOOK.stroke, strokeColor: k ? (k.strong || k.stroke) : GREY.line, dashed: custom ? '1' : '0', dashPattern: '5 3', fillColor: '#ffffff' }, c.note);
     const tag = c.tag || TYPE_TAG[t] || t;
     const title = c.label || tag;
     const ico = TYPE_ICON[t] && resolveIcon(TYPE_ICON[t]) ? TYPE_ICON[t] : null;
@@ -71,9 +71,9 @@ export function build(spec, ctx) {
       const tx0 = ico ? x + 38 : x + 12;
       if (ico) d.icon(ico, x + 12, yy + 10, 18);
       const tw0 = Math.ceil(textWidth(title, 12, true, SANS) * 1.05) + 8;
-      const showTag = title !== tag && w - 12 - actW - (tx0 - x) > tw0 + textWidth(tag, 7, false, MONO) + 30;
+      const showTag = title !== tag && w - 12 - actW - (tx0 - x) > tw0 + textWidth(tag, 10, true, SANS) + 30;
       box(tx0, yy + 8, Math.max(60, w - 12 - actW - (tx0 - x)), 26, '<b>' + h(title) + '</b>', { fillColor: 'none', strokeColor: 'none', align: 'left', fontSize: 12, whiteSpace: undefined });
-      if (showTag) mono(tx0 + tw0, yy + 14, 120, 14, tag.toUpperCase(), 7);
+      if (showTag) mono(tx0 + tw0, yy + 12, Math.ceil(textWidth(tag.toUpperCase(), 10, true, SANS)) + 8, 16, tag.toUpperCase(), 10);
       if (t !== 'highlights' && t !== 'tabs') box(x + 1, yy + 38, w - 2, 1, '', { fillColor: GREY.soft, strokeColor: 'none', strokeWidth: 0 });
     }
     const ix = x + 12, iw = w - 24;
@@ -132,11 +132,11 @@ export function build(spec, ctx) {
     }
     if (c.note) {
       notes.push(c.note);
-      box(x + w - 13, yy - 11, 24, 24, `<b>${notes.length}</b>`, { ellipse: '', fillColor: '#ffffff', strokeColor: GOLDEN.accent, strokeWidth: 1.2, fontColor: GOLDEN.accent, fontFamily: MONO, fontSize: 9, whiteSpace: undefined, part: '1' });
+      box(x + w - 13, yy - 11, 24, 24, `<b>${notes.length}</b>`, { ellipse: '', fillColor: '#ffffff', strokeColor: GOLDEN.accent, strokeWidth: 1.2, fontColor: GOLDEN.accent, fontFamily: SANS, fontSize: 10, whiteSpace: undefined, part: '1' });
     }
   }
 
-  if (spec.page && !mobile) { mono(PAD, y, W - PAD * 2, 18, spec.page.replace(/\s+/g, ' '), 8); y += 24; }
+  if (spec.page && !mobile) { mono(PAD, y, W - PAD * 2, 18, spec.page.replace(/\s+/g, ' '), 10); y += 26; }
   for (const row of spec.rows || []) {
     const cols = mobile ? [{ width: 12, components: (row.columns || []).flatMap((c) => c.components || []) }] : (row.columns || [row]);
     const total = cols.reduce((s, c) => s + (c.width || 1), 0);
@@ -148,8 +148,8 @@ export function build(spec, ctx) {
       used += cw;
       let cy = y;
       const zoneLabel = !mobile && (c.label || c.region) ? String(c.label || c.region) : null;
-      const zone = zoneLabel ? box(x - 6, y - 4, cw + 12, 20, '', { fillColor: GREY.head, strokeColor: GREY.zone, strokeWidth: 1, rounded: '1', arcSize: 8, absoluteArcSize: '1' }) : null;
-      if (zone) { mono(x + 4, y - 2, cw - 8, 14, zoneLabel.toUpperCase(), 7); cy += 18; }
+      const zone = zoneLabel ? box(x - 6, y - 4, cw + 12, 30, '', { fillColor: GREY.head, strokeColor: GREY.line, strokeWidth: LOOK.stroke, rounded: '1', arcSize: 20, absoluteArcSize: '1' }) : null;
+      if (zone) { box(x + 4, y + 2, cw - 8, 20, `<b>${h(zoneLabel)}</b>`, { fillColor: 'none', strokeColor: 'none', fontFamily: SANS, fontSize: LOOK.title, align: 'left', whiteSpace: undefined }); cy += 32; }
       for (const comp of c.components || []) { const ch = compHeight(comp, cw); drawComp(comp, x, cy, cw, ch); cy += ch + GAP; }
       if (zone) { zone.geo.h = cy - y + 4 - GAP + 6; cy += 6; }
       rowH = Math.max(rowH, cy - y);
@@ -161,12 +161,12 @@ export function build(spec, ctx) {
   // annotations panel
   if (notes.length) {
     const nx = W + 40, nw = 300;
-    d.text(nx, 0, nw, 16, 'ANNOTATIONS', { fontFamily: MONO, fontSize: 8, letterSpacing: 1, fontColor: d.ink.sub });
+    d.text(nx, 0, nw, 16, `<b>ANNOTATIONS</b>`, { fontFamily: SANS, fontSize: 10, fontColor: LOOK.sub });
     let ny = 26;
     notes.forEach((n, i) => {
       const m = measure(h(n), { fontSize: 11 }, nw - 44);
       const hh = Math.max(30, up10(m.h + 10));
-      d.node({ id: d.uid('ann_n'), x: nx, y: ny + 3, w: 24, h: 24, value: `<b>${i + 1}</b>`, connectable: '0', style: { ellipse: '', fillColor: '#ffffff', strokeColor: GOLDEN.accent, strokeWidth: 1.2, fontColor: GOLDEN.accent, fontFamily: MONO, fontSize: 9, whiteSpace: undefined } });
+      d.node({ id: d.uid('ann_n'), x: nx, y: ny + 3, w: 24, h: 24, value: `<b>${i + 1}</b>`, connectable: '0', style: { ellipse: '', fillColor: '#ffffff', strokeColor: GOLDEN.accent, strokeWidth: 1.2, fontColor: GOLDEN.accent, fontFamily: SANS, fontSize: 10, whiteSpace: undefined } });
       d.text(nx + 34, ny, nw - 34, hh, h(n), { fontSize: 11, verticalAlign: 'middle' });
       ny += hh + 8;
     });

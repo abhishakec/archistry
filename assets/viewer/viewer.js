@@ -2211,9 +2211,9 @@
     pushUndo();
     var w = stage.clientWidth, h = stage.clientHeight;
     var cx = Math.round((S.view.x + w / S.view.k / 2) / 10) * 10, cy = Math.round((S.view.y + h / S.view.k / 2) / 10) * 10;
-    var base = { html: '1', whiteSpace: 'wrap', fontColor: '#032d60', fontSize: '13', strokeWidth: '1.5' };
+    var base = { html: '1', whiteSpace: 'wrap', fontFamily: 'Inter', fontColor: '#032d60', fontSize: '13', strokeWidth: '1.5' }; // the house look
     var defs = {
-      card: [180, 60, '<b>New card</b>', { rounded: '1', arcSize: '16', absoluteArcSize: '1', fillColor: '#eaf5fe', strokeColor: '#0176d3' }],
+      card: [200, 60, '<b>New card</b>', { rounded: '1', arcSize: '16', absoluteArcSize: '1', fillColor: '#eaf5fe', strokeColor: '#0176d3', align: 'left', verticalAlign: 'middle', spacingLeft: '14', spacingRight: '8' }],
       box: [160, 60, 'Text', { fillColor: '#ffffff', strokeColor: '#969492' }],
       ellipse: [120, 80, 'Text', { ellipse: '', fillColor: '#ffffff', strokeColor: '#032d60' }],
       diamond: [140, 80, 'Decision?', { rhombus: '', fillColor: '#fbf3e0', strokeColor: '#ca8501', fontSize: '12' }],

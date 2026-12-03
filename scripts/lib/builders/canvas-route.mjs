@@ -223,7 +223,17 @@ export function routeAll({ links, boxes, zones = [], titles = [] }) {
     // each end sits at the centre of its side unless the side is shared; a shared side takes the single end's centre line
     // a lone connector starts at the centre of its own side; the far end enters level with it when it can (straight line)
     // house rule: a connector that is alone on both sides starts and ends at the centres of those sides
-    if (na === 1 && nb === 1) { portAt.set(id + '|from', centre(A, c.exit)); portAt.set(id + '|to', centre(B, c.entry)); pinned.add(id + '|from'); pinned.add(id + '|to'); continue; }
+    if (na === 1 && nb === 1) {
+      const ca = centre(A, c.exit), cb = centre(B, c.entry);
+      // centres a few px apart would give a small jog: both ports slide onto one line (at the smaller card's centre when the larger can reach it, 12px clear of the corners)
+      const l2 = Math.max(ra[0], rb[0]) + 12, h2 = Math.min(ra[1], rb[1]) - 12;
+      if (Math.abs(ca - cb) >= 1 && Math.abs(ca - cb) <= 28 && l2 <= h2) {
+        const small = (ra[1] - ra[0]) <= (rb[1] - rb[0]) ? ca : cb;
+        const v = Math.min(h2, Math.max(l2, small));
+        portAt.set(id + '|from', v); portAt.set(id + '|to', v); pinned.add(id + '|from'); pinned.add(id + '|to'); continue;
+      }
+      portAt.set(id + '|from', ca); portAt.set(id + '|to', cb); pinned.add(id + '|from'); pinned.add(id + '|to'); continue;
+    }
     // one end is alone on its side: it sits at that side's centre; the shared end lines up with it when it can
     const loneEnd = na === 1 ? 'from' : 'to', lone = loneEnd === 'from' ? centre(A, c.exit) : centre(B, c.entry);
     const v = Math.min(hi + 4, Math.max(lo - 4, lone)); // exact, so the run is straight (a shared port may sit 4px from a corner, as in the golden)
@@ -356,7 +366,7 @@ export function placeLabels({ items, routes, boxes, titles = [], zones = [] }) {
           }
           for (const z of zones) { // text sitting on a zone border
             const bands = [{ x: z.x, y: z.y, w: z.w, h: 0 }, { x: z.x, y: z.y + z.h, w: z.w, h: 0 }, { x: z.x, y: z.y, w: 0, h: z.h }, { x: z.x + z.w, y: z.y, w: 0, h: z.h }];
-            for (const bd of bands) if (hit(box, bd, 2)) score += 120;
+            for (const bd of bands) if (hit(box, bd, 2)) score += 700; // house look: zone borders are strong; a label never sits on one if anywhere else is free
           }
           if (!best || score < best.score) best = { score, box };
         }
