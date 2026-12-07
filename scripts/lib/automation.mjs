@@ -49,17 +49,15 @@ export function collectAutomation(projectDir) {
         let status = 'Active';
         try { status = txt(root(p + '-meta.xml', 'ApexTrigger'), 'status') || 'Active'; } catch { /* no meta file */ }
         if (status === 'Deleted') return;
-        // one item per trigger, however many events and phases it lists: a before-and-after trigger is one automation
+        // one item per trigger here, so it counts once; automationFromSfdx places it at each of its phases
         const phases = new Set(), events = [];
-        let beforeSave = false, afterSave = false;
         for (const part of t[3].split(',')) {
           const w = part.trim().toLowerCase().split(/\s+/);
           if (w.length < 2) continue;
           phases.add(`${w[0]} ${w[1]}`);
           events.push(w[1]);
-          if (w[1] !== 'delete' && w[1] !== 'undelete') { if (w[0] === 'before') beforeSave = true; else afterSave = true; }
         }
-        if (events.length) add(t[2], { kind: 'trigger', name: t[1], label: t[1], timing: afterSave && !beforeSave ? 'after' : 'before', events, phases: [...phases], active: status === 'Active' });
+        if (events.length) add(t[2], { kind: 'trigger', name: t[1], label: t[1], events, phases: [...phases], active: status === 'Active' });
       } else if (/\.flow(-meta\.xml)?$/.test(name)) {
         const f = root(p, 'Flow');
         if (!f) return;
@@ -142,6 +140,20 @@ const ZONES = [
   { key: 'del', step: '', title: 'On delete or undelete', sub: 'A separate sequence from create and update', kind: 'neutral', pick: (i) => isDel(i) },
 ];
 
+// A trigger runs once for each phase it lists, so the map shows it at each: before save, after save, delete or undelete.
+function perPhase(item) {
+  if (item.kind !== 'trigger') return [item];
+  const parts = new Map();
+  for (const p of item.phases) {
+    const [when, event] = p.split(' ');
+    const key = event === 'delete' || event === 'undelete' ? 'delete' : when;
+    if (!parts.has(key)) parts.set(key, { ...item, timing: when, events: [], phases: [] });
+    parts.get(key).events.push(event);
+    parts.get(key).phases.push(p);
+  }
+  return [...parts.values()];
+}
+
 export function automationFromSfdx(projectDir, { object = null, includeInactive = false, title = null } = {}) {
   const { objects, sawLegacyObject } = collectAutomation(projectDir);
   if (!object) throw new Error('pass the object to map, for example --object Account');
@@ -150,10 +162,11 @@ export function automationFromSfdx(projectDir, { object = null, includeInactive 
     const names = [...objects.values()].map((o) => o.api).sort();
     throw new Error(`no automation found for "${object}" under ${projectDir}.${names.length ? ' Objects with automation: ' + names.join(', ') + '.' : ' No triggers, flows or rules were found (expected the source format: force-app/**/triggers, flows, objects/<Object>/validationRules, ...).'}${sawLegacyObject ? ' Metadata in the single-file .object format is only partly read.' : ''}`);
   }
-  let total = 0, conflicts = 0;
+  const items = entry.items.flatMap(perPhase);
+  const total = new Set(), conflicts = new Set(); // by name: a trigger shown at two phases is one automation
   const children = [];
   for (const z of ZONES) {
-    let list = entry.items.filter(z.pick);
+    let list = items.filter(z.pick);
     const inactive = list.filter((i) => !i.active);
     if (!includeInactive) list = list.filter((i) => i.active);
     if (!list.length) continue;
@@ -170,8 +183,7 @@ export function automationFromSfdx(projectDir, { object = null, includeInactive 
     for (const i of flows) if (i.order == null && flows.some((o) => o !== i && o.order == null && o.timing === i.timing && overlap(i, o))) i._warn = 'No run order set';
     const rank = (i) => (i.order == null ? 1 : i.order <= 1000 ? 0 : 2);
     list.sort((a, b) => (a.kind === 'flow' && b.kind === 'flow' ? rank(a) - rank(b) || (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name) : 0));
-    conflicts += act.filter((i) => i._warn).length;
-    total += act.length;
+    for (const i of act) { total.add(`${i.kind} ${i.name}`); if (i._warn) conflicts.add(`${i.kind} ${i.name}`); }
     const cards = list.map((i) => {
       const bits = [];
       if (i.kind === 'flow') { bits.push(evText(i.events)); if (i.order != null) bits.push(`run order ${i.order}`); }
@@ -187,11 +199,11 @@ export function automationFromSfdx(projectDir, { object = null, includeInactive 
     children.push({ zone: z.step ? `${z.step} · ${z.title}` : z.title, sub: note, kind: z.kind, layout: 'grid', columns: Math.min(3, cards.length), children: cards });
   }
   if (!children.length) throw new Error(`"${entry.api}" has no active automation in ${projectDir}. Add --include-inactive to show inactive items.`);
-  const verdict = conflicts ? ` ${conflicts} item${conflicts === 1 ? '' : 's'} where the run order is not guaranteed or not set.` : ' No ordering conflicts found.';
+  const verdict = conflicts.size ? ` ${conflicts.size} item${conflicts.size === 1 ? '' : 's'} where the run order is not guaranteed or not set.` : ' No ordering conflicts found.';
   return {
     type: 'automation-map', illustrative: false, layout: 'grid', columns: 2,
     title: title || `${entry.api} — Automation Map`,
-    subtitle: `What runs, and in what order, when an ${entry.api} record is saved: ${total} active automation${total === 1 ? '' : 's'} read from the SFDX source.${verdict}`,
+    subtitle: `What runs, and in what order, when an ${entry.api} record is saved: ${total.size} active automation${total.size === 1 ? '' : 's'} read from the SFDX source.${verdict}`,
     children,
   };
 }
