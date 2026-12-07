@@ -6,7 +6,7 @@ Types: `org-chart` (aliases `team-structure`, `governance-model`) and
 ```json
 {
   "type": "org-chart",
-  "title": "Delivery Organisation",
+  "title": "Support Organisation",
   "root": {
     "label": "Programme Sponsor",
     "sub": "Chief Customer Officer",

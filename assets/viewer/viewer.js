@@ -2329,6 +2329,8 @@
     var c = { id: newId(kind), value: d[2], style: st, vertex: true, parent: '1', geo: { x: cx - d[0] / 2, y: cy - d[1] / 2, w: d[0], h: d[1] } };
     var p = page();
     if (kind === 'zone') { var at = 0; for (var i = 0; i < p.cells.length; i++) if (!p.cells[i].vertex && !p.cells[i].edge) at = i + 1; p.cells.splice(at, 0, c); } else p.cells.push(c);
+    // on a swimlane a shape is white, so it stands out from the lane
+    if (kind !== 'zone' && st.fillColor && st.fillColor !== 'none' && p.cells.some(function (l) { return isLane(l) && l.parent === '1' && cx > l.geo.x && cx < l.geo.x + l.geo.w && cy > l.geo.y && cy < l.geo.y + l.geo.h; })) st.fillColor = '#ffffff';
     S.sel = new Set([c.id]); render();
   }
   function connect(a, b) {

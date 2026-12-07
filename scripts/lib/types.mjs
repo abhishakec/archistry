@@ -93,7 +93,7 @@ export function suggestTypes(name) {
 // One natural-language request per type: used in the README gallery and as trigger examples.
 export const ASKS = {
   'stakeholder-map': 'Map our stakeholders on a power / interest grid for the Service Cloud programme.',
-  'org-chart': 'Draw the delivery team org chart: sponsor, product owner, architect, squads.',
+  'org-chart': 'Draw the project org chart: our client team and the implementation partner team, and who pairs with whom.',
   'raci': 'Create a RACI for discovery, design, build, test and release across the project roles.',
   'capability-map': 'Build a capability map for customer service and colour it by live, in scope and gap.',
   'business-process': 'Diagram the to-be quote-to-order process as swimlanes with the discount approval path.',

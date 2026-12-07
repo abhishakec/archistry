@@ -238,7 +238,7 @@ Who has influence and interest, and how do we engage each group?<br>
 <a href="examples/org-chart.html"><img src="docs/previews/org-chart.png" alt="org-chart example" width="100%"></a>
 <br><b><code>org-chart</code></b><br>
 Who reports to whom in the business or the delivery team?<br>
-<sub><b>Ask:</b> "Draw the delivery team org chart: sponsor, product owner, architect, squads."</sub><br>
+<sub><b>Ask:</b> "Draw the project org chart: our client team and the implementation partner team, and who pairs with whom."</sub><br>
 <sub><a href="examples/org-chart.json">spec</a> · <a href="examples/org-chart.drawio">draw.io</a> · <a href="examples/org-chart.html">HTML</a></sub>
 </td>
 </tr>
