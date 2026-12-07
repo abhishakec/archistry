@@ -101,9 +101,9 @@ The single-file `.object` format is read for validation rules and roll-ups only.
 **Shape.** A flowchart of the order of execution. The steps run down the left,
 joined by arrows (the step number starts the `zone` title), and each step's
 automations sit beside it. The save to the database (7) and the commit (19) are
-stops on the way. A dashed arrow goes back to the triggers when a workflow rule
-updates a field. A zone with no number (delete handling) starts a flow of its
-own. An arrow joins two flows only when both state a "run order". Only steps
+stops on the way. When a workflow rule updates a field, a dashed box says that
+only the update triggers run again. A zone with no number (delete handling)
+starts a flow of its own. An arrow joins two flows only when both state a "run order". Only steps
 that contain something are drawn. `"view": "grid"` gives the older grid.
 
 ```json

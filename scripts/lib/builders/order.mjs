@@ -22,7 +22,7 @@ export function buildOrder(spec, ctx) {
   const CH = Math.max(48, ...zones.flatMap((z) => z.children.map(heightOf)));
 
   let y = 0, last = null, conflicts = 0;
-  const arrows = [], down = [], across = [], boxes = new Map();
+  const arrows = [], down = [], across = [];
   const round = { rounded: '1', arcSize: 8, absoluteArcSize: '1', fontFamily: d.skin.sans, fontSize: LOOK.title, verticalAlign: 'middle' };
   // the next box on the way down, joined to the one above it
   const follow = (node) => { if (last) down.push([last, node]); last = node; };
@@ -32,6 +32,15 @@ export function buildOrder(spec, ctx) {
       style: Object.assign({}, round, { arcSize: solid ? 8 : STOP / 2, fillColor: solid ? d.ink.text : mixHex(d.ink.text, 0.07), strokeColor: d.ink.text, strokeWidth: 1, fontColor: solid ? '#ffffff' : d.ink.text, fontSize: 12, align: 'center' }) });
     follow(node);
     y += STOP + DOWN;
+  };
+  // A workflow field update repeats only the update triggers, so it is a step on the way down, not a loop back up
+  // that would read as the whole order running again.
+  const updatesField = (z) => /re-run/i.test(z.sub || '') || z.children.some((c) => c.badge !== 'Inactive' && /field update/i.test(c.sub || ''));
+  const again = () => {
+    const node = d.node({ id: d.uid('again'), x: 0, y, w: SW, h: 76, value: `<b>If a workflow updates a field</b><br><font style="font-size:${LOOK.detail}px">Before and after update triggers run once more. Flows, custom validation and duplicate rules do not.</font>`,
+      style: Object.assign({}, round, { fillColor: '#ffffff', strokeColor: d.ink.line, strokeWidth: 1, dashed: '1', fontColor: d.ink.text, fontSize: 12, align: 'center', spacingLeft: 8, spacingRight: 8 }) });
+    follow(node);
+    y += 76 + DOWN;
   };
   const steps = (list) => {
     for (const z of list) {
@@ -45,8 +54,6 @@ export function buildOrder(spec, ctx) {
         style: Object.assign({}, round, { fillColor: mixHex(hue, 0.04), strokeColor: mixHex(hue, 0.3), strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0' }) });
       follow(box);
       across.push([box, group]);
-      const n = step(z);
-      if (n !== null && !boxes.has(n)) boxes.set(n, box);
       const top = Math.round((lh - block) / 2);
       const drawn = z.children.map((c, i) => {
         const cell = drawCard(d, cardOf(c), { x: PAD + (i % COLS) * (CW + GAP), y: top + Math.floor(i / COLS) * (CH + ROWGAP), w: CW, h: CH }, group.id);
@@ -64,6 +71,7 @@ export function buildOrder(spec, ctx) {
         if (next && i % COLS < COLS - 1 && /run order/i.test(c.sub || '') && /run order/i.test(next.sub || '')) arrows.push([drawn[i], drawn[i + 1]]);
       });
       y += lh + DOWN;
+      if (step(z) === 11 && updatesField(z)) again();
     }
   };
 
@@ -90,14 +98,6 @@ export function buildOrder(spec, ctx) {
   for (const [a, b] of down) d.edge({ id: d.uid('next'), source: a.id, target: b.id, exit: { fx: 0.5, fy: 1 }, entry: { fx: 0.5, fy: 0 }, style: Object.assign({}, line, head) });
   for (const [a, b] of across) d.edge({ id: d.uid('runs'), source: a.id, target: b.id, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, style: Object.assign({}, line, { endArrow: 'none' }) });
   for (const [a, b] of arrows) d.edge({ id: d.uid('then'), source: a.id, target: b.id, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, style: Object.assign({}, line, head) });
-  // a workflow field update sends the record back through the update triggers
-  const from = boxes.get(11), back = boxes.get(4) || boxes.get(8);
-  const updates = zones.some((z) => step(z) === 11 && (/re-run/i.test(z.sub || '') || z.children.some((c) => /field update/i.test(c.sub || ''))));
-  if (updates && from && back) {
-    d.edge({ id: d.uid('again'), source: from.id, target: back.id, exit: { fx: 0, fy: 0.5 }, entry: { fx: 0, fy: 0.5 },
-      points: [{ x: -LINK, y: from.geo.y + from.geo.h / 2 }, { x: -LINK, y: back.geo.y + back.geo.h / 2 }],
-      meaning: 'Workflow field update: update triggers run once more', style: Object.assign({}, line, head, { dashed: '1', strokeColor: d.skin.accent }) });
-  }
   if (conflicts) { d.usedKinds.delete('warning'); d.legendExtra.push({ swatch: { style: { fillColor: '#ffffff', strokeColor: d.skin.accent, strokeWidth: 1.2 } }, label: 'Order not guaranteed or not set' }); }
   return [finishPage(d)];
 }
