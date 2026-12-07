@@ -18,7 +18,7 @@
           "label": "Account Normalise Name",
           "sub": "create & update",
           "kind": "warning",
-          "badge": "No run order set",
+          "badge": "No run order: by activation date",
           "icon": "standard/flow"
         },
         {
@@ -26,7 +26,7 @@
           "label": "Account Set Defaults",
           "sub": "create",
           "kind": "warning",
-          "badge": "No run order set",
+          "badge": "No run order: by activation date",
           "icon": "standard/flow"
         }
       ]
@@ -43,7 +43,7 @@
           "label": "AccountAuditTrigger",
           "sub": "before update",
           "kind": "warning",
-          "badge": "Order not guaranteed",
+          "badge": "Order not guaranteed on update",
           "icon": "standard/apex"
         },
         {
@@ -51,7 +51,7 @@
           "label": "AccountTrigger",
           "sub": "before insert, update",
           "kind": "warning",
-          "badge": "Order not guaranteed",
+          "badge": "Order not guaranteed on update",
           "icon": "standard/apex"
         }
       ]
@@ -98,7 +98,7 @@
           "label": "AccountAuditTrigger",
           "sub": "after update",
           "kind": "warning",
-          "badge": "Order not guaranteed",
+          "badge": "Order not guaranteed on update",
           "icon": "standard/apex"
         },
         {
@@ -106,7 +106,7 @@
           "label": "AccountTrigger",
           "sub": "after insert, update",
           "kind": "warning",
-          "badge": "Order not guaranteed",
+          "badge": "Order not guaranteed on update",
           "icon": "standard/apex"
         }
       ]
@@ -191,7 +191,7 @@
     },
     {
       "zone": "On delete or undelete",
-      "sub": "A separate sequence from create and update",
+      "sub": "Runs only when a record is deleted or restored",
       "kind": "neutral",
       "layout": "grid",
       "columns": 2,

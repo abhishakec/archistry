@@ -98,12 +98,13 @@ in the repository: automation from installed managed packages, anything not yet
 retrieved, and flows that run on a schedule or a platform event are not shown.
 The single-file `.object` format is read for validation rules and roll-ups only.
 
-**Shape.** Read top to bottom: one swimlane per step of the order of execution
-(the step number starts the `zone` title) with its automations beside it, a bar
-where the record is saved to the database (before step 8) and where it is
-committed, and delete handling (a zone with no number) in its own lane. An
-arrow joins two flows only when both state a "run order". Only steps that
-contain something are drawn. `"view": "grid"` gives the older grid of zones.
+**Shape.** A flowchart of the order of execution. The steps run down the left,
+joined by arrows (the step number starts the `zone` title), and each step's
+automations sit beside it. The save to the database (7) and the commit (19) are
+stops on the way. A dashed arrow goes back to the triggers when a workflow rule
+updates a field. A zone with no number (delete handling) starts a flow of its
+own. An arrow joins two flows only when both state a "run order". Only steps
+that contain something are drawn. `"view": "grid"` gives the older grid.
 
 ```json
 {
@@ -126,7 +127,7 @@ contain something are drawn. `"view": "grid"` gives the older grid of zones.
           "label": "Account Set Defaults",
           "sub": "create",
           "kind": "warning",
-          "badge": "No run order set"
+          "badge": "No run order: by activation date"
         },
         {
           "id": "f2",
@@ -155,13 +156,14 @@ contain something are drawn. `"view": "grid"` gives the older grid of zones.
 
 **What is flagged, and why.** Colours: flows blue, Apex triggers purple,
 declarative rules teal, legacy and inactive grey, conflicts get the single
-terracotta accent (line and badge) and are named in the key as "Conflict".
+terracotta accent (line and badge) and are named in the key as "Order not guaranteed or not set".
 
-- **Order not guaranteed (Apex).** Two or more active triggers on the same
+- **Order not guaranteed on an event (Apex).** Two or more active triggers on the same
   object for the same event run in no guaranteed order.
+  The badge names the shared events, for example "Order not guaranteed on update".
 - **Order not guaranteed (Process Builder).** Two or more active processes on an
   object run in no guaranteed order.
-- **No run order set (flows).** Before-save flows and after-save flows can have
+- **No run order: by activation date (flows).** Before-save flows and after-save flows can have
   a run order from 1 to 2,000. Orders 1 to 1,000 run first in ascending order,
   flows without an order run next by activation date, and orders 1,001 to 2,000
   run last; equal values run alphabetically by API name. A flow without an order
@@ -173,6 +175,6 @@ terracotta accent (line and badge) and are named in the key as "Conflict".
   after update triggers one more time; the workflow zone says so.
 
 The step numbers come from the Apex Developer Guide page "Triggers and Order of
-Execution" (checked 2026-11-30). Salesforce renumbers the steps between
+Execution" (checked 2026-12-07). Salesforce renumbers the steps between
 releases, so check the page for the API version you target before you quote a
 number.

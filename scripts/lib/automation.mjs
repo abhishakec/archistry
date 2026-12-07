@@ -137,7 +137,7 @@ const ZONES = [
   { key: 'proc', step: '13', title: 'Process Builder (legacy)', sub: 'Legacy: migrate to flows. No guaranteed order', kind: 'muted', pick: (i) => i.kind === 'process' },
   { key: 'aflow', step: '14', title: 'After-save flows', sub: 'Record-triggered flows that run after the record is saved', kind: 'salesforce', pick: (i) => i.kind === 'flow' && i.timing === 'after' && !isDel(i) },
   { key: 'roll', step: '16-17', title: 'Roll-up summaries', sub: 'Roll-up summary fields on parent records recalculate when this record changes', kind: 'integration', pick: (i) => i.kind === 'rollup' },
-  { key: 'del', step: '', title: 'On delete or undelete', sub: 'A separate sequence from create and update', kind: 'neutral', pick: (i) => isDel(i) },
+  { key: 'del', step: '', title: 'On delete or undelete', sub: 'Runs only when a record is deleted or restored', kind: 'neutral', pick: (i) => isDel(i) },
 ];
 
 // A trigger runs once for each phase it lists, so the map shows it at each: before save, after save, delete or undelete.
@@ -173,14 +173,18 @@ export function automationFromSfdx(projectDir, { object = null, includeInactive 
     const act = list.filter((i) => i.active);
     for (const i of list) i._warn = null;
     // Apex triggers: several on one object for the same event run in no guaranteed order.
-    for (const i of act.filter((x) => x.kind === 'trigger')) if (act.some((o) => o !== i && o.kind === 'trigger' && o.phases.some((p) => i.phases.includes(p)))) i._warn = 'Order not guaranteed';
+    // The badge names the shared events, because a trigger can be alone on one event and not on another.
+    for (const i of act.filter((x) => x.kind === 'trigger')) {
+      const shared = i.phases.filter((p) => act.some((o) => o !== i && o.kind === 'trigger' && o.phases.includes(p)));
+      if (shared.length) i._warn = `Order not guaranteed on ${[...new Set(shared.map((p) => p.split(' ')[1]))].join(', ')}`;
+    }
     // Process Builder: no guaranteed order.
     if (z.key === 'proc' && act.length > 1) for (const i of act) i._warn = 'Order not guaranteed';
     // Flows: ordered ones are deterministic. An unordered flow runs after those ordered 1-1,000 and before those ordered
     // 1,001-2,000, so its position is known; only two unordered flows that share an event are ambiguous, because they
     // follow activation dates, which the source does not hold.
     const flows = act.filter((x) => x.kind === 'flow');
-    for (const i of flows) if (i.order == null && flows.some((o) => o !== i && o.order == null && o.timing === i.timing && overlap(i, o))) i._warn = 'No run order set';
+    for (const i of flows) if (i.order == null && flows.some((o) => o !== i && o.order == null && o.timing === i.timing && overlap(i, o))) i._warn = 'No run order: by activation date';
     const rank = (i) => (i.order == null ? 1 : i.order <= 1000 ? 0 : 2);
     list.sort((a, b) => (a.kind === 'flow' && b.kind === 'flow' ? rank(a) - rank(b) || (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name) : 0));
     for (const i of act) { total.add(`${i.kind} ${i.name}`); if (i._warn) conflicts.add(`${i.kind} ${i.name}`); }

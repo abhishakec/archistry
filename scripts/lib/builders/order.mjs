@@ -1,9 +1,9 @@
-// order.mjs — automation-map: the order of execution, read top to bottom. One swimlane per step with its automations
-// beside the title, a bar where the record is saved and where it is committed, delete handling in its own stack.
-// Spec: the same zones as the grid view ({ zone: "3 · Before-save flows", sub, kind, children: cards }).
-import { Diagram, finishPage, stackLanes, drawCard, cardValue, measure, mixHex, h, LOOK } from '../dsl.mjs';
+// order.mjs — automation-map: the order of execution as a flowchart. The steps run down the left, joined by arrows,
+// with the save and the commit as stops on the way; each step's automations sit beside it. Delete handling is a second,
+// separate flow. Spec: the same zones as the grid view ({ zone: "3 · Before-save flows", sub, kind, children: cards }).
+import { Diagram, finishPage, drawCard, cardValue, measure, mixHex, h, LOOK } from '../dsl.mjs';
 
-const LW = 320, GAP = 28, ROWGAP = 8, PAD = 10, BAR = 28, SPACE = 10;
+const SW = 300, LINK = 40, GAP = 28, ROWGAP = 8, PAD = 10, DOWN = 24, STOP = 44;
 
 export function buildOrder(spec, ctx) {
   const d = new Diagram(spec, ctx);
@@ -11,31 +11,45 @@ export function buildOrder(spec, ctx) {
   if (!zones.length) throw new Error('spec.children is empty — add at least one step with its automations');
   // as many columns as the busiest step needs (two or three), so no empty column runs down the page
   const COLS = Math.min(3, Math.max(2, ...zones.map((z) => z.children.length)));
-  const CW = COLS === 2 ? 320 : 264, W = LW + COLS * CW + (COLS - 1) * GAP + 16;
+  const CW = COLS === 2 ? 320 : 264, BW = 2 * PAD + COLS * CW + (COLS - 1) * GAP;
   const label = (z) => String(z.zone !== undefined ? z.zone : z.label || '');
   const step = (z) => { const m = label(z).match(/^\s*(\d+)/); return m ? +m[1] : null; };
+  const text = { fontFamily: d.skin.sans, fontSize: LOOK.title, align: 'left', whiteSpace: 'wrap' };
 
   // a compact card: name, then one line with when it fires and, in terracotta, why its order is a problem
   const cardOf = (c) => Object.assign({}, c, { badge: undefined, sub: undefined, lines: [c.sub, c.badge].filter(Boolean).length ? [[c.sub, c.badge].filter(Boolean).join(' · ')] : [] });
-  const heightOf = (c) => Math.ceil(measure(cardValue(d, cardOf(c)), { fontFamily: d.skin.sans, fontSize: LOOK.title, align: 'left', whiteSpace: 'wrap' }, CW - 72).h) + 16;
+  const heightOf = (c) => Math.ceil(measure(cardValue(d, cardOf(c)), text, CW - 72).h) + 16;
   const CH = Math.max(48, ...zones.flatMap((z) => z.children.map(heightOf)));
 
-  let y = 0, conflicts = 0;
-  const arrows = [];
-  const lanes = (list) => {
-    const made = [];
+  let y = 0, last = null, conflicts = 0;
+  const arrows = [], down = [], across = [], boxes = new Map();
+  const round = { rounded: '1', arcSize: 8, absoluteArcSize: '1', fontFamily: d.skin.sans, fontSize: LOOK.title, verticalAlign: 'middle' };
+  // the next box on the way down, joined to the one above it
+  const follow = (node) => { if (last) down.push([last, node]); last = node; };
+  // a stop that is not an automation: where the save starts, and the two moments the database sees the record
+  const stop = (value, solid) => {
+    const node = d.node({ id: d.uid('moment'), x: 0, y, w: SW, h: STOP, value: `<b>${h(value)}</b>`,
+      style: Object.assign({}, round, { arcSize: solid ? 8 : STOP / 2, fillColor: solid ? d.ink.text : mixHex(d.ink.text, 0.07), strokeColor: d.ink.text, strokeWidth: 1, fontColor: solid ? '#ffffff' : d.ink.text, fontSize: 12, align: 'center' }) });
+    follow(node);
+    y += STOP + DOWN;
+  };
+  const steps = (list) => {
     for (const z of list) {
       const rows = Math.ceil(z.children.length / COLS), block = rows * CH + (rows - 1) * ROWGAP;
       const v = `<b>${h(label(z))}</b>` + (z.sub ? `<br><font style="font-size:${LOOK.detail}px" color="${LOOK.sub}">${h(z.sub)}</font>` : '');
-      const noteH = Math.ceil(measure(v, { fontFamily: d.skin.sans, fontSize: LOOK.title, align: 'left', whiteSpace: 'wrap' }, LW - 28).h);
-      const lh = Math.ceil(Math.max(block + 2 * PAD, noteH + 2 * PAD) / 2) * 2;
-      const k = d.kind(z.kind || 'neutral', false);
-      const lane = d.node({ id: d.uid('lane_' + label(z)), x: 0, y, w: W, h: lh, value: v, connectable: '0', tooltip: z.tooltip,
-        style: { fillColor: '#ffffff', strokeColor: k.strong || k.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'middle', spacingLeft: 16, spacingRight: W - LW + 8, container: '1', collapsible: '0', recursiveResize: '0' } });
-      made.push(lane);
+      const lh = Math.ceil(Math.max(block + 2 * PAD, Math.ceil(measure(v, text, SW - 28).h) + 2 * PAD) / 2) * 2;
+      const k = d.kind(z.kind || 'neutral', false), hue = k.strong || k.stroke;
+      const box = d.node({ id: d.uid('step_' + label(z)), x: 0, y, w: SW, h: lh, value: v, tooltip: z.tooltip,
+        style: Object.assign({}, round, { fillColor: '#ffffff', strokeColor: hue, strokeWidth: 1.5, fontColor: d.ink.text, align: 'left', spacingLeft: 14, spacingRight: 10 }) });
+      const group = d.node({ id: d.uid('does_' + label(z)), x: SW + LINK, y, w: BW, h: lh,
+        style: Object.assign({}, round, { fillColor: mixHex(hue, 0.04), strokeColor: mixHex(hue, 0.3), strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0' }) });
+      follow(box);
+      across.push([box, group]);
+      const n = step(z);
+      if (n !== null && !boxes.has(n)) boxes.set(n, box);
       const top = Math.round((lh - block) / 2);
       const drawn = z.children.map((c, i) => {
-        const cell = drawCard(d, cardOf(c), { x: LW + (i % COLS) * (CW + GAP), y: top + Math.floor(i / COLS) * (CH + ROWGAP), w: CW, h: CH }, lane.id);
+        const cell = drawCard(d, cardOf(c), { x: PAD + (i % COLS) * (CW + GAP), y: top + Math.floor(i / COLS) * (CH + ROWGAP), w: CW, h: CH }, group.id);
         cell.style.fillColor = '#ffffff';
         if (c.kind === 'warning' && c.badge) {
           conflicts++;
@@ -49,31 +63,41 @@ export function buildOrder(spec, ctx) {
         const next = z.children[i + 1];
         if (next && i % COLS < COLS - 1 && /run order/i.test(c.sub || '') && /run order/i.test(next.sub || '')) arrows.push([drawn[i], drawn[i + 1]]);
       });
-      y += lh;
+      y += lh + DOWN;
     }
-    if (made.length) stackLanes(made);
-  };
-  // the two moments the database sees the record
-  const bar = (text) => {
-    y += SPACE;
-    d.node({ id: d.uid('moment'), x: 0, y, w: W, h: BAR, value: `<b>${h(text)}</b>`, connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: mixHex(d.ink.text, 0.07), strokeColor: mixHex(d.ink.text, 0.25), strokeWidth: 1, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, align: 'center', verticalAlign: 'middle' } });
-    y += BAR + SPACE;
   };
 
-  const numbered = zones.filter((z) => step(z) !== null);
-  const before = numbered.filter((z) => step(z) < 7), after = numbered.filter((z) => step(z) >= 7 && step(z) < 19), late = numbered.filter((z) => step(z) >= 19);
-  lanes(before);
-  if (numbered.length) bar('7 · Record saved to the database, not yet committed');
-  lanes(after);
-  if (numbered.length) bar('19 · Transaction committed, then email and asynchronous work');
-  lanes(late);
-  if (late.length) y += SPACE;
-  lanes(zones.filter((z) => step(z) === null));
-
-  for (const [a, b] of arrows) {
-    d.edge({ id: d.uid('then'), source: a.id, target: b.id, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, meaning: 'Runs first (run order set)',
-      style: { edgeStyle: 'orthogonalEdgeStyle', endArrow: 'block', endFill: '1', endSize: 5, strokeColor: d.ink.line, strokeWidth: 1.2 } });
+  const numbered = zones.filter((z) => step(z) !== null), apart = zones.filter((z) => step(z) === null);
+  if (numbered.length) {
+    stop('Record is created or updated', false);
+    steps(numbered.filter((z) => step(z) < 7));
+    stop('7 · Saved to the database, not committed', true);
+    steps(numbered.filter((z) => step(z) >= 7 && step(z) < 19));
+    stop('19 · Committed to the database', true);
+    const late = numbered.filter((z) => step(z) >= 19);
+    if (late.length) steps(late); else stop('20 · Email and asynchronous work', false);
   }
-  if (conflicts) { d.usedKinds.delete('warning'); d.legendExtra.push({ swatch: { style: { fillColor: '#ffffff', strokeColor: d.skin.accent, strokeWidth: 1.2 } }, label: 'Conflict' }); }
+  // zones with no step number (delete, undelete) are not a later part of the save: they start a flow of their own
+  if (apart.length) {
+    if (numbered.length) y += DOWN;
+    last = null;
+    stop(apart.some((z) => /delet/i.test(label(z))) ? 'Record is deleted or restored' : 'Separate sequence', false);
+    steps(apart);
+  }
+
+  const line = { edgeStyle: 'orthogonalEdgeStyle', strokeColor: d.ink.line, strokeWidth: 1.2 };
+  const head = { endArrow: 'block', endFill: '1', endSize: 5 };
+  for (const [a, b] of down) d.edge({ id: d.uid('next'), source: a.id, target: b.id, exit: { fx: 0.5, fy: 1 }, entry: { fx: 0.5, fy: 0 }, style: Object.assign({}, line, head) });
+  for (const [a, b] of across) d.edge({ id: d.uid('runs'), source: a.id, target: b.id, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, style: Object.assign({}, line, { endArrow: 'none' }) });
+  for (const [a, b] of arrows) d.edge({ id: d.uid('then'), source: a.id, target: b.id, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, style: Object.assign({}, line, head) });
+  // a workflow field update sends the record back through the update triggers
+  const from = boxes.get(11), back = boxes.get(4) || boxes.get(8);
+  const updates = zones.some((z) => step(z) === 11 && (/re-run/i.test(z.sub || '') || z.children.some((c) => /field update/i.test(c.sub || ''))));
+  if (updates && from && back) {
+    d.edge({ id: d.uid('again'), source: from.id, target: back.id, exit: { fx: 0, fy: 0.5 }, entry: { fx: 0, fy: 0.5 },
+      points: [{ x: -LINK, y: from.geo.y + from.geo.h / 2 }, { x: -LINK, y: back.geo.y + back.geo.h / 2 }],
+      meaning: 'Workflow field update: update triggers run once more', style: Object.assign({}, line, head, { dashed: '1', strokeColor: d.skin.accent }) });
+  }
+  if (conflicts) { d.usedKinds.delete('warning'); d.legendExtra.push({ swatch: { style: { fillColor: '#ffffff', strokeColor: d.skin.accent, strokeWidth: 1.2 } }, label: 'Order not guaranteed or not set' }); }
   return [finishPage(d)];
 }
