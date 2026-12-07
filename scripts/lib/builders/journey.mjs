@@ -1,6 +1,6 @@
 // journey.mjs (golden look) — phase x row grids: customer-journey map (with emotion curve) and service-blueprint.
 // Phases are soft zones with mono caps titles, rows are soft lanes, cells are golden cards, the emotion curve a thin line.
-import { Diagram, finishPage, measure, h, small, up10, clamp, textWidth, resolveIcon, mixHex, GOLDEN, LOOK } from '../dsl.mjs';
+import { Diagram, finishPage, stackLanes, measure, h, small, up10, clamp, textWidth, resolveIcon, mixHex, GOLDEN, LOOK } from '../dsl.mjs';
 
 const cap = (t, color = LOOK.sub) => `<font style="font-size:10px" color="${color}"><b>${t}</b></font>`;
 const sans = (t, size, color) => `<font style="font-size:${size}px" color="${color}">${t}</font>`;
@@ -39,9 +39,9 @@ export function build(spec, ctx) {
   d.text(0, y, LW - 10, PH, cap(h(String(spec.phaseLabel || 'Stage').toUpperCase())), monoStyle(10, LOOK.sub, { verticalAlign: 'middle', spacingLeft: 8 }));
   y += PH + 10;
   const emo = spec.emotion || null;
+  const laneRows = [], dividers = [];
   const lane = (yy, hh, label, sub, k) => {
-    d.node({ id: d.uid('lane_' + label), x: 0, y: yy, w: W - 4, h: hh, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: k ? k.fill : '#fafaf9', strokeColor: k ? (k.strong || k.stroke) : LOOK.greyline, strokeWidth: LOOK.stroke, pointerEvents: '0' } });
-    d.node({ id: d.uid('lane_title'), x: 8, y: yy, w: LW - 12, h: hh, value: `<b>${h(String(label || ''))}</b>` + (sub ? '<br>' + sans(h(sub), 11, LOOK.sub) : ''), connectable: '0', style: monoStyle(LOOK.title, d.ink.text, { align: 'left', verticalAlign: 'middle', spacingLeft: 6, spacingRight: 4, whiteSpace: 'wrap' }) });
+    laneRows.push(d.node({ id: d.uid('lane_' + label), x: 0, y: yy, w: W - 4, h: hh, value: `<b>${h(String(label || ''))}</b>` + (sub ? '<br>' + sans(h(sub), 11, LOOK.sub) : ''), connectable: '0', style: monoStyle(LOOK.title, d.ink.text, { fillColor: k ? k.fill : '#fafaf9', strokeColor: k ? (k.strong || k.stroke) : LOOK.greyline, strokeWidth: LOOK.stroke, align: 'left', verticalAlign: 'middle', spacingLeft: 12, spacingRight: W - 4 - LW + 8, whiteSpace: 'wrap' }) }));
   };
   const drawEmotion = (yy) => {
     const EH = 120;
@@ -62,16 +62,12 @@ export function build(spec, ctx) {
       d.node({ id: d.uid('emo_pt'), x: pt.x - 5, y: pt.y - 5, w: 10, h: 10, value: '', connectable: '0', style: { ellipse: '', fillColor: worst ? col : '#ffffff', strokeColor: col, strokeWidth: 1.2 } });
       if (pt.label) d.text(pt.x - CW / 2 + 8, pt.y + 9, CW - 20, 28, small(h(pt.label), worst ? GOLDEN.accent : d.ink.sub, 9), { align: 'center', verticalAlign: 'top', fontFamily: d.skin.sans, fontSize: 9 });
     }
-    return EH + 8;
+    return EH;
   };
   let emotionDone = false;
   for (const r of rows) {
-    if (r.divider !== undefined) {
-      d.edge({ id: d.uid('divider'), style: { endArrow: 'none', strokeColor: d.ink.border, dashed: '1', dashPattern: '6 4', strokeWidth: 0.8, rounded: '0' }, sourcePoint: { x: 0, y: y + 10 }, targetPoint: { x: W - 4, y: y + 10 } });
-      const t = String(r.divider), tw = up10(textWidth(t, 10, true, d.skin.sans) + 24);
-      d.node({ id: d.uid('divider_tag'), x: W - tw - 20, y: y + 2, w: tw, h: 16, value: `<b>${h(t)}</b>`, connectable: '0', style: monoStyle(10, LOOK.sub, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: LOOK.greyline, strokeWidth: 1.2 }) });
-      y += 24; continue;
-    }
+    // a blueprint line (of interaction, of visibility) lies on the border between two lanes
+    if (r.divider !== undefined) { dividers.push({ r, y }); continue; }
     if (r.emotion && emo) { y += drawEmotion(y); emotionDone = true; continue; }
     const k = d.kind(r.kind || 'neutral', false);
     const strong = r.kind ? (k.strong || k.stroke) : d.ink.border;
@@ -101,8 +97,14 @@ export function build(spec, ctx) {
         d.node({ id: d.uid('chip'), x: ch.x + 4, y: ch.y + 4, w: ch.w, h: 20, value: `<b>${h(ch.t)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: ck.strong || ck.stroke, strokeWidth: 1.2, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 10, whiteSpace: undefined, part: '1' } });
       }
     }
-    y += rh + 16 + 8;
+    y += rh + 16;
   }
   if (emo && !emotionDone) drawEmotion(y);
+  stackLanes(laneRows);
+  for (const { r, y } of dividers) {
+    d.edge({ id: d.uid('divider'), style: { endArrow: 'none', strokeColor: d.ink.border, dashed: '1', dashPattern: '6 4', strokeWidth: 0.8, rounded: '0' }, sourcePoint: { x: 0, y }, targetPoint: { x: W - 4, y } });
+    const t = String(r.divider), tw = up10(textWidth(t, 10, true, d.skin.sans) + 24);
+    d.node({ id: d.uid('divider_tag'), x: W - tw - 20, y: y - 8, w: tw, h: 16, value: `<b>${h(t)}</b>`, connectable: '0', style: monoStyle(10, LOOK.sub, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: LOOK.greyline, strokeWidth: 1.2 }) });
+  }
   return [finishPage(d)];
 }

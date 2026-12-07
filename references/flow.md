@@ -58,7 +58,7 @@ this file applies to the types that stay on the flow engine.
 | Field       | Meaning                                                                                                |
 | ----------- | ------------------------------------------------------------------------------------------------------ |
 | `direction` | `LR` (default for processes, lifecycles, pipelines) or `TB` (default for `flowchart` and `flow-logic`) |
-| `lanes`     | Optional swimlanes: `{ id, label, kind }`. With lanes, every node needs `lane`                         |
+| `lanes`     | Swimlanes: `{ id, label, kind }`. With lanes, every node needs `lane`. Give process diagrams lanes     |
 | `nodes`     | `{ id, kind, label, sub, lane, icon, color, note, link }`                                              |
 | `edges`     | `{ from, to, label, kind, main }`                                                                      |
 | `wrap`      | Without lanes: continue on a new row after this many columns (long linear flows)                       |
@@ -66,7 +66,7 @@ this file applies to the types that stay on the flow engine.
 **Swimlane layout** (left to right): a step in another lane may share its
 predecessor's column (one straight vertical run); a step in the same lane takes
 the next column. The engine tries three column-sharing modes and keeps the page
-nearest 1.9:1. Lanes are soft bands sized to their content. Loops (back-edges)
+nearest 1.9:1. Lanes sit back to back as in BPMN, sized to their content. Loops (back-edges)
 run on an outer corridor above or below the lanes when the columns are clear, so
 keep lanes ordered so that a loop's two ends sit in neighbouring lanes. The
 Agent Instruction Diagram puts each kind of step (reasoning, actions, prompt
@@ -119,9 +119,11 @@ build warns when a styled connector is not explained by the key.
 Label every edge that leaves a gateway ("Yes", "No", "> 15%"). Keep labels to a
 few words; long labels wrap at about 150px.
 
-Lanes are soft zones with a small mono title. Steps are golden cards (icon
-beside the title, `sub` as the mono detail line); decisions are white diamonds
-with a hairline.
+Process diagrams (`business-process`, `value-stream-map`, `devops-pipeline`,
+`branching-strategy`) should always give `lanes`: one per role, system or branch.
+Lanes touch, only the outer corners of the stack are round, and each has a bold
+title at the top left. Steps are cards (icon beside the title, `sub` as the
+detail line); decisions are white diamonds.
 
 ## Notation by type
 

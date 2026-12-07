@@ -2,7 +2,7 @@
 // Powers: business-process (BPMN-style swimlanes), flowchart, decision-tree, state-lifecycle, approval flows,
 // devops-pipeline, branching-strategy, flow-logic, and the Agent Instruction Diagram (UPN-style).
 import { edgePath as renderedPath } from '../mx.mjs';
-import { Diagram, finishPage, measureCard, drawCard, cardStyle, cardLines, cardLabel, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon, LOOK, tint, bodyGap, zoneBox } from '../dsl.mjs';
+import { Diagram, finishPage, stackLanes, measureCard, drawCard, cardStyle, cardLines, cardLabel, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon, LOOK, tint, bodyGap, zoneBox } from '../dsl.mjs';
 
 const ACCENT = '#c2410c', LINK = '#0176d3';
 const UPN_KINDS = { instruction: { color: 'ai', res: 'AI Agent', icon: 'product/agentforce' }, action: { color: 'salesforce', res: 'Action', icon: 'standard/flow' }, prompt: { color: 'data', res: 'Prompt Template', icon: 'standard/prompt_builder' }, handoff: { color: 'warning', res: 'Human handoff', icon: 'utility/user' } };
@@ -122,7 +122,8 @@ function placeLabelsAbove(d, made, nodeCells, opts = {}) {
   }
   const cards = [...nodeCells].map((c) => { const A = d.abs(c); return { x0: A.x - LABEL_GAP, y0: A.y - LABEL_GAP, x1: A.x + A.w + LABEL_GAP, y1: A.y + A.h + LABEL_GAP }; });
   // a label never sits on a lane's border (house look: lanes have a strong 1.5px edge)
-  for (const c of d.cells) if (c.vertex && c.parent === '1' && /^lane_/.test(c.id)) { const A = d.abs(c); for (const y of [A.y, A.y + A.h]) cards.push({ x0: A.x, x1: A.x + A.w, y0: y - 3, y1: y + 3 }); }
+  const borders = [];
+  for (const c of d.cells) if (c.vertex && c.parent === '1' && /^lane_/.test(c.id)) { const A = d.abs(c); borders.push(A.y, A.y + A.h); for (const y of [A.y, A.y + A.h]) cards.push({ x0: A.x, x1: A.x + A.w, y0: y - 3, y1: y + 3 }); }
   const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const segRect = (p, q, pad) => ({ x0: Math.min(p.x, q.x) - pad, x1: Math.max(p.x, q.x) + pad, y0: Math.min(p.y, q.y) - pad, y1: Math.max(p.y, q.y) + pad });
   const lines_ = [];
@@ -179,6 +180,12 @@ function placeLabelsAbove(d, made, nodeCells, opts = {}) {
           if (lo > hi || P.y < lo || P.y > hi) continue;
           for (const sign of [1, -1]) cands.push({ s, P, cx: P.x + sign * (hw + 8), cy: P.y });
         }
+      }
+      // lanes sit back to back: a link that crosses a border may be labelled just above or below it
+      if (!horiz) for (const b of borders) for (const y of [b - hh - 4, b + hh + 4]) {
+        if (y - hh < Math.min(p.y, q.y) || y + hh > Math.max(p.y, q.y)) continue;
+        const P = { x: p.x, y };
+        for (const sign of [1, -1]) cands.push({ s: cum[k] + Math.abs(y - p.y), P, cx: P.x + sign * (hw + 8), cy: y });
       }
     }
     cands.sort((a, b) => Math.abs(a.s - total / 2) - Math.abs(b.s - total / 2));
@@ -337,7 +344,7 @@ export function drawFlow(d, spec, opts = {}) {
       let maxStack = 0;
       for (const st of stacks.values()) maxStack = Math.max(maxStack, st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1));
       const xtra = skipLane.has(L.id) ? 22 : 0;
-      const size = Math.max(L.size || 0, LR ? Math.ceil((maxStack + LANE_TITLE + 14 + xtra) / 2) * 2 : up20(maxStack + 24), LR ? 64 : 72);
+      const size = Math.max(L.size || 0, LR ? Math.ceil((maxStack + LANE_TITLE + 24 + xtra) / 2) * 2 : up20(maxStack + 24), LR ? 64 : 72);
       for (const [r, st] of stacks) {
         const total = st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1);
         let c = off + (LR ? LANE_TITLE : 0) + Math.round((size - xtra - (LR ? LANE_TITLE : 0) - total) / 2);
@@ -352,7 +359,7 @@ export function drawFlow(d, spec, opts = {}) {
         for (const n of st) { pos.set(n.id, { m: colPos[r] + Math.round((colMain[r] - mainSize(n)) / 2), c }); c += crossSize(n) + sep; }
       }
       laneBox.set(L.id, { off, size });
-      off += size + 32; // room between lanes for a label on a link that crosses from one lane to the next
+      off += size; // swimlanes: back to back
     }
   } else {
     const preds = new Map(nodes.map((n) => [n.id, []]));
@@ -425,6 +432,7 @@ export function drawFlow(d, spec, opts = {}) {
       laneCells.set(L.id, { cell, geo });
       d.soft.push({ x: geo.x, y: geo.y, w: Math.min(geo.w, 30 + Math.ceil(textWidth(String(L.label || L.id), LOOK.title, true, d.skin.sans))), h: LANE_TITLE, cost: 40 });
     }
+    stackLanes([...laneCells.values()].map((l) => l.cell), !LR);
   }
   for (const n of nodes) {
     const p = pos.get(n.id);

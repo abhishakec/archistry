@@ -65,7 +65,7 @@ Types: `customer-journey` (aliases `journey-map`, `user-journey`) and
 | row `chipKind`                                            | Colour of the chips                                                                                            |
 | `{ "emotion": true }`                                     | Where the emotion curve goes among the rows (at the end if omitted)                                            |
 | `emotion`                                                 | One entry per phase: a number from -2 to 2, or `{ score, label }`                                              |
-| `{ "divider": "Line of visibility" }`                     | A dashed line between rows (service blueprint)                                                                 |
+| `{ "divider": "Line of visibility" }`                     | A dashed line on the border between two lanes (service blueprint)                                              |
 | `phaseLabel`, `emotionLabel`, `labelWidth`, `columnWidth` | Wording and sizing                                                                                             |
 
 ## Customer journey

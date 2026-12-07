@@ -4,6 +4,11 @@ Types: `roadmap`, `project-plan` (aliases `gantt`, `release-plan`,
 `sprint-plan`), `cutover-plan`. Bars are drawn to scale; overlapping bars in a
 lane stack onto extra rows.
 
+The look is the Salesforce Architects calendar grid: bordered date cells, every
+other column shaded and a named cell per lane. A `roadmap` draws cards that
+state their dates and what they need; the other types draw slim bars joined by
+dependency arrows. `"cards": true` or `false` overrides this.
+
 ## Date axis (roadmap, project plan)
 
 ```json

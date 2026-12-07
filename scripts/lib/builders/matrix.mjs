@@ -218,13 +218,53 @@ function buildBoard(d, spec) {
   }
 }
 
+// Calendar (workshop plan), after the Salesforce Architects roadmap grid: a bordered column per day, every other one
+// shaded, and the sessions as cards. Rows with "section" start a day; "view": "table" keeps the plain table.
+function buildCalendar(d, spec, targetW = 0) {
+  const GRID = '#c9cfd8', SHADE = '#f3f5f9', HEAD = 36;
+  const cols = (spec.columns || []).map((c) => (typeof c === 'string' ? c : c.label || ''));
+  const days = [];
+  for (const r of spec.rows) { if (r.section) days.push({ label: r.section, items: [] }); else (days[days.length - 1] || days[days.push({ label: '', items: [] }) - 1]).items.push(r); }
+  const colW = up10(Math.max(280, Math.max(TABLE_MIN_W, targetW) / days.length));
+  const grey = (t) => `<font style="font-size:11px" color="${LOOK.sub}">${t}</font>`;
+  const value = (r) => {
+    const cells = r.cells || r.values || [];
+    const when = [], about = [];
+    cells.forEach((v, i) => {
+      const t = cellText(v); if (!t) return;
+      if (/^(time|when|date)$/i.test(cols[i] || '')) when.push(`<font style="font-size:11px"><b>${h(t)}</b></font>`);
+      else about.push(/^(topic|agenda|description)$/i.test(cols[i] || '') ? `<font style="font-size:11px">${h(t)}</font>` : grey(`${h(cols[i] || '')}: ${h(t)}`));
+    });
+    return `<b>${h(r.label || '')}</b>` + (when.length || about.length ? '<br>' + bodyGap(when.concat(about).join('<br>')) : '');
+  };
+  const style = { fontFamily: d.skin.sans, fontSize: 13, align: 'left', whiteSpace: 'wrap' };
+  const slots = Math.max(...days.map((x) => x.items.length));
+  // sessions in the same position line up across days
+  const rowH = Array.from({ length: slots }, (_, i) => up10(Math.max(...days.map((x) => (x.items[i] ? measure(value(x.items[i]), style, colW - 24 - 28).h + 24 : 0)))));
+  const bodyH = rowH.reduce((a, v) => a + v + 12, 12);
+  const k = d.kind(spec.kind || 'salesforce', false);
+  days.forEach((day, c) => {
+    const x = c * colW, shaded = c % 2 ? SHADE : '#ffffff';
+    const cell = (id, y, hh, v, extra) => d.node({ id: d.uid(id), x, y, w: colW, h: hh, value: v, connectable: '0', style: Object.assign({ fillColor: shaded, strokeColor: GRID, strokeWidth: 1, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 13, align: 'center', verticalAlign: 'middle' }, extra) });
+    cell('day', 0, HEAD, `<b>${h(day.label)}</b>`, {});
+    cell('col', HEAD, bodyH, '', { pointerEvents: '0' });
+    let y = HEAD + 12;
+    day.items.forEach((r, i) => {
+      d.node({ id: d.uid('session'), x: x + 12, y, w: colW - 24, h: rowH[i], value: value(r), connectable: '0', tooltip: r.note, style: boxStyle(d, { fillColor: mixHex(strongOf(k), 0.07), strokeColor: strongOf(k), fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: 12, spacingRight: 10, whiteSpace: 'wrap' }) });
+      y += rowH[i] + 12;
+    });
+  });
+  return colW * days.length;
+}
+
 export function build(spec, ctx) {
   const mode = spec.mode || (spec.items || spec.quadrants || spec.grid ? 'quadrant' : spec.rows && (spec.roles || (spec.columns && !(spec.columns || []).some((c) => c && c.cards)) && !(spec.rows || []).some((r) => r.cells && r.cells.some((c) => Array.isArray(c)))) ? 'table' : 'board');
+  const calendar = mode === 'table' && spec.type === 'workshop-plan' && spec.view !== 'table' && (spec.rows || []).some((r) => r.section);
   const draw = (targetW) => {
     const d = new Diagram(spec, ctx);
     let minWidth = 0;
     if (mode === 'quadrant') { const right = buildQuadrant(d, spec, targetW); minWidth = wide ? right : 0; }
-    else if (mode === 'table') minWidth = buildTable(d, spec, targetW);
+    else if (mode === 'table') minWidth = (calendar ? buildCalendar : buildTable)(d, spec, targetW);
     else buildBoard(d, spec);
     return finishPage(d, minWidth ? { minWidth } : {});
   };

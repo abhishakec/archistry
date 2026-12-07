@@ -155,9 +155,10 @@ above.
   "Salesforce must", Priority. Keep each cell to one short line; a priority row
   can use `{ "text": "Phase 1", "kind": "success" }` chips. Four to five
   personas fit a page.
-- **workshop-plan** (aliases `workshop-agenda`, `discovery-plan`): rows are
-  sessions grouped by `{ "section": "Day 1: Context" }` bands; columns Time,
-  Topic, Attendees, Output. Name the output artefact (for example "As-is
+- **workshop-plan** (aliases `workshop-agenda`, `discovery-plan`): drawn as a
+  calendar, one column per `{ "section": "Day 1: Context" }` and a card per
+  session (`"view": "table"` keeps a plain table). Columns Time, Topic,
+  Attendees, Output. Name the output artefact (for example "As-is
   swimlanes") so each session maps to a diagram.
 
 ```json

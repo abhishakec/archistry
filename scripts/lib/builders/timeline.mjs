@@ -1,5 +1,7 @@
-// timeline.mjs (golden look) — time-accurate plans: roadmap, project-plan (gantt), release-plan, cutover-plan.
-import { Diagram, finishPage, h, up10, snap10, clamp, textWidth, mixHex, GOLDEN, LOOK } from '../dsl.mjs';
+// timeline.mjs — time-accurate plans: roadmap, project-plan (gantt), release-plan, cutover-plan.
+// Drawn as the Salesforce Architects calendar grid: bordered date cells, every other column shaded, a named cell per
+// row. A roadmap shows cards that state their own dates and dependencies; gantt and cutover keep bars and arrows.
+import { Diagram, finishPage, h, up10, snap10, clamp, textWidth, mixHex, measure, GOLDEN, LOOK } from '../dsl.mjs';
 
 const DAY = 86400000;
 const cap = (t, color = LOOK.sub) => `<font style="font-size:10px" color="${color}"><b>${t}</b></font>`;
@@ -60,7 +62,8 @@ export function build(spec, ctx) {
     }
   }
   // global lines (milestones, today) stay GUARD px clear of bar edges; a bar is at least BAR_MIN wide
-  const BAR_MIN = 24, GUARD = 6;
+  const cards = spec.cards !== undefined ? !!spec.cards : spec.type === 'roadmap' && !stepAxis;
+  const BAR_MIN = cards ? 96 : 24, GUARD = 6;
   const guardX = (spec.milestones || []).map((m) => X.point(m.date !== undefined ? m.date : m.at));
   if (spec.today) guardX.push(X.point(spec.today));
   const clearGuards = (a, b) => {
@@ -71,28 +74,38 @@ export function build(spec, ctx) {
     }
     return [a, Math.max(b, a + BAR_MIN)];
   };
+  // a week or sprint row that starts late or ends early still spans the chart
+  for (const row of headerRows) {
+    if (!row.length) continue;
+    const end = row[row.length - 1].x + row[row.length - 1].w;
+    if (totalW - end > 1) row.push({ x: end, w: totalW - end, label: '' });
+    if (row[0].x > 1) row.unshift({ x: 0, w: row[0].x, label: '' });
+  }
   const HROW = 24;
   const headH = headerRows.length * HROW;
   const SOFT = GOLDEN.soft, ACCENT = GOLDEN.accent;
   const monoStyle = (size, color, extra = {}) => Object.assign({ fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: size, fontColor: color, whiteSpace: undefined }, extra);
-  // time axis: mono caps, small type, a hairline under each row; no filled header blocks
-  headerRows.forEach((row, ri) => {
-    for (const c of row) {
-      const t = String(c.label).toUpperCase();
-      d.node({ id: d.uid('hd'), x: LW + c.x, y: ri * HROW, w: c.w, h: HROW, value: cap(h(t)), connectable: '0', style: monoStyle(10, LOOK.sub, { align: c.group ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: c.group ? 6 : 0 }) });
-    }
-    d.edge({ id: d.uid('hd_rule'), style: { endArrow: 'none', strokeColor: d.ink.border, strokeWidth: 0.6, rounded: '0' }, sourcePoint: { x: LW, y: (ri + 1) * HROW }, targetPoint: { x: LW + totalW, y: (ri + 1) * HROW } });
-    if (row[0] && row[0].group) for (const c of row.slice(1)) d.edge({ id: d.uid('hd_tick'), style: { endArrow: 'none', strokeColor: d.ink.border, strokeWidth: 0.6, rounded: '0' }, sourcePoint: { x: LW + c.x, y: ri * HROW + 4 }, targetPoint: { x: LW + c.x, y: (ri + 1) * HROW } });
-  });
-  // lanes: soft zones, the lane title in mono caps at the left
-  const LGAP = 8;
-  let y = headH + 8;
+  // the calendar: a bordered cell for every date column, every other one shaded
+  const GRID = '#c9cfd8', SHADE = '#f3f5f9';
+  const gridCell = (id, x, y0, w, hh, shaded, value, extra) => d.node({ id: d.uid(id), x, y: y0, w, h: hh, value, connectable: '0', style: monoStyle(11, d.ink.text, Object.assign({ fillColor: shaded ? SHADE : '#ffffff', strokeColor: GRID, strokeWidth: 1, align: 'center', verticalAlign: 'middle' }, extra)) });
+  headerRows.forEach((row, ri) => row.forEach((c, i) => gridCell('hd', LW + c.x, ri * HROW, c.w, HROW, i % 2, c.label === '' ? '' : `<b>${h(String(c.label))}</b>`)));
+  let y = headH;
   const barCells = new Map();
   const deferred = [];
   const allBars = [];
   const labelCells = []; // labels drawn outside bars / beside milestones: dependency lines must avoid them
   const grid = headerRows[headerRows.length - 1] || [];
-  const gridTop = y;
+  const gridTop = y, bodyAt = d.cells.length;
+  const names = new Map(lanes.flatMap((l) => (l.bars || []).concat(l.milestones || [])).filter((b) => b.id).map((b) => [b.id, b.label || b.id]));
+  const day = (v) => { const t = new Date(parseDate(v)); return `${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]}`; };
+  // a roadmap card: name, then its dates and what it depends on
+  const cardValue = (b) => {
+    const lines = [];
+    if (b.start !== undefined) lines.push(b.end !== undefined && b.end !== b.start ? `${day(b.start)} - ${day(b.end)}` : day(b.start));
+    const needs = (spec.dependencies || []).filter((x) => x.to === b.id && names.has(x.from)).map((x) => names.get(x.from));
+    if (b.id && needs.length) lines.push('Needs: ' + needs.join(', '));
+    return `<b>${h(b.label || '')}</b><br><font style="font-size:10px" color="${LOOK.sub}">${lines.map(h).join('<br>')}</font>`;
+  };
   lanes.forEach((lane, li) => {
     const k = d.kind(lane.kind || 'salesforce', false);
     // pack bars into sub-rows
@@ -104,7 +117,7 @@ export function build(spec, ctx) {
       const lw = textWidth(label, 11, true) + 14;
       // Label placement: inside; else wrapped on two lines inside; else outside on the side with room.
       let mode = 'inside', lines = null;
-      if (lw > x1 - x0) {
+      if (!cards && lw > x1 - x0) {
         const two = twoLines(label, 10);
         if (two && two.w + 12 <= x1 - x0) { mode = 'wrap'; lines = two.lines; }
         else mode = x1 + lw + 4 <= totalW || x0 - lw - 4 < 0 ? 'right' : 'left';
@@ -130,20 +143,27 @@ export function build(spec, ctx) {
       ms.push({ m, mx, r, left, lw });
     }
     const rowsN = Math.max(1, subs.length);
-    const lh = LPAD * 2 + rowsN * ROWH + (rowsN - 1) * ROWGAP;
-    d.node({ id: d.uid('lane_' + (lane.label || li)), x: 0, y, w: LW + totalW, h: lh, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: LOOK.stroke, pointerEvents: '0' } });
-    d.node({ id: d.uid('lane_title'), x: 8, y, w: LW - 16, h: lh, value: `<b>${h(String(lane.label || ''))}</b>` + (lane.sub ? '<br>' + `<font style="font-size:11px" color="${LOOK.sub}">${h(lane.sub)}</font>` : ''), connectable: '0', style: monoStyle(LOOK.title, d.ink.text, { align: 'left', verticalAlign: 'middle', spacingLeft: 6, spacingRight: 4, whiteSpace: 'wrap' }) });
+    // each sub-row is as tall as its tallest card
+    const rowH = Array.from({ length: rowsN }, (_, r) => (cards ? Math.max(ROWH, ...items.filter((it) => it.r === r).map((it) => Math.ceil(measure(cardValue(it.b), { fontFamily: d.skin.sans, fontSize: 11, align: 'left', whiteSpace: 'wrap' }, it.x1 - it.x0 - 16).h) + 18)) : ROWH));
+    const rowY = rowH.map((_, r) => rowH.slice(0, r).reduce((a, v) => a + v + ROWGAP, LPAD));
+    // a dependency inside one row runs under its bars: that row keeps a strip free so the line stays off the border
+    const ids = new Set((lane.bars || []).concat(lane.milestones || []).map((b) => b.id).filter(Boolean));
+    const strip = !cards && (spec.dependencies || []).some((x) => ids.has(x.from) && ids.has(x.to)) ? 20 : 0;
+    const lh = rowY[rowsN - 1] + rowH[rowsN - 1] + LPAD + strip;
+    gridCell('row_title', 0, y, LW, lh, false, `<b>${h(String(lane.label || ''))}</b>` + (lane.sub ? '<br>' + `<font style="font-size:11px" color="${LOOK.sub}">${h(lane.sub)}</font>` : ''), { fontSize: LOOK.title, align: 'left', spacingLeft: 18, spacingRight: 6, whiteSpace: 'wrap' });
+    d.node({ id: d.uid('row_mark'), x: 7, y: y + 10, w: 4, h: lh - 20, value: '', connectable: '0', style: { rounded: '1', arcSize: 4, absoluteArcSize: '1', fillColor: k.strong || k.stroke, strokeColor: 'none' } });
+    d.node({ id: d.uid('row_frame'), x: LW, y, w: totalW, h: lh, value: '', connectable: '0', style: { fillColor: 'none', strokeColor: GRID, strokeWidth: 1, pointerEvents: '0' } });
     const y0 = y;
     deferred.push(() => { const y = y0;
     for (const it of items) {
       const b = it.b;
       const bk = d.kind(b.kind || (b.status && STATUS_KIND[String(b.status).toLowerCase()]) || lane.kind || 'salesforce', false);
       const strong = bk.strong || bk.stroke;
-      const by = y + LPAD + it.r * (ROWH + ROWGAP);
-      const w = it.x1 - it.x0;
-      const value = it.mode === 'inside' ? `<b>${h(b.label || '')}</b>` : it.mode === 'wrap' ? `<b>${it.lines.map(h).join('<br>')}</b>` : '';
-      const cell = d.node({ id: d.uid(b.id || 'bar_' + (b.label || '')), x: LW + it.x0, y: by, w, h: ROWH, value, style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: bk.fill || mixHex(strong, 0.13), strokeColor: strong, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: it.mode === 'wrap' ? 10 : 11, whiteSpace: undefined, spacing: it.mode === 'wrap' ? 0 : undefined, container: b.progress ? '1' : undefined, collapsible: b.progress ? '0' : undefined }, tooltip: b.note });
-      if (b.progress) d.node({ id: d.uid('prog'), x: 4, y: ROWH - 6, w: Math.max(4, (w - 8) * clamp(b.progress, 0, 1)), h: 3, value: '', parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: strong, strokeColor: 'none', part: '1' } });
+      const by = y + rowY[it.r];
+      const w = it.x1 - it.x0, bh = rowH[it.r];
+      const value = cards ? cardValue(b) : it.mode === 'inside' ? `<b>${h(b.label || '')}</b>` : it.mode === 'wrap' ? `<b>${it.lines.map(h).join('<br>')}</b>` : '';
+      const cell = d.node({ id: d.uid(b.id || 'bar_' + (b.label || '')), x: LW + it.x0, y: by, w, h: bh, value, style: { ...(cards ? { align: 'left', verticalAlign: 'middle', spacingLeft: 6, spacingRight: 6 } : {}), rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: mixHex(strong, cards ? 0.08 : 0.16), strokeColor: strong, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: it.mode === 'wrap' ? 10 : 11, whiteSpace: cards ? 'wrap' : undefined, spacing: it.mode === 'wrap' ? 0 : undefined, container: b.progress ? '1' : undefined, collapsible: b.progress ? '0' : undefined }, tooltip: b.note });
+      if (b.progress) d.node({ id: d.uid('prog'), x: 4, y: bh - 6, w: Math.max(4, (w - 8) * clamp(b.progress, 0, 1)), h: 3, value: '', parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: strong, strokeColor: 'none', part: '1' } });
       if (it.mode === 'right') labelCells.push(d.text(LW + it.x1 + 6, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontFamily: d.skin.sans, fontSize: 11, verticalAlign: 'middle', whiteSpace: undefined }));
       if (it.mode === 'left') labelCells.push(d.text(LW + it.x0 - it.lw - 2, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontFamily: d.skin.sans, fontSize: 11, verticalAlign: 'middle', align: 'right', whiteSpace: undefined }));
       if (b.id) barCells.set(b.id, cell);
@@ -151,8 +171,8 @@ export function build(spec, ctx) {
     }
     for (const it of ms) {
       const mk = d.kind(it.m.kind || lane.kind || 'neutral', false);
-      const by = y + LPAD + it.r * (ROWH + ROWGAP);
-      const c = d.node({ id: d.uid(it.m.id || 'ms_' + (it.m.label || '')), x: LW + it.mx - 8, y: by + (ROWH - 16) / 2, w: 16, h: 16, value: '', style: { rhombus: '', fillColor: '#ffffff', strokeColor: mk.strong || mk.stroke, strokeWidth: 1.2 }, tooltip: it.m.note });
+      const by = y + rowY[it.r];
+      const c = d.node({ id: d.uid(it.m.id || 'ms_' + (it.m.label || '')), x: LW + it.mx - 8, y: by + (ROWH - 16) / 2, w: 16, h: 16, value: '', style: { rhombus: '', fillColor: mk.strong || mk.stroke, strokeColor: mk.strong || mk.stroke, strokeWidth: 1.2 }, tooltip: it.m.note });
       if (it.m.id) barCells.set(it.m.id, c);
       allBars.push(c);
       labelCells.push(it.left
@@ -160,14 +180,16 @@ export function build(spec, ctx) {
         : d.text(LW + it.mx + 12, by, it.lw, ROWH, h(it.m.label || ''), { fontFamily: d.skin.sans, fontSize: 10, verticalAlign: 'middle', whiteSpace: undefined }));
     }
     });
-    y += lh + LGAP;
+    y += lh;
   });
-  const bottom = y - LGAP;
-  // hairline grid for the finest header row
-  for (const c of grid.slice(1)) d.edge({ id: d.uid('gl'), style: { endArrow: 'none', strokeColor: d.ink.border, strokeWidth: 0.5, dashed: '1', dashPattern: '2 4', rounded: '0', opacity: 60 }, sourcePoint: { x: LW + c.x, y: gridTop }, targetPoint: { x: LW + c.x, y: bottom } });
+  const bottom = y;
+  // the date columns run behind all rows
+  const drawn = d.cells.length;
+  grid.forEach((c, i) => gridCell('col', LW + c.x, gridTop, c.w, bottom - gridTop, i % 2, '', { pointerEvents: '0' }));
+  d.cells.splice(bodyAt, 0, ...d.cells.splice(drawn));
   // global milestones + today
   const vline = (x, label, color, dashed) => {
-    d.edge({ id: d.uid('vl'), style: { endArrow: 'none', strokeColor: color, strokeWidth: 1.2, dashed: dashed ? '1' : '0', dashPattern: '4 3', rounded: '0' }, sourcePoint: { x: LW + x, y: headH - 4 }, targetPoint: { x: LW + x, y: bottom + 8 } });
+    d.edge({ id: d.uid('vl'), style: { endArrow: 'none', strokeColor: color, strokeWidth: 1.2, dashed: dashed ? '1' : '0', dashPattern: '4 3', rounded: '0', jumpStyle: 'none' }, sourcePoint: { x: LW + x, y: headH }, targetPoint: { x: LW + x, y: bottom + 8 } });
     const t = String(label), w = up10(textWidth(t, 10, true, d.skin.sans) + 20);
     d.node({ id: d.uid('vl_tag'), x: snap10(LW + x - w / 2), y: bottom + 8, w, h: 16, value: `<b>${h(t)}</b>`, connectable: '0', style: monoStyle(10, color, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: color, strokeWidth: 1.2 }) });
   };
@@ -184,7 +206,7 @@ export function build(spec, ctx) {
   }
   // dependencies: routed around the bars
   const deps = [];
-  for (const dep of spec.dependencies || []) {
+  for (const dep of cards ? [] : spec.dependencies || []) {
     const a = barCells.get(dep.from), b = barCells.get(dep.to);
     if (!a || !b) { d.warnings.push(`dependency skipped — unknown bar id: ${!a ? dep.from : dep.to}`); continue; }
     deps.push({ from: a.id, to: b.id, fromSides: { E: 0, S: 6, N: 6 }, toSides: { W: 0, N: 6, S: 6 }, style: { strokeColor: d.ink.line, strokeWidth: 1.2, endArrow: 'block', endSize: 5, arcSize: 8 } });
@@ -193,7 +215,7 @@ export function build(spec, ctx) {
   const statuses = new Set();
   for (const l of lanes) for (const b of l.bars || []) if (b.status && STATUS_KIND[String(b.status).toLowerCase()]) statuses.add(String(b.status).toLowerCase());
   for (const s of statuses) { const k = d.kind(STATUS_KIND[s], false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(k.strong || k.stroke, 0.13), strokeColor: k.strong || k.stroke, strokeWidth: 1.2 } }, label: s.charAt(0).toUpperCase() + s.slice(1) }); }
-  if (lanes.some((l) => (l.milestones || []).length)) d.legendExtra.push({ swatch: { style: { rhombus: '', rounded: '0', fillColor: '#ffffff', strokeColor: d.ink.line, strokeWidth: 1.2 } }, label: 'Milestone' });
+  if (lanes.some((l) => (l.milestones || []).length)) d.legendExtra.push({ swatch: { style: { rhombus: '', rounded: '0', fillColor: d.ink.line, strokeColor: d.ink.line, strokeWidth: 1.2 } }, label: 'Milestone' });
   return [finishPage(d)];
 }
 

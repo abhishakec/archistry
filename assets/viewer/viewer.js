@@ -60,7 +60,7 @@
     '<span class="sep"></span>' +
     '<span class="group edit-only"><button class="btn icon" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">' + tic('undo') + '</button><button class="btn icon" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo">' + tic('redo') + '</button></span>' +
     '<div class="menu edit-only" id="addmenu"><button class="btn tb" data-menu title="Add a shape or an icon" aria-label="Add">' + tic('addBox') + '<span class="tl">Add</span>' + tic('chevron') + '</button><div class="pop">' +
-    '<button data-add="card">Card (rounded box)</button><button data-add="box">Rectangle</button><button data-add="ellipse">Ellipse</button><button data-add="diamond">Decision diamond</button><button data-add="pill">Pill / state</button><button data-add="data">Data store</button><button data-add="note">Note</button><button data-add="text">Text</button><button data-add="zone">Zone (container)</button><hr><div id="iconlist"></div></div></div>' +
+    '<button data-add="card">Card (rounded box)</button><button data-add="box">Rectangle</button><button data-add="ellipse">Ellipse</button><button data-add="diamond">Decision diamond</button><button data-add="pill">Pill / state</button><button data-add="data">Data store</button><button data-add="note">Note</button><button data-add="text">Text</button><button data-add="zone">Zone (container)</button><button data-add="lane">Swimlane</button><hr><div id="iconlist"></div></div></div>' +
     tb('connect', 'connect', 'Connect', 'Click a source box, then a target box (C)', 'edit-only') +
     '<div class="menu edit-only" id="hdrmenu"><button class="btn tb" data-menu title="Header style" aria-label="Header style" aria-haspopup="menu">' + tic('header') + '<span class="tl" id="hdrlabel">Header card</span>' + tic('chevron') + '</button><div class="pop" role="menu">' +
     '<div class="pop-h">Header style</div>' +
@@ -75,7 +75,7 @@
     '<button class="btn icon" id="helpbtn" title="Shortcuts (?)" aria-label="Shortcuts">' + tic('help') + '</button>' +
     '</div></div><div id="stage"></div><aside id="inspector"></aside>' +
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
-    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">What you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><nav class="h-tabs" role="tablist"><button type="button" class="h-tab on" role="tab" data-htab="explore" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Explore</span></button><button type="button" class="h-tab" role="tab" data-htab="shapes" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/></svg><span>Shapes</span></button><button type="button" class="h-tab" role="tab" data-htab="text" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span>Content</span></button><button type="button" class="h-tab" role="tab" data-htab="connectors" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/></svg><span>Connectors</span></button><button type="button" class="h-tab" role="tab" data-htab="save" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Save</span></button></nav><div class="h-body"><section class="h-pane on" data-hpane="explore" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit the diagram to the window</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box by its text</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a box</span></div><div class="hk-d">See what comes into it and what it feeds</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade all but the box and its connections</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors in the direction of flow</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd></div><div class="hk-d">Switch between light and dark</div></div><div class="hk"><div class="hk-k"><kbd>P</kbd></div><div class="hk-d">Present full screen</div></div></section><section class="h-pane" data-hpane="shapes" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Turn edit mode on or off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move a box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Handles</span></div><div class="hk-d">Resize from a corner or from the middle of a side</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Select several boxes (or Shift and drag a frame)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">With several selected: align, distribute, same size</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd> <kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Undo and redo</div></div></section><section class="h-pane" data-hpane="text" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit the text of a box in the side panel: Title and Body (Eyebrow and Subtitle in the header)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Toolbar</span></div><div class="hk-d">Bold, italic, underline, code font, colour and size</div></div><div class="hk"><div class="hk-k"><span class="pnl">Lists</span></div><div class="hk-d">Bullets or numbers; Enter adds an item, Enter twice ends the list</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">Left, centre or right and top, middle or bottom, for the whole box</div></div><div class="hk"><div class="hk-k"><span class="pnl">Space</span></div><div class="hk-d">Room above or below the lines you pick</div></div><div class="hk"><div class="hk-k"><span class="pnl">Icon</span></div><div class="hk-d">Put the icon left, right, above or below the title, or hide it</div></div><div class="hk"><div class="hk-k"><span class="pnl">Zone header</span></div><div class="hk-d">Select a zone to give it an icon, eyebrow, title and subtitle; the boxes inside move down to make room</div></div><div class="hk"><div class="hk-k"><span class="pnl">Badge</span></div><div class="hk-d">Edit, move, remove or add the number tag of a card</div></div><div class="hk"><div class="hk-k"><span class="pnl">Link</span></div><div class="hk-d">Add, change or remove the link of any box (Content tab); a link tag also has its text, colours and place</div></div><div class="hk"><div class="hk-k"><span class="pnl">Key</span></div><div class="hk-d">Select the key to rename, recolour, add or remove items</div></div></section><section class="h-pane" data-hpane="connectors" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the start, then the end</div></div><div class="hk"><div class="hk-k"><span class="mouse">Squares</span></div><div class="hk-d">Drag to move a straight part of the line</div></div><div class="hk"><div class="hk-k"><span class="mouse">Dots</span></div><div class="hk-d">Drag to move a bend; double-click the line to add one</div></div><div class="hk"><div class="hk-k"><span class="mouse">Ends</span></div><div class="hk-d">Slide along the box, or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Crossing dot</span></div><div class="hk-d">Choose which of two lines hops over the other</div></div><div class="hk"><div class="hk-k"><span class="pnl">Colour, dash, arrows</span></div><div class="hk-d">A styled line gets its own row in the key; select the key to rename it. Plain arrows need none</div></div><div class="hk"><div class="hk-k"><span class="pnl">Label position</span></div><div class="hk-d">Above, on or below the line, with a distance slider; at its start, centre or end</div></div><div class="hk"><div class="hk-k"><span class="pnl">Route</span></div><div class="hk-d">Straighten, reverse, crossing style</div></div></section><section class="h-pane" data-hpane="save" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d">Save HTML: a new copy of this file with your edits</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">Download .drawio for draw.io, diagrams.net or VS Code</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">PNG, JPG or SVG for documents and slides; print to PDF</div></div><div class="hk"><div class="hk-k"><span class="mouse">Page tabs</span></div><div class="hk-d">Switch pages; a box with a link opens its drill-down page</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Follow a link while editing</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
+    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">What you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><nav class="h-tabs" role="tablist"><button type="button" class="h-tab on" role="tab" data-htab="explore" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Explore</span></button><button type="button" class="h-tab" role="tab" data-htab="shapes" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/></svg><span>Shapes</span></button><button type="button" class="h-tab" role="tab" data-htab="text" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span>Content</span></button><button type="button" class="h-tab" role="tab" data-htab="connectors" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/></svg><span>Connectors</span></button><button type="button" class="h-tab" role="tab" data-htab="save" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Save</span></button></nav><div class="h-body"><section class="h-pane on" data-hpane="explore" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit the diagram to the window</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box by its text</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a box</span></div><div class="hk-d">See what comes into it and what it feeds</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade all but the box and its connections</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors in the direction of flow</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd></div><div class="hk-d">Switch between light and dark</div></div><div class="hk"><div class="hk-k"><kbd>P</kbd></div><div class="hk-d">Present full screen</div></div></section><section class="h-pane" data-hpane="shapes" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Turn edit mode on or off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move a box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Handles</span></div><div class="hk-d">Resize from a corner or from the middle of a side</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Select several boxes (or Shift and drag a frame)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">With several selected: align, distribute, same size</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd> <kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Undo and redo</div></div></section><section class="h-pane" data-hpane="text" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit the text of a box in the side panel: Title and Body (Eyebrow and Subtitle in the header)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Toolbar</span></div><div class="hk-d">Bold, italic, underline, code font, colour and size</div></div><div class="hk"><div class="hk-k"><span class="pnl">Lists</span></div><div class="hk-d">Bullets or numbers; Enter adds an item, Enter twice ends the list</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">Left, centre or right and top, middle or bottom, for the whole box</div></div><div class="hk"><div class="hk-k"><span class="pnl">Space</span></div><div class="hk-d">Room above or below the lines you pick</div></div><div class="hk"><div class="hk-k"><span class="pnl">Icon</span></div><div class="hk-d">Put the icon left, right, above or below the title, or hide it</div></div><div class="hk"><div class="hk-k"><span class="pnl">Zone header</span></div><div class="hk-d">Select a zone to give it an icon, eyebrow, title and subtitle; the boxes inside move down to make room</div></div><div class="hk"><div class="hk-k"><span class="pnl">Swimlane</span></div><div class="hk-d">Add menu: a new lane goes under the selected one. Lanes stay back to back and format like zones</div></div><div class="hk"><div class="hk-k"><span class="pnl">Badge</span></div><div class="hk-d">Edit, move, remove or add the number tag of a card</div></div><div class="hk"><div class="hk-k"><span class="pnl">Link</span></div><div class="hk-d">Add, change or remove the link of any box (Content tab); a link tag also has its text, colours and place</div></div><div class="hk"><div class="hk-k"><span class="pnl">Key</span></div><div class="hk-d">Select the key to rename, recolour, add or remove items</div></div></section><section class="h-pane" data-hpane="connectors" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the start, then the end</div></div><div class="hk"><div class="hk-k"><span class="mouse">Squares</span></div><div class="hk-d">Drag to move a straight part of the line</div></div><div class="hk"><div class="hk-k"><span class="mouse">Dots</span></div><div class="hk-d">Drag to move a bend; double-click the line to add one</div></div><div class="hk"><div class="hk-k"><span class="mouse">Ends</span></div><div class="hk-d">Slide along the box, or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Crossing dot</span></div><div class="hk-d">Choose which of two lines hops over the other</div></div><div class="hk"><div class="hk-k"><span class="pnl">Colour, dash, arrows</span></div><div class="hk-d">A styled line gets its own row in the key; select the key to rename it. Plain arrows need none</div></div><div class="hk"><div class="hk-k"><span class="pnl">Label position</span></div><div class="hk-d">Above, on or below the line, with a distance slider; at its start, centre or end</div></div><div class="hk"><div class="hk-k"><span class="pnl">Route</span></div><div class="hk-d">Straighten, reverse, crossing style</div></div></section><section class="h-pane" data-hpane="save" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d">Save HTML: a new copy of this file with your edits</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">Download .drawio for draw.io, diagrams.net or VS Code</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">PNG, JPG or SVG for documents and slides; print to PDF</div></div><div class="hk"><div class="hk-k"><span class="mouse">Page tabs</span></div><div class="hk-d">Switch pages; a box with a link opens its drill-down page</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Follow a link while editing</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
   var stage = $('#stage'), inspector = $('#inspector'), svg = null;
 
   /* ------------------------------------------------------------ model -- */
@@ -851,7 +851,7 @@
   // An icon comes back where the old one was (the text makes room again); a card that never had one gets it at the left.
   // Zones (boxes that hold other shapes) take a header of their own: icon tile, eyebrow, title, subtitle.
   // The shapes inside keep their gap under that header, so they move down or up as it grows or shrinks.
-  function isZone(c) { return !!(c && c.vertex && !c.edge && c.geo && !c.geo.relative && !keyOf(c) && !inHeader(c) && holdsShapes(c)); }
+  function isZone(c) { return !!(c && c.vertex && !c.edge && c.geo && !c.geo.relative && !keyOf(c) && !inHeader(c) && (isLane(c) || holdsShapes(c))); }
   var ZGAP = {};
   function zoneHeadBottom(z) {
     var st = Object.assign({}, z.style, { html: '1' }), sp = parseFloat(st.spacing), b = 0; if (!isFinite(sp)) sp = 2;
@@ -863,7 +863,7 @@
   function zoneKids(z) { return page().cells.filter(function (k) { return k.parent === z.id && k.vertex && k.geo && !k.geo.relative && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !isTextPart(k); }); }
   function zoneMark(z) { if (!isZone(z) || ZGAP[z.id] !== undefined) return; var ks = zoneKids(z); if (ks.length) ZGAP[z.id] = Math.min.apply(null, ks.map(function (k) { return k.geo.y; })) - zoneHeadBottom(z); }
   function zoneFit(z) {
-    if (!isZone(z) || ZGAP[z.id] === undefined) return;
+    if (!isZone(z) || ZGAP[z.id] === undefined || z.style.verticalAlign !== 'top') return;
     var ks = zoneKids(z), top = Math.min.apply(null, ks.map(function (k) { return k.geo.y; })), d = Math.round(zoneHeadBottom(z) + ZGAP[z.id] - top);
     if (!d) return;
     ks.forEach(function (k) { k.geo.y += d; }); z.geo.h += d; makeRoom(z, d);
@@ -1346,7 +1346,7 @@
     bindRich();
     on('i-fill', 'input', change(function (c, v) { if (c.vertex) c.style.fillColor = v; }));
     on('i-stroke', 'input', change(function (c, v) { c.style.strokeColor = v; }));
-    on('i-font', 'input', change(function (c, v) { c.style.fontColor = v; }));
+    on('i-font', 'input', change(setInk));
     inspector.querySelectorAll('[data-hex]').forEach(function (t) {
       var apply = function () {
         var v = t.value.trim(); if (v && v.charAt(0) !== '#') v = '#' + v;
@@ -2177,14 +2177,96 @@
     var ids = Array.from(S.sel);
     return ids.filter(function (id) { var c = cellById(id), guard = 0; while (c && c.parent && guard++ < 30) { if (S.sel.has(c.parent)) return false; c = cellById(c.parent); } return true; }).map(cellById).filter(Boolean);
   }
+  // The Text colour covers every line of a box: inline colours (a grey body line) give way to it.
+  function setInk(c, v) {
+    [c].concat(page().cells.filter(function (k) { return k.parent === c.id && k.vertex && !isBadge(k) && isTextPart(k) && (!k.style.fillColor || k.style.fillColor === 'none'); })).forEach(function (k) {
+      k.style.fontColor = v;
+      if (k.value) k.value = String(k.value).replace(/(<font\b[^>]*?)\scolor=("[^"]*"|'[^']*'|[^\s>]+)/gi, '$1').replace(/([";]\s*)color\s*:[^;"]*;?/gi, '$1');
+    });
+  }
+  /* --------------------------------------------------------- swimlanes -- */
+  // Boxes marked sfdLane that sit back to back; only the outer corners of a stack are round.
+  function isLane(c) { return !!(c && c.vertex && c.geo && c.style.sfdLane === '1'); }
+  function near(a, b) { return Math.abs(a - b) < 1.5; }
+  function laneSides(l) {
+    var g = l.geo, s = {};
+    page().cells.forEach(function (o) {
+      if (o === l || !isLane(o) || o.parent !== l.parent) return;
+      var q = o.geo;
+      if (near(q.x, g.x) && near(q.w, g.w)) { if (near(q.y + q.h, g.y)) s.t = o; if (near(g.y + g.h, q.y)) s.b = o; }
+      if (near(q.y, g.y) && near(q.h, g.h)) { if (near(q.x + q.w, g.x)) s.l = o; if (near(g.x + g.w, q.x)) s.r = o; }
+    });
+    return s;
+  }
+  function relane() {
+    page().cells.filter(isLane).forEach(function (l) {
+      var s = laneSides(l), rs = [!(s.t || s.l), !(s.t || s.r), !(s.b || s.r), !(s.b || s.l)].map(function (on) { return on ? 10 : 0; }).join(',');
+      if (rs === '0,0,0,0') delete l.style.sfdRadii; else l.style.sfdRadii = rs;
+      l.style.rounded = '0'; delete l.style.arcSize; delete l.style.absoluteArcSize;
+    });
+  }
+  // what is drawn on a lane without being its child (journey cells): it moves and goes with the lane
+  function inLane(l) {
+    var g = l.geo, has = function (x, y) { return x >= g.x - 1 && y >= g.y - 1 && x <= g.x + g.w + 1 && y <= g.y + g.h + 1; };
+    return page().cells.filter(function (o) {
+      var q = o.geo;
+      if (o === l || !q || isLane(o) || o.parent !== l.parent) return false;
+      if (o.vertex) return !q.relative && has(q.x, q.y) && has(q.x + q.w, q.y + q.h);
+      return !!(o.edge && !o.source && !o.target && q.sourcePoint && q.targetPoint && has(q.sourcePoint.x, q.sourcePoint.y) && has(q.targetPoint.x, q.targetPoint.y));
+    });
+  }
+  function shiftBelow(parent, x, w, y, dy, skip) {
+    page().cells.forEach(function (o) {
+      var g = o.geo;
+      if (o === skip || !g || o.style.sfdHeader === 'top') return;
+      if (o.edge) [].concat(g.points || [], g.sourcePoint || [], g.targetPoint || []).forEach(function (q) { if (q.y >= y - 1) q.y += dy; });
+      else if (o.vertex && o.parent === parent && !g.relative && g.y >= y - 1 && g.x < x + w - 1 && x < g.x + g.w - 1) g.y += dy;
+    });
+  }
+  function laneResized(l, g0) {
+    var g = l.geo, up = g.y - g0.y, down = g.y + g.h - g0.y - g0.h;
+    page().cells.forEach(function (o) {
+      if (o === l || !isLane(o) || o.parent !== l.parent || !near(o.geo.x, g0.x) || !near(o.geo.w, g0.w)) return;
+      if (up && near(o.geo.y + o.geo.h, g0.y)) o.geo.h += up; // the lane above follows the top edge
+      o.geo.x = g.x; o.geo.w = g.w;
+    });
+    if (down) shiftBelow(l.parent, g.x, g.w, g0.y + g0.h, down, l);
+    relane();
+  }
+  // A new lane goes under the selected lane (else under the last one); lanes set side by side get it on the right.
+  function addLane() {
+    pushUndo();
+    var p = page(), sel = S.sel.size === 1 ? cellById(Array.from(S.sel)[0]) : null;
+    var ref = isLane(sel) ? sel : p.cells.filter(isLane).sort(function (a, b) { return b.geo.y + b.geo.h - a.geo.y - a.geo.h || b.geo.x - a.geo.x; })[0];
+    var c = { id: newId('lane'), value: '<b>New lane</b>', vertex: true, parent: '1', connectable: '0' };
+    if (ref) {
+      var g = ref.geo, s = laneSides(ref), across = !!(s.l || s.r) && !(s.t || s.b), hh = across ? g.h : Math.min(g.h, 160);
+      c.parent = ref.parent; c.style = Object.assign({}, ref.style);
+      if (iconOf(ref)) c.style.spacingLeft = '14';
+      if (!across) shiftBelow(ref.parent, g.x, g.w, g.y + g.h, hh);
+      c.geo = across ? { x: g.x + g.w, y: g.y, w: g.w, h: g.h, relative: false } : { x: g.x, y: g.y + g.h, w: g.w, h: hh, relative: false };
+      p.cells.splice(p.cells.indexOf(ref) + 1, 0, c);
+    } else {
+      var cx = Math.round((S.view.x + stage.clientWidth / S.view.k / 2) / 10) * 10, cy = Math.round((S.view.y + stage.clientHeight / S.view.k / 2) / 10) * 10;
+      c.style = { html: '1', whiteSpace: 'wrap', fontFamily: 'Inter', fontColor: '#032d60', fontSize: '13', strokeWidth: '1.5', fillColor: '#eaf5fe', strokeColor: '#0176d3', align: 'left', verticalAlign: 'top', spacingLeft: '14', spacingTop: '9', container: '1', collapsible: '0', sfdLane: '1' };
+      c.geo = { x: cx - 360, y: cy - 70, w: 720, h: 140, relative: false };
+      var at = 0; for (var i = 0; i < p.cells.length; i++) if (!p.cells[i].vertex && !p.cells[i].edge) at = i + 1;
+      p.cells.splice(at, 0, c);
+    }
+    relane(); S.sel = new Set([c.id]); render();
+  }
   function removeSelected() {
     if (!S.sel.size) return;
     pushUndo();
     var gone = new Set();
     S.sel.forEach(function (id) { gone.add(id); descendants(id).forEach(function (c) { gone.add(c.id); }); });
-    var p = page();
+    var p = page(), lanes = topSelected().filter(isLane).sort(function (a, b) { return b.geo.y - a.geo.y; });
+    var closing = lanes.filter(function (l) { var s = laneSides(l); return s.t || s.b; });
+    lanes.forEach(function (l) { inLane(l).forEach(function (o) { gone.add(o.id); descendants(o.id).forEach(function (c) { gone.add(c.id); }); }); });
     p.cells.forEach(function (c) { if (c.edge && ((c.source && gone.has(c.source)) || (c.target && gone.has(c.target)))) { gone.add(c.id); descendants(c.id).forEach(function (k) { gone.add(k.id); }); } });
     p.cells = p.cells.filter(function (c) { return !gone.has(c.id); });
+    closing.forEach(function (l) { var g = l.geo; shiftBelow(l.parent, g.x, g.w, g.y + g.h, -g.h); });
+    if (lanes.length) relane();
     S.sel.clear(); render();
   }
   function duplicate() {
@@ -2198,11 +2280,13 @@
       group.forEach(function (g) {
         var n = JSON.parse(JSON.stringify(g)); n.id = map.get(g.id);
         if (map.has(n.parent)) n.parent = map.get(n.parent);
-        if (g === c && n.geo) { n.geo.x += 20; n.geo.y += 20; if (n.geo.points) n.geo.points.forEach(function (q) { q.x += 20; q.y += 20; }); if (n.geo.sourcePoint) { n.geo.sourcePoint.x += 20; n.geo.sourcePoint.y += 20; } if (n.geo.targetPoint) { n.geo.targetPoint.x += 20; n.geo.targetPoint.y += 20; } }
+        if (g === c && isLane(c)) { shiftBelow(c.parent, c.geo.x, c.geo.w, c.geo.y + c.geo.h, c.geo.h); n.geo.y += c.geo.h; }
+        else if (g === c && n.geo) { n.geo.x += 20; n.geo.y += 20; if (n.geo.points) n.geo.points.forEach(function (q) { q.x += 20; q.y += 20; }); if (n.geo.sourcePoint) { n.geo.sourcePoint.x += 20; n.geo.sourcePoint.y += 20; } if (n.geo.targetPoint) { n.geo.targetPoint.x += 20; n.geo.targetPoint.y += 20; } }
         p.cells.push(n);
       });
       fresh.push(map.get(c.id));
     });
+    if (tops.some(isLane)) relane();
     S.sel = new Set(fresh); render();
   }
   function arrange(front) {
@@ -2218,6 +2302,7 @@
     render();
   }
   function addShape(kind, iconUri) {
+    if (kind === 'lane') return addLane();
     pushUndo();
     var w = stage.clientWidth, h = stage.clientHeight;
     var cx = Math.round((S.view.x + w / S.view.k / 2) / 10) * 10, cy = Math.round((S.view.y + h / S.view.k / 2) / 10) * 10;
@@ -2352,8 +2437,9 @@
       else { var from = S.connectFrom; S.connectFrom = null; S.tool = 'select'; connect(from, d.cell.id); }
     } else if (d.type === 'move') {
       if (!d.moved) { if (d.ctrl && d.cell.link) openLink(d.cell.link); return; }
+      if (d.lane) relane();
       labelFix(d.lsnap); render();
-    } else if (d.type === 'resize') { if (d.moved) labelFix(d.lsnap); render(); }
+    } else if (d.type === 'resize') { if (d.moved) { if (isLane(d.cell)) laneResized(d.cell, d.g0); labelFix(d.lsnap); } render(); }
     else if (d.type === 'edge') { if (d.moved) labelFix(d.lsnap); render(); }
     else if (d.type === 'marquee') {
       if (d.rect) { var r = d.rect, idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (!c.vertex || !isUnit(c, idx.kids)) return; var b = S.last.bounds.get(c.id); if (b && b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h) S.sel.add(c.id); }); }
@@ -2368,7 +2454,10 @@
   function beginMove() {
     pushUndo();
     if (drag) drag.lsnap = labelSnap();
-    var tops = topSelected();
+    var tops = topSelected(), carry = [];
+    tops.filter(isLane).forEach(function (l) { carry = carry.concat(inLane(l)); });
+    carry.forEach(function (o) { if (o.vertex && tops.indexOf(o) < 0) tops.push(o); });
+    drag.lane = tops.some(isLane);
     var moved = new Set();
     tops.forEach(function (c) { if (c.vertex) { moved.add(c.id); descendants(c.id).forEach(function (k) { moved.add(k.id); }); } });
     drag.items = tops.filter(function (c) { return c.vertex && c.geo && !c.geo.relative; }).map(function (c) { return { c: c, x: c.geo.x, y: c.geo.y }; });
@@ -2377,7 +2466,7 @@
     page().cells.forEach(function (e) {
       if (!e.edge || !e.geo) return;
       var sIn = e.source ? moved.has(e.source) : false, tIn = e.target ? moved.has(e.target) : false;
-      var selfSel = S.sel.has(e.id);
+      var selfSel = S.sel.has(e.id) || carry.indexOf(e) >= 0;
       var both = (sIn || !e.source) && (tIn || !e.target) && (sIn || tIn || selfSel);
       if (both) drag.edges.push({ c: e, pts: (e.geo.points || []).map(function (q) { return { x: q.x, y: q.y }; }), sp: !e.source && e.geo.sourcePoint ? Object.assign({}, e.geo.sourcePoint) : null, tp: !e.target && e.geo.targetPoint ? Object.assign({}, e.geo.targetPoint) : null });
       else if ((sIn || tIn) && topLevelMove) {
@@ -2617,5 +2706,5 @@
   fit();
   if (/[?&#]edit\b/.test(location.search + location.hash)) setEditing(true);
   // small scripting surface for automation and tests
-  window.SFD = { state: S, xml: currentXml, syncKey: syncKeyLines, doc: function () { return file; }, html: selfHtml, svg: function (o) { return MX.renderSvg(page(), Object.assign({ theme: S.theme, padding: 24 }, o || {})).svg; }, setEditing: setEditing, select: function (ids) { S.sel = new Set([].concat(ids)); drawOverlay(); renderInspector(); }, addShape: addShape, connect: connect, remove: removeSelected, undo: undo, redo: redo, gotoPage: gotoPage, fit: fit, setTheme: setTheme, move: function (dx, dy) { drag = { items: [], edges: [] }; beginMove(); drag.items.forEach(function (it) { it.c.geo.x = it.x + dx; it.c.geo.y = it.y + dy; }); drag.edges.forEach(function (it) { var g = it.c.geo; if (it.pts) g.points = it.pts.map(function (q) { return { x: q.x + dx, y: q.y + dy }; }); }); drag = null; render(); } };
+  window.SFD = { state: S, xml: currentXml, syncKey: syncKeyLines, doc: function () { return file; }, html: selfHtml, svg: function (o) { return MX.renderSvg(page(), Object.assign({ theme: S.theme, padding: 24 }, o || {})).svg; }, setEditing: setEditing, select: function (ids) { S.sel = new Set([].concat(ids)); drawOverlay(); renderInspector(); }, addShape: addShape, connect: connect, remove: removeSelected, undo: undo, redo: redo, gotoPage: gotoPage, fit: fit, setTheme: setTheme, move: function (dx, dy) { drag = { items: [], edges: [] }; beginMove(); drag.items.forEach(function (it) { it.c.geo.x = it.x + dx; it.c.geo.y = it.y + dy; }); drag.edges.forEach(function (it) { var g = it.c.geo; if (it.pts) g.points = it.pts.map(function (q) { return { x: q.x + dx, y: q.y + dy }; }); }); if (drag.lane) relane(); drag = null; render(); } };
 })();

@@ -341,6 +341,16 @@ const lookLbl = (t) => h(String(t));
 export function zoneBox(d, id, x, y, w, hh, label, fill, stroke, o = {}) {
   return d.node({ id: d.uid(id), x, y, w, h: hh, value: label ? `<b>${lookLbl(label)}</b>` : '', connectable: '0', style: Object.assign({ rounded: '1', arcSize: LOOK.zoneArc, absoluteArcSize: '1', fillColor: fill, strokeColor: stroke, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, o) });
 }
+// Swimlanes sit back to back and only the outer corners of the stack are round (the editor's relane() does the same).
+// draw.io has one radius per box, so the file keeps square corners there and sfdRadii for the HTML and images.
+export function stackLanes(cells, across) {
+  cells.forEach((c, i) => {
+    const first = i === 0, last = i === cells.length - 1;
+    Object.assign(c.style, { rounded: '0', sfdLane: '1' });
+    delete c.style.arcSize; delete c.style.absoluteArcSize;
+    if (first || last) c.style.sfdRadii = (across ? [first, last, last, first] : [first, first, last, last]).map((on) => (on ? 10 : 0)).join(',');
+  });
+}
 export const tileValue = (c) => `<b>${lookLbl(c.label)}</b>` + (c.sub ? '<br>' + bodyGap(`<font style="font-size:${LOOK.detail}px" color="${LOOK.sub}">${lookLbl(c.sub)}</font>`) : '');
 // height of a tile: its text as the renderer wraps it, 10px above and below, at least 60
 export function tileH(d, c, w) {
