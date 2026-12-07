@@ -19,7 +19,7 @@ const CACHE = new Map();
 const usesFamily = (text, name) => {
   const fam = name.replace(' ', '\\s');
   const tail = '';
-  return new RegExp('font-?family[^;">]*?[\\s,\'"=:]' + fam + '(?![\\w])' + tail).test(text) || new RegExp('font-?family[=:]\\s*\'?"?' + fam + '(?![\\w])' + tail).test(text);
+  return new RegExp('font-?[Ff]amily[^;">]*?[\\s,\'"=:]' + fam + '(?![\\w])' + tail).test(text) || new RegExp('font-?[Ff]amily[=:]\\s*\'?"?' + fam + '(?![\\w])' + tail).test(text);
 };
 
 // CSS for the families that `text` (an SVG or draw.io XML) names; all of them when no text is given.
