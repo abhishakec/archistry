@@ -4,6 +4,8 @@
 // the top level is laid out as a row, a column or a grid (`layout`, `columns`).
 import { Diagram, finishPage, measureCard, drawCard, lineStyle, h, up10, resolveIcon, textWidth, wrapPlain, LOOK, tint } from '../dsl.mjs';
 
+import { buildOrder } from './order.mjs';
+
 const STATUS_KIND = {
   live: 'success', existing: 'success', done: 'success', 'in scope': 'salesforce', 'in-scope': 'salesforce', mvp: 'salesforce', 'phase 1': 'salesforce', new: 'salesforce',
   planned: 'warning', 'phase 2': 'warning', enhance: 'warning', 'in progress': 'warning', future: 'muted', 'out of scope': 'muted', 'phase 3': 'purple', gap: 'danger', retire: 'danger', replace: 'danger',
@@ -12,6 +14,7 @@ const PAD = 16, GAP = 16, TITLE_H = 46, SUB_LINE = 15;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function build(spec, ctx) {
+  if (spec.view === 'order') return buildOrder(spec, ctx); // automation-map: the order of execution, top to bottom
   const d = new Diagram(spec, ctx);
   const T = d.skin;
   const zones = spec.children || [];

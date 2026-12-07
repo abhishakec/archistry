@@ -98,9 +98,12 @@ in the repository: automation from installed managed packages, anything not yet
 retrieved, and flows that run on a schedule or a platform event are not shown.
 The single-file `.object` format is read for validation rules and roll-ups only.
 
-**Shape.** The `blocks` engine with a grid of zones, one zone per phase of the
-order of execution, and the phase number in the zone title. Only phases that
-contain something are drawn.
+**Shape.** Read top to bottom: one swimlane per step of the order of execution
+(the step number starts the `zone` title) with its automations beside it, a bar
+where the record is saved to the database (before step 8) and where it is
+committed, and delete handling (a zone with no number) in its own lane. An
+arrow joins two flows only when both state a "run order". Only steps that
+contain something are drawn. `"view": "grid"` gives the older grid of zones.
 
 ```json
 {
