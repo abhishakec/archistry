@@ -122,7 +122,8 @@ few words; long labels wrap at about 150px.
 Process diagrams (`business-process`, `value-stream-map`, `devops-pipeline`,
 `branching-strategy`) should always give `lanes`: one per role, system or branch.
 Lanes touch, only the outer corners of the stack are round, and each has a bold
-title at the top left. Steps are cards (icon beside the title, `sub` as the
+title at the top left. A lane is a faint background with a 1px border; the
+shapes on it are white and sit in the vertical middle of the lane. Steps are cards (icon beside the title, `sub` as the
 detail line); decisions are white diamonds.
 
 ## Notation by type

@@ -38,7 +38,8 @@ Types: `org-chart` (aliases `team-structure`, `governance-model`) and
 | `arrows`                 | `true` to draw arrowheads (off by default: lines mean "reports to")                                                                                    |
 | `dotted` (on a child)    | Dashed line to its parent: dotted-line reporting                                                                                                       |
 | `edgeLabel` (on a child) | Text on the line to its parent                                                                                                                         |
-| `links`                  | Extra dashed relationships between nodes with an `id`                                                                                                  |
+| `links`                  | Extra dashed relationships between nodes with an `id`. `"arrow": false` for a two-way pairing; `meaning` adds it to the key                            |
+| `group` (on a node)      | A labelled container behind that node and everything under it, for example one team                                                                     |
 | `levels`                 | Optional labels for soft mono-caps level bands (`["L0 value chain", "L1 process"]`), drawn only when no leaf group is stacked (`compactLeaves: false`) |
 
 The root is a focal card (soft blue tint) by default; other nodes are white
@@ -47,8 +48,15 @@ one detail line per part. Cards on the same level share one size.
 
 Rules:
 
-- **org-chart:** `label` is the role, `sub` is the person or team size. Colour
-  by function or by organisation (client, partner) and let the key explain it.
+- **org-chart:** `label` is the role, `sub` is the person or what they own. For a
+  Salesforce project show both sides as two `roots`: `"group": "Client team"`
+  (executive sponsor, product owner, project manager, process owners and SMEs,
+  Salesforce admin, change and training, super users) and
+  `"group": "Implementation partner"` (engagement director, project manager,
+  solution and technical architect, business analysts, consultants and
+  developers, QA). Give each group its own `kind`, name the colours with
+  `legendLabels`, and link the counterparts (sponsor to director, project
+  manager to project manager). `examples/org-chart.json` is the pattern.
 - **role-hierarchy:** one node per role, named as in Setup. Say in the subtitle
   what the organization-wide default is, because that is what makes the
   hierarchy matter. Keep it to roles; permissions belong in a

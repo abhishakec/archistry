@@ -1367,7 +1367,7 @@
     on('i-w', 'change', change(function (c, v) { if (c.vertex && +v >= 10) c.geo.w = +v; }));
     on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { var ls = labelSnap(); var d = +v - c.geo.h; c.geo.h = +v; if (c.style.sfdHeader === undefined) makeRoom(c, d); labelFix(ls); } }));
     on('i-link', 'change', change(function (c, v) { var t = linkTagOf(c); if (v) { c.link = v; if (t) t.link = v; } else delete c.link; }));
-    inspector.querySelectorAll('.sw').forEach(function (sw) { sw.onclick = function () { var k = KINDS[+sw.getAttribute('data-kind')]; pushUndo(); cells.forEach(function (c) { if (c.vertex) { c.style.fillColor = k[0]; c.style.strokeColor = k[1]; } }); render(); }; });
+    inspector.querySelectorAll('.sw').forEach(function (sw) { sw.onclick = function () { var k = KINDS[+sw.getAttribute('data-kind')]; pushUndo(); cells.forEach(function (c) { if (!c.vertex) return; if (isLane(c)) softLane(c, k[1]); else { c.style.fillColor = k[0]; c.style.strokeColor = k[1]; } }); render(); }; });
     on('i-reroute', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge) { c.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete c.style[k]; }); if (!c.style.edgeStyle || c.style.edgeStyle === 'none') c.style.edgeStyle = 'orthogonalEdgeStyle'; } }); render(); });
     on('i-flip', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge) { var t = c.source; c.source = c.target; c.target = t; c.geo.points = (c.geo.points || []).slice().reverse(); var s = c.style, ex = [s.exitX, s.exitY], en = [s.entryX, s.entryY]; if (en[0] !== undefined) { s.exitX = en[0]; s.exitY = en[1]; } else { delete s.exitX; delete s.exitY; } if (ex[0] !== undefined) { s.entryX = ex[0]; s.entryY = ex[1]; } else { delete s.entryX; delete s.entryY; } } }); render(); });
     on('i-jump', 'change', change(function (c, v) { if (c.edge) c.style.jumpStyle = v; }));
@@ -2234,6 +2234,11 @@
     relane();
   }
   // A new lane goes under the selected lane (else under the last one); lanes set side by side get it on the right.
+  // a lane is background: a faint tint and a light 1px border of the colour (as the builder draws it)
+  function softLane(c, hue) {
+    var mix = function (t) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(255 - (255 - parseInt(hue.substr(i, 2), 16)) * t).toString(16)).slice(-2); }).join(''); };
+    c.style.fillColor = mix(0.025); c.style.strokeColor = mix(0.3); c.style.strokeWidth = '1';
+  }
   function addLane() {
     pushUndo();
     var p = page(), sel = S.sel.size === 1 ? cellById(Array.from(S.sel)[0]) : null;
@@ -2248,7 +2253,7 @@
       p.cells.splice(p.cells.indexOf(ref) + 1, 0, c);
     } else {
       var cx = Math.round((S.view.x + stage.clientWidth / S.view.k / 2) / 10) * 10, cy = Math.round((S.view.y + stage.clientHeight / S.view.k / 2) / 10) * 10;
-      c.style = { html: '1', whiteSpace: 'wrap', fontFamily: 'Inter', fontColor: '#032d60', fontSize: '13', strokeWidth: '1.5', fillColor: '#eaf5fe', strokeColor: '#0176d3', align: 'left', verticalAlign: 'top', spacingLeft: '14', spacingTop: '9', container: '1', collapsible: '0', sfdLane: '1' };
+      c.style = { html: '1', whiteSpace: 'wrap', fontFamily: 'Inter', fontColor: '#032d60', fontSize: '13', strokeWidth: '1', fillColor: '#f9fcfe', strokeColor: '#b3d6f2', align: 'left', verticalAlign: 'top', spacingLeft: '14', spacingTop: '9', container: '1', collapsible: '0', sfdLane: '1' };
       c.geo = { x: cx - 360, y: cy - 70, w: 720, h: 140, relative: false };
       var at = 0; for (var i = 0; i < p.cells.length; i++) if (!p.cells[i].vertex && !p.cells[i].edge) at = i + 1;
       p.cells.splice(at, 0, c);

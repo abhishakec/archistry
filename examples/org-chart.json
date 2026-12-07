@@ -1,84 +1,144 @@
 {
   "type": "org-chart",
-  "title": "Salesforce Programme - Delivery Organisation",
-  "subtitle": "Reporting lines for the Service Cloud + Agentforce rollout",
+  "title": "Salesforce Programme - Project Organisation",
+  "subtitle": "Client and implementation partner teams for the Service Cloud and Agentforce rollout, and who pairs with whom",
   "illustrative": true,
-  "root": {
-    "label": "Programme Sponsor",
-    "sub": "Chief Customer Officer",
-    "icon": "generic/user",
-    "children": [
-      {
-        "label": "Product Owner",
-        "sub": "Service Operations",
-        "icon": "generic/user",
-        "children": [
-          {
-            "label": "Business Analysts",
-            "sub": "2 FTE",
-            "icon": "generic/user"
-          },
-          {
-            "label": "Change & Training Lead",
-            "sub": "1 FTE",
-            "icon": "generic/user"
-          },
-          {
-            "label": "Super Users",
-            "sub": "8 champions",
-            "icon": "generic/users"
-          },
-          {
-            "label": "UAT Lead",
-            "sub": "1 FTE",
-            "icon": "generic/user"
-          }
-        ]
-      },
-      {
-        "label": "Solution Architect",
-        "sub": "Design authority",
-        "icon": "generic/user",
-        "kind": "ai",
-        "children": [
-          {
-            "label": "Technical Architect",
-            "sub": "Integration, security",
-            "icon": "generic/user"
-          },
-          {
-            "label": "Data Architect",
-            "sub": "Data Cloud, migration",
-            "icon": "utility/database"
-          }
-        ]
-      },
-      {
-        "label": "Delivery Lead",
-        "sub": "Scrum of scrums",
-        "icon": "generic/user",
-        "children": [
-          {
-            "label": "Core Squad",
-            "sub": "Admins, developers",
-            "kind": "salesforce",
-            "icon": "generic/users"
-          },
-          {
-            "label": "Agentforce Squad",
-            "sub": "Prompt + agent builders",
-            "kind": "ai",
-            "icon": "product/agentforce"
-          },
-          {
-            "label": "QA & Release",
-            "sub": "Test automation, DevOps",
-            "kind": "success",
-            "icon": "generic/test_tube"
-          }
-        ]
-      }
-    ]
+  "roots": [
+    {
+      "label": "Executive Sponsor",
+      "sub": "Chief Customer Officer",
+      "icon": "generic/user",
+      "id": "sponsor",
+      "group": "Client team",
+      "kind": "salesforce",
+      "children": [
+        {
+          "label": "Product Owner",
+          "sub": "Priorities and sign-off",
+          "icon": "generic/user",
+          "children": [
+            {
+              "label": "Process Owners & SMEs",
+              "sub": "Sales and service leads",
+              "icon": "generic/users"
+            },
+            {
+              "label": "Super Users",
+              "sub": "8 champions, run UAT",
+              "icon": "generic/users"
+            },
+            {
+              "label": "Change & Training Lead",
+              "sub": "Communications, learning",
+              "icon": "generic/user"
+            }
+          ]
+        },
+        {
+          "label": "Project Manager",
+          "sub": "Client PMO",
+          "icon": "generic/user",
+          "id": "client_pm",
+          "children": [
+            {
+              "label": "Salesforce Admin",
+              "sub": "Owns the org after go-live",
+              "icon": "generic/user"
+            },
+            {
+              "label": "IT & Security",
+              "sub": "Access, integration",
+              "icon": "generic/user"
+            },
+            {
+              "label": "Data Owner",
+              "sub": "Quality, migration sign-off",
+              "icon": "utility/database"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Engagement Director",
+      "sub": "Partner accountability",
+      "icon": "generic/user",
+      "id": "director",
+      "group": "Implementation partner",
+      "kind": "integration",
+      "children": [
+        {
+          "label": "Project Manager",
+          "sub": "Plan, risks, budget",
+          "icon": "generic/user",
+          "id": "partner_pm",
+          "children": [
+            {
+              "label": "Business Analysts",
+              "sub": "Discovery, user stories",
+              "icon": "generic/users"
+            },
+            {
+              "label": "QA Lead",
+              "sub": "Test plan, UAT support",
+              "icon": "generic/test_tube"
+            },
+            {
+              "label": "Change Consultant",
+              "sub": "Adoption plan",
+              "icon": "generic/user"
+            }
+          ]
+        },
+        {
+          "label": "Solution Architect",
+          "sub": "Design authority",
+          "icon": "generic/user",
+          "children": [
+            {
+              "label": "Technical Architect",
+              "sub": "Integration, security",
+              "icon": "generic/user"
+            },
+            {
+              "label": "Consultants & Developers",
+              "sub": "Flows, Apex, setup",
+              "icon": "generic/users"
+            },
+            {
+              "label": "Agentforce Specialist",
+              "sub": "Agents and prompts",
+              "icon": "product/agentforce"
+            },
+            {
+              "label": "Data Architect",
+              "sub": "Data Cloud, migration",
+              "icon": "utility/database"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "sponsor",
+      "to": "director",
+      "label": "Steering committee",
+      "arrow": false,
+      "meaning": "Counterparts who work together"
+    },
+    {
+      "from": "client_pm",
+      "to": "partner_pm",
+      "label": "Daily delivery",
+      "arrow": false,
+      "meaning": "Counterparts who work together"
+    }
+  ],
+  "legendLabels": {
+    "salesforce": "Client team",
+    "integration": "Implementation partner"
   },
   "stackAt": 3
 }

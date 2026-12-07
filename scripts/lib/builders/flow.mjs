@@ -344,18 +344,20 @@ export function drawFlow(d, spec, opts = {}) {
       let maxStack = 0;
       for (const st of stacks.values()) maxStack = Math.max(maxStack, st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1));
       const xtra = skipLane.has(L.id) ? 22 : 0;
-      const size = Math.max(L.size || 0, LR ? Math.ceil((maxStack + LANE_TITLE + 24 + xtra) / 2) * 2 : up20(maxStack + 24), LR ? 64 : 72);
+      let size = Math.max(L.size || 0, LR ? Math.ceil(maxStack / 2) * 2 + 48 + 2 * xtra : up20(maxStack + 24), LR ? 64 : 72);
+      // Agent Instruction Diagram: no title column, so a lane whose step lies under the title grows instead of shifting it
+      if (aid && LR) {
+        const titleR = -24 + 16 + Math.ceil(textWidth(String(L.label || L.id), LOOK.title, true, d.skin.sans));
+        for (const [r, st] of stacks) {
+          if (!st.some((n) => colPos[r] + Math.round((colMain[r] - mainSize(n)) / 2) < titleR + 4)) continue;
+          const total = st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1);
+          size = Math.max(size, Math.ceil(total / 2) * 2 + 2 * (LANE_TITLE + (st.some((n) => n.number !== undefined) ? 9 : 0)));
+        }
+      }
       for (const [r, st] of stacks) {
         const total = st.reduce((s, n) => s + crossSize(n), 0) + sep * (st.length - 1);
-        let c = off + (LR ? LANE_TITLE : 0) + Math.round((size - xtra - (LR ? LANE_TITLE : 0) - total) / 2);
-        // Agent Instruction Diagram: steps sit in the middle of the whole lane, unless that would put one (or its
-        // corner badge) under the lane title
-        if (aid && LR) {
-          const titleR = -24 + 16 + Math.ceil(textWidth(String(L.label || L.id), LOOK.title, true, d.skin.sans));
-          const c2 = off + Math.round((size - xtra - total) / 2);
-          const under = st.some((n) => colPos[r] + Math.round((colMain[r] - mainSize(n)) / 2) < titleR + 4) && c2 - off - (st.some((n) => n.number !== undefined) ? 9 : 0) < LANE_TITLE;
-          if (!under) c = c2;
-        }
+        // horizontal lanes: the middle of the whole lane (their titles are beside the steps, not over them)
+        let c = off + Math.round((size - total) / 2);
         for (const n of st) { pos.set(n.id, { m: colPos[r] + Math.round((colMain[r] - mainSize(n)) / 2), c }); c += crossSize(n) + sep; }
       }
       laneBox.set(L.id, { off, size });
@@ -397,25 +399,6 @@ export function drawFlow(d, spec, opts = {}) {
     }
   }
 
-  // Agent Instruction Diagram: links leaving one side of a step spread evenly over it (1/3, 2/3 ...). An end circle
-  // fed straight from such a side moves level with its own port, so that link stays one straight line.
-  if (aid && lanes.length && LR) {
-    for (const t of nodes) {
-      if (t.kind !== 'end') continue;
-      const ins = fwd.filter((e) => e.to === t.id && byId.get(e.from).lane === t.lane && byId.get(e.from)._r < t._r);
-      if (ins.length !== 1) continue;
-      const a = byId.get(ins[0].from), pa = pos.get(a.id), pt = pos.get(t.id);
-      const outs = fwd.filter((e) => e.from === a.id && byId.get(e.to)._r > a._r && !(laneIdx.get(byId.get(e.to).lane) !== laneIdx.get(a.lane) && pos.get(e.to).m + byId.get(e.to)._s.w / 2 === pa.m + a._s.w / 2));
-      if (outs.length < 2) continue;
-      const cy = (id) => pos.get(id).c + byId.get(id)._s.h / 2;
-      outs.sort((p, q) => cy(p.to) - cy(q.to));
-      const i = outs.findIndex((e) => e.to === t.id);
-      const want = pa.c + (a._s.h * (i + 1)) / (outs.length + 1);
-      const lb = laneBox.get(t.lane), c = want - t._s.h / 2;
-      if (c >= lb.off + 2 && c + t._s.h <= lb.off + lb.size - 2) pt.c = c;
-    }
-  }
-
   // ---- draw
   const cells = new Map();
   const laneCells = new Map();
@@ -439,7 +422,10 @@ export function drawFlow(d, spec, opts = {}) {
     const ax = LR ? p.m : p.c, ay = LR ? p.c : p.m;
     let parent = '1', bx = ax, by = ay;
     if (lanes.length) { const lc = laneCells.get(n.lane); parent = lc.cell.id; bx = ax - lc.geo.x; by = ay - lc.geo.y; }
-    cells.set(n.id, drawNode(d, n, { x: bx, y: by, w: n._s.w, h: n._s.h }, parent));
+    const cell = drawNode(d, n, { x: bx, y: by, w: n._s.w, h: n._s.h }, parent);
+    // on a swimlane every shape is white, so it stands out from the lane's tint; the border keeps the colour
+    if (lanes.length && cell.style.fillColor && cell.style.fillColor !== 'none' && !/^#f{3}(f{3})?$/i.test(String(cell.style.fontColor || ''))) cell.style.fillColor = '#ffffff';
+    cells.set(n.id, cell);
   }
   // ---- edges
   const links = [], manual = [], corr = { top: 0, bot: 0 };
@@ -510,6 +496,18 @@ export function drawFlow(d, spec, opts = {}) {
   }
   if (links.length) {
     const made = d.routeEdges(links, [...cells.values()], { exact: true }) /* house look: straight lines, no snapping jogs */.concat(manual);
+    // an end circle level with the step that feeds it: one straight line from the middle of that side
+    if (aid) for (const e of made) {
+      const a = d.cells.find((c) => c.id === e.source), b = d.cells.find((c) => c.id === e.target);
+      if (!a || !b || !(b.geo.w === b.geo.h && b.geo.w <= 48) || +e.style.exitX !== 1 || +e.style.entryX !== 0) continue;
+      const A = d.abs(a), B = d.abs(b);
+      if (Math.abs(A.y + A.h / 2 - B.y - B.h / 2) > 2) continue;
+      Object.assign(e.style, { exitY: 0.5, entryY: 0.5 }); e.geo.points = [];
+      for (const o of made) { // its neighbour on that side moves up, clear of the middle
+        if (o === e || o.source !== e.source || +o.style.exitX !== 1 || !(+o.style.exitY < 0.5)) continue;
+        o.style.exitY = 0.25; if (o.geo.points && o.geo.points.length) o.geo.points[0].y = Math.round(A.y + A.h * 0.25);
+      }
+    }
     // AID: links sharing one side of a step (ports off the side centre) get their labels on the outer sides
     const fanSide = new Map();
     if (aid) {

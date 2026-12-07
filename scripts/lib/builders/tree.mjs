@@ -1,5 +1,5 @@
 // tree.mjs — tidy hierarchies: org-chart, role-hierarchy, governance model, work/process breakdown.
-import { Diagram, finishPage, measureCard, drawCard, cardLines, h, snap10, textWidth, LOOK } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, cardLines, zoneBox, mixHex, h, snap10, textWidth, LOOK } from '../dsl.mjs';
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
@@ -16,6 +16,7 @@ export function build(spec, ctx) {
   const all = [];
   (function prep(n, depth, parent) {
     n._depth = depth; n._parent = parent; n._kids = n.children || [];
+    n._team = n.group ? n : parent && parent._team; // a "group" node and everything under it share one container
     if (!n.lines && typeof n.sub === 'string' && n.sub.includes(' | ')) n.lines = n.sub.split(' | '); // a detail line with | separators becomes one line per part
     if (n.badge) { n.lines = [...cardLines(n), String(n.badge).toUpperCase()]; n.badge = undefined; } // a badge becomes the last detail line, so it never sits on a border
     const m = measureCard(d, n, o);
@@ -29,6 +30,8 @@ export function build(spec, ctx) {
   for (const n of all) { if (n._virtual) continue; if (!byDepth.has(n._depth)) byDepth.set(n._depth, []); byDepth.get(n._depth).push(n); }
   for (const list of byDepth.values()) { const mw = Math.max(...list.map((n) => n._w)), mh = Math.max(...list.map((n) => n._h)); for (const n of list) { n._w = mw; n._h = mh; } }
   const main = (n) => (TB ? n._h : n._w), cross = (n) => (TB ? n._w : n._h);
+  // grouped branches stand further apart, so their containers do not touch and a link between them has room for its label
+  const gapOf = (n) => (n._virtual && n._kids.some((k) => k.group) ? 168 : gapSib);
 
   // subtree extents on the cross axis; stacked leaf groups hang under their parent
   const INDENT = 28, STEP = 16;
@@ -51,7 +54,7 @@ export function build(spec, ctx) {
       else { n._span = Math.max(cross(n), kids.reduce((s, k) => s + stepOf(k._h), 0) - (stepOf(kids[0]._h) - kids[0]._h)); n._deep = main(n) + gapLevel + Math.max(...kids.map((k) => k._w)); }
       return;
     }
-    const sum = kids.reduce((s, k) => s + k._span, 0) + gapSib * (kids.length - 1);
+    const sum = kids.reduce((s, k) => s + k._span, 0) + gapOf(n) * (kids.length - 1);
     n._span = Math.max(n._virtual ? 0 : cross(n), sum);
     n._deep = (n._virtual ? 0 : main(n) + gapLevel) + Math.max(...kids.map((k) => k._deep));
   }
@@ -84,9 +87,9 @@ export function build(spec, ctx) {
       else { const total = kids.reduce((s, k) => s + stepOf(k._h), 0) - (stepOf(kids[0]._h) - kids[0]._h); let y = snap10(p.c + cross(n) / 2 - total / 2); for (const k of kids) { pos.set(k, { m: levelPos[n._depth + 1], c: y }); y += stepOf(k._h); } }
       return;
     }
-    const sum = kids.reduce((s, k) => s + k._span, 0) + gapSib * (kids.length - 1);
+    const sum = kids.reduce((s, k) => s + k._span, 0) + gapOf(n) * (kids.length - 1);
     let c = c0 + (n._span - sum) / 2;
-    for (const k of kids) { placeTree(k, c); c += k._span + gapSib; }
+    for (const k of kids) { placeTree(k, c); c += k._span + gapOf(n); }
   }
   placeTree(vroot, 0);
 
@@ -95,7 +98,8 @@ export function build(spec, ctx) {
     if (n._virtual) continue;
     const p = pos.get(n);
     const box = TB ? { x: p.c, y: p.m, w: n._w, h: n._h } : { x: p.m, y: p.c, w: n._w, h: n._h };
-    const cell = drawCard(d, Object.assign({}, n, { kind: n.kind || (n._depth === 0 ? 'salesforce' : 'neutral'), role: n.role || (n._depth === 0 && roots.length === 1 ? 'focal' : undefined) }), box, '1', o);
+    const cell = drawCard(d, Object.assign({}, n, { kind: n.kind || (n._team && n._team.kind) || (n._depth === 0 ? 'salesforce' : 'neutral'), role: n.role || (n._depth === 0 && roots.length === 1 ? 'focal' : undefined) }), box, '1', o);
+    if (n._team) cell.style.fillColor = '#ffffff'; // white on the container's tint
     cells.set(n, cell);
     if (n.id) cells.set(n.id, cell);
   }
@@ -121,7 +125,9 @@ export function build(spec, ctx) {
   for (const l of spec.links || []) {
     const a = cells.get(l.from), b = cells.get(l.to);
     if (!a || !b) { d.warnings.push(`link skipped — unknown id: ${l.from} -> ${l.to}`); continue; }
-    d.edge({ id: d.uid('dl'), source: a.id, target: b.id, value: l.label ? h(l.label) : '', style: { edgeStyle: 'orthogonalEdgeStyle', dashed: '1', dashPattern: '4 3', endArrow: 'open', strokeColor: l.color ? (d.kind(l.color, false).strong || d.kind(l.color, false).stroke) : d.ink.line, strokeWidth: 1.2, arcSize: 8, labelBackgroundColor: 'none' } });
+    // "arrow": false is a two-way relationship: no head, and straight across when the two cards are level
+    const level = l.arrow === false && Math.abs(a.geo.y + a.geo.h / 2 - b.geo.y - b.geo.h / 2) < 2 && a.geo.x < b.geo.x;
+    d.edge({ id: d.uid('dl'), source: a.id, target: b.id, value: l.label ? h(l.label) : '', meaning: l.meaning, ...(level ? { exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, labelOffset: { x: 0, y: -10 } } : {}), style: { edgeStyle: 'orthogonalEdgeStyle', dashed: '1', dashPattern: '4 3', endArrow: l.arrow === false ? 'none' : 'open', strokeColor: l.color ? (d.kind(l.color, false).strong || d.kind(l.color, false).stroke) : d.ink.line, strokeWidth: 1.2, arcSize: 8, labelBackgroundColor: 'none' } });
   }
   // optional level bands: spec.levels = ["L0 value chain", "L1 process", ...], drawn behind the cards when no leaf group is stacked
   if ((spec.levels || []).length) {
@@ -143,6 +149,28 @@ export function build(spec, ctx) {
       for (const c of bands) d.cells.splice(d.cells.indexOf(c), 1);
       d.cells.unshift(...bands);
     }
+  }
+  // team containers: one behind each "group" branch, all the same depth; its cards become its children
+  const teams = all.filter((n) => !n._virtual && n.group);
+  if (teams.length) {
+    const mine = teams.map((t) => all.filter((n) => n._team === t).map((n) => cells.get(n)));
+    const low = Math.max(...mine.flat().map((c) => c.geo.y + c.geo.h)) + 24;
+    const zones = teams.map((t, i) => {
+      const kids = mine[i], x0 = Math.min(...kids.map((c) => c.geo.x)) - 24, x1 = Math.max(...kids.map((c) => c.geo.x + c.geo.w)) + 24, y0 = Math.min(...kids.map((c) => c.geo.y)) - 44;
+      const k = d.kind(t.kind || 'neutral', false), hue = k.strong || k.stroke;
+      const z = zoneBox(d, 'team_' + i, x0, y0, x1 - x0, low - y0, String(t.group), mixHex(hue, 0.025), mixHex(hue, 0.3));
+      z.style.strokeWidth = 1;
+      for (const c of kids) { c.parent = z.id; c.geo.x -= x0; c.geo.y -= y0; }
+      return z;
+    });
+    // a label on a straight link between two teams sits in the middle of the space between their containers
+    for (const e of d.cells.filter((c) => c.edge && c.value && c.geo.offset)) {
+      const end = (id) => { const c = d.cells.find((x) => x.id === id), i = zones.findIndex((z) => z.id === c.parent); return i < 0 ? null : { z: zones[i], r: d.abs(c) }; };
+      const a = end(e.source), b = end(e.target);
+      if (a && b && a.z !== b.z) e.geo.offset.x = Math.round((a.z.geo.x + a.z.geo.w + b.z.geo.x) / 2 - (a.r.x + a.r.w + b.r.x) / 2);
+    }
+    for (const z of zones) d.cells.splice(d.cells.indexOf(z), 1);
+    d.cells.unshift(...zones);
   }
   return [finishPage(d)];
 }

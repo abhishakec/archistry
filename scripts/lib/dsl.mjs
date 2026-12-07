@@ -346,7 +346,9 @@ export function zoneBox(d, id, x, y, w, hh, label, fill, stroke, o = {}) {
 export function stackLanes(cells, across) {
   cells.forEach((c, i) => {
     const first = i === 0, last = i === cells.length - 1;
-    Object.assign(c.style, { rounded: '0', sfdLane: '1' });
+    // a lane is background: a faint tint and a light 1px border of its colour, so the shapes on it stand out
+    const hue = c.style.strokeColor;
+    Object.assign(c.style, { rounded: '0', sfdLane: '1', strokeWidth: 1, strokeColor: mixHex(hue, 0.3), fillColor: hue === LOOK.greyline ? '#fcfcfc' : mixHex(hue, 0.025) });
     delete c.style.arcSize; delete c.style.absoluteArcSize;
     if (first || last) c.style.sfdRadii = (across ? [first, last, last, first] : [first, first, last, last]).map((on) => (on ? 10 : 0)).join(',');
   });
@@ -525,6 +527,35 @@ function legendCells(d, x, y, maxW) {
 // font at least half the title size, and a Key on the right for anything not labelled on the diagram.
 // Drawn as: grey band (frame) > white title panel with a curved right edge > white rounded key panel.
 const CARD = { title: 30, desc: 15, meta: 12, minW: 760, minH: 170, pad: 36 };
+/** Width of the header card over a diagram this wide: never narrower than its title on one line plus the key. */
+function headerWidth(d, width, metaLine) {
+  setKeyScale(d);
+  const spec = d.spec, items = legendItems(d), logo = spec.meta && spec.meta.logo ? resolveIcon(spec.meta.logo) : null;
+  const bulge = 36, MIN_KEY = 380, noKey = !items.length && !metaLine.length;
+  const titleNeed = Math.ceil(textWidth(String(spec.title || ''), CARD.title, false, d.skin.sans) * 1.06) + CARD.pad + (logo ? 56 : 0) + 64;
+  let W = Math.max(width, CARD.minW, titleNeed + (noKey ? 60 : MIN_KEY + bulge + 44));
+  const leftFor = (w) => clamp(Math.max(Math.round(w * 0.5), Math.min(titleNeed, w - MIN_KEY - bulge - 44)), 560, 2400);
+  while (items.length && keyGrid(items, W - (leftFor(W) + bulge + 24) - 52).rows > 6 && W < 1800) W += 40;
+  const keyX = leftFor(W) + bulge + 24, grid = keyGrid(items, W - keyX - 52);
+  return items.length && grid.w > W - keyX - 52 ? keyX + grid.w + 52 : W;
+}
+
+// Widens a drawing sideways to `s` times its width: boxes and routes scale, text and small fixed shapes keep their size.
+function stretchX(d, x0, s) {
+  const byId = new Map(d.cells.map((c) => [c.id, c])), old = new Map(d.cells.filter((c) => c.geo).map((c) => [c.id, c.geo.w]));
+  const fixed = (c) => c.style.aspect === 'fixed' || c.style.shape === 'image' || (c.geo.w <= 48 && c.geo.h <= 48);
+  const at = (x, top) => +(top ? x0 + (x - x0) * s : x * s).toFixed(2); // no whole-pixel rounding: centres must stay in line
+  for (const c of d.cells) {
+    if (!c.geo) continue;
+    const p = byId.get(c.parent), top = !p, g = c.geo;
+    if (c.edge) { for (const pt of [...(g.points || []), g.sourcePoint, g.targetPoint]) if (pt) pt.x = at(pt.x, top); continue; }
+    if (g.relative) continue;
+    if (!fixed(c)) { const l = at(g.x, top); g.w = at(g.x + g.w, top) - l; g.x = l; }
+    else if (top) g.x = Math.round(x0 + (g.x + g.w / 2 - x0) * s - g.w / 2);
+    else { const pw = old.get(p.id), mid = g.x + g.w / 2; if (mid > pw * 0.6) g.x += p.geo.w - pw; else if (mid >= pw * 0.4) g.x += Math.round((p.geo.w - pw) / 2); } // icons stay by their edge
+  }
+}
+
 function headerCard(d, M, width, contentH, metaLine, opts = {}) {
   setKeyScale(d);
   const spec = d.spec;
@@ -681,7 +712,13 @@ export function finishPage(d, opts = {}) {
   }
   const metaLine = spec.meta ? [spec.meta.status, spec.meta.version && 'v' + String(spec.meta.version).replace(/^v/i, ''), spec.meta.date, spec.meta.author, spec.meta.client].filter(Boolean) : [];
   let headH = 0;
-  const cw = Math.max(bb.x1 - bb.x0, opts.minWidth || 480);
+  let cw = Math.max(bb.x1 - bb.x0, opts.minWidth || 480);
+  // the diagram and its header share both edges: a narrow drawing is widened to the header (any header style,
+  // so switching styles in the editor keeps them aligned)
+  if (header && !opts.minWidth) {
+    const need = headerWidth(d, cw, metaLine), w = bb.x1 - bb.x0;
+    if (need - w > 2 && w > 0) { stretchX(d, bb.x0, need / w); bb.x1 = bb.x0 + need; cw = need; }
+  }
   let titleW = cw;
   if (header) {
     shiftAll(d, M - bb.x0, 0); // x first; y once the card height is known
