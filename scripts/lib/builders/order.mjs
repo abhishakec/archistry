@@ -17,7 +17,7 @@ export function buildOrder(spec, ctx) {
 
   // a compact card: name, then one line with when it fires and, in terracotta, why its order is a problem
   const cardOf = (c) => Object.assign({}, c, { badge: undefined, sub: undefined, lines: [c.sub, c.badge].filter(Boolean).length ? [[c.sub, c.badge].filter(Boolean).join(' · ')] : [] });
-  const heightOf = (c) => Math.ceil(measure(cardValue(d, cardOf(c)), { fontFamily: d.skin.sans, fontSize: LOOK.title, align: 'left', whiteSpace: 'wrap' }, CW - 56).h) + 12;
+  const heightOf = (c) => Math.ceil(measure(cardValue(d, cardOf(c)), { fontFamily: d.skin.sans, fontSize: LOOK.title, align: 'left', whiteSpace: 'wrap' }, CW - 72).h) + 16;
   const CH = Math.max(48, ...zones.flatMap((z) => z.children.map(heightOf)));
 
   let y = 0, conflicts = 0;
@@ -60,11 +60,14 @@ export function buildOrder(spec, ctx) {
     y += BAR + SPACE;
   };
 
-  const before = zones.filter((z) => step(z) !== null && step(z) < 7), after = zones.filter((z) => step(z) !== null && step(z) >= 7);
+  const numbered = zones.filter((z) => step(z) !== null);
+  const before = numbered.filter((z) => step(z) < 7), after = numbered.filter((z) => step(z) >= 7 && step(z) < 19), late = numbered.filter((z) => step(z) >= 19);
   lanes(before);
-  if (before.length || after.length) bar('7 · Record saved to the database, not yet committed');
+  if (numbered.length) bar('7 · Record saved to the database, not yet committed');
   lanes(after);
-  if (before.length || after.length) bar('19 · Transaction committed, then email and asynchronous work');
+  if (numbered.length) bar('19 · Transaction committed, then email and asynchronous work');
+  lanes(late);
+  if (late.length) y += SPACE;
   lanes(zones.filter((z) => step(z) === null));
 
   for (const [a, b] of arrows) {

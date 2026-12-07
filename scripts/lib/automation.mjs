@@ -133,12 +133,12 @@ const ZONES = [
   { key: 'valid', step: '5', title: 'Validation rules', sub: 'Custom validation rules', kind: 'integration', pick: (i) => i.kind === 'validation' },
   { key: 'dup', step: '6', title: 'Duplicate rules', sub: 'A duplicate rule with the block action stops the save', kind: 'integration', pick: (i) => i.kind === 'duplicate' },
   { key: 'atrig', step: '8', title: 'After triggers', sub: 'Apex triggers that run after the record is saved, before commit', kind: 'purple', pick: (i) => i.kind === 'trigger' && i.timing === 'after' && !isDel(i) },
-  { key: 'assign', step: '9–10', title: 'Assignment and auto-response rules', sub: 'Lead and Case routing, and automatic replies', kind: 'integration', pick: (i) => i.kind === 'assignment' || i.kind === 'autoresponse' },
+  { key: 'assign', step: '9-10', title: 'Assignment and auto-response rules', sub: 'Lead and Case routing, and automatic replies', kind: 'integration', pick: (i) => i.kind === 'assignment' || i.kind === 'autoresponse' },
   { key: 'wf', step: '11', title: 'Workflow rules (legacy)', sub: 'Legacy: migrate to flows', kind: 'muted', pick: (i) => i.kind === 'workflow' },
   { key: 'esc', step: '12', title: 'Escalation rules', sub: 'Case escalation', kind: 'integration', pick: (i) => i.kind === 'escalation' },
   { key: 'proc', step: '13', title: 'Process Builder (legacy)', sub: 'Legacy: migrate to flows. No guaranteed order', kind: 'muted', pick: (i) => i.kind === 'process' },
   { key: 'aflow', step: '14', title: 'After-save flows', sub: 'Record-triggered flows that run after the record is saved', kind: 'salesforce', pick: (i) => i.kind === 'flow' && i.timing === 'after' && !isDel(i) },
-  { key: 'roll', step: '16–17', title: 'Roll-up summaries', sub: 'Roll-up summary fields on parent records recalculate when this record changes', kind: 'integration', pick: (i) => i.kind === 'rollup' },
+  { key: 'roll', step: '16-17', title: 'Roll-up summaries', sub: 'Roll-up summary fields on parent records recalculate when this record changes', kind: 'integration', pick: (i) => i.kind === 'rollup' },
   { key: 'del', step: '', title: 'On delete or undelete', sub: 'A separate sequence from create and update', kind: 'neutral', pick: (i) => isDel(i) },
 ];
 

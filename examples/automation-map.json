@@ -174,7 +174,7 @@
       ]
     },
     {
-      "zone": "16–17 · Roll-up summaries",
+      "zone": "16-17 · Roll-up summaries",
       "sub": "Roll-up summary fields on parent records recalculate when this record changes",
       "kind": "integration",
       "layout": "grid",

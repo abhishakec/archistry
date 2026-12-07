@@ -550,6 +550,7 @@ function stretchX(d, x0, s) {
     const p = byId.get(c.parent), top = !p, g = c.geo;
     if (c.edge) { for (const pt of [...(g.points || []), g.sourcePoint, g.targetPoint]) if (pt) pt.x = at(pt.x, top); continue; }
     if (g.relative) continue;
+    if (+c.style.spacingRight > g.w / 2) c.style.spacingRight = Math.round(c.style.spacingRight * s); // a lane's title column grows with the lane
     if (!fixed(c)) { const l = at(g.x, top); g.w = at(g.x + g.w, top) - l; g.x = l; }
     else if (top) g.x = Math.round(x0 + (g.x + g.w / 2 - x0) * s - g.w / 2);
     else { const pw = old.get(p.id), mid = g.x + g.w / 2; if (mid > pw * 0.6) g.x += p.geo.w - pw; else if (mid >= pw * 0.4) g.x += Math.round((p.geo.w - pw) / 2); } // icons stay by their edge
