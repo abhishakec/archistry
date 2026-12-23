@@ -121,8 +121,9 @@ and folders, writes only between `<!-- archistry:start -->` /
    then set `"illustrative"`: `true` if any name, owner, number, field or step
    is not something the user or the repo stated (including "TBD" owners, example
    counts and steps you filled in), `false` only when every fact came from them.
-   With `true` the engine adds "(illustrative)" to the header (nothing
-   more, never "confirm with the org"); until you set it, the build prints a
+   With `true` the engine adds "(illustrative)" to the header of the business
+   process types only; for every other type leave it out of the header and name
+   the placeholders in your reply. Until you set it, the build prints a
    NOTE asking for it. Keep the subtitle to about 110 characters: the header
    holds two lines and the engine cuts the rest.
 5. **Build:** `archistry build diagrams/<name>.json` writes `.drawio` and

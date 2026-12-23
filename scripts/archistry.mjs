@@ -66,7 +66,7 @@ export function buildSpec(spec, { cwd = process.cwd(), animate } = {}) {
   if (!spec || typeof spec !== 'object') throw new Error('spec must be a JSON object');
   const t = resolveType(spec.type);
   if (!t) { const s = suggestTypes(spec.type); throw new Error(`unknown diagram type "${spec.type}".${s.length ? ' Did you mean: ' + s.join(', ') + '?' : ''} Run "archistry types" for the full list.`); }
-  const merged = Object.assign({}, t.defaults, spec, { type: t.name === 'class-diagram' ? 'class-diagram' : spec.type });
+  const merged = Object.assign({}, t.defaults, spec, { type: t.name === 'class-diagram' ? 'class-diagram' : spec.type, typeName: t.name });
   if (t.defaults.mode && !spec.mode) merged.mode = t.defaults.mode;
   // matrix presets are keyed by canonical name
   if (t.engine === 'matrix' || t.engine === 'tables') merged.type = t.name;

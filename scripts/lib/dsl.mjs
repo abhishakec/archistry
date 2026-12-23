@@ -739,10 +739,13 @@ export function titleWithoutType(title, eyebrow) {
 export function finishPage(d, opts = {}) {
   // house rule: no em or en dashes in the header text; a plain hyphen instead
   for (const k of ['title', 'subtitle', 'description', 'eyebrow']) if (typeof d.spec[k] === 'string' && /[–—]/.test(d.spec[k])) d.spec = Object.assign({}, d.spec, { [k]: d.spec[k].replace(/[ \t]*[–—][ \t]*/g, ' - ') });
-  // "illustrative": true flags placeholder content in the header; undefined asks the author to decide.
+  // Only the business process types say "(illustrative)" in the header; every other type leaves it out (user rule).
+  const isProcess = /^business-process/.test(d.spec.typeName || d.spec.type || '');
+  if (!isProcess) for (const k of ['subtitle', 'description']) if (/\(illustrative\b/i.test(d.spec[k] || '')) d.spec = Object.assign({}, d.spec, { [k]: d.spec[k].replace(/\s*\(illustrative\b[^)]*\)/gi, '') });
+  // "illustrative": true flags placeholder content; undefined asks the author to decide.
   // (one word is enough: readers check the org anyway, so an older "confirm with the org" goes)
   for (const k of ['subtitle', 'description']) if (/confirm with the org/i.test(d.spec[k] || '')) d.spec = Object.assign({}, d.spec, { [k]: d.spec[k].replace(/[,;:]?\s*(?:please\s+)?confirm with the org\b/gi, '') });
-  if (d.spec.illustrative === true) {
+  if (d.spec.illustrative === true && isProcess) {
     const base = d.spec.subtitle || d.spec.description || '';
     if (!/illustrative/i.test(base)) d.spec = Object.assign({}, d.spec, { subtitle: (base ? base.replace(/[.\s]*$/, '') + ' ' : '') + '(illustrative)' });
   } else if (d.spec.illustrative === undefined && d.spec.title && !/illustrative/i.test(d.spec.subtitle || '')) {

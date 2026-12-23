@@ -1,7 +1,7 @@
 {
   "type": "process-hierarchy",
   "title": "Customer Service",
-  "subtitle": "L0 value chain to L2 sub-processes; green is in scope for phase 1 (illustrative)",
+  "subtitle": "L0 value chain to L2 sub-processes; green is in scope for phase 1",
   "illustrative": true,
   "direction": "LR",
   "nodeWidth": 170,
