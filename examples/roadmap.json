@@ -3,33 +3,47 @@
   "title": "Customer 360 Programme",
   "subtitle": "Two releases across Sales, Service, Data 360 and Agentforce",
   "illustrative": true,
-  "start": "2027-01-04",
+  "start": "2027-01-01",
   "end": "2027-09-30",
   "today": "2027-03-10",
   "phases": [
     {
       "label": "Discover",
-      "start": "2027-01-04",
-      "end": "2027-02-12",
-      "kind": "purple"
+      "start": "2027-01-01",
+      "end": "2027-02-12"
     },
     {
-      "label": "Release 1 — Foundation",
+      "label": "Release 1 - Foundation",
       "start": "2027-02-15",
-      "end": "2027-05-14",
-      "kind": "salesforce"
+      "end": "2027-05-14"
     },
     {
-      "label": "Release 2 — Intelligence",
+      "label": "Release 2 - Intelligence",
       "start": "2027-05-17",
-      "end": "2027-09-30",
-      "kind": "ai"
+      "end": "2027-09-30"
     }
   ],
   "lanes": [
     {
+      "label": "Milestones",
+      "milestones": [
+        {
+          "id": "gl1",
+          "label": "Release 1 live",
+          "date": "2027-05-14",
+          "line": true
+        },
+        {
+          "id": "gl2",
+          "label": "Release 2 live",
+          "date": "2027-09-03",
+          "line": true
+        }
+      ]
+    },
+    {
       "label": "Sales Cloud",
-      "kind": "salesforce",
+      "sub": "Shorter lead to cash",
       "bars": [
         {
           "id": "s1",
@@ -40,11 +54,11 @@
         },
         {
           "id": "s2",
-          "label": "Build & config",
+          "label": "Build and configure",
           "start": "2027-02-22",
           "end": "2027-04-16",
           "status": "in progress",
-          "progress": 0.45
+          "progress": 0.3
         },
         {
           "id": "s3",
@@ -53,29 +67,33 @@
           "end": "2027-05-07",
           "status": "planned"
         }
-      ],
-      "milestones": [
-        { "id": "gl1", "label": "Go-live R1", "date": "2027-05-14" }
       ]
     },
     {
       "label": "Service Cloud",
-      "kind": "salesforce",
+      "sub": "Faster case resolution",
       "bars": [
         {
           "id": "v1",
-          "label": "Case & omni design",
+          "label": "Case routing design",
           "start": "2027-02-01",
           "end": "2027-03-05",
           "status": "done"
         },
         {
           "id": "v2",
-          "label": "Build",
+          "label": "Build and configure",
           "start": "2027-03-08",
-          "end": "2027-04-23",
+          "end": "2027-04-16",
           "status": "at risk",
-          "progress": 0.2
+          "progress": 0.05
+        },
+        {
+          "id": "v4",
+          "label": "UAT",
+          "start": "2027-04-19",
+          "end": "2027-05-07",
+          "status": "planned"
         },
         {
           "id": "v3",
@@ -83,19 +101,12 @@
           "start": "2027-04-05",
           "end": "2027-05-07",
           "status": "planned"
-        },
-        {
-          "id": "v4",
-          "label": "UAT",
-          "start": "2027-04-26",
-          "end": "2027-05-07",
-          "status": "planned"
         }
       ]
     },
     {
       "label": "Data 360",
-      "kind": "data",
+      "sub": "One customer profile",
       "bars": [
         {
           "id": "d1",
@@ -103,7 +114,7 @@
           "start": "2027-03-01",
           "end": "2027-04-09",
           "status": "in progress",
-          "progress": 0.3
+          "progress": 0.2
         },
         {
           "id": "d2",
@@ -114,20 +125,27 @@
         },
         {
           "id": "d3",
-          "label": "Segments & activation",
+          "label": "Segments and activation",
           "start": "2027-06-14",
-          "end": "2027-08-13",
+          "end": "2027-08-06",
+          "status": "planned"
+        },
+        {
+          "id": "d4",
+          "label": "UAT",
+          "start": "2027-08-09",
+          "end": "2027-08-27",
           "status": "planned"
         }
       ]
     },
     {
       "label": "Agentforce",
-      "kind": "ai",
+      "sub": "More cases self-served",
       "bars": [
         {
           "id": "a1",
-          "label": "Use-case prioritisation",
+          "label": "Choose use cases",
           "start": "2027-04-05",
           "end": "2027-04-30",
           "status": "planned"
@@ -136,24 +154,21 @@
           "id": "a2",
           "label": "Service agent build",
           "start": "2027-06-14",
-          "end": "2027-08-06",
+          "end": "2027-07-30",
           "status": "planned"
         },
         {
           "id": "a3",
           "label": "Pilot",
-          "start": "2027-08-09",
-          "end": "2027-09-10",
+          "start": "2027-08-02",
+          "end": "2027-08-27",
           "status": "planned"
         }
-      ],
-      "milestones": [
-        { "id": "gl2", "label": "Go-live R2", "date": "2027-09-17" }
       ]
     },
     {
-      "label": "Change & Training",
-      "kind": "engagement",
+      "label": "Change and training",
+      "sub": "People ready on day one",
       "bars": [
         {
           "id": "c1",
@@ -164,7 +179,7 @@
         },
         {
           "id": "c2",
-          "label": "Train-the-trainer",
+          "label": "Train the trainer",
           "start": "2027-04-19",
           "end": "2027-05-12",
           "status": "planned"
@@ -175,15 +190,48 @@
           "start": "2027-05-17",
           "end": "2027-06-11",
           "status": "planned"
+        },
+        {
+          "id": "c4",
+          "label": "Training",
+          "start": "2027-08-09",
+          "end": "2027-08-27",
+          "status": "planned"
+        },
+        {
+          "id": "c5",
+          "label": "Hypercare",
+          "start": "2027-09-06",
+          "end": "2027-09-30",
+          "status": "planned"
         }
       ]
     }
   ],
   "dependencies": [
-    { "from": "s1", "to": "s2" },
-    { "from": "s2", "to": "s3" },
-    { "from": "d1", "to": "d2" },
-    { "from": "d2", "to": "a2" },
-    { "from": "a2", "to": "a3" }
+    {
+      "from": "s1",
+      "to": "s2"
+    },
+    {
+      "from": "v1",
+      "to": "v2"
+    },
+    {
+      "from": "d1",
+      "to": "d2"
+    },
+    {
+      "from": "d2",
+      "to": "d3"
+    },
+    {
+      "from": "d2",
+      "to": "a2"
+    },
+    {
+      "from": "a2",
+      "to": "a3"
+    }
   ]
 }

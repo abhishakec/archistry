@@ -1,97 +1,209 @@
 {
   "type": "cutover-plan",
   "title": "Weekend Go-Live",
-  "subtitle": "Every step has an owner; the rollback decision is Sunday 14:00",
+  "subtitle": "Every step has an owner; the last point to roll back is Sunday 14:00",
   "illustrative": true,
   "axis": [
     "Fri 18:00",
-    "Fri 22:00",
+    "Fri 20:00",
     "Sat 02:00",
     "Sat 08:00",
     "Sat 14:00",
     "Sat 20:00",
     "Sun 08:00",
+    "Sun 11:00",
     "Sun 14:00",
     "Mon 07:00"
   ],
   "axisGroups": [
-    { "label": "Freeze & deploy", "span": 3 },
-    { "label": "Migrate & verify", "span": 4 },
-    { "label": "Go live", "span": 2 }
+    {
+      "label": "Freeze and prepare",
+      "span": 3
+    },
+    {
+      "label": "Migrate data",
+      "span": 3
+    },
+    {
+      "label": "Verify",
+      "span": 2
+    },
+    {
+      "label": "Go live",
+      "span": 2
+    }
   ],
   "columnWidth": 130,
+  "criticalPath": [
+    "extract",
+    "load",
+    "recon",
+    "smoke",
+    "verify",
+    "on",
+    "open"
+  ],
   "lanes": [
     {
-      "label": "Release manager",
-      "kind": "salesforce",
+      "label": "Checkpoints",
+      "sub": "Go or stop",
+      "milestones": [
+        {
+          "label": "Ready to load",
+          "sub": "Deployed, extract complete",
+          "at": 3.5
+        },
+        {
+          "label": "Data signed off",
+          "sub": "Counts match",
+          "at": 6.5
+        },
+        {
+          "label": "Go / no-go",
+          "sub": "Sponsor decides",
+          "at": 8.5,
+          "kind": "danger",
+          "line": true,
+          "tag": "Last point to roll back"
+        }
+      ]
+    },
+    {
+      "label": "On hold",
+      "sub": "Until switched back on",
       "bars": [
         {
-          "id": "freeze",
-          "label": "Change freeze",
+          "label": "Old system read-only",
+          "sub": "No new records after Friday 18:00",
           "start": 1,
-          "end": 1,
-          "kind": "warning"
+          "end": 10,
+          "hold": true
         },
-        { "id": "deploy", "label": "Deploy metadata", "start": 2, "end": 3 },
-        { "id": "smoke", "label": "Smoke test", "start": 4, "end": 4 }
+        {
+          "label": "Interfaces paused",
+          "sub": "Messages wait in the queue",
+          "start": 1,
+          "end": 8,
+          "hold": true
+        },
+        {
+          "label": "Automation off for the load user",
+          "sub": "Flows, triggers, validation rules",
+          "start": 4,
+          "end": 6,
+          "hold": true
+        }
+      ]
+    },
+    {
+      "label": "Release team",
+      "bars": [
+        {
+          "id": "backup",
+          "label": "Back up",
+          "sub": "Data, metadata",
+          "start": 1,
+          "end": 1
+        },
+        {
+          "id": "deploy",
+          "label": "Deploy release",
+          "sub": "Quick deploy, validated earlier that week",
+          "start": 2,
+          "end": 3
+        }
       ]
     },
     {
       "label": "Data team",
-      "kind": "data",
       "bars": [
-        { "id": "extract", "label": "Final extract", "start": 2, "end": 2 },
+        {
+          "id": "extract",
+          "label": "Final extract",
+          "sub": "From the old system",
+          "start": 2,
+          "end": 3
+        },
         {
           "id": "load",
-          "label": "Load accounts, contacts, cases",
+          "label": "Load data",
+          "sub": "Accounts, contacts, then cases",
           "start": 4,
           "end": 5
         },
-        { "id": "recon", "label": "Reconcile", "start": 6, "end": 6 }
+        {
+          "id": "recon",
+          "label": "Reconcile",
+          "sub": "Counts, totals",
+          "start": 6,
+          "end": 6
+        }
+      ]
+    },
+    {
+      "label": "Test and business",
+      "bars": [
+        {
+          "id": "smoke",
+          "label": "Smoke test",
+          "sub": "Key tasks work",
+          "start": 7,
+          "end": 7
+        },
+        {
+          "id": "verify",
+          "label": "Verify data",
+          "sub": "Real customers",
+          "start": 8,
+          "end": 8
+        },
+        {
+          "id": "open",
+          "label": "Open to users",
+          "sub": "Welcome email",
+          "start": 10,
+          "end": 10
+        }
       ]
     },
     {
       "label": "Integration team",
-      "kind": "integration",
       "bars": [
         {
-          "id": "off",
-          "label": "Pause interfaces",
-          "start": 1,
-          "end": 1,
-          "kind": "warning"
-        },
-        { "id": "on", "label": "Enable interfaces", "start": 8, "end": 8 }
-      ]
-    },
-    {
-      "label": "Business",
-      "kind": "engagement",
-      "bars": [
-        { "id": "bv", "label": "Business verification", "start": 7, "end": 7 },
-        {
-          "id": "open",
-          "label": "Open to users",
+          "id": "on",
+          "label": "Interfaces on",
+          "sub": "Test each one",
           "start": 9,
-          "end": 9,
-          "kind": "success"
+          "end": 9
         }
-      ],
-      "milestones": [{ "label": "Go / no-go", "at": 7.5, "id": "gng" }]
+      ]
     },
     {
       "label": "Support",
-      "kind": "ai",
       "bars": [
-        { "id": "hyper", "label": "Hypercare starts", "start": 9, "end": 9 }
+        {
+          "label": "Brief the team",
+          "sub": "Known issues",
+          "start": 9,
+          "end": 9
+        },
+        {
+          "label": "Hypercare",
+          "sub": "Daily triage call",
+          "start": 10,
+          "end": 10
+        }
       ]
     }
   ],
-  "milestones": [{ "label": "Rollback decision", "at": 7.5, "kind": "danger" }],
   "dependencies": [
-    { "from": "deploy", "to": "smoke" },
-    { "from": "extract", "to": "load" },
-    { "from": "load", "to": "recon" },
-    { "from": "recon", "to": "bv" }
+    {
+      "from": "backup",
+      "to": "deploy"
+    },
+    {
+      "from": "deploy",
+      "to": "load"
+    }
   ]
 }

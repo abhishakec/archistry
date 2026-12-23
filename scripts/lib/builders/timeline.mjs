@@ -1,28 +1,51 @@
-// timeline.mjs — time-accurate plans: roadmap, project-plan (gantt), release-plan, cutover-plan.
-// Drawn as the Salesforce Architects calendar grid: bordered date cells, every other column shaded, a named cell per
-// row. A roadmap shows cards that state their own dates and dependencies; gantt and cutover keep bars and arrows.
-import { Diagram, finishPage, h, up10, snap10, clamp, textWidth, mixHex, measure, GOLDEN, LOOK } from '../dsl.mjs';
+// timeline.mjs - time-accurate plans: roadmap, project-plan (gantt), release-plan, cutover-plan.
+// Same look as the journey: solid phase arrows on top, one rounded panel with the calendar and the lanes on hairline grid
+// lines, light bars with a crisp border (user, 2026-12-23). One meaning per colour: with a status the bar shows the status;
+// without one it takes its kind, its lane's kind or, on a step axis, the colour of its phase. A roadmap shows cards that
+// state their dates and what they need; gantt and cutover have bars, arrows and a critical path.
+import { Diagram, finishPage, stackLanes, resolveIcon, styleImage, h, up10, snap10, clamp, textWidth, measure, wash, solid, LOOK } from '../dsl.mjs';
 
 const DAY = 86400000;
-const cap = (t, color = LOOK.sub) => `<font style="font-size:10px" color="${color}"><b>${t}</b></font>`;
 const parseDate = (s) => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) throw new Error(`invalid date "${s}" — use YYYY-MM-DD`); return Date.UTC(+m[1], +m[2] - 1, +m[3]); };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const STATUS_KIND = { done: 'success', complete: 'success', 'in progress': 'salesforce', active: 'salesforce', planned: 'external', 'at risk': 'warning', risk: 'warning', blocked: 'danger', late: 'danger' };
+const STATUS = { done: 'done', complete: 'done', 'in progress': 'active', active: 'active', planned: 'planned', 'at risk': 'risk', risk: 'risk', blocked: 'late', late: 'late' };
+const PLANNED = '#5a7299', NAVY = '#032d60', DETAIL = '#36425c', RED = '#ba0517';
+const STATUS_LOOK = { done: '#2e844a', active: '#0176d3', planned: PLANNED, risk: '#ca8501', late: RED };
+const STATUS_MARK = { done: '<path d="M7.5 12.5l3 3 6-6.5"/>', active: '<path d="M10 8l6 4-6 4z" fill="#ffffff"/>', risk: '<path d="M12 7v6M12 16.6v.1"/>', late: '<path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>' };
+const svg = (body) => styleImage('data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${body}</svg>`).toString('base64'));
+const statusMark = (s) => svg(`<circle cx="12" cy="12" r="11.5" fill="${solid(STATUS_LOOK[s], 4.5)}"/><g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${STATUS_MARK[s]}</g>`);
+const LINE_ICON = { flag: '<path d="M5 21V4M5 4.5c5-3 8 3 14 0v9c-6 3-9-3-14 0"/>', undo: '<path d="M8 4L3.5 8.5 8 13M4 8.5h10a6 6 0 0 1 0 12h-4"/>', pause: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>' };
+const lineIcon = (n) => svg(`<g fill="none" stroke="#5c5c5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LINE_ICON[n]}</g>`);
+// arrow colours: a plan with statuses keeps blue, green, amber and red for them
+const PHASE = ['#0176d3', '#5a1ba9', '#0b827c', '#dd5a1b', '#3a49da', '#2e844a'], PHASE_S = ['#5a1ba9', '#0b827c', '#3a49da', '#8a2f7b', '#032d60'];
+// a line icon for the usual lanes; a lane can name its own, a Salesforce product gets its product icon
+const LANE_ICON = [[/checkpoint|milestone|gate|decision/i, 'flag'], [/roll.?back/i, 'undo'], [/hold|pause|freeze/i, 'pause'], [/data|migrat/i, 'database'], [/integrat|interface/i, 'plug'], [/support|hypercare|service desk/i, 'headset'], [/test|quality|\bqa\b/i, 'test_tube'], [/training|change|adoption/i, 'graduation_cap'], [/design|architect/i, 'lightbulb'], [/build|config|develop/i, 'wrench'], [/release|deploy|go.?live/i, 'rocket'], [/business|user/i, 'users']];
+const productIcon = (label) => { const k = 'product/' + String(label).toLowerCase().replace(/[^a-z0-9]+/g, '_'); return resolveIcon(k) ? k : null; };
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
   const lanes = spec.lanes || [];
   if (!lanes.length) throw new Error('a timeline needs "lanes"');
   const stepAxis = Array.isArray(spec.axis) ? spec.axis : null;
-  const LW = spec.laneWidth || 180, ROWH = 28, ROWGAP = 10, LPAD = 14;
+  d.ownLook = true; // colours are set here, liftBoxes leaves them
+  const sans = d.skin.sans, INK = d.ink.text, NOTCH = 14, GAP = 8;
+  const bars = lanes.flatMap((l) => l.bars || []);
+  const LW = spec.laneWidth || 190, LPAD = 10, ROWGAP = 8;
   let X, totalW, headerRows = [];
   if (stepAxis) {
-    const cw = spec.columnWidth || 120;
+    const cw = spec.columnWidth || 124;
     totalW = cw * stepAxis.length;
     const pos = (v, end) => { let i = typeof v === 'number' ? v : stepAxis.indexOf(v) + 1; if (!i || i < 0) throw new Error(`"${v}" is not on the axis`); return (i - (end ? 0 : 1)) * cw; };
     X = { start: (v) => pos(v, false), end: (v) => pos(v, true), point: (v) => (typeof v === 'number' ? (v - 0.5) * cw : pos(v, false) + cw / 2) };
-    headerRows.push(stepAxis.map((label, i) => ({ x: i * cw, w: cw, label })));
-    if (Array.isArray(spec.axisGroups)) { let gx = 0; headerRows.unshift(spec.axisGroups.map((g) => { const o = { x: gx, w: g.span * cw, label: g.label, group: true }; gx += g.span * cw; return o; })); }
+    // "Fri 18:00", "Fri 22:00": the days get a row of their own above the hours
+    const parts = stepAxis.map((s) => String(s).match(/^(\S+) (\d{1,2}[:.]\d{2}.*)$/));
+    if (parts.every(Boolean)) {
+      const days = [];
+      parts.forEach((p, i) => { const last = days[days.length - 1]; if (last && last.label === p[1]) last.w += cw; else days.push({ x: i * cw, w: cw, label: p[1], group: true }); });
+      const full = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+      headerRows.push(days.map((g) => ({ ...g, label: full[g.label] || g.label })));
+      headerRows.push(parts.map((p, i) => ({ x: i * cw, w: cw, label: p[2] })));
+    } else headerRows.push(stepAxis.map((label, i) => ({ x: i * cw, w: cw, label })));
   } else {
     let t0 = spec.start ? parseDate(spec.start) : Infinity, t1 = spec.end ? parseDate(spec.end) : -Infinity;
     const all = [];
@@ -61,18 +84,30 @@ export function build(spec, ctx) {
       headerRows.push(row);
     }
   }
-  // global lines (milestones, today) stay GUARD px clear of bar edges; a bar is at least BAR_MIN wide
   const cards = spec.cards !== undefined ? !!spec.cards : spec.type === 'roadmap' && !stepAxis;
-  const BAR_MIN = cards ? 96 : 24, GUARD = 6;
+  const statusOf = (b) => STATUS[String(b.status || '').toLowerCase()];
+  const hasStatus = bars.some(statusOf);
+  // phases: solid arrows, from "phases" or from the groups of a step axis
+  let phases = (spec.phases || []).map((p) => ({ label: p.label, kind: p.kind, x0: X.start(p.start), x1: X.end(p.end) }));
+  if (stepAxis && Array.isArray(spec.axisGroups)) { let g = 0; phases = spec.axisGroups.map((p) => { const w = p.span * (totalW / stepAxis.length), o = { label: p.label, kind: p.kind, x0: g, x1: g + w }; g += w; return o; }); }
+  phases.sort((a, b) => a.x0 - b.x0);
+  phases.forEach((p, i) => { const k = p.kind && d.kind(p.kind, false), set = hasStatus ? PHASE_S : PHASE; p.color = k ? k.strong || k.stroke : set[i % set.length]; });
+  const phaseAt = (x) => phases.find((p) => x >= p.x0 - 1 && x < p.x1);
+  // decision and today lines stay GUARD px clear of bar edges; a bar is at least BAR_MIN wide
+  const BAR_MIN = cards ? 96 : 24, GUARD = 6, INSET = stepAxis ? GAP : 1.5;
   const guardX = (spec.milestones || []).map((m) => X.point(m.date !== undefined ? m.date : m.at));
+  for (const l of lanes) for (const m of l.milestones || []) if (m.line) guardX.push(X.point(m.date !== undefined ? m.date : m.at));
   if (spec.today) guardX.push(X.point(spec.today));
-  const clearGuards = (a, b) => {
-    for (const g of guardX) {
-      if (a < g && b > g) continue; // a line through the bar interior is fine (the bar sits over it)
-      if (a >= g && a < g + GUARD) a = g + GUARD;
-      if (b > g - GUARD && b <= g) b = g - GUARD;
+  const span = (b) => {
+    const s = X.start(b.start), e = Math.max(X.end(b.end === undefined ? b.start : b.end), s + BAR_MIN);
+    let x0 = s + INSET, x1 = e - INSET;
+    if (!stepAxis) for (const g of guardX) {
+      if (x0 < g && x1 > g + GUARD) continue; // a line through the bar interior is fine (the bar sits over it)
+      if (x0 >= g && x0 < g + GUARD) x0 = g + GUARD;
+      if (x1 > g - GUARD && x1 <= g + GUARD) x1 = g - GUARD;
     }
-    return [a, Math.max(b, a + BAR_MIN)];
+    x0 = Math.max(x0, 6); x1 = Math.min(Math.max(x1, x0 + BAR_MIN), totalW - 6); // never on the edge of the panel
+    return [Math.min(x0, x1 - BAR_MIN), x1];
   };
   // a week or sprint row that starts late or ends early still spans the chart
   for (const row of headerRows) {
@@ -81,141 +116,174 @@ export function build(spec, ctx) {
     if (totalW - end > 1) row.push({ x: end, w: totalW - end, label: '' });
     if (row[0].x > 1) row.unshift({ x: 0, w: row[0].x, label: '' });
   }
-  const HROW = 24;
-  const headH = headerRows.length * HROW;
-  const SOFT = GOLDEN.soft, ACCENT = GOLDEN.accent;
-  const monoStyle = (size, color, extra = {}) => Object.assign({ fillColor: 'none', strokeColor: 'none', fontFamily: d.skin.sans, fontSize: size, fontColor: color, whiteSpace: undefined }, extra);
-  // the calendar: a bordered cell for every date column, every other one shaded
-  const GRID = '#c9cfd8', SHADE = '#f3f5f9';
-  const gridCell = (id, x, y0, w, hh, shaded, value, extra) => d.node({ id: d.uid(id), x, y: y0, w, h: hh, value, connectable: '0', style: monoStyle(11, d.ink.text, Object.assign({ fillColor: shaded ? SHADE : '#ffffff', strokeColor: GRID, strokeWidth: 1, align: 'center', verticalAlign: 'middle' }, extra)) });
-  headerRows.forEach((row, ri) => row.forEach((c, i) => gridCell('hd', LW + c.x, ri * HROW, c.w, HROW, i % 2, c.label === '' ? '' : `<b>${h(String(c.label))}</b>`)));
-  let y = headH;
-  const barCells = new Map();
-  const deferred = [];
-  const allBars = [];
-  const labelCells = []; // labels drawn outside bars / beside milestones: dependency lines must avoid them
-  const grid = headerRows[headerRows.length - 1] || [];
-  const gridTop = y, bodyAt = d.cells.length;
+  const W = LW + totalW, laneCells = [], hair = [], front = [];
+  const line = (into, x1, y1, x2, y2, color, w = 1, extra = {}) => { d.edge({ id: d.uid('rule'), style: Object.assign({ endArrow: 'none', strokeColor: color, strokeWidth: w, rounded: '0', jumpStyle: 'none' }, extra), sourcePoint: { x: x1, y: y1 }, targetPoint: { x: x2, y: y2 } }); into.push(d.cells.pop()); };
+  const small = (t, color = DETAIL) => `<font style="font-size:10px" color="${color}">${t}</font>`;
+  let y = 0;
+
+  // ---- phase arrows
+  if (phases.length) {
+    const PH = 40;
+    d.text(0, y, LW - 10, PH, `<b>${h(String(spec.phaseLabel || 'Phase').toUpperCase())}</b>`, { fontFamily: sans, fontSize: 10, fontColor: LOOK.sub, verticalAlign: 'middle', spacingLeft: 14 });
+    phases.forEach((p, i) => {
+      const next = phases[i + 1], joined = next && next.x0 - p.x1 < 40;
+      const x1 = joined ? next.x0 - GAP + NOTCH : Math.min(p.x1, totalW - 1);
+      d.node({ id: d.uid('phase_' + p.label), x: LW + p.x0, y, w: x1 - p.x0, h: PH, value: `<b>${h(String(p.label))}</b>`, connectable: '0', style: { shape: 'step', perimeter: 'stepPerimeter', size: NOTCH, fixedSize: '1', fillColor: solid(p.color, 4.5), strokeColor: 'none', fontFamily: sans, fontSize: 13, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', spacingLeft: NOTCH, spacingRight: NOTCH } });
+    });
+    y += PH + 12;
+  }
+  const lane = (yy, hh, value, extra) => { const c = d.node({ id: d.uid('lane'), x: 0, y: yy, w: W, h: hh, value, connectable: '0', style: Object.assign({ strokeColor: LOOK.greyline, fontFamily: sans, fontSize: LOOK.title, fontColor: INK, align: 'left', verticalAlign: 'middle', spacingLeft: 14, spacingRight: W - LW + 6, whiteSpace: 'wrap' }, extra) }); laneCells.push(c); return c; };
+
+  // ---- the calendar: one strip on top of the lanes
+  const HROW = 24, top = y, headH = headerRows.length * HROW + 4, GRID = '#dfe5ee', GRID2 = '#c3cddb';
+  const strip = lane(y, headH, `<b>${h(String(spec.laneLabel || (spec.type === 'cutover-plan' ? 'Owner' : 'Workstream')).toUpperCase())}</b>`, { fontSize: 10, fontColor: DETAIL });
+  headerRows.forEach((row, ri) => row.forEach((c) => {
+    const last = ri === headerRows.length - 1;
+    if (c.label !== '') d.node({ id: d.uid('hd'), x: LW + c.x, y: y + 2 + ri * HROW, w: c.w, h: HROW, value: last ? h(String(c.label)) : `<b>${h(String(c.label))}</b>`, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: sans, fontSize: 11, fontColor: INK, align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+  }));
+  y += headH;
+  const gridTop = y;
+
+  // ---- lanes
   const names = new Map(lanes.flatMap((l) => (l.bars || []).concat(l.milestones || [])).filter((b) => b.id).map((b) => [b.id, b.label || b.id]));
-  const day = (v) => { const t = new Date(parseDate(v)); return `${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]}`; };
-  // a roadmap card: name, then its dates and what it depends on
-  const cardValue = (b) => {
-    const lines = [];
-    if (b.start !== undefined) lines.push(b.end !== undefined && b.end !== b.start ? `${day(b.start)} - ${day(b.end)}` : day(b.start));
-    const needs = (spec.dependencies || []).filter((x) => x.to === b.id && names.has(x.from)).map((x) => names.get(x.from));
-    if (b.id && needs.length) lines.push('Needs: ' + needs.join(', '));
-    return `<b>${h(b.label || '')}</b><br><font style="font-size:10px" color="${LOOK.sub}">${lines.map(h).join('<br>')}</font>`;
+  const day = (v, short) => { const t = new Date(parseDate(v)); return t.getUTCDate() + (short ? '' : ' ' + MONTHS[t.getUTCMonth()]); };
+  const dates = (b) => (b.end !== undefined && b.end !== b.start ? `${day(b.start, String(b.start).slice(0, 7) === String(b.end).slice(0, 7))} - ${day(b.end)}` : day(b.start));
+  // the lines under a name: its own detail, or the dates, how far it is and (on a card) what it needs
+  const details = (b) => {
+    const out = [];
+    if (!stepAxis) out.push(dates(b) + (b.progress ? ` · ${Math.round(clamp(b.progress, 0, 1) * 100)}%` : ''));
+    if (b.sub) out.push(String(b.sub));
+    if (cards) { const needs = (spec.dependencies || []).filter((x) => b.id && x.to === b.id && names.has(x.from)).map((x) => names.get(x.from)); if (needs.length) out.push('Needs: ' + needs.join(', ')); }
+    return out;
   };
-  lanes.forEach((lane, li) => {
-    const k = d.kind(lane.kind || 'salesforce', false);
-    // pack bars into sub-rows
-    const subs = [];
-    const items = [];
-    for (const b of lane.bars || []) {
-      const [x0, x1] = clearGuards(X.start(b.start), Math.max(X.end(b.end === undefined ? b.start : b.end), X.start(b.start) + BAR_MIN));
-      const label = String(b.label || '');
-      const lw = textWidth(label, 11, true) + 14;
-      // Label placement: inside; else wrapped on two lines inside; else outside on the side with room.
-      let mode = 'inside', lines = null;
-      if (!cards && lw > x1 - x0) {
-        const two = twoLines(label, 10);
-        if (two && two.w + 12 <= x1 - x0) { mode = 'wrap'; lines = two.lines; }
-        else mode = x1 + lw + 4 <= totalW || x0 - lw - 4 < 0 ? 'right' : 'left';
+  const valueOf = (b, lines) => `<b>${h(b.label || '')}</b>` + (lines.length ? '<br>' + small(lines.map(h).join('<br>')) : '');
+  const wrapStyle = (size) => ({ fontFamily: sans, fontSize: size, align: 'left', whiteSpace: 'wrap' });
+  const barCells = new Map(), allBars = [], labelCells = [], statuses = new Set(), feet = [];
+  let holds = false, diamonds = false;
+  const PADX = 10;
+  for (const ln of lanes) {
+    const subs = [], items = [], ms = [];
+    const put = (row, a, b) => { let r = row !== undefined ? row : subs.findIndex((end) => end <= a - 4); if (r < 0) { r = subs.length; subs.push(0); } while (subs.length <= r) subs.push(0); subs[r] = Math.max(subs[r], b); return r; };
+    for (const b of ln.bars || []) {
+      const [x0, x1] = span(b), w = x1 - x0, st = statusOf(b), label = String(b.label || '');
+      const mark = st && STATUS_MARK[st] ? 18 : 0, room = w - PADX * 2 + 2, lw = textWidth(label, 11, true) * 1.06;
+      const all = details(b);
+      // the name stands inside; else on two lines inside; else beside the bar
+      let mode = 'inside', lines = cards ? all : all.filter((t) => textWidth(t, 10) * 1.03 <= room - (lw + mark > room ? 0 : mark)), marked = mark && lw + mark <= room;
+      if (!cards && lw > room) {
+        const two = twoLines(label, 11);
+        if (two && two.w * 1.06 <= room) { mode = 'wrap'; lines = []; } else { const free = (a, z) => a >= 0 && z <= totalW && !guardX.some((g) => g > a - 4 && g < z + 4); mode = !free(x1, x1 + lw + 14) && free(x0 - lw - 14, x0) ? 'left' : 'right'; lines = []; }
       }
-      const extL = mode === 'left' ? x0 - lw - 4 : x0;
-      const extR = mode === 'right' ? x1 + lw + 4 : x1;
-      let r = b.row !== undefined ? b.row : subs.findIndex((end) => end <= extL - 4);
-      if (r < 0) { r = subs.length; subs.push(0); }
-      while (subs.length <= r) subs.push(0);
-      subs[r] = Math.max(subs[r], extR);
-      items.push({ b, x0, x1, r, mode, lines, lw });
+      const r = put(b.row, mode === 'left' ? x0 - lw - 10 : x0, mode === 'right' ? x1 + lw + 14 : x1);
+      const value = mode === 'inside' ? valueOf(b, lines) : mode === 'wrap' ? `<b>${h(label)}</b>` : '';
+      const hh = value ? Math.ceil(measure(value, wrapStyle(11), room).h) + (cards ? 20 : 12) + (b.progress ? 6 : 0) : 0;
+      items.push({ b, x0, x1, r, mode, lw, st, value, hh, marked });
     }
-    const ms = [];
-    for (const m of lane.milestones || []) {
-      const mx = X.point(m.date !== undefined ? m.date : m.at);
-      const lw = textWidth(m.label || '', 10) + 12;
-      // label right of the diamond, or left of it when it would run past the end of the grid
-      const left = mx + 12 + lw > totalW && mx - 12 - lw >= 0;
-      const extL = left ? mx - 12 - lw : mx - 12;
-      let r = subs.findIndex((end) => end <= extL - 4);
-      if (r < 0) { r = subs.length; subs.push(0); }
-      subs[r] = Math.max(subs[r], left ? mx + 12 : mx + 12 + lw);
-      ms.push({ m, mx, r, left, lw });
+    for (const m of ln.milestones || []) {
+      const mx = X.point(m.date !== undefined ? m.date : m.at), lw = Math.max(textWidth(m.label || '', 11, true), textWidth(m.sub || '', 10)) * 1.03 + 4;
+      const left = m.side === 'left' || (mx + 14 + lw > totalW && mx - 14 - lw >= 0);
+      ms.push({ m, mx, left, lw, r: put(m.row, left ? mx - 14 - lw : mx - 12, left ? mx + 12 : mx + 14 + lw) });
+      diamonds = true;
     }
-    const rowsN = Math.max(1, subs.length);
-    // each sub-row is as tall as its tallest card
-    const rowH = Array.from({ length: rowsN }, (_, r) => (cards ? Math.max(ROWH, ...items.filter((it) => it.r === r).map((it) => Math.ceil(measure(cardValue(it.b), { fontFamily: d.skin.sans, fontSize: 11, align: 'left', whiteSpace: 'wrap' }, it.x1 - it.x0 - 16).h) + 18)) : ROWH));
+    const rowsN = Math.max(1, subs.length), min = cards && items.length ? 48 : 32;
+    const rowH = Array.from({ length: rowsN }, (_, r) => up10(Math.max(items.some((it) => it.r === r) ? min : 32, ...items.filter((it) => it.r === r).map((it) => it.hh), ...ms.filter((it) => it.r === r && it.m.sub).map(() => 36)) - 2) + 0);
     const rowY = rowH.map((_, r) => rowH.slice(0, r).reduce((a, v) => a + v + ROWGAP, LPAD));
-    // a dependency inside one row runs under its bars: that row keeps a strip free so the line stays off the border
-    const ids = new Set((lane.bars || []).concat(lane.milestones || []).map((b) => b.id).filter(Boolean));
-    const strip = !cards && (spec.dependencies || []).some((x) => ids.has(x.from) && ids.has(x.to)) ? 20 : 0;
-    const lh = rowY[rowsN - 1] + rowH[rowsN - 1] + LPAD + strip;
-    gridCell('row_title', 0, y, LW, lh, false, `<b>${h(String(lane.label || ''))}</b>` + (lane.sub ? '<br>' + `<font style="font-size:11px" color="${LOOK.sub}">${h(lane.sub)}</font>` : ''), { fontSize: LOOK.title, align: 'left', spacingLeft: 18, spacingRight: 6, whiteSpace: 'wrap' });
-    d.node({ id: d.uid('row_mark'), x: 7, y: y + 10, w: 4, h: lh - 20, value: '', connectable: '0', style: { rounded: '1', arcSize: 4, absoluteArcSize: '1', fillColor: k.strong || k.stroke, strokeColor: 'none' } });
-    d.node({ id: d.uid('row_frame'), x: LW, y, w: totalW, h: lh, value: '', connectable: '0', style: { fillColor: 'none', strokeColor: GRID, strokeWidth: 1, pointerEvents: '0' } });
-    const y0 = y;
-    deferred.push(() => { const y = y0;
+    const lh = rowY[rowsN - 1] + rowH[rowsN - 1] + LPAD, y0 = y;
+    const label = String(ln.label || ''), auto = (LANE_ICON.find(([re]) => re.test(label)) || [])[1];
+    const own = ln.icon && (resolveIcon(ln.icon) ? ln.icon : resolveIcon('generic/' + ln.icon) ? 'generic/' + ln.icon : ln.icon);
+    const key = ln.icon === false ? null : LINE_ICON[ln.icon] ? ln.icon : own || productIcon(label) || auto, IC = key && /^product\//.test(key) ? 26 : 20;
+    lane(y, lh, `<b>${h(label)}</b>` + (ln.sub ? `<br><font style="font-size:11px" color="${DETAIL}">${h(ln.sub)}</font>` : ''), { spacingLeft: key ? 48 : 14 });
+    if (key) {
+      const ix = 24 - IC / 2, iy = y + Math.round((lh - IC) / 2);
+      if (LINE_ICON[key]) d.node({ id: d.uid('ico'), x: ix, y: iy, w: IC, h: IC, value: '', connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: lineIcon(key), part: '1', pointerEvents: '0' } });
+      else d.icon(/\//.test(key) ? key : 'generic/' + key, ix, iy, IC);
+    }
+    const lk = ln.kind && d.kind(ln.kind, false);
     for (const it of items) {
-      const b = it.b;
-      const bk = d.kind(b.kind || (b.status && STATUS_KIND[String(b.status).toLowerCase()]) || lane.kind || 'salesforce', false);
-      const strong = bk.strong || bk.stroke;
-      const by = y + rowY[it.r];
-      const w = it.x1 - it.x0, bh = rowH[it.r];
-      const value = cards ? cardValue(b) : it.mode === 'inside' ? `<b>${h(b.label || '')}</b>` : it.mode === 'wrap' ? `<b>${it.lines.map(h).join('<br>')}</b>` : '';
-      const cell = d.node({ id: d.uid(b.id || 'bar_' + (b.label || '')), x: LW + it.x0, y: by, w, h: bh, value, style: { ...(cards ? { align: 'left', verticalAlign: 'middle', spacingLeft: 6, spacingRight: 6 } : {}), rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: mixHex(strong, cards ? 0.08 : 0.16), strokeColor: strong, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: it.mode === 'wrap' ? 10 : 11, whiteSpace: cards ? 'wrap' : undefined, spacing: it.mode === 'wrap' ? 0 : undefined, container: b.progress ? '1' : undefined, collapsible: b.progress ? '0' : undefined }, tooltip: b.note });
-      if (b.progress) d.node({ id: d.uid('prog'), x: 4, y: bh - 6, w: Math.max(4, (w - 8) * clamp(b.progress, 0, 1)), h: 3, value: '', parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: strong, strokeColor: 'none', part: '1' } });
-      if (it.mode === 'right') labelCells.push(d.text(LW + it.x1 + 6, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontFamily: d.skin.sans, fontSize: 11, verticalAlign: 'middle', whiteSpace: undefined }));
-      if (it.mode === 'left') labelCells.push(d.text(LW + it.x0 - it.lw - 2, by, it.lw - 2, ROWH, `<b>${h(b.label || '')}</b>`, { fontFamily: d.skin.sans, fontSize: 11, verticalAlign: 'middle', align: 'right', whiteSpace: undefined }));
-      if (b.id) barCells.set(b.id, cell);
-      allBars.push(cell);
+      const b = it.b, w = it.x1 - it.x0, bh = rowH[it.r], by = y0 + rowY[it.r];
+      const bk = b.kind ? d.kind(b.kind, false) : it.st ? null : lk, ph = phaseAt(it.x0 + 1);
+      const col = b.hold ? PLANNED : it.st && !b.kind ? STATUS_LOOK[it.st] : bk ? bk.strong || bk.stroke : ph ? ph.color : '#0176d3';
+      if (b.hold) holds = true;
+      if (it.st) statuses.add(it.st);
+      // planned is white: it stands out by its border; a hold is a dashed bar: nothing happens, something stays off
+      const look = b.hold ? { fillColor: '#eef2f8', sfdTint: '1', dashed: '1', dashPattern: '5 3' } : it.st === 'planned' && !b.kind ? { fillColor: '#ffffff' } : { fillColor: wash(col), sfdTint: '1' };
+      const c = d.node({ id: d.uid(b.id || 'bar_' + (b.label || '')), x: LW + it.x0, y: by, w, h: bh, value: it.value, tooltip: b.note, style: Object.assign({ rounded: '1', arcSize: 16, absoluteArcSize: '1', strokeColor: col, strokeWidth: LOOK.stroke, fontFamily: sans, fontColor: INK, fontSize: 11, align: it.mode === 'wrap' ? 'center' : 'left', verticalAlign: 'middle', spacingLeft: it.mode === 'wrap' ? 4 : PADX, spacingRight: it.mode === 'wrap' ? 4 : 6, spacingBottom: b.progress ? 6 : undefined, whiteSpace: 'wrap', container: '1', collapsible: '0' }, look) });
+      if (it.marked) d.node({ id: d.uid('mark'), x: w - 14 - 8, y: cards ? 9 : Math.round((bh - 14 - (b.progress ? 6 : 0)) / 2), w: 14, h: 14, value: '', parent: c.id, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: statusMark(it.st), part: '1', pointerEvents: '0' } });
+      if (b.progress && w > 40) for (const [pw, op] of [[w - PADX * 2, 25], [Math.max(4, (w - PADX * 2) * clamp(b.progress, 0, 1)), 100]]) d.node({ id: d.uid('prog'), x: PADX, y: bh - 9, w: pw, h: 4, value: '', parent: c.id, connectable: '0', style: { rounded: '1', arcSize: 4, absoluteArcSize: '1', fillColor: col, strokeColor: 'none', opacity: op < 100 ? op : undefined, part: '1' } });
+      if (it.mode === 'right' || it.mode === 'left') labelCells.push(d.text(LW + (it.mode === 'right' ? it.x1 + 6 : it.x0 - it.lw - 10), by, it.lw + 4, bh, `<b>${h(b.label || '')}</b>`, { fontFamily: sans, fontSize: 11, verticalAlign: 'middle', align: it.mode === 'left' ? 'right' : 'left', whiteSpace: undefined }));
+      if (b.id) barCells.set(b.id, c);
+      allBars.push(c);
     }
     for (const it of ms) {
-      const mk = d.kind(it.m.kind || lane.kind || 'neutral', false);
-      const by = y + rowY[it.r];
-      const c = d.node({ id: d.uid(it.m.id || 'ms_' + (it.m.label || '')), x: LW + it.mx - 8, y: by + (ROWH - 16) / 2, w: 16, h: 16, value: '', style: { rhombus: '', fillColor: mk.strong || mk.stroke, strokeColor: mk.strong || mk.stroke, strokeWidth: 1.2 }, tooltip: it.m.note });
-      if (it.m.id) barCells.set(it.m.id, c);
+      const m = it.m, mk = m.kind && d.kind(m.kind, false), col = mk ? mk.strong || mk.stroke : lk ? lk.strong || lk.stroke : NAVY, by = y0 + rowY[it.r], bh = rowH[it.r];
+      const c = d.node({ id: d.uid(m.id || 'ms_' + (m.label || '')), x: LW + it.mx - 9, y: by + bh / 2 - 9, w: 18, h: 18, value: '', style: { rhombus: '', rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: solid(col), strokeColor: 'none' }, tooltip: m.note });
+      if (m.id) barCells.set(m.id, c);
       allBars.push(c);
-      labelCells.push(it.left
-        ? d.text(LW + it.mx - 12 - it.lw, by, it.lw, ROWH, h(it.m.label || ''), { fontFamily: d.skin.sans, fontSize: 10, verticalAlign: 'middle', align: 'right', whiteSpace: undefined })
-        : d.text(LW + it.mx + 12, by, it.lw, ROWH, h(it.m.label || ''), { fontFamily: d.skin.sans, fontSize: 10, verticalAlign: 'middle', whiteSpace: undefined }));
+      labelCells.push(d.text(LW + (it.left ? it.mx - 14 - it.lw : it.mx + 14), by, it.lw, bh, `<b>${h(m.label || '')}</b>` + (m.sub ? '<br>' + small(h(m.sub)) : ''), { fontFamily: sans, fontSize: 11, verticalAlign: 'middle', align: it.left ? 'right' : 'left', whiteSpace: undefined, fillColor: '#fcfcfd' }));
+      if (m.line) feet.push({ x: it.mx, from: by + bh / 2 + 9, color: solid(col), dashed: true, tag: m.tag });
     }
-    });
     y += lh;
-  });
-  const bottom = y;
-  // the date columns run behind all rows
-  const drawn = d.cells.length;
-  grid.forEach((c, i) => gridCell('col', LW + c.x, gridTop, c.w, bottom - gridTop, i % 2, '', { pointerEvents: '0' }));
-  d.cells.splice(bodyAt, 0, ...d.cells.splice(drawn));
-  // global milestones + today
-  const vline = (x, label, color, dashed) => {
-    d.edge({ id: d.uid('vl'), style: { endArrow: 'none', strokeColor: color, strokeWidth: 1.2, dashed: dashed ? '1' : '0', dashPattern: '4 3', rounded: '0', jumpStyle: 'none' }, sourcePoint: { x: LW + x, y: headH }, targetPoint: { x: LW + x, y: bottom + 8 } });
-    const t = String(label), w = up10(textWidth(t, 10, true, d.skin.sans) + 20);
-    d.node({ id: d.uid('vl_tag'), x: snap10(LW + x - w / 2), y: bottom + 8, w, h: 16, value: `<b>${h(t)}</b>`, connectable: '0', style: monoStyle(10, color, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: color, strokeWidth: 1.2 }) });
-  };
-  for (const m of spec.milestones || []) vline(X.point(m.date !== undefined ? m.date : m.at), m.label || '', d.kind(m.kind || 'external', false).strong, true);
-  if (spec.today) vline(X.point(spec.today), spec.todayLabel || 'Today', ACCENT, false);
-  for (const fn of deferred) fn(); // bars last, so they sit over the today line
-  // phases band (above the axis): soft zones with mono caps titles
-  if (spec.phases && spec.phases.length) {
-    for (const p of spec.phases) {
-      const k = d.kind(p.kind || 'purple', false);
-      const x0 = X.start(p.start), x1 = X.end(p.end);
-      d.node({ id: d.uid('phase_' + p.label), x: LW + x0, y: -34, w: x1 - x0, h: 26, value: `<b>${h(String(p.label))}</b>`, connectable: '0', style: monoStyle(LOOK.title, d.ink.text, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: LOOK.stroke, align: 'left', verticalAlign: 'middle', spacingLeft: 12 }) });
-    }
   }
-  // dependencies: routed around the bars
-  const deps = [];
-  for (const dep of cards ? [] : spec.dependencies || []) {
+  const bottom = y;
+
+  // ---- grid lines, under the bars
+  const groups = new Set(headerRows.slice(0, -1).flatMap((r) => r.map((c) => Math.round(c.x))));
+  headerRows.forEach((row, ri) => row.forEach((c) => { if (c.x > 1 && ri < headerRows.length - 1) line(hair, LW + c.x, top + 2 + ri * HROW, LW + c.x, top + 2 + (ri + 1) * HROW, GRID2); }));
+  for (const c of headerRows[headerRows.length - 1] || []) line(hair, LW + c.x, c.x < 1 ? top : top + 2 + (headerRows.length - 1) * HROW, LW + c.x, bottom, c.x < 1 || groups.has(Math.round(c.x)) ? GRID2 : GRID);
+
+  // ---- lines through all lanes: programme milestones, decisions and today, their tags under the chart
+  for (const m of spec.milestones || []) { const k = d.kind(m.kind || 'external', false); feet.push({ x: X.point(m.date !== undefined ? m.date : m.at), from: gridTop, color: solid(k.strong || k.stroke), dashed: true, tag: m.label || '' }); }
+  if (spec.today) feet.push({ x: X.point(spec.today), from: gridTop, color: '#c2410c', tag: spec.todayLabel || 'Today' });
+  const placed = [];
+  for (const f of feet.sort((a, b) => a.x - b.x)) {
+    const w = f.tag ? up10(textWidth(String(f.tag), 10, true) + 24) : 0, tx = clamp(LW + f.x - w / 2, 0, W - w);
+    let ty = bottom + 10;
+    if (f.tag) { while (placed.some((p) => p.y === ty && tx < p.x + p.w + 6 && p.x < tx + w + 6)) ty += 26; placed.push({ x: tx, y: ty, w }); }
+    line(front, LW + f.x, f.from, LW + f.x, f.tag ? ty : bottom, f.color, 1.6, f.dashed ? { dashed: '1', dashPattern: '5 4' } : {});
+    if (f.tag) d.node({ id: d.uid('vl_tag'), x: tx, y: ty, w, h: 20, value: `<b>${h(String(f.tag))}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: f.color, strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+  }
+
+  // ---- dependencies: routed around the bars, the critical path in a heavier line
+  const deps = [], path = (spec.criticalPath || []).map(String), crit = new Set(path.slice(1).map((id, i) => path[i] + '>' + id));
+  const wanted = (spec.dependencies || []).slice();
+  for (const k of crit) { const [from, to] = k.split('>'); if (!wanted.some((x) => x.from === from && x.to === to)) wanted.push({ from, to }); }
+  let heavy = false;
+  for (const dep of cards ? [] : wanted) {
     const a = barCells.get(dep.from), b = barCells.get(dep.to);
     if (!a || !b) { d.warnings.push(`dependency skipped — unknown bar id: ${!a ? dep.from : dep.to}`); continue; }
-    deps.push({ from: a.id, to: b.id, fromSides: { E: 0, S: 6, N: 6 }, toSides: { W: 0, N: 6, S: 6 }, style: { strokeColor: d.ink.line, strokeWidth: 1.2, endArrow: 'block', endSize: 5, arcSize: 8 } });
+    const hot = dep.critical || crit.has(dep.from + '>' + dep.to);
+    if (hot) heavy = true;
+    deps.push({ from: a.id, to: b.id, fromSides: { E: 0, S: 40, N: 40 }, toSides: { W: 0, N: 6, S: 6 }, style: { strokeColor: hot ? NAVY : crit.size ? PLANNED : d.ink.line, strokeWidth: hot ? 2.4 : 1.2, endArrow: 'block', endSize: hot ? 4 : 5, arcSize: 8, jumpStyle: 'none' } });
   }
-  if (deps.length) d.routeEdges(deps, allBars.concat(labelCells), { bendCost: 8, exact: true, soft: [{ x: 0, y: 0, w: LW + totalW, h: headH, cost: 60 }, { x: 0, y: 0, w: LW, h: bottom, cost: 60 }, ...guardX.slice(0, (spec.milestones || []).length).map((g) => ({ x: LW + g - 3, y: headH, w: 6, h: bottom - headH, cost: 400 }))] });
-  const statuses = new Set();
-  for (const l of lanes) for (const b of l.bars || []) if (b.status && STATUS_KIND[String(b.status).toLowerCase()]) statuses.add(String(b.status).toLowerCase());
-  for (const s of statuses) { const k = d.kind(STATUS_KIND[s], false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(k.strong || k.stroke, 0.13), strokeColor: k.strong || k.stroke, strokeWidth: 1.2 } }, label: s.charAt(0).toUpperCase() + s.slice(1) }); }
-  if (lanes.some((l) => (l.milestones || []).length)) d.legendExtra.push({ swatch: { style: { rhombus: '', rounded: '0', fillColor: d.ink.line, strokeColor: d.ink.line, strokeWidth: 1.2 } }, label: 'Milestone' });
+  // straight where the two share a height, else one bend into the top or bottom, else two bends in the gap; the router takes the rest
+  const box = allBars.concat(labelCells).map((c) => d.abs(c)), byId = new Map(box.map((b) => [b.id, b]));
+  const clear = (x1, y1, x2, y2, skip) => !box.some((b) => !skip.includes(b.id) && Math.max(x1, x2) > b.x - 5 && Math.min(x1, x2) < b.x + b.w + 5 && Math.max(y1, y2) > b.y - 5 && Math.min(y1, y2) < b.y + b.h + 5);
+  const simple = (l) => {
+    const a = byId.get(l.from), b = byId.get(l.to), skip = [a.id, b.id], ax = a.x + a.w, ay = a.y + a.h / 2, by = b.y + b.h / 2, cx = b.x + b.w / 2, down = by > ay;
+    const put = (entry, points) => d.edge({ id: d.uid(`e_${l.from}_${l.to}`), source: l.from, target: l.to, exit: { fx: 1, fy: 0.5 }, entry, points, style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, l.style) });
+    if (Math.abs(ay - by) < 1 && b.x > ax && clear(ax, ay, b.x, by, skip)) return put({ fx: 0, fy: 0.5 });
+    if (Math.abs(ay - by) < 1) return null;
+    if (cx > ax + 14 && clear(ax, ay, cx, ay, skip) && clear(cx, ay, cx, down ? b.y : b.y + b.h, skip)) return put({ fx: 0.5, fy: down ? 0 : 1 }, [{ x: cx, y: ay }]);
+    if (b.x - ax >= 28) for (const t of [0.5, 0.25, 0.75]) { const x = Math.round(ax + (b.x - ax) * t); if (clear(ax, ay, x, ay, skip) && clear(x, ay, x, by, skip) && clear(x, by, b.x, by, skip)) return put({ fx: 0, fy: 0.5 }, [{ x, y: ay }, { x, y: by }]); }
+    return null;
+  };
+  const hard = deps.filter((l) => !simple(l));
+  if (hard.length) d.routeEdges(hard, allBars.concat(labelCells), { bendCost: 8, exact: true, soft: [{ x: 0, y: 0, w: W, h: gridTop, cost: 60 }, { x: 0, y: 0, w: LW, h: bottom, cost: 60 }, ...feet.map((f) => ({ x: LW + f.x - 3, y: f.from, w: 6, h: bottom - f.from, cost: 400 }))] });
+
+  // ---- key
+  const swatch = (label, style) => d.legendExtra.push({ swatch: { style }, label });
+  const NAME = { done: 'Done', active: 'In progress', planned: 'Planned', risk: 'At risk', late: 'Blocked or late' };
+  for (const s of Object.keys(NAME)) if (statuses.has(s)) swatch(NAME[s], Object.assign({ strokeColor: STATUS_LOOK[s], strokeWidth: 1.5 }, s === 'planned' ? { fillColor: '#ffffff' } : { fillColor: wash(STATUS_LOOK[s]), sfdTint: '1' }));
+  if (holds) swatch(spec.holdLabel || 'On hold', { fillColor: '#eef2f8', sfdTint: '1', strokeColor: PLANNED, strokeWidth: 1.5, dashed: '1', dashPattern: '3 2' });
+  if (heavy) d.legendExtra.push({ line: 'x', style: { strokeColor: NAVY, strokeWidth: 2.4, endArrow: 'block', endFill: '1', endSize: 4 }, label: 'Critical path' });
+  if (heavy && deps.some((x) => x.style.strokeWidth < 2)) d.legendExtra.push({ line: 'y', style: { strokeColor: PLANNED, strokeWidth: 1.2, endArrow: 'block', endFill: '1', endSize: 5 }, label: 'Dependency' });
+  if (diamonds) swatch(spec.milestoneLabel || (spec.type === 'cutover-plan' ? 'Checkpoint' : 'Milestone'), { rhombus: '', rounded: '0', fillColor: NAVY, strokeColor: NAVY, strokeWidth: 1.2 });
+
+  // lanes at the back, then the grid, the lines through the chart, and everything that stands on them
+  stackLanes(laneCells);
+  for (const c of laneCells) c.style.fillColor = '#fcfcfd';
+  Object.assign(strip.style, { fillColor: '#eef2f8', sfdTint: '2' });
+  d.cells = [...laneCells, ...hair, ...front, ...d.cells.filter((c) => !laneCells.includes(c))];
   return [finishPage(d)];
 }
 

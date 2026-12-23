@@ -11,7 +11,7 @@ card cardWidth cardsPerRow columns rows rowHeader rowHeaderWidth roles items qua
 valueKinds valueLabels solidChips maxColWidth cellWidth cellHeight columnWidth labelWidth laneWidth nodeWidth
 root roots arrows entities relationships relations classes maxFields maxPerRow groupRows
 participants messages autonumber persona phases phaseLabel emotion emotionLabel stages maps
-start end today todayLabel sprints unit axis axisGroups milestones dependencies pixelsPerDay
+start end today todayLabel sprints unit axis axisGroups milestones dependencies criticalPath phaseLabel laneLabel holdLabel milestoneLabel pixelsPerDay
 agent topic topics users channels data inputs grounding guardrails escalation trustLayer
 app tabs activeTab page device chrome width
 layers trust icons zones cards view lineLabels eyebrow columnGaps statusLabels systems

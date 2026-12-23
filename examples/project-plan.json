@@ -1,7 +1,7 @@
 {
   "type": "project-plan",
   "title": "Release 1 Sprints",
-  "subtitle": "Six two-week sprints from design to go-live, with dependencies and milestones",
+  "subtitle": "Six two-week sprints from design to go-live, with the critical path",
   "illustrative": true,
   "start": "2027-02-01",
   "end": "2027-04-30",
@@ -12,10 +12,61 @@
     "prefix": "Sprint "
   },
   "today": "2027-03-03",
-  "lanes": [
+  "phases": [
     {
       "label": "Design",
-      "kind": "purple",
+      "start": "2027-02-01",
+      "end": "2027-02-21"
+    },
+    {
+      "label": "Build",
+      "start": "2027-02-22",
+      "end": "2027-03-21"
+    },
+    {
+      "label": "Test",
+      "start": "2027-03-22",
+      "end": "2027-04-18"
+    },
+    {
+      "label": "Go live",
+      "start": "2027-04-19",
+      "end": "2027-04-30"
+    }
+  ],
+  "criticalPath": [
+    "dd",
+    "int",
+    "sit",
+    "uat",
+    "cut"
+  ],
+  "lanes": [
+    {
+      "label": "Milestones",
+      "milestones": [
+        {
+          "label": "Design sign-off",
+          "date": "2027-02-19"
+        },
+        {
+          "label": "Build complete",
+          "date": "2027-03-19"
+        },
+        {
+          "label": "UAT sign-off",
+          "date": "2027-04-16",
+          "side": "left"
+        },
+        {
+          "label": "Go-live",
+          "date": "2027-04-26",
+          "line": true
+        }
+      ]
+    },
+    {
+      "label": "Design",
       "bars": [
         {
           "id": "hld",
@@ -26,26 +77,16 @@
         },
         {
           "id": "dd",
-          "label": "Data model & sharing",
+          "label": "Data model and sharing",
           "start": "2027-02-08",
           "end": "2027-02-19",
           "status": "done"
         }
-      ],
-      "milestones": [{ "label": "Design sign-off", "date": "2027-02-22" }]
+      ]
     },
     {
       "label": "Build",
-      "kind": "salesforce",
       "bars": [
-        {
-          "id": "cfg",
-          "label": "Core configuration",
-          "start": "2027-02-22",
-          "end": "2027-03-12",
-          "status": "in progress",
-          "progress": 0.5
-        },
         {
           "id": "int",
           "label": "ERP integration",
@@ -53,6 +94,14 @@
           "end": "2027-03-19",
           "status": "at risk",
           "progress": 0.25
+        },
+        {
+          "id": "cfg",
+          "label": "Core configuration",
+          "start": "2027-02-22",
+          "end": "2027-03-12",
+          "status": "in progress",
+          "progress": 0.5
         },
         {
           "id": "agent",
@@ -65,7 +114,6 @@
     },
     {
       "label": "Data",
-      "kind": "data",
       "bars": [
         {
           "id": "map",
@@ -76,44 +124,41 @@
         },
         {
           "id": "mock1",
-          "label": "Mock load 1",
+          "label": "Mock 1",
           "start": "2027-03-08",
           "end": "2027-03-12",
           "status": "planned"
         },
         {
           "id": "mock2",
-          "label": "Mock load 2",
-          "start": "2027-03-29",
-          "end": "2027-04-02",
+          "label": "Mock 2",
+          "start": "2027-03-22",
+          "end": "2027-03-26",
           "status": "planned"
         }
       ]
     },
     {
       "label": "Test",
-      "kind": "warning",
       "bars": [
         {
           "id": "sit",
-          "label": "SIT",
+          "label": "System integration test",
           "start": "2027-03-22",
           "end": "2027-04-02",
           "status": "planned"
         },
         {
           "id": "uat",
-          "label": "UAT",
+          "label": "User acceptance test",
           "start": "2027-04-05",
           "end": "2027-04-16",
           "status": "planned"
         }
-      ],
-      "milestones": [{ "label": "UAT sign-off", "date": "2027-04-19" }]
+      ]
     },
     {
       "label": "Release",
-      "kind": "success",
       "bars": [
         {
           "id": "train",
@@ -129,15 +174,17 @@
           "end": "2027-04-25",
           "status": "planned"
         }
-      ],
-      "milestones": [{ "label": "Go-live", "date": "2027-04-26" }]
+      ]
     }
   ],
   "dependencies": [
-    { "from": "hld", "to": "cfg" },
-    { "from": "map", "to": "mock1" },
-    { "from": "int", "to": "sit" },
-    { "from": "sit", "to": "uat" },
-    { "from": "uat", "to": "cut" }
+    {
+      "from": "map",
+      "to": "mock1"
+    },
+    {
+      "from": "mock1",
+      "to": "mock2"
+    }
   ]
 }
