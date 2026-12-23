@@ -66,6 +66,11 @@ Domains as zones, capabilities as cards with `status` and an icon, five to a
 row. No links. Name what the business does ("Credit management"), not how or
 with which tool.
 
+**Sub-capabilities.** Give each card one to three in `lines`, one per line
+(`"lines": ["Lead capture", "Lead conversion"]`). Name each capability once on the
+map: a sub-capability does not repeat another card. The zone border is thin and
+light in this type, so the cards stand out.
+
 **Which system delivers it.** List the products and systems in `systems` on the
 spec, and name one or more on each card. Every system gets one colour: a dot on
 the bottom right of the card and a round entry in the key (the square entries

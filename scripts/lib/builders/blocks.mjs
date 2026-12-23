@@ -10,6 +10,8 @@ const STATUS_KIND = {
 };
 const PAD = 16, GAP = 16, TITLE_H = 46, SUB_LINE = 15;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// a hex colour, halfway to white
+const soften = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? '#' + [1, 3, 5].map((i) => Math.round((parseInt(c.slice(i, i + 2), 16) + 255) / 2).toString(16).padStart(2, '0')).join('') : c);
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
@@ -27,6 +29,7 @@ export function build(spec, ctx) {
     if (c.status && !c.kind) { c.kind = STATUS_KIND[String(c.status).toLowerCase()] || 'neutral'; statusKinds[c.kind] = statusKinds[c.kind] || cap(String(c.status)); }
   }
   const systems = systemList(d, spec, cards);
+  const quiet = spec.type === 'capability-map'; // thin, light zone borders, so the capability cards stand out
   const sizes = cards.map((c) => measureCard(d, c, cardOpts));
   const cardW = Math.max(...sizes.map((m) => m.w)), cardH = Math.max(...sizes.map((m) => m.h));
   // a conflict card keeps room for its marker chip inside the card (24px band at the bottom)
@@ -66,7 +69,7 @@ export function build(spec, ctx) {
     const k = d.kind(z.kind || 'neutral');
     const iconR = z.icon ? resolveIcon(z.icon) : null;
     const zc = d.node({ id: z.id ? d.uid(z.id) : d.uid('zone_' + z._label), x, y, w, h: hh, value: z._label ? '<b>' + h(z._label) + '</b>' : '', link: z.link, tooltip: z.tooltip,
-      style: Object.assign({ rounded: '1', arcSize: LOOK.zoneArc, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: LOOK.stroke, fontFamily: T.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'top', spacingLeft: 14 + (iconR ? 24 : 0), spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, z.dashed ? { dashed: '1', dashPattern: '6 4' } : {}, z.style || {}) });
+      style: Object.assign({ rounded: '1', arcSize: LOOK.zoneArc, absoluteArcSize: '1', fillColor: k.fill, strokeColor: quiet ? soften(k.strong || k.stroke) : k.strong || k.stroke, strokeWidth: quiet ? 1 : LOOK.stroke, fontFamily: T.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'top', spacingLeft: 14 + (iconR ? 24 : 0), spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, z.dashed ? { dashed: '1', dashPattern: '6 4' } : {}, z.style || {}) });
     if (z.id) cellOf.set(z.id, zc);
     if (iconR) d.icon(iconR.key, 14, 8, 18, zc.id);
     if (z._sub.length) d.text(14, 30, w - 28, SUB_LINE * z._sub.length, h(z._sub.join(' ')), { fontFamily: T.sans, fontSize: LOOK.detail, fontColor: LOOK.sub, align: 'left' }, zc.id);

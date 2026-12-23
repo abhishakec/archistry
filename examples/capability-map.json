@@ -17,13 +17,17 @@
   ],
   "children": [
     {
-      "zone": "Market",
+      "zone": "Marketing",
       "kind": "neutral",
       "layout": "grid",
       "columns": 5,
       "children": [
         {
           "label": "Campaign management",
+          "lines": [
+            "Campaign planning",
+            "Performance tracking"
+          ],
           "icon": "tile/megaphone:orange",
           "status": "live",
           "systems": [
@@ -32,6 +36,10 @@
         },
         {
           "label": "Consent management",
+          "lines": [
+            "Consent capture",
+            "Preference management"
+          ],
           "icon": "tile/shield_check:green",
           "status": "in scope",
           "systems": [
@@ -40,6 +48,10 @@
         },
         {
           "label": "Customer segmentation",
+          "lines": [
+            "Profile unification",
+            "Audience building"
+          ],
           "icon": "tile/users:teal",
           "status": "planned",
           "systems": [
@@ -48,7 +60,11 @@
           ]
         },
         {
-          "label": "Lead capture",
+          "label": "Lead generation",
+          "lines": [
+            "Web forms",
+            "Events and webinars"
+          ],
           "icon": "tile/inbox:purple",
           "status": "live",
           "systems": [
@@ -58,6 +74,10 @@
         },
         {
           "label": "Lead scoring",
+          "lines": [
+            "Fit scoring",
+            "Engagement scoring"
+          ],
           "icon": "tile/gauge:pink",
           "status": "planned",
           "systems": [
@@ -67,13 +87,17 @@
       ]
     },
     {
-      "zone": "Sell",
+      "zone": "Sales",
       "kind": "neutral",
       "layout": "grid",
       "columns": 5,
       "children": [
         {
           "label": "Lead management",
+          "lines": [
+            "Lead capture",
+            "Lead conversion"
+          ],
           "icon": "standard/lead",
           "status": "live",
           "systems": [
@@ -82,6 +106,10 @@
         },
         {
           "label": "Account management",
+          "lines": [
+            "Account planning",
+            "Account hierarchy"
+          ],
           "icon": "standard/account",
           "status": "live",
           "systems": [
@@ -90,6 +118,10 @@
         },
         {
           "label": "Opportunity management",
+          "lines": [
+            "Pipeline management",
+            "Stakeholder management"
+          ],
           "icon": "standard/opportunity",
           "status": "live",
           "systems": [
@@ -98,6 +130,10 @@
         },
         {
           "label": "Sales forecasting",
+          "lines": [
+            "Forecast review",
+            "Quota tracking"
+          ],
           "icon": "tile/trending_up:indigo",
           "status": "in scope",
           "systems": [
@@ -106,6 +142,10 @@
         },
         {
           "label": "Partner sales",
+          "lines": [
+            "Deal registration",
+            "Lead distribution"
+          ],
           "icon": "standard/partners",
           "status": "planned",
           "systems": [
@@ -123,6 +163,10 @@
       "children": [
         {
           "label": "Product catalog",
+          "lines": [
+            "Product bundles",
+            "Product variants"
+          ],
           "icon": "standard/product",
           "status": "in scope",
           "systems": [
@@ -132,6 +176,10 @@
         },
         {
           "label": "Price management",
+          "lines": [
+            "Price lists",
+            "Price adjustments"
+          ],
           "icon": "tile/tag:orange",
           "status": "in scope",
           "systems": [
@@ -141,6 +189,10 @@
         },
         {
           "label": "Quote management",
+          "lines": [
+            "Product configuration",
+            "Quote documents"
+          ],
           "icon": "tile/calculator:purple",
           "status": "in scope",
           "systems": [
@@ -149,6 +201,10 @@
         },
         {
           "label": "Discount approval",
+          "lines": [
+            "Discount limits",
+            "Approval routing"
+          ],
           "icon": "tile/badge_check:green",
           "status": "in scope",
           "systems": [
@@ -157,6 +213,10 @@
         },
         {
           "label": "Contract management",
+          "lines": [
+            "Contract negotiation",
+            "Obligation tracking"
+          ],
           "icon": "standard/contract",
           "status": "gap",
           "systems": [
@@ -173,6 +233,10 @@
       "children": [
         {
           "label": "Order management",
+          "lines": [
+            "Order capture",
+            "Fulfillment planning"
+          ],
           "icon": "standard/orders",
           "status": "in scope",
           "systems": [
@@ -182,6 +246,10 @@
         },
         {
           "label": "Credit management",
+          "lines": [
+            "Credit scoring",
+            "Credit limits"
+          ],
           "icon": "tile/credit_card:navy",
           "status": "live",
           "systems": [
@@ -190,6 +258,10 @@
         },
         {
           "label": "Stock availability",
+          "lines": [
+            "Order promising",
+            "Backorder handling"
+          ],
           "icon": "tile/warehouse:indigo",
           "status": "live",
           "systems": [
@@ -198,6 +270,10 @@
         },
         {
           "label": "Delivery management",
+          "lines": [
+            "Picking and shipping",
+            "Returns handling"
+          ],
           "icon": "tile/truck:teal",
           "status": "live",
           "systems": [
@@ -206,6 +282,10 @@
         },
         {
           "label": "Installation scheduling",
+          "lines": [
+            "Appointment booking",
+            "Technician dispatch"
+          ],
           "icon": "standard/service_appointment",
           "status": "planned",
           "systems": [
@@ -222,6 +302,10 @@
       "children": [
         {
           "label": "Customer invoicing",
+          "lines": [
+            "Invoice creation",
+            "Credit memos"
+          ],
           "icon": "tile/receipt:purple",
           "status": "live",
           "systems": [
@@ -230,6 +314,10 @@
         },
         {
           "label": "Subscription billing",
+          "lines": [
+            "Recurring invoices",
+            "Usage metering"
+          ],
           "icon": "tile/repeat:blue",
           "status": "gap",
           "systems": [
@@ -238,6 +326,10 @@
         },
         {
           "label": "Payment collection",
+          "lines": [
+            "Cash application",
+            "Payment reminders"
+          ],
           "icon": "tile/wallet:green",
           "status": "live",
           "systems": [
@@ -246,6 +338,10 @@
         },
         {
           "label": "Dispute management",
+          "lines": [
+            "Dispute logging",
+            "Dispute resolution"
+          ],
           "icon": "standard/case",
           "status": "planned",
           "systems": [
@@ -255,6 +351,10 @@
         },
         {
           "label": "Revenue recognition",
+          "lines": [
+            "Event-based recognition",
+            "Accounting compliance"
+          ],
           "icon": "tile/landmark:navy",
           "status": "live",
           "systems": [
