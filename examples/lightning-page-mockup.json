@@ -1,0 +1,779 @@
+{
+  "type": "lightning-page-mockup",
+  "title": "Tier 1 Support: Working a Case",
+  "subtitle": "What tier 1 service reps will see and do. Click the cases, tabs, buttons and utility bar to try it.",
+  "illustrative": true,
+  "app": "Service Console",
+  "object": "Cases",
+  "user": "Maya Collins",
+  "list": {
+    "label": "My Open Cases",
+    "items": [
+      {
+        "id": "00012345",
+        "title": "Broadband down since this morning",
+        "date": "Today 9:12 AM",
+        "priority": "High",
+        "record": "broadband"
+      },
+      {
+        "id": "00012338",
+        "title": "Charged twice for December",
+        "date": "Today 8:40 AM",
+        "priority": "Medium",
+        "record": "billing"
+      },
+      {
+        "id": "00012331",
+        "title": "Router keeps restarting",
+        "date": "Yesterday 4:55 PM",
+        "priority": "Medium",
+        "record": "router"
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "broadband",
+      "label": "00012345",
+      "rows": [
+        {
+          "columns": [
+            {
+              "components": [
+                {
+                  "type": "highlights",
+                  "label": "Broadband down since this morning",
+                  "fields": [
+                    {
+                      "label": "Priority",
+                      "value": "High",
+                      "tone": "error"
+                    },
+                    {
+                      "label": "Status"
+                    },
+                    {
+                      "label": "Case Number",
+                      "value": "00012345"
+                    },
+                    {
+                      "label": "Entitlement",
+                      "value": "Gold Support",
+                      "link": true
+                    },
+                    {
+                      "label": "Case Owner",
+                      "value": "Maya Collins",
+                      "link": true
+                    }
+                  ],
+                  "actions": ["Follow", "Edit", "Escalate Case"]
+                },
+                {
+                  "type": "path",
+                  "steps": [
+                    "New",
+                    "Working",
+                    "Waiting on Customer",
+                    "Resolved",
+                    "Closed"
+                  ],
+                  "current": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "width": 3,
+              "components": [
+                {
+                  "type": "record-detail",
+                  "label": "Contact Details",
+                  "icon": "standard/contact",
+                  "columns": 1,
+                  "fields": [
+                    {
+                      "label": "Name",
+                      "value": "Priya Shah",
+                      "link": true
+                    },
+                    {
+                      "label": "Account Name",
+                      "value": "Harbour Cafe Group",
+                      "link": true
+                    },
+                    {
+                      "label": "Phone",
+                      "value": "020 7946 0142"
+                    },
+                    {
+                      "label": "Email",
+                      "value": "priya.shah@example.com",
+                      "link": true
+                    }
+                  ]
+                },
+                {
+                  "type": "milestones",
+                  "label": "Milestones",
+                  "items": [
+                    {
+                      "label": "First Response",
+                      "value": "Completed",
+                      "percent": 100,
+                      "tone": "success"
+                    },
+                    {
+                      "label": "Resolution",
+                      "value": "2 h 14 min left",
+                      "percent": 44,
+                      "tone": "warning"
+                    }
+                  ]
+                },
+                {
+                  "type": "related-list",
+                  "label": "Assets",
+                  "icon": "standard/asset_object",
+                  "count": 2,
+                  "viewAll": false,
+                  "rows": [
+                    ["Business Fibre 500", "Installed", "Harbour Cafe, Leeds"],
+                    ["Wi-Fi Router X2", "Installed", "SN 4471-0932"]
+                  ]
+                }
+              ]
+            },
+            {
+              "width": 6,
+              "components": [
+                {
+                  "type": "tabs",
+                  "tabs": [
+                    {
+                      "label": "Feed",
+                      "components": [
+                        {
+                          "type": "feed",
+                          "publisher": ["Post", "Log a Call", "Email"],
+                          "items": [
+                            {
+                              "who": "Priya Shah",
+                              "what": "Email from customer",
+                              "time": "9:12 AM",
+                              "text": "Hello, our broadband stopped working at 7 this morning and we cannot take card payments. The router shows a red light. Please help.",
+                              "reply": true,
+                              "color": "#9602c7"
+                            },
+                            {
+                              "who": "Maya Collins",
+                              "what": "Changed Status from New to Working",
+                              "time": "9:20 AM"
+                            },
+                            {
+                              "who": "Maya Collins",
+                              "what": "Logged a call",
+                              "time": "9:26 AM",
+                              "text": "Called Priya. No planned work in the area. Line test shows no sync at the router."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Details",
+                      "components": [
+                        {
+                          "type": "record-detail",
+                          "label": "Case Information",
+                          "fields": [
+                            {
+                              "label": "Case Owner",
+                              "value": "Maya Collins",
+                              "link": true
+                            },
+                            {
+                              "label": "Status"
+                            },
+                            {
+                              "label": "Priority",
+                              "value": "High"
+                            },
+                            {
+                              "label": "Case Origin",
+                              "value": "Email"
+                            },
+                            {
+                              "label": "Type",
+                              "value": "Fault"
+                            },
+                            {
+                              "label": "Case Reason",
+                              "value": "No connection"
+                            },
+                            {
+                              "label": "Product",
+                              "value": "Business Fibre 500",
+                              "link": true
+                            },
+                            {
+                              "label": "Date/Time Opened",
+                              "value": "Today, 9:12 AM"
+                            },
+                            {
+                              "label": "Subject",
+                              "value": "Broadband down since this morning",
+                              "long": true
+                            },
+                            {
+                              "label": "Description",
+                              "value": "Broadband stopped working at 7 AM. The router shows a red light and the cafe cannot take card payments.",
+                              "long": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Guided Diagnosis",
+                      "components": [
+                        {
+                          "type": "flow",
+                          "label": "Diagnose a broadband fault",
+                          "screens": [
+                            {
+                              "text": "What does the light on the router show?",
+                              "options": [
+                                "Red light",
+                                "Flashing amber",
+                                "Solid green",
+                                "No light at all"
+                              ],
+                              "selected": 0
+                            },
+                            {
+                              "text": "A red light means the router has no line signal. Ask the customer to reseat the grey cable and restart the router. Is the light green now?",
+                              "options": [
+                                "Yes, the connection is back",
+                                "No, still red"
+                              ],
+                              "selected": 1
+                            },
+                            {
+                              "text": "The line needs an engineer visit. Offer the customer a time.",
+                              "options": [
+                                "Tomorrow, 8 AM to 12 PM",
+                                "Tomorrow, 1 PM to 5 PM"
+                              ],
+                              "selected": 0,
+                              "button": "Book Visit",
+                              "toast": "Engineer visit booked for tomorrow, 8 AM to 12 PM."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "width": 3,
+              "components": [
+                {
+                  "type": "tabs",
+                  "tabs": [
+                    {
+                      "label": "Knowledge",
+                      "components": [
+                        {
+                          "type": "knowledge",
+                          "articles": [
+                            {
+                              "title": "Red light on the router: restore the line signal",
+                              "meta": "000001207 • Published Nov 18",
+                              "text": "Check the grey cable, restart the router, then run the line test.",
+                              "match": "96% relevant",
+                              "draft": {
+                                "from": "Customer Support <support@example.com>",
+                                "to": "priya.shah@example.com",
+                                "subject": "Your broadband fault, case 00012345",
+                                "body": "Hi Priya,\n\nI am sorry your broadband is down. A red light means the router has lost its line signal. Please try these steps:\n\n1. Unplug the grey cable and plug it back in firmly.\n2. Turn the router off, wait 30 seconds and turn it on.\n3. Wait 5 minutes for the light to turn green.\n\nReply to this email if the light stays red and I will book an engineer.\n\nKind regards,\nMaya Collins",
+                                "sent": "Hi Priya, a red light means the router has lost its line signal. Please try these three steps and let me know if the light turns green.",
+                                "status": "Waiting on Customer"
+                              }
+                            },
+                            {
+                              "title": "Take card payments while broadband is down",
+                              "meta": "000001184 • Published Oct 2",
+                              "text": "Switch the card reader to its mobile data backup.",
+                              "match": "88% relevant"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Related",
+                      "components": [
+                        {
+                          "type": "related-list",
+                          "label": "Cases for Contact (2)",
+                          "rows": [
+                            [
+                              "00011870",
+                              "Slow speeds in the evening",
+                              "Closed"
+                            ],
+                            ["00011422", "New router request", "Closed"]
+                          ]
+                        },
+                        {
+                          "type": "related-list",
+                          "label": "Files (1)",
+                          "rows": [
+                            ["router-red-light.jpg", "Today 9:12 AM", "240 KB"]
+                          ]
+                        },
+                        {
+                          "type": "related-list",
+                          "label": "Emails (1)",
+                          "rows": [
+                            [
+                              "Broadband not working",
+                              "priya.shah@example.com",
+                              "Today 9:12 AM"
+                            ]
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "billing",
+      "label": "00012338",
+      "rows": [
+        {
+          "columns": [
+            {
+              "components": [
+                {
+                  "type": "highlights",
+                  "label": "Charged twice for December",
+                  "fields": [
+                    {
+                      "label": "Priority",
+                      "value": "Medium",
+                      "tone": "warning"
+                    },
+                    {
+                      "label": "Status"
+                    },
+                    {
+                      "label": "Case Number",
+                      "value": "00012338"
+                    },
+                    {
+                      "label": "Case Owner",
+                      "value": "Maya Collins",
+                      "link": true
+                    }
+                  ],
+                  "actions": ["Follow", "Edit", "Change Owner"]
+                },
+                {
+                  "type": "path",
+                  "steps": ["New", "Working", "Waiting on Customer", "Closed"],
+                  "current": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "width": 3,
+              "components": [
+                {
+                  "type": "record-detail",
+                  "label": "Contact Details",
+                  "icon": "standard/contact",
+                  "columns": 1,
+                  "fields": [
+                    {
+                      "label": "Name",
+                      "value": "Tom Becker",
+                      "link": true
+                    },
+                    {
+                      "label": "Account Name",
+                      "value": "Becker Design Studio",
+                      "link": true
+                    },
+                    {
+                      "label": "Phone",
+                      "value": "020 7946 0188"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "width": 6,
+              "components": [
+                {
+                  "type": "tabs",
+                  "tabs": [
+                    {
+                      "label": "Feed",
+                      "components": [
+                        {
+                          "type": "feed",
+                          "items": [
+                            {
+                              "who": "Tom Becker",
+                              "what": "Created a case from the web form",
+                              "time": "8:40 AM",
+                              "text": "My bank shows two payments for the December invoice. Please refund one of them.",
+                              "color": "#0b827c"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Details",
+                      "components": [
+                        {
+                          "type": "record-detail",
+                          "label": "Case Information",
+                          "fields": [
+                            {
+                              "label": "Type",
+                              "value": "Billing"
+                            },
+                            {
+                              "label": "Case Origin",
+                              "value": "Web"
+                            },
+                            {
+                              "label": "Product",
+                              "value": "Business Fibre 100"
+                            },
+                            {
+                              "label": "Date/Time Opened",
+                              "value": "Today, 8:40 AM"
+                            },
+                            {
+                              "label": "Subject",
+                              "value": "Charged twice for December",
+                              "long": true
+                            },
+                            {
+                              "label": "Description",
+                              "value": "My bank shows two payments for the December invoice. Please refund one of them.",
+                              "long": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "width": 3,
+              "components": [
+                {
+                  "type": "related-list",
+                  "label": "Related Cases",
+                  "icon": "standard/case",
+                  "count": 1,
+                  "rows": [["00010977", "Update billing address", "Closed"]]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "router",
+      "label": "00012331",
+      "rows": [
+        {
+          "columns": [
+            {
+              "components": [
+                {
+                  "type": "highlights",
+                  "label": "Router keeps restarting",
+                  "fields": [
+                    {
+                      "label": "Priority",
+                      "value": "Medium",
+                      "tone": "warning"
+                    },
+                    {
+                      "label": "Status"
+                    },
+                    {
+                      "label": "Case Number",
+                      "value": "00012331"
+                    },
+                    {
+                      "label": "Case Owner",
+                      "value": "Maya Collins",
+                      "link": true
+                    }
+                  ],
+                  "actions": ["Follow", "Edit", "Change Owner"]
+                },
+                {
+                  "type": "path",
+                  "steps": ["New", "Working", "Waiting on Customer", "Closed"],
+                  "current": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "width": 3,
+              "components": [
+                {
+                  "type": "record-detail",
+                  "label": "Contact Details",
+                  "icon": "standard/contact",
+                  "columns": 1,
+                  "fields": [
+                    {
+                      "label": "Name",
+                      "value": "Aisha Grant",
+                      "link": true
+                    },
+                    {
+                      "label": "Account Name",
+                      "value": "Grant Dental Care",
+                      "link": true
+                    },
+                    {
+                      "label": "Phone",
+                      "value": "020 7946 0115"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "width": 6,
+              "components": [
+                {
+                  "type": "tabs",
+                  "tabs": [
+                    {
+                      "label": "Feed",
+                      "components": [
+                        {
+                          "type": "feed",
+                          "items": [
+                            {
+                              "who": "Maya Collins",
+                              "what": "Logged a call",
+                              "time": "Yesterday",
+                              "text": "Sent the firmware update steps. Aisha will confirm tomorrow if the restarts stop."
+                            },
+                            {
+                              "who": "Aisha Grant",
+                              "what": "Called support",
+                              "time": "Yesterday",
+                              "text": "The router restarts every hour and calls drop.",
+                              "color": "#9050e9"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Details",
+                      "components": [
+                        {
+                          "type": "record-detail",
+                          "label": "Case Information",
+                          "fields": [
+                            {
+                              "label": "Type",
+                              "value": "Fault"
+                            },
+                            {
+                              "label": "Case Origin",
+                              "value": "Phone"
+                            },
+                            {
+                              "label": "Product",
+                              "value": "Wi-Fi Router X2"
+                            },
+                            {
+                              "label": "Date/Time Opened",
+                              "value": "Yesterday, 4:55 PM"
+                            },
+                            {
+                              "label": "Subject",
+                              "value": "Router keeps restarting",
+                              "long": true
+                            },
+                            {
+                              "label": "Description",
+                              "value": "The router restarts every hour. Firmware update sent to the customer.",
+                              "long": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "width": 3,
+              "components": [
+                {
+                  "type": "related-list",
+                  "label": "Related Cases",
+                  "icon": "standard/case",
+                  "count": 1,
+                  "rows": [["00012001", "Weak signal upstairs", "Closed"]]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "label": "Service Console",
+      "sub": "Support customers across channels",
+      "icon": "standard/case"
+    },
+    {
+      "label": "Sales",
+      "sub": "Accounts, leads and opportunities",
+      "icon": "standard/opportunity"
+    },
+    {
+      "label": "Knowledge",
+      "sub": "Write and publish articles",
+      "icon": "standard/knowledge"
+    }
+  ],
+  "notifications": [
+    {
+      "label": "Milestone warning: 00012345",
+      "sub": "Resolution is due in 2 h 14 min",
+      "icon": "standard/case",
+      "record": "broadband"
+    },
+    {
+      "label": "Tom Becker replied on 00012338",
+      "sub": "5 minutes ago",
+      "icon": "standard/email",
+      "record": "billing"
+    }
+  ],
+  "agentforce": {
+    "greeting": "Hi Maya, how can I help with this case?",
+    "prompts": [
+      {
+        "label": "Summarize this case",
+        "answer": "Summary: Harbour Cafe Group lost broadband at 7 AM and cannot take card payments.\nIssue: The router shows a red light and the line test finds no sync.\nNext step: Send the restart steps, then book an engineer if the light stays red."
+      },
+      {
+        "label": "What has worked on similar cases?",
+        "answer": "Most similar cases closed after the customer reseated the grey cable and restarted the router. The rest needed an engineer visit."
+      }
+    ]
+  },
+  "utility": [
+    {
+      "label": "Omni-Channel",
+      "icon": "headset",
+      "state": "Available",
+      "items": [
+        {
+          "label": "00012345",
+          "sub": "Case • Broadband down since this morning",
+          "icon": "standard/case",
+          "record": "broadband"
+        },
+        {
+          "label": "00012338",
+          "sub": "Case • Charged twice for December",
+          "icon": "standard/case",
+          "record": "billing"
+        }
+      ]
+    },
+    {
+      "label": "Phone",
+      "icon": "phone",
+      "text": "Ready for calls.\nLast call: Priya Shah, 9:26 AM, 6 minutes."
+    },
+    {
+      "label": "Macros",
+      "icon": "bolt",
+      "items": [
+        {
+          "label": "Send outage apology",
+          "sub": "Email the customer and set the status",
+          "toast": "Macro finished: Send outage apology."
+        },
+        {
+          "label": "Close as resolved",
+          "sub": "Send the survey and close the case",
+          "toast": "Macro finished: Close as resolved."
+        }
+      ]
+    },
+    {
+      "label": "History",
+      "icon": "clock",
+      "items": [
+        {
+          "label": "00012345",
+          "sub": "Case",
+          "icon": "standard/case",
+          "record": "broadband"
+        },
+        {
+          "label": "00012331",
+          "sub": "Case",
+          "icon": "standard/case",
+          "record": "router"
+        }
+      ]
+    },
+    {
+      "label": "Notes",
+      "icon": "note",
+      "text": "Ask Priya if the card reader has mobile data backup.\nCall back at 11 AM."
+    }
+  ]
+}

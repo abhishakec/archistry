@@ -62,7 +62,7 @@ A single offline file. No server, no network, no dependencies.
 **Highlight** is a toolbar toggle (key `H`), off by default. When on, hovering
 or clicking a box fades everything except that box, its contents and the
 connectors attached to it. Boxes with no connectors and no contents (a lone
-wireframe widget) fade nothing, and hovering a container does not fade the page.
+mockup widget) fade nothing, and hovering a container does not fade the page.
 With Highlight off, clicking a box still shows its details in the side panel,
 and search still highlights matches.
 

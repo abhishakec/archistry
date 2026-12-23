@@ -209,7 +209,7 @@ asked for.
 | ---------------------------- | :---: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 🔎 [Discover](#discover)     |  17   | Discovery workshops: stakeholders, personas, RACI, capability maps, L0–L2 process hierarchy, as-is and to-be swimlanes, value streams, current vs future state, journeys, mind maps, workshop plans, story maps, fit-gap |
 | 🏛️ [Architect](#architect)   |  13   | Landscape, solution and integration architecture, sequences, OAuth, ERD, Data Cloud, sharing, permissions, territory models                                                                                              |
-| 🎨 [Design](#design)         |   6   | Record lifecycles, decision flows, Lightning page wireframes, Apex class diagrams, Omni-Channel routing, Experience Cloud site maps                                                                                      |
+| 🎨 [Design](#design)         |   6   | Record lifecycles, decision flows, clickable Lightning page mockups, Apex class diagrams, Omni-Channel routing, Experience Cloud site maps                                                                                      |
 | 🤖 [Agentforce](#agentforce) |   2   | Agent Interaction Map and Agent Instruction Diagram                                                                                                                                                                      |
 | 🛠️ [Build](#build)           |   4   | Environment strategy, CI/CD pipeline, branching, Flow logic                                                                                                                                                              |
 | 🧪 [Test](#test)             |   3   | Test strategy, traceability matrix, defect lifecycle                                                                                                                                                                     |
@@ -508,11 +508,11 @@ What is the logic, decision by decision?<br>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/lightning-page-wireframe.html"><img src="docs/previews/lightning-page-wireframe.png" alt="lightning-page-wireframe example" width="100%"></a>
-<br><b><code>lightning-page-wireframe</code></b><br>
-What goes where on this Lightning page or screen?<br>
-<sub><b>Ask:</b> "Wireframe the Case record page for the Service Console with annotations."</sub><br>
-<sub><a href="examples/lightning-page-wireframe.json">spec</a> · <a href="examples/lightning-page-wireframe.drawio">draw.io</a> · <a href="examples/lightning-page-wireframe.html">HTML</a></sub>
+<a href="examples/lightning-page-mockup.html"><img src="docs/previews/lightning-page-mockup.png" alt="lightning-page-mockup example" width="100%"></a>
+<br><b><code>lightning-page-mockup</code></b><br>
+What will this Lightning page look like, and how will it work?<br>
+<sub><b>Ask:</b> "Mock up the Case record page in the Service Console so business users can click through it."</sub><br>
+<sub><a href="examples/lightning-page-mockup.json">spec</a> · <a href="examples/lightning-page-mockup.drawio">draw.io</a> · <a href="examples/lightning-page-mockup.html">HTML</a></sub>
 </td>
 <td width="50%" valign="top">
 <a href="examples/omni-channel-routing.html"><img src="docs/previews/omni-channel-routing.png" alt="omni-channel-routing example" width="100%"></a>

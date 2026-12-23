@@ -13,7 +13,7 @@ root roots arrows entities relationships relations classes maxFields maxPerRow g
 participants messages autonumber persona phases phaseLabel emotion emotionLabel stages maps
 start end today todayLabel sprints unit axis axisGroups milestones dependencies criticalPath phaseLabel laneLabel holdLabel milestoneLabel pixelsPerDay
 agent topic topics users channels data inputs grounding guardrails escalation trustLayer
-app tabs activeTab page device chrome width
+app tabs activeTab page device chrome width records list utility object user apps notifications agentforce
 layers trust icons zones cards view lineLabels eyebrow columnGaps statusLabels systems
 `.split(/\s+/).filter(Boolean);
 const KNOWN = new Set(FIELDS);

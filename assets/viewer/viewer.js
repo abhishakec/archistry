@@ -113,7 +113,7 @@
   var uidN = 0;
   function newId(prefix) { var id; do { id = (prefix || 'u') + '_' + Date.now().toString(36) + (uidN++).toString(36); } while (cellById(id)); return id; }
   function pushUndo() { S.undo.push(MX.serializeMxfile(file)); if (S.undo.length > 80) S.undo.shift(); S.redo = []; S.dirty = true; }
-  function restore(xml) { file = MX.parseMxfile(xml); if (S.page >= file.pages.length) S.page = 0; S.sel.clear(); render(); }
+  function restore(xml) { var was = file; file = MX.parseMxfile(xml); file.pages.forEach(function (p) { was.pages.forEach(function (q) { if (q.id === p.id) p.shown = q.shown; }); }); if (S.page >= file.pages.length) S.page = 0; S.sel.clear(); render(); }
   function undo() { if (!S.undo.length) return; S.redo.push(MX.serializeMxfile(file)); restore(S.undo.pop()); S.dirty = true; }
   function redo() { if (!S.redo.length) return; S.undo.push(MX.serializeMxfile(file)); restore(S.redo.pop()); S.dirty = true; }
 
@@ -351,8 +351,8 @@
     if (pmOpen) closeMenus();
     var idx = MX.indexPage(p), nodes = 0, edges = 0;
     p.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) edges++; else if (c.connectable !== '0' && isUnit(c, idx.kids) && !('text' in c.style)) nodes++; });
-    $('#st-count').textContent = nodes + ' boxes · ' + edges + ' connectors' + (file.pages.length > 1 ? ' · page ' + (S.page + 1) + ' of ' + file.pages.length : '');
-    $('#st-mode').textContent = S.editing ? (S.tool === 'connect' ? 'Connect: click the source box, then the target' : 'Editing: drag to move, double-click to edit text') : 'Exploring: click a box to see its connections';
+    $('#st-count').textContent = page().cells.some(function (c) { return c.style.sfdMock; }) ? '' : nodes + ' boxes · ' + edges + ' connectors' + (file.pages.length > 1 ? ' · page ' + (S.page + 1) + ' of ' + file.pages.length : '');
+    $('#st-mode').textContent = S.editing ? (S.tool === 'connect' ? 'Connect: click the source box, then the target' : 'Editing: drag to move, double-click to edit text') : idleText();
     $('#st-dirty').textContent = S.dirty ? 'Unsaved edits: Export, then Save HTML or Download .drawio' : '';
     $('#st-dirty').className = S.dirty ? 'dirty' : '';
     var setTb = function (id, icon, label) { var b = $('#' + id); b.innerHTML = tic(icon) + '<span class="tl">' + label + '</span>'; b.setAttribute('aria-label', label); };
@@ -2706,7 +2706,29 @@
     var uris = Array.from(seen.keys());
     list.querySelectorAll('img').forEach(function (img) { img.onclick = function () { addShape('icon', uris[+img.getAttribute('data-icon')]); closeMenus(); }; });
   }
+  // The nearest link at or above the pressed cell, within one box: a label or an icon on a button counts as the button.
+  function linkAt(id) { for (var c = cellById(id), g = 0; c && g++ < 20; c = cellById(c.parent)) { if (c.link) return c.link; if (c.connectable !== '0' && c.style.part !== '1') return null; } return null; }
+  function idleText() { return page().cells.some(function (c) { return c.style.sfdMock; }) ? 'Mockup: click the tabs, rows and buttons to try the page' : 'Exploring: click a box to see its connections'; }
+  function isMock(c) { for (var g = 0; c && g++ < 20; c = cellById(c.parent)) if (c.style.sfdMock === '1') return true; return false; }
+  // draw.io custom actions (show, hide, toggle, wait, open a page). They change what this viewer shows, never the file.
+  function runActions(steps, i) {
+    var p = page(), sh = p.shown = p.shown || {};
+    for (; i < steps.length; i++) {
+      var s = steps[i] || {};
+      if (s.wait) { setTimeout(function (n) { if (page().id === p.id) runActions(steps, n); }, Math.min(+s.wait || 0, 10000), i + 1); break; }
+      ['show', 'hide', 'toggle'].forEach(function (k) { var q = s[k] || {}, tags = q.tags || [], ids = q.cells || []; if (s[k]) p.cells.forEach(function (c) {
+          var own = c.data && c.data.tags ? c.data.tags.split(' ') : [], has = function (t) { return own.indexOf(t) >= 0; }, id = c.id;
+          if (ids.indexOf(id) >= 0 || (tags.length && (q.tagsMatch === 'or' ? tags.some(has) : tags.every(has)))) sh[id] = k === 'toggle' ? !(sh[id] === undefined ? !c.hidden : sh[id]) : k === 'show';
+        });
+      });
+      if (/^data:page/.test(s.open || '')) openLink(s.open);
+    }
+    render();
+    S.sel.forEach(function (id) { if (!S.last.bounds.has(id)) S.sel.delete(id); }); drawOverlay();
+  }
   function openLink(link) {
+    var act = /^data:action\/json,(.+)$/.exec(link || '');
+    if (act) { var js = null; try { js = JSON.parse(act[1]); } catch (err) { /* not valid: nothing to run */ } if (js && Array.isArray(js.actions)) runActions(js.actions, 0); return; }
     var m = /^data:page\/id,(.+)$/.exec(link || '');
     if (m) { var i = file.pages.findIndex(function (p) { return p.id === m[1]; }); if (i >= 0) { gotoPage(i); return; } toast('Linked page not found'); return; }
     // a diagram in the same folder (a sub-process), by plain file name only
@@ -2795,14 +2817,15 @@
     try { stage.releasePointerCapture(e.pointerId); } catch (err) { /* already released */ }
     if (d.type === 'pan' && !d.moved) {
       if (S.editing) { if (S.tool === 'connect') { S.connectFrom = null; } S.sel.clear(); drawOverlay(); updateChrome(); return; }
-      var c = d.cell;
-      if (c && c.link) { openLink(c.link); return; }
+      var c = d.cell, lk = c && ((press && linkAt(press.id)) || c.link);
+      if (lk) { openLink(lk); return; }
+      if (isMock(c)) return; // a page mockup has no connections to trace
       S.focus = c && isFocusable(c) ? c.id : null; applyHighlight(); renderInspector();
     } else if (d.type === 'click') {
       if (!S.connectFrom) { S.connectFrom = d.cell.id; drawOverlay(); toast('Now click the target box'); }
       else { var from = S.connectFrom; S.connectFrom = null; S.tool = 'select'; connect(from, d.cell.id); }
     } else if (d.type === 'move') {
-      if (!d.moved) { if (d.ctrl && d.cell.link) openLink(d.cell.link); return; }
+      if (!d.moved) { var ml = d.ctrl && ((press && linkAt(press.id)) || d.cell.link); if (ml) openLink(ml); return; }
       if (d.lane) relane();
       labelFix(d.lsnap); render();
     } else if (d.type === 'resize') { if (d.moved) { if (isLane(d.cell)) laneResized(d.cell, d.g0); labelFix(d.lsnap); } render(); }
@@ -2892,9 +2915,9 @@
   function closeMenus() { document.querySelectorAll('.menu.open').forEach(function (m) { m.classList.remove('open'); }); }
   function runSearch(q) {
     S.query = q.trim().toLowerCase(); S.matches = []; S.matchAt = 0;
-    if (S.query) { var idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (c.vertex && isUnit(c, idx.kids) && plain(c.value).toLowerCase().indexOf(S.query) >= 0) S.matches.push(c.id); }); }
+    if (S.query) { var idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (c.vertex && S.last.bounds.has(c.id) && isUnit(c, idx.kids) && plain(c.value).toLowerCase().indexOf(S.query) >= 0) S.matches.push(c.id); }); }
     applyHighlight();
-    $('#st-mode').textContent = S.query ? S.matches.length + ' match' + (S.matches.length === 1 ? '' : 'es') + '. Enter jumps to the next one' : (S.editing ? 'Editing' : 'Exploring: click a box to see its connections');
+    $('#st-mode').textContent = S.query ? S.matches.length + ' match' + (S.matches.length === 1 ? '' : 'es') + '. Enter jumps to the next one' : (S.editing ? 'Editing' : idleText());
   }
   function baseName() { return (document.title || 'diagram').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'diagram'; }
   function download(name, data, type) {

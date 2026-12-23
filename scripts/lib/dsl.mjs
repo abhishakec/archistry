@@ -212,10 +212,11 @@ export class Diagram {
     if (track) { const key = this.palette.kindKey(k); if (key && key !== 'neutral') this.usedKinds.set(key, this.palette.kinds[key].label); }
     return r;
   }
-  node({ id, x = 0, y = 0, w = 120, h: hh = 60, value = '', style = {}, parent = '1', link, tooltip, connectable }) {
+  node({ id, x = 0, y = 0, w = 120, h: hh = 60, value = '', style = {}, parent = '1', link, tooltip, connectable, hidden }) {
     const c = { id: id || this.uid('n'), value, style: Object.assign({ html: '1', whiteSpace: 'wrap' }, this.font(), style), vertex: true, parent, geo: { x, y, w, h: hh } };
     if (id) this.ids.add(id);
     if (link) c.link = link;
+    if (hidden) c.hidden = true; // shown by a click on a custom link
     if (tooltip) c.tooltip = tooltip;
     if (connectable !== undefined) c.connectable = connectable;
     this.cells.push(c);
@@ -841,7 +842,7 @@ function typeLook(d, type, ons, painted) {
 // Gives every innermost box a clear step from what lies behind it, in the look that suits the page.
 function liftBoxes(d) {
   const type = String(d.spec.type || '');
-  if (/wireframe/.test(type) || d.ownLook) return; // a picture of a page: white components on a grey page; or a builder that sets its own look
+  if (d.ownLook) return; // a builder that sets its own look
   const isPlan = /roadmap|plan$/.test(type), isAgent = /^agent-/.test(type);
   const minW = isPlan ? 14 : 50; // a one-day bar is narrow
   const at = new Map(d.cells.filter((c) => c.vertex).map((c) => [c.id, c]));

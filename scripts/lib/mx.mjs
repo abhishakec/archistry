@@ -101,6 +101,7 @@ function readCell(node, wrapper) {
     parent: a.parent, source: a.source || null, target: a.target || null,
     connectable: a.connectable, geo: null,
   };
+  if (a.visible === '0') c.hidden = true;
   if (wrapper) {
     c.wrapper = wrapper.tag;
     c.data = {};
@@ -206,6 +207,7 @@ function cellXml(c) {
   if (c.vertex || c.edge) a += ` style="${escXml(styleStr(c.style || {}))}"`;
   if (c.vertex) a += ' vertex="1"';
   if (c.edge) a += ' edge="1"';
+  if (c.hidden) a += ' visible="0"';
   if (c.connectable !== undefined && c.connectable !== null) a += ` connectable="${escXml(c.connectable)}"`;
   if (c.parent !== undefined && c.parent !== null) a += ` parent="${escXml(c.parent)}"`;
   if (c.source) a += ` source="${escXml(c.source)}"`;
@@ -217,7 +219,8 @@ function cellXml(c) {
   if (c.link) data.link = c.link;
   if (c.tooltip) data.tooltip = c.tooltip;
   let w = ` label="${escXml(val || '')}"`;
-  for (const k of Object.keys(data)) w += ` ${k}="${escXml(data[k])}"`;
+  // a custom action is JSON: single quotes round the attribute keep its double quotes plain, at about half the length
+  for (const k of Object.keys(data)) w += k === 'link' && /^data:action/.test(data[k]) && !/['&<]/.test(data[k]) ? ` ${k}='${data[k]}'` : ` ${k}="${escXml(data[k])}"`;
   const tag = c.wrapper || 'UserObject';
   return `<${tag}${w} id="${escXml(c.id)}">${cell}</${tag}>`;
 }
@@ -1086,7 +1089,10 @@ export function renderSvg(page, opts = {}) {
   }
 
   const body = [];
+  const shown = page.shown || {}; // clicks on custom links show and hide cells for this viewer only: id -> true | false
+  const drop = (id) => { bounds.delete(id); for (const k of idx.kids.get(id) || []) drop(k.id); };
   function emitCell(c) {
+    if (shown[c.id] === undefined ? c.hidden : !shown[c.id]) { drop(c.id); return; }
     let inner = '';
     let b = null;
     ctxKeep = false;
