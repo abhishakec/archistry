@@ -318,10 +318,14 @@ engine applies the visual parts; you are responsible for the content.
 
 `system-landscape` is the layered agentic enterprise picture (`"layout": "layers"`): four bands (systems of engagement, agency, work and context), each with a white product panel and an "any vendor" panel, and a trust layer of AI models under them. Run `archistry init system-landscape` and read [references/layers.md](references/layers.md). Do not use the canvas grid for it.
 
+## Data 360 architecture: the layers
+
+`data-cloud-architecture` is a layered platform picture after the Salesforce Customer Zero reference diagram: applications, analytics, Data 360, integration and data platforms, sources. Run `archistry init data-cloud-architecture` and read [references/tiers.md](references/tiers.md). Specs with `zones` instead of `layers` still build on the canvas grid.
+
 ## Architecture diagrams: the canvas grid
 
-For `solution-architecture`, `integration-architecture` and
-`data-cloud-architecture` (and `data-flow`, `system-context`
+For `solution-architecture` and `integration-architecture`
+(and `data-flow`, `system-context`
 when the diagram is a layered picture) use the grid layout
 (`"layout": "canvas"`). Run `archistry init <type>` for a working grid, then
 edit it. Read [references/canvas.md](references/canvas.md) before writing one.
@@ -472,6 +476,7 @@ found while PNG/JPG export still fails on that machine; see step 6.
 
 ## Reference index
 
+- [references/tiers.md](references/tiers.md): the layered Data 360 architecture
 - [references/canvas.md](references/canvas.md): the grid layout for architecture
   diagrams (spec, placement rules, geometry gate)
 

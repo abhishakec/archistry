@@ -1,50 +1,444 @@
 {
   "type": "data-cloud-architecture",
   "title": "Customer 360 on Data 360",
-  "subtitle": "How customer data is brought in, unified into one profile and activated, under consent controls",
+  "subtitle": "Sources feed one governed customer profile that people, agents and campaigns use",
   "illustrative": true,
-  "layout": "canvas",
-  "lineLabels": { "main": "Main data path", "data": "Data feed / read", "dashed": "Governs" },
-  "zones": [
-    { "id": "src", "label": "Sources", "kind": "external", "rows": [0,5.5] },
-    { "id": "ingest", "label": "Ingest and federate", "kind": "data", "rows": [0,5.5] },
-    { "id": "unify", "label": "Harmonize and unify", "kind": "data", "rows": [0,5.5] },
-    { "id": "act", "label": "Activate", "kind": "engagement", "rows": [0,5.5] },
-    { "id": "gov", "label": "Governance", "kind": "security", "rows": [6.2,7.4] }
-  ],
-  "cards": [
-    { "id": "crm", "zone": "src", "col": 0, "row": 0, "label": "Sales and Service Cloud", "icon": "product/service_cloud", "kind": "salesforce", "role": "card", "w": 200 },
-    { "id": "mc", "zone": "src", "col": 0, "row": 1, "label": "Marketing Cloud", "icon": "product/marketing_cloud", "kind": "engagement", "role": "card", "w": 200 },
-    { "id": "web", "zone": "src", "col": 0, "row": 2, "label": "Web and mobile SDK", "icon": "generic/smartphone", "role": "external", "w": 200 },
-    { "id": "s3", "zone": "src", "col": 0, "row": 2.8, "label": "Cloud storage", "lines": ["S3 files"], "icon": "generic/cloud", "role": "external", "w": 200 },
-    { "id": "snow", "zone": "src", "col": 0, "row": 4.4, "label": "Data warehouse", "lines": ["Snowflake"], "icon": "brand/snowflake_logo", "role": "external", "w": 200 },
-    { "id": "streams", "zone": "ingest", "col": 1, "row": 0, "rows": 4.2, "label": "Data streams", "lines": ["connectors", "batch and streaming"], "icon": "standard/data_streams", "role": "store", "w": 180 },
-    { "id": "fed", "zone": "ingest", "col": 1, "row": 4.4, "label": "Zero-copy federation", "lines": ["query in place"], "icon": "generic/arrow_left_right", "role": "store", "w": 180 },
-    { "id": "dlo", "zone": "unify", "col": 2, "row": 0, "rows": 5.75, "label": "Data lake objects", "lines": ["ingested or external"], "icon": "standard/dataset", "role": "store", "w": 200 },
-    { "id": "dmo", "zone": "unify", "col": 3, "row": 0, "rows": 5.75, "label": "Data model objects", "lines": ["Individual, Account, Sales Order"], "icon": "product/data_360", "role": "store", "w": 200 },
-    { "id": "idr", "zone": "unify", "col": 4, "row": 0, "rows": 5.75, "label": "Identity resolution", "lines": ["match, reconcile rules", "unified individual"], "icon": "product/data_360", "role": "focal", "kind": "data", "w": 200 },
-    { "id": "seg", "zone": "act", "col": 5, "row": 0, "label": "Segments", "lines": ["calculated insights"], "icon": "standard/segments", "w": 200 },
-    { "id": "agent", "zone": "act", "col": 5, "row": 2, "rows": 2, "label": "Agentforce", "lines": ["grounded in the unified profile"], "icon": "product/agentforce", "kind": "ai", "w": 200 },
-    { "id": "flow", "zone": "act", "col": 5, "row": 4.4, "label": "Flow and data actions", "icon": "standard/flow", "w": 200 },
-    { "id": "ads", "zone": "act", "col": 5, "row": 1, "label": "Ad and email channels", "icon": "generic/megaphone", "role": "external", "w": 200 },
-    { "id": "spaces", "zone": "gov", "col": 3, "row": 6.3, "label": "Data spaces", "lines": ["brands, regions"], "icon": "generic/layers", "kind": "security", "w": 200 },
-    { "id": "consent", "zone": "gov", "col": 4, "row": 6.3, "label": "Consent and policies", "lines": ["masking, retention"], "icon": "generic/shield_check", "kind": "security", "w": 200 }
+  "legendLabels": {
+    "salesforce": "Salesforce product",
+    "data": "Data 360",
+    "engagement": "Marketing",
+    "external": "Outside Salesforce"
+  },
+  "layers": [
+    {
+      "label": "Applications and agents",
+      "sub": "Where people work",
+      "cards": [
+        {
+          "id": "slack",
+          "label": "Slack",
+          "sub": "People and agents work together here",
+          "icon": "product/slack",
+          "kind": "salesforce",
+          "col": 0,
+          "span": 18
+        },
+        {
+          "id": "sales",
+          "label": "Sales org",
+          "sub": "Companion org",
+          "icon": "product/sales_cloud",
+          "kind": "salesforce",
+          "col": 0,
+          "span": 6,
+          "row": 1,
+          "chips": [
+            {
+              "label": "Agentforce",
+              "icon": "product/agentforce"
+            }
+          ]
+        },
+        {
+          "id": "service",
+          "label": "Service org",
+          "sub": "Companion org",
+          "icon": "product/service_cloud",
+          "kind": "salesforce",
+          "col": 6,
+          "span": 6,
+          "row": 1,
+          "chips": [
+            {
+              "label": "Agentforce",
+              "icon": "product/agentforce"
+            }
+          ]
+        },
+        {
+          "id": "partner",
+          "label": "Partner org",
+          "sub": "Companion org",
+          "icon": "product/experience_cloud",
+          "kind": "salesforce",
+          "col": 12,
+          "span": 6,
+          "row": 1,
+          "chips": [
+            {
+              "label": "Agentforce",
+              "icon": "product/agentforce"
+            }
+          ]
+        },
+        {
+          "id": "mkt",
+          "label": "Marketing and ads",
+          "sub": "Audiences to act on",
+          "icon": "generic/megaphone",
+          "kind": "engagement",
+          "col": 18,
+          "span": 6,
+          "rows": 2,
+          "chips": [
+            {
+              "label": "Marketing Cloud",
+              "icon": "product/marketing_cloud"
+            },
+            {
+              "label": "Google Ads",
+              "icon": "brand/google"
+            },
+            {
+              "label": "Meta Ads",
+              "icon": "brand/meta"
+            },
+            {
+              "label": "LinkedIn Ads",
+              "icon": "brand/linkedin"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Analytics and reporting",
+      "sub": "Reports on governed data",
+      "cards": [
+        {
+          "id": "tnext",
+          "label": "Tableau Next",
+          "sub": "Built on Data 360",
+          "icon": "product/tableau",
+          "kind": "salesforce",
+          "col": 4.1,
+          "span": 3.8
+        },
+        {
+          "id": "tcloud",
+          "label": "Tableau Cloud",
+          "sub": "Same semantic models",
+          "icon": "product/tableau",
+          "kind": "salesforce",
+          "col": 10.1,
+          "span": 3.8
+        },
+        {
+          "id": "bi",
+          "label": "Other BI tools",
+          "sub": "Such as Power BI",
+          "icon": "generic/trending_up",
+          "kind": "external",
+          "col": 16.1,
+          "span": 3.8
+        }
+      ]
+    },
+    {
+      "label": "Data 360",
+      "sub": "Unify, understand, govern",
+      "cards": [
+        {
+          "id": "d360",
+          "label": "Data 360 home org",
+          "sub": "One place to bring in, unify and govern customer data",
+          "icon": "product/data_360",
+          "kind": "data",
+          "col": 0,
+          "span": 24,
+          "cards": [
+            {
+              "id": "stream",
+              "label": "Data streams",
+              "sub": "Batch or streaming",
+              "kind": "data",
+              "col": 0,
+              "span": 4.4
+            },
+            {
+              "id": "dlo",
+              "label": "Data lake objects",
+              "sub": "Stored, or a pointer",
+              "kind": "data",
+              "col": 4.9,
+              "span": 4.4
+            },
+            {
+              "id": "dmo",
+              "label": "Data model objects",
+              "sub": "Customer 360 model",
+              "kind": "data",
+              "col": 9.8,
+              "span": 4.4
+            },
+            {
+              "id": "uni",
+              "label": "Unified profiles",
+              "sub": "Identity resolution",
+              "kind": "data",
+              "col": 14.7,
+              "span": 4.4
+            },
+            {
+              "id": "seg",
+              "label": "Insights, segments",
+              "sub": "Metrics and audiences",
+              "kind": "data",
+              "col": 19.6,
+              "span": 4.4
+            },
+            {
+              "id": "space",
+              "label": "Data spaces",
+              "sub": "Sales, Service, Partner, Marketing",
+              "icon": "generic/layers",
+              "kind": "data",
+              "col": 0,
+              "span": 6,
+              "row": 1
+            },
+            {
+              "id": "search",
+              "label": "Search index",
+              "sub": "Grounds agents in documents",
+              "icon": "generic/search",
+              "kind": "data",
+              "col": 6,
+              "span": 6,
+              "row": 1
+            },
+            {
+              "id": "studio",
+              "label": "Einstein Studio",
+              "sub": "Build or bring your own model",
+              "icon": "product/einstein_ai",
+              "kind": "data",
+              "col": 12,
+              "span": 6,
+              "row": 1
+            },
+            {
+              "id": "gov",
+              "label": "Governance",
+              "sub": "Consent, policies, lineage",
+              "icon": "generic/shield_check",
+              "kind": "data",
+              "col": 18,
+              "span": 6,
+              "row": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Integration and data platforms",
+      "sub": "Copy it in, or leave it there",
+      "cards": [
+        {
+          "id": "conn",
+          "label": "Connectors and Ingestion API",
+          "sub": "Salesforce CRM, web and mobile, cloud storage, MuleSoft",
+          "icon": "generic/plug",
+          "kind": "data",
+          "col": 0,
+          "span": 12
+        },
+        {
+          "id": "snow",
+          "label": "Snowflake",
+          "sub": "Enterprise data warehouse",
+          "icon": "brand/snowflake_logo",
+          "kind": "external",
+          "col": 12,
+          "span": 6
+        },
+        {
+          "id": "lake",
+          "label": "Amazon S3 lakehouse",
+          "sub": "Iceberg tables",
+          "icon": "brand/aws",
+          "kind": "external",
+          "col": 18,
+          "span": 6
+        }
+      ]
+    },
+    {
+      "label": "Sources",
+      "sub": "Where data starts",
+      "cards": [
+        {
+          "id": "orgs",
+          "label": "Salesforce orgs",
+          "sub": "Sales, Service",
+          "icon": "generic/cloud",
+          "kind": "salesforce",
+          "col": 0,
+          "span": 4
+        },
+        {
+          "id": "web",
+          "label": "Web and mobile",
+          "sub": "Events",
+          "icon": "generic/smartphone",
+          "kind": "external",
+          "col": 4,
+          "span": 4
+        },
+        {
+          "id": "files",
+          "label": "Files",
+          "sub": "SFTP, documents",
+          "icon": "generic/file_text",
+          "kind": "external",
+          "col": 8,
+          "span": 4
+        },
+        {
+          "id": "ent",
+          "label": "Enterprise systems",
+          "sub": "ERP, HR and finance",
+          "icon": "generic/building_2",
+          "kind": "external",
+          "col": 12,
+          "span": 6
+        },
+        {
+          "id": "logs",
+          "label": "App logs and telemetry",
+          "sub": "Usage and performance",
+          "icon": "generic/activity",
+          "kind": "external",
+          "col": 18,
+          "span": 6
+        }
+      ]
+    }
   ],
   "links": [
-    { "from": "crm", "to": "streams", "label": "Objects" },
-    { "from": "mc", "to": "streams", "label": "Engagement" },
-    { "from": "web", "to": "streams", "label": "Events" },
-    { "from": "s3", "to": "streams", "label": "Files" },
-    { "from": "snow", "to": "fed", "label": "Tables" },
-    { "from": "streams", "to": "dlo", "label": "Ingests", "role": "main" },
-    { "from": "dlo", "to": "dmo", "label": "Maps to", "role": "main" },
-    { "from": "fed", "to": "dlo", "label": "External DLO" },
-    { "from": "dmo", "to": "idr", "label": "Matches", "role": "main" },
-    { "from": "idr", "to": "seg", "label": "Profiles", "role": "main" },
-    { "from": "idr", "to": "agent", "label": "Grounds", "role": "main" },
-    { "from": "idr", "to": "flow", "label": "Triggers" },
-    { "from": "seg", "to": "ads", "label": "Activates" },
-    { "from": "spaces", "to": "dmo", "label": "Scopes", "role": "dashed" },
-    { "from": "consent", "to": "idr", "label": "Governs", "role": "dashed" }
+    {
+      "from": "orgs",
+      "to": "conn",
+      "role": "copy"
+    },
+    {
+      "from": "web",
+      "to": "conn",
+      "role": "copy"
+    },
+    {
+      "from": "files",
+      "to": "conn",
+      "role": "copy"
+    },
+    {
+      "from": "ent",
+      "to": "snow",
+      "label": "ETL",
+      "role": "copy"
+    },
+    {
+      "from": "logs",
+      "to": "lake",
+      "label": "Streaming",
+      "role": "copy"
+    },
+    {
+      "from": "conn",
+      "to": "d360",
+      "label": "Ingest",
+      "role": "copy"
+    },
+    {
+      "from": "snow",
+      "to": "d360",
+      "label": "Zero copy",
+      "role": "live",
+      "both": true
+    },
+    {
+      "from": "lake",
+      "to": "d360",
+      "label": "Zero copy",
+      "role": "live"
+    },
+    {
+      "from": "stream",
+      "to": "dlo",
+      "role": "copy"
+    },
+    {
+      "from": "dlo",
+      "to": "dmo",
+      "role": "copy"
+    },
+    {
+      "from": "dmo",
+      "to": "uni",
+      "role": "copy"
+    },
+    {
+      "from": "uni",
+      "to": "seg",
+      "role": "copy"
+    },
+    {
+      "from": "d360",
+      "to": "tnext",
+      "role": "out"
+    },
+    {
+      "from": "d360",
+      "to": "tcloud",
+      "role": "out"
+    },
+    {
+      "from": "d360",
+      "to": "bi",
+      "role": "out"
+    },
+    {
+      "from": "d360",
+      "to": "sales",
+      "label": "Data Cloud One",
+      "role": "out"
+    },
+    {
+      "from": "d360",
+      "to": "service",
+      "label": "Data Cloud One",
+      "role": "out"
+    },
+    {
+      "from": "d360",
+      "to": "partner",
+      "label": "Data Cloud One",
+      "role": "out"
+    },
+    {
+      "from": "d360",
+      "to": "mkt",
+      "label": "Activation",
+      "role": "out"
+    },
+    {
+      "from": "sales",
+      "to": "slack",
+      "role": "out",
+      "both": true
+    },
+    {
+      "from": "service",
+      "to": "slack",
+      "role": "out",
+      "both": true
+    },
+    {
+      "from": "partner",
+      "to": "slack",
+      "role": "out",
+      "both": true
+    }
   ]
 }

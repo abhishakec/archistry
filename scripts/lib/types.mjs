@@ -2,6 +2,7 @@
 // the question it answers and the delivery stage it belongs to.
 import { build as blocks } from './builders/blocks.mjs';
 import { build as canvas } from './builders/canvas.mjs';
+import { build as tiers } from './builders/tiers.mjs';
 import { build as flow, buildAid } from './builders/flow.mjs';
 import { build as sequence } from './builders/sequence.mjs';
 import { build as tables } from './builders/tables.mjs';
@@ -45,7 +46,7 @@ export const TYPES = [
   T('oauth-flow', 'Architect', 'sequence', sequence, 'How does this OAuth / SSO flow authenticate and authorise step by step?', {}, ['sso-flow', 'auth-flow']),
   T('data-model', 'Architect', 'tables', tables, 'Which objects and fields exist and how are they related? (Salesforce ERD notation)', {}, ['erd', 'object-model', 'datamodel']),
   T('data-flow', 'Architect', 'canvas', canvas, 'Where does data originate, how is it transformed and where does it land?', {}, ['data-lineage', 'data-migration-flow']),
-  T('data-cloud-architecture', 'Architect', 'canvas', canvas, 'How does data move through Data 360: ingest, harmonise, unify, analyse and activate?', {}, ['data-360-architecture']),
+  T('data-cloud-architecture', 'Architect', 'canvas', (spec, ctx) => (Array.isArray(spec.layers) ? tiers : canvas)(spec, ctx), 'How does data move through Data 360: ingest, harmonise, unify, analyse and activate?', {}, ['data-360-architecture']),
   T('data-cloud-mapping', 'Architect', 'mapping', mapping, 'Which source fields map to which DLO and DMO fields, with what transformation?', {}, ['field-mapping', 'data-mapping', 'datamapping', 'data-migration-mapping']),
   T('sharing-model', 'Architect', 'blocks', blocks, 'How is record access opened up, layer by layer, from org-wide defaults to manual sharing?', { compact: true }, ['security-model', 'sharing-architecture']),
   T('role-hierarchy', 'Architect', 'tree', tree, 'How does the role hierarchy roll record visibility upward?', {}, ['territory-hierarchy']),

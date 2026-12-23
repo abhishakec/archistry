@@ -1,7 +1,7 @@
 # Canvas layout (grid): the architecture family
 
 Use this for `solution-architecture`,
-`integration-architecture`, `data-flow`, `data-cloud-architecture`,
+`integration-architecture`, `data-flow`, `data-cloud-architecture` (older form),
 `system-context`, `environment-strategy`, `current-future-state`, and the
 flow-like types `state-lifecycle`, `defect-lifecycle`, `flowchart`, `flow-logic`
 and `omni-channel-routing` (see "Flows, lifecycles and routing" below). Set
