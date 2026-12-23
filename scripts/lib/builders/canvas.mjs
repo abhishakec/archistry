@@ -60,25 +60,33 @@ export function build(spec, ctx) {
   const titleRect = (z) => ({ x: z.x + 14, y: z.y + 9, w: zoneTitleW(z), h: 18 });
 
   if (!(spec.cards || []).length) throw new Error('layout "canvas" needs "cards": [{ id, zone, col, row, label }]');
-  const links0 = spec.links || [];
+  const links0 = (spec.links || []).map((l) => Object.assign({}, l));
   // terminals (start / end) are small rounded pills; decisions are plain cards that carry a branch icon (the question is the label)
   const sized = spec.cards.map((c) => { const r = String(c.role || '').toLowerCase(); if (r === 'terminal') return Object.assign({ h: c.icon ? 40 : 32, w: Math.max(96, up4(textWidth(String(c.label || c.id), 12, true, T.sans) * 1.04 + (c.icon ? 24 : 0) + 40)) }, c); if (r === 'decision' && !c.icon) return Object.assign({}, c, { icon: 'generic/git_branch' }); return c; });
-  const g = layoutGrid({ zones: spec.zones || [], cards: autoPlace({ maxCols: spec.flowSpec ? 7 : 3, zones: spec.zones || [], cards: sized, links: links0 }), links: links0, T, columnGaps: spec.columnGaps || {}, fitSpans: sized.some((c) => /^(terminal|decision)$/i.test(c.role || '')) });
+  // current vs future state: rows are read across, so every box has the same width, rows keep one spacing and every
+  // connector runs level from box to box (user, 2026-12-23)
+  const level = spec.type === 'current-future-state';
+  const chipW = (txt) => up4(textWidth(String(txt).toUpperCase(), 10, true, T.sans) + 18);
+  const badgeOf = (c) => { const st = c.status ? STATUS[String(c.status).toLowerCase()] : null; return c.badge === undefined ? st && st.badge : c.badge; };
+  // the width a card's title and detail lines need, with room for its icon and badge
+  const needW = (c) => {
+    const badge = badgeOf(c), side = (c.icon ? 52 : 14) + (badge ? chipW(badge) + 12 : 8);
+    return Math.max(Math.ceil(textWidth(String(c.label || c.id), LOOK.title, true, T.sans) * 1.04) + 2 + side + 4, Math.max(0, ...cardLines(c).map((l) => textWidth(l, LOOK.detail, false, T.sans))) + side + 8);
+  };
+  if (level) { const w = Math.max(...sized.map((c) => Math.max(c.w || 0, up4(Math.min(needW(c), 300))))); for (let i = 0; i < sized.length; i++) sized[i] = Object.assign({}, sized[i], { w }); }
+  const g = layoutGrid({ zones: spec.zones || [], cards: autoPlace({ maxCols: spec.flowSpec ? 7 : 3, zones: spec.zones || [], cards: sized, links: links0 }), links: links0, T, columnGaps: spec.columnGaps || {}, fitSpans: level || sized.some((c) => /^(terminal|decision)$/i.test(c.role || '')), rowGap: level ? 44 : undefined });
   const zones = g.zones.filter((z) => typeof z.x === 'number'), cards = g.cards;
   for (const w of g.warnings) d.warnings.push(w);
-  const statusOf = (c) => (c.status ? STATUS[String(c.status).toLowerCase()] : null);
-  const chipW = (txt) => up4(textWidth(String(txt).toUpperCase(), 10, true, T.sans) + 18);
   // size every card from its measured text (title, detail, badge chip) so nothing clips: it grows taller where the text wraps
   // and wider only where the title needs it; a wider column pushes the columns (and zones) to its right along.
   const zoneLeft = new Map(zones.map((z) => { const m = cards.filter((c) => c.zone === z.id); return [z.id, m.length ? Math.min(...m.map((c) => c.x)) - z.x : 0]; }));
   const growth = new Map();
   for (const c of cards) {
     if (!c.id || /^terminal$/i.test(c.role || '')) continue;
-    const st = statusOf(c), badge = c.badge === undefined ? (st && st.badge) : c.badge;
+    const badge = badgeOf(c);
     const cc = Object.assign({}, c, { badge: undefined });
-    const titleNeed = Math.ceil(textWidth(String(c.label || c.id), LOOK.title, true, T.sans) * 1.04) + 2 + (c.icon ? 52 : 14) + (badge ? chipW(badge) + 12 : 8) + 4;
-    const lineNeed = Math.max(0, ...cardLines(c).map((l) => textWidth(l, LOOK.detail, false, T.sans))) + (c.icon ? 52 : 14) + (badge ? chipW(badge) + 12 : 8) + 8;
-    const nw = Math.max(c.w, up4(Math.min(Math.max(titleNeed, lineNeed), Math.max(c.w, 300))));
+    const need = needW(c);
+    const nw = Math.max(c.w, up4(Math.min(need, Math.max(c.w, 300))));
     const m = measureCard(d, Object.assign({}, cc, badge ? { badge: 'x'.repeat(4) } : {}), { minW: nw, maxW: nw, minH: c.h });
     const extra = badge ? Math.max(0, chipW(badge) - up4(textWidth('XXXX', 9, true, T.sans) + 14)) : 0;
     const mm = extra ? measureCard(d, Object.assign({}, cc, { badge: 'x'.repeat(4) }), { minW: nw, maxW: nw, minH: c.h }) : m;
@@ -110,6 +118,15 @@ export function build(spec, ctx) {
     for (const z of zones) { const m = cards.filter((c) => c.zone === z.id); if (m.length) z.x = Math.min(...m.map((c) => c.x)) - zoneLeft.get(z.id); }
   }
 
+  // level lines: both ends stand at the centre height of the smaller of the two boxes
+  if (level) for (const l of links0) {
+    const a = cards.find((c) => c.id === l.from), b = cards.find((c) => c.id === l.to);
+    if (!a || !b || a.col === b.col || l.fromAt !== undefined || l.toAt !== undefined || l.exit || l.entry) continue;
+    const s = a.h <= b.h ? a : b, o = s === a ? b : a, y = s.y + s.h / 2;
+    if (y < o.y + 12 || y > o.y + o.h - 12) continue;
+    l.fromAt = l.toAt = y; l.exit = a.col < b.col ? 'E' : 'W'; l.entry = a.col < b.col ? 'W' : 'E';
+  }
+
   // A connector that is alone on its side starts at that side's centre. Where two such cards face each other a little off
   // level, the connector would jog; move the smaller card onto the other's centre line so it runs straight (kept only when
   // the layout scores better: fewer bends and warnings).
@@ -119,11 +136,12 @@ export function build(spec, ctx) {
     const lk = links0.filter((l) => bx.has(l.from) && bx.has(l.to)).map((l, i) => ({ id: 'T' + i, from: l.from, to: l.to, exit: l.exit ? String(l.exit)[0].toUpperCase() : undefined, entry: l.entry ? String(l.entry)[0].toUpperCase() : undefined, fromAt: l.fromAt, toAt: l.toAt, mid: l.mid }));
     return { res: routeAll({ links: lk, boxes: bx, zones: zoneRects(), titles: zones.filter((z) => z.label).map(titleRect) }), lk };
   };
+  const settle = !level; // level rows are already where they belong
   const score = (res) => { let n = res.warnings.length * 6; for (const r of res.routes.values()) n += r.pts.length - 2; return n; };
   // House rule: stacked cards are evenly spaced (the hand-drawn look). In each zone column, a run of three or more cards
   // that are not held level with a partner (a connector alone on both of its sides) gets equal gaps between them; the
   // run's first top and last bottom stay put. Kept only when the routing scores no worse.
-  {
+  if (settle) {
     const { res, lk } = trial();
     const uses = new Map();
     for (const l of lk) { const r = res.routes.get(l.id); if (!r) continue; for (const k of [l.from + '|' + r.exit, l.to + '|' + r.entry]) uses.set(k, (uses.get(k) || 0) + 1); }
@@ -155,7 +173,7 @@ export function build(spec, ctx) {
     }
     if (changed && score(trial().res) > before) for (const [c, y] of saved) c.y = y;
   }
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; settle && round < 3; round++) {
     const { res, lk } = trial();
     const uses = new Map();
     for (const l of lk) { const r = res.routes.get(l.id); if (!r) continue; for (const k of [l.from + '|' + r.exit, l.to + '|' + r.entry]) uses.set(k, (uses.get(k) || 0) + 1); }
@@ -205,7 +223,7 @@ export function build(spec, ctx) {
 
   // ---- cards (shared helpers: the same drawing every golden engine uses)
   const statusSeen = new Map();
-  const plainKinds = new Set(zones.map((z) => z.kind && d.palette.kindKey(z.kind)).filter(Boolean));
+  const plainKinds = new Set(level ? [] : zones.map((z) => z.kind && d.palette.kindKey(z.kind)).filter(Boolean));
   for (const c of cards) {
     if (!c.id) { d.warnings.push('a card has no id'); continue; }
     const role = roleOf(c), st = c.status ? STATUS[String(c.status).toLowerCase()] : null;
@@ -221,6 +239,10 @@ export function build(spec, ctx) {
     mark(blocks.cards, () => {
       const cell = drawCard(d, spec1, { x: c.x, y: c.y, w: c.w, h: c.h }, '1', role === 'terminal' ? (c.icon ? { pill: true, style: { arcSize: 100, spacingLeft: PILL.text, spacingRight: PILL.right } } : { style: { arcSize: Math.round(c.h / 2) } }) : badge ? { style: { spacingRight: bw + 12 } } : {});
       cellOf.set(c.id, cell);
+      if (level && role === 'focal' && (c.rows || 1) >= 3 && c.icon) { // the tall hub: a large icon and title, so it reads as the centre of the picture
+        const ic = d.cells.find((k) => k.parent === cell.id && k.style && k.style.shape === 'image');
+        if (ic) { const n = 56, gap = 14; ic.geo.x = 16; ic.geo.y = Math.round((c.h - n) / 2); ic.geo.w = ic.geo.h = n; Object.assign(cell.style, { fontSize: 16, spacingLeft: 16 + n + gap, spacingRight: 12 }); }
+      }
       if (badge) d.node({ id: d.uid(cell.id + '_badge'), x: c.w - bw - 8, y: 8, w: bw, h: 18, value: `<b>${h(String(badge).toUpperCase())}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: bcol, strokeWidth: 1.2, fontFamily: T.sans, fontSize: 10, fontColor: bcol, align: 'center', verticalAlign: 'middle', whiteSpace: undefined, part: '1' } });
     });
     box.set(c.id, { x: c.x, y: c.y, w: c.w, h: c.h });
@@ -264,9 +286,11 @@ export function build(spec, ctx) {
   }
   for (const msg of checkGeometry({ links: routed, boxes: box, labels: labelItems.filter((x) => x.box), zones, titles })) d.warnings.push(msg);
 
+  // the zones say what they are in their title, so here a colour means a status only
+  if (level) for (const z of zones) { const kk = z.kind && d.palette.kindKey(z.kind); if (kk && !plainKinds.has(kk)) d.usedKinds.delete(kk); }
   // ---- key entries (the header card draws the key): hub swatch, status swatches, line styles
   const LABELS = Object.assign({ main: 'Main journey', api: 'API / SSO', data: 'Data feed / read', dashed: 'Write-back / async', focal: 'Hub / focal system' }, spec.lineLabels || {});
-  if (cards.some((c) => roleOf(c) === 'focal')) { const k = d.kind('salesforce', false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(k.strong || k.stroke, 0.08), strokeColor: k.strong || k.stroke, strokeWidth: 1.6 } }, label: LABELS.focal }); }
+  if (cards.some((c) => roleOf(c) === 'focal' && !(level && c.status))) { const k = d.kind('salesforce', false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(k.strong || k.stroke, 0.08), strokeColor: k.strong || k.stroke, strokeWidth: 1.6 } }, label: LABELS.focal }); }
   for (const [key, st] of statusSeen) {
     const k = d.kind(st.kind, false), kk = d.palette.kindKey(st.kind);
     if (!plainKinds.has(kk)) d.usedKinds.delete(kk); // a status colour is keyed by its status name, not its kind

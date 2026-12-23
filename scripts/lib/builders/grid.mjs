@@ -30,7 +30,7 @@ export function naturalHeight(c) {
  * layoutGrid({ zones, cards, links, T })  ->  { cards, zones, warnings }
  * Returns cards with x,y,w,h and zones with x,y,w,h (same objects, mutated copies).
  */
-export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps = {}, fitSpans = false }) {
+export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps = {}, fitSpans = false, rowGap = GRID.rowGap }) {
   const warnings = [];
   const cs = cards.map((c) => Object.assign({}, c));
   const zs = zones.map((z) => Object.assign({}, z));
@@ -78,7 +78,7 @@ export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps =
   colIds.forEach((k) => { colX.set(k, x); x += colW.get(k) + (gapAfter.get(k) || 0); });
 
   // ---- rows: slot pitch, with extra space where one zone sits above another
-  const slot = GRID.slot, rg = GRID.rowGap, pitch = slot + rg;
+  const slot = GRID.slot, rg = rowGap, pitch = slot + rg;
   const rowSet = new Set();
   for (const c of cs) { rowSet.add(Math.floor(c.row)); rowSet.add(Math.floor(c.row + c.rows - 1e-6)); }
   const maxRow = Math.max(0, ...rowSet);

@@ -54,6 +54,22 @@ Optional per link: `exit` / `entry` (`E W N S`), `fromAt` / `toAt` (port
 position along the side), `mid` (position of the middle segment). Leave them
 out; the engine chooses.
 
+## current-future-state
+
+Read across, one row per system: today on the left, what replaces it beside it,
+the hub, then the connected systems and the gaps.
+
+- Put a system and its replacement on the **same row**. All boxes get one width
+  and both ends of a connector stand at the same height, so it runs straight. A
+  connector can only bend when its two boxes do not share a row.
+- Give every card a `status` and leave out `kind` and `role`: the colour is the
+  status (red retire, green keep, blue new, amber gap), and the key lists only
+  that. The hub takes `"role": "focal"` and `rows` over all the rows it serves;
+  from three rows up it gets a large icon and title.
+- Use colour icons: product and `standard/` icons for Salesforce, `brand/` for
+  other vendors, `tile/<name>:<colour>` for the rest.
+- Check product names against current Salesforce documentation: names change.
+
 ## How to place cards (this is what makes it look hand-drawn)
 
 1. **Flow reads left to right.** One zone per column group; people and channels
