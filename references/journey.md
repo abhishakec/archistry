@@ -70,11 +70,28 @@ Types: `customer-journey` (aliases `journey-map`, `user-journey`) and
 
 ## Customer journey
 
-Rows that earn their place: **Doing**, **Thinking**, **Touchpoints** (chips),
-the emotion curve, **Pain points**, **Opportunities**, and for a Salesforce
-project **Systems** (chips with the product that will serve each stage). One
-persona and one scenario per map. As-is and to-be are two maps. Write cells from
-the customer's side, in their words.
+One person and one scenario per map; as-is and to-be are two maps. The engine
+draws each stage as a solid arrow in its own colour and repeats that colour down
+the column. Write cells from the customer's side, in their words, two lines at
+most.
+
+| Row               | How it is drawn                                                                  |
+| ----------------- | -------------------------------------------------------------------------------- |
+| **Doing**         | White boxes with the stage colour as border. Leave out `kind`                    |
+| **Thinking**      | A quote in italics on a light tint (automatic; `"style": "quote"` for other rows) |
+| **Touchpoints**   | `"style": "chips"`: pills in the stage colour                                    |
+| `{ "emotion": true }` | A smooth line with a face per stage; the first lowest score is marked "Lowest point" |
+| **Pain points**   | `"kind": "danger"`: red                                                          |
+| **Opportunities** | `"kind": "success"`: green, straight under the pain point each one answers       |
+| **Owner**         | `"style": "chips"`: the team that takes each opportunity on                      |
+| **Systems**       | `"style": "chips"`: one line per product with its icon, found by name            |
+
+- A chip may be `{ "label": "Billing system", "icon": "tile/receipt:red" }` when
+  the name has no icon of its own.
+- An emotion entry may carry `"moment": "Moment of truth"` for a tag of its own.
+  Scores may be halves (-1.5), so that a run of bad stages still shows its lowest.
+- Usual row names get a line icon; `"icon"` on a row picks another.
+- `persona.expects` adds a third fact beside the goal and the scenario.
 
 ## Service blueprint
 

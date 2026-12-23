@@ -10,6 +10,7 @@ import { build as tree } from './builders/tree.mjs';
 import { build as matrix } from './builders/matrix.mjs';
 import { build as timeline } from './builders/timeline.mjs';
 import { build as journey } from './builders/journey.mjs';
+import { build as journeyMap } from './builders/journey-map.mjs';
 import { build as aim } from './builders/aim.mjs';
 import { build as wireframe } from './builders/wireframe.mjs';
 import { build as layers } from './builders/layers.mjs';
@@ -25,7 +26,7 @@ export const TYPES = [
   T('capability-map', 'Discover', 'blocks', blocks, 'Which business capabilities exist, which are in scope, live or a gap, and which system delivers each?', { compact: true }, ['business-capability-map']),
   T('business-process-overview', 'Discover', 'flow', flow, 'What are the main stages of an end-to-end process, which team owns each, and which have a detail map? (one page, 8 to 10 steps)', { direction: 'LR' }, ['process-overview', 'end-to-end-process', 'lead-to-cash', 'l1-process']),
   T('business-process-detail', 'Discover', 'flow', flow, 'What are the steps of one sub-process, who performs them and where are the decisions? (as-is / to-be, BPMN-style swimlanes)', { direction: 'LR' }, ['business-process', 'process', 'swimlane', 'bpmn', 'process-flow', 'approval-process']),
-  T('customer-journey', 'Discover', 'journey', journey, 'What does a persona do, think and feel at each stage, and where are the pain points?', {}, ['journey-map', 'user-journey']),
+  T('customer-journey', 'Discover', 'journey', journeyMap, 'What does a persona do, think and feel at each stage, and where are the pain points?', {}, ['journey-map', 'user-journey']),
   T('service-blueprint', 'Discover', 'journey', journey, 'How do front-stage, back-stage and systems line up behind each customer step?', {}, []),
   T('user-story-map', 'Discover', 'matrix', matrix, 'Which stories sit under each activity and in which release slice?', { mode: 'board' }, ['story-map', 'moscow', 'board', 'swot', 'kanban']),
   T('system-context', 'Discover', 'canvas', canvas, 'Which people and systems surround the solution and what flows between them?', {}, ['context-diagram']),

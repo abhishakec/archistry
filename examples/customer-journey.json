@@ -20,7 +20,6 @@
   "rows": [
     {
       "label": "Doing",
-      "kind": "salesforce",
       "cells": [
         "Restarts router, checks status page",
         "Calls support, waits in queue",
@@ -32,7 +31,6 @@
     },
     {
       "label": "Thinking",
-      "kind": "ai",
       "cells": [
         "Is it just me?",
         "Why can't I do this online?",
@@ -44,7 +42,6 @@
     },
     {
       "label": "Touchpoints",
-      "kind": "integration",
       "style": "chips",
       "cells": [
         [
@@ -52,8 +49,8 @@
           "Status page"
         ],
         [
-          "IVR",
-          "Phone"
+          "Phone menu",
+          "Call centre"
         ],
         [
           "Phone",
@@ -91,22 +88,44 @@
       "label": "Opportunities",
       "kind": "success",
       "cells": [
-        "Proactive outage notification from network events",
-        "Agentforce self-service diagnosis in the app",
-        "Single case timeline in Service Cloud",
-        "Field Service appointment tracking with ETA",
-        "Automatic credit via Flow",
-        "Targeted follow-up from Data 360 segment"
+        "Outage alert before the customer notices",
+        "Agentforce self-service line check in the app",
+        "One case history that every agent sees",
+        "Live engineer arrival time by SMS",
+        "Automatic credit when the repair is late",
+        "Follow-up based on what went wrong"
+      ]
+    },
+    {
+      "label": "Owner",
+      "style": "chips",
+      "cells": [
+        [
+          "Network operations"
+        ],
+        [
+          "Digital channels"
+        ],
+        [
+          "Contact centre"
+        ],
+        [
+          "Field operations"
+        ],
+        [
+          "Billing"
+        ],
+        [
+          "Customer experience"
+        ]
       ]
     },
     {
       "label": "Future systems",
-      "kind": "data",
       "style": "chips",
-      "chipKind": "salesforce",
       "cells": [
         [
-          "Data 360",
+          "Service Cloud",
           "Marketing Cloud"
         ],
         [
@@ -122,11 +141,17 @@
         ],
         [
           "Flow",
-          "Billing API"
+          {
+            "label": "Billing system",
+            "icon": "tile/receipt:red"
+          }
         ],
         [
           "Data 360",
-          "Surveys"
+          {
+            "label": "Surveys",
+            "icon": "tile/clipboard_list:teal"
+          }
         ]
       ]
     }
@@ -137,7 +162,7 @@
       "label": "Worried"
     },
     {
-      "score": -2,
+      "score": -1.5,
       "label": "Frustrated"
     },
     {
@@ -149,7 +174,7 @@
       "label": "Anxious"
     },
     {
-      "score": 1,
+      "score": 1.5,
       "label": "Relieved"
     },
     {

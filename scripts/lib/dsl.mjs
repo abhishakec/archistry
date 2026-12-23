@@ -815,7 +815,7 @@ const hslHex = (h, s, l) => '#' + [0, 8, 4].map((n) => { const k = (n + h / 30) 
 /** The fill of a container that holds white boxes. */
 export const band = (hex) => toLum(hex, BAND_LUM);
 /** A badge fill that carries white text. */
-export const solid = (hex) => { let c = hex; for (let i = 0; i < 40 && 1.05 / (lum(c) + 0.05) < 5; i++) c = '#' + [1, 3, 5].map((k) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.96).toString(16).padStart(2, '0')).join(''); return c; };
+export const solid = (hex, min = 5) => { let c = hex; for (let i = 0; i < 40 && 1.05 / (lum(c) + 0.05) < min; i++) c = '#' + [1, 3, 5].map((k) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.96).toString(16).padStart(2, '0')).join(''); return c; };
 const readable = (hex) => { let c = hex; for (let i = 0; i < 30 && (BAND_LUM + 0.05) / (lum(c) + 0.05) < 4.55; i++) c = '#' + rgb(c).map((v) => Math.round(v * 0.96).toString(16).padStart(2, '0')).join(''); return c; };
 const MIN_LIFT = 1.12;
 // Looks the user set by hand in the editor (2026-12-23), per type.
@@ -841,7 +841,7 @@ function typeLook(d, type, ons, painted) {
 // Gives every innermost box a clear step from what lies behind it, in the look that suits the page.
 function liftBoxes(d) {
   const type = String(d.spec.type || '');
-  if (/wireframe/.test(type)) return; // a picture of a page: white components on a grey page
+  if (/wireframe/.test(type) || d.ownLook) return; // a picture of a page: white components on a grey page; or a builder that sets its own look
   const isPlan = /roadmap|plan$/.test(type), isAgent = /^agent-/.test(type);
   const minW = isPlan ? 14 : 50; // a one-day bar is narrow
   const at = new Map(d.cells.filter((c) => c.vertex).map((c) => [c.id, c]));
