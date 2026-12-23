@@ -112,13 +112,16 @@
       "cells": [
         [
           "Experience Cloud",
-          "Agentforce"
+          "Agentforce",
+          "Service Cloud"
         ],
         [
+          "Agentforce",
           "Service Cloud",
           "Knowledge"
         ],
         [
+          "Service Cloud",
           "Field Service"
         ],
         [
@@ -129,7 +132,8 @@
           }
         ],
         [
-          "Flow",
+          "Field Service",
+          "Service Cloud",
           {
             "label": "ERP",
             "icon": "tile/server:navy"
