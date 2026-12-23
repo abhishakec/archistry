@@ -310,10 +310,10 @@ export function cardStyle(d, c, o = {}) {
   const k = d.kind(kind);
   const strong = k.strong || k.stroke;
   // house look: a card is tinted by its kind with the strong colour as its border; an outside system is white with
-  // a grey border; a channel is white with its kind's border (so the key still reads); the focal card stands out
+  // a grey border (or the border of the kind it names); a channel is white with its kind's border (so the key still reads); the focal card stands out
   if (kind === 'neutral') return { fill: '#ffffff', stroke: LOOK.greyline, w: LOOK.stroke };
   if (role === 'focal') return { fill: mixHex(strong, 0.08), stroke: strong, w: 2 };
-  if (role === 'external') return { fill: '#ffffff', stroke: LOOK.greyline, w: LOOK.stroke };
+  if (role === 'external') return { fill: '#ffffff', stroke: c.kind && c.kind !== 'external' ? strong : LOOK.greyline, w: LOOK.stroke };
   if (role === 'channel') return { fill: '#ffffff', stroke: strong, w: LOOK.stroke };
   return { fill: k.fill || mixHex(strong, 0.06), stroke: strong, w: LOOK.stroke };
 }
@@ -587,6 +587,8 @@ function drawKeyItems(d, items, grid, x, y, parent = '1') {
       const k = d.kind(it.kind, false);
       d.node({ id: d.uid('key_sw'), x: cx, y: cy + ko, w: KS.sw, h: KS.sw, value: '', parent, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: d.skin ? 1.2 : 1.5 } });
     }
+    const sw = d.cells[d.cells.length - 1], tone = d.tinted && sw.vertex && !it.dot && isHex(sw.style.fillColor) && lum(sw.style.fillColor) > 0.6 && d.tinted.get(sw.style.strokeColor); // the swatch wears the fill its boxes wear
+    if (tone) Object.assign(sw.style, { fillColor: tone }, tone === '#ffffff' ? {} : { sfdTint: '1' });
     d.text(cx + iw + 6, cy + Math.round((KS.row - 18) / 2), tw, 18, h(it.label), { fontSize: KS.fs, fontColor: d.ink.sub, whiteSpace: undefined }, parent);
   });
 }
@@ -787,8 +789,88 @@ export function titleWithoutType(title, eyebrow) {
   return title;
 }
 
+// House rule (user, 2026-12-23): a box inside a container never blends into it, its text is easy to read, and the page
+// looks clean, modern and impactful. Two looks, one per page:
+//   white  - swimlanes, agent maps, and boxes that keep their container's colour family: white boxes with a crisp coloured border on a softly tinted container
+//   tinted - box colour carries meaning of its own (status, product): soft tinted boxes on almost white containers
+const BOX_LUM = 0.82, BAND_LUM = 0.885, READ = 7, DETAIL = '#36425c';
+const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+const ratio = (a, b) => { const p = lum(a), q = lum(b); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
+const isHex = (v) => /^#[0-9a-f]{6}$/i.test(String(v || ''));
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const isGrey = (hex) => { const v = rgb(hex); return Math.max(...v) - Math.min(...v) < 20; };
+const SLATE = '#5a7299'; // stands in for a grey border: a cool, clean tint instead of a dull grey
+const NAVY = '#3a56b4'; // stands in for the near-black navy (people), whose own wash reads as grey
+const washBase = (hex) => { if (isGrey(hex)) return SLATE; const [r, , bl] = rgb(hex); return lum(hex) < 0.04 && r < 30 && bl < 120 && bl > r * 2 ? NAVY : hex; };
+const toLum = (hex, target) => { const c = washBase(hex); let t = 0.02; while (t < 1 && lum(mixHex(c, t)) > target) t += 0.01; return mixHex(c, t); };
+const hueOf = (hex) => { const [r, g, b] = rgb(washBase(hex)), mx = Math.max(r, g, b), dl = mx - Math.min(r, g, b) || 1; return (60 * (mx === r ? (g - b) / dl : mx === g ? 2 + (b - r) / dl : 4 + (r - g) / dl) + 360) % 360; };
+const sameHue = (a, b) => { if (isGrey(a) || isGrey(b)) return isGrey(a) && isGrey(b); const x = Math.abs(hueOf(a) - hueOf(b)); return Math.min(x, 360 - x) < 16; };
+/** The fill of a tinted box with this border colour. */
+export const wash = (hex) => toLum(hex, BOX_LUM);
+/** The fill of a container that holds white boxes. */
+export const band = (hex) => toLum(hex, BAND_LUM);
+/** A badge fill that carries white text. */
+export const solid = (hex) => { let c = hex; for (let i = 0; i < 40 && 1.05 / (lum(c) + 0.05) < 5; i++) c = '#' + [1, 3, 5].map((k) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.96).toString(16).padStart(2, '0')).join(''); return c; };
+const MIN_LIFT = 1.12;
+// Gives every innermost box a clear step from what lies behind it, in the look that suits the page.
+function liftBoxes(d) {
+  const type = String(d.spec.type || '');
+  if (/wireframe/.test(type)) return; // a picture of a page: white components on a grey page
+  const isPlan = /roadmap|plan$/.test(type), isAgent = /^agent-/.test(type);
+  const minW = isPlan ? 14 : 50; // a one-day bar is narrow
+  const at = new Map(d.cells.filter((c) => c.vertex).map((c) => [c.id, c]));
+  const abs = (c) => { let x = c.geo.x, y = c.geo.y, p = at.get(c.parent), n = 0; while (p && n++ < 30) { x += p.geo.x; y += p.geo.y; p = at.get(p.parent); } return { c, x, y, w: c.geo.w, h: c.geo.h }; };
+  const all = [...at.values()].filter((c) => c.style.part !== '1' && !/^frag/.test(c.id) && c.style.shape !== 'umlLifeline' && c.geo.w >= minW && c.geo.h >= 24 && isHex(c.style.fillColor)).map(abs);
+  const inside = (a, b) => a !== b && a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1 && a.w * a.h < b.w * b.h * 0.95;
+  const boxes = all.filter((b) => isHex(b.c.style.strokeColor));
+  const look = (c) => c.style.fillColor + c.style.strokeColor;
+  const held = [];
+  let blends = false;
+  for (const b of boxes) {
+    const behind = all.filter((o) => inside(b, o)).sort((p, q) => p.w * p.h - q.w * q.h)[0]
+      // a bar that runs over several calendar columns lies on the column under its middle
+      || all.find((o) => o !== b && o.h > b.h * 1.2 && b.x + b.w / 2 >= o.x && b.x + b.w / 2 <= o.x + o.w && b.y >= o.y - 1 && b.y + b.h <= o.y + o.h + 1);
+    if (!behind) { b.alone = true; continue; }
+    if (boxes.some((o) => inside(o, b)) || lum(b.c.style.fillColor) < 0.6) continue;
+    b.on = behind.c;
+    held.push(b);
+    if (ratio(b.c.style.fillColor, behind.c.style.fillColor) < MIN_LIFT) blends = true;
+  }
+  const zones = held.filter((b) => isHex(b.on.style.strokeColor) && b.on.style.sfdTint !== '1');
+  const own = zones.filter((b) => sameHue(b.c.style.strokeColor, b.on.style.strokeColor)).length;
+  const white = !isPlan && !held.some((b) => b.c.style.sfdTint === '1') && zones.length > 0 && (isAgent || zones.some((b) => b.on.style.sfdLane === '1') || own >= zones.length * 0.8);
+  const painted = []; // boxes, whose fill the key repeats
+  const paint = (c, tinted) => { if (tinted) Object.assign(c.style, { fillColor: wash(c.style.strokeColor), sfdTint: '1' }); else { c.style.fillColor = '#ffffff'; delete c.style.sfdTint; } painted.push(c); };
+  const ons = new Set(zones.map((b) => b.on)), looks = new Set([...ons].map(look));
+  // empty containers of the same look change with the ones that hold boxes
+  for (const b of boxes) if (!held.includes(b) && looks.has(look(b.c)) && b.c.style.sfdTint !== '1') ons.add(b.c);
+  if (blends) for (const b of held) {
+    const onColour = b.on.style.sfdTint === '1'; // a heat cell: the container carries the colour, so the box is white
+    if ((white || onColour) && b.c.style.swimlane === undefined) paint(b.c, false); else if (b.c.style.sfdTint !== '1') paint(b.c, true); else painted.push(b.c);
+    for (const k of d.cells) if (k.parent === b.c.id && /_badge\d*$|_badge_\d+$/.test(k.id) && isHex(k.style.strokeColor)) Object.assign(k.style, { fillColor: solid(k.style.strokeColor), fontColor: '#ffffff', strokeColor: 'none' });
+  }
+  if (blends) for (const c of ons) {
+    const st = c.style, l = lum(st.fillColor);
+    if (white) Object.assign(st, { fillColor: band(st.strokeColor), sfdTint: '2' });
+    else if (st.sfdLane !== '1' && l > 0.85 && l < 0.97) st.fillColor = isGrey(st.strokeColor) ? '#fcfcfd' : mixHex(st.strokeColor, 0.02); // the container steps back
+  }
+  // boxes on the open page: a coloured one gets the soft tint, a neutral one stays white
+  if (!isAgent) for (const b of boxes) if (b.alone && b.c.value && !b.c.leaf && !ons.has(b.c) && !isGrey(b.c.style.strokeColor) && b.c.style.sfdTint !== '1' && lum(b.c.style.fillColor) > 0.6 && !boxes.some((o) => inside(o, b))) paint(b.c, true);
+  for (const c of d.cells) if (c.vertex && c.style.sfdTint && isHex(c.style.fillColor)) {
+    const dark = (hex) => (isHex(hex) && ratio(hex, c.style.fillColor) < READ ? DETAIL : hex);
+    for (const t of [c, ...d.cells.filter((k) => k.parent === c.id && k.style.fillColor === 'none')]) {
+      if (t.style.fontColor) t.style.fontColor = dark(t.style.fontColor);
+      if (t.value) t.value = String(t.value).replace(/color="(#[0-9a-f]{6})"/gi, (m, hex) => `color="${dark(hex)}"`);
+    }
+  }
+  const tone = new Map(painted.filter((c) => isHex(c.style.strokeColor)).map((c) => [c.style.strokeColor.toLowerCase(), c.style.fillColor]));
+  const grey = [...tone.keys()].find(isGrey);
+  d.tinted = { get: (hex) => (isHex(hex) ? tone.get(hex.toLowerCase()) || (isGrey(hex) && grey ? tone.get(grey) : undefined) : undefined) }; // two greys mean the same: an outside or neutral box
+}
+
 /** Adds header + legend, normalises coordinates, returns an mx page object. */
 export function finishPage(d, opts = {}) {
+  liftBoxes(d);
   // house rule: no em or en dashes in the header text; a plain hyphen instead
   for (const k of ['title', 'subtitle', 'description', 'eyebrow']) if (typeof d.spec[k] === 'string' && /[–—]/.test(d.spec[k])) d.spec = Object.assign({}, d.spec, { [k]: d.spec[k].replace(/[ \t]*[–—][ \t]*/g, ' - ') });
   // Only the business process types say "(illustrative)" in the header; every other type leaves it out (user rule).

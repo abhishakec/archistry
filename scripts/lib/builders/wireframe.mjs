@@ -4,7 +4,7 @@ import { Diagram, finishPage, measure, h, small, up10, snap10, textWidth, resolv
 const SANS = GOLDEN.sans;
 const TYPE_ICON = { highlights: 'standard/record', 'record-detail': 'standard/record', fields: 'standard/record', form: 'standard/record', 'related-list': 'generic/list_checks', 'related-lists': 'generic/list_checks', list: 'generic/list_checks', chart: 'standard/report', kpi: 'standard/report', feed: 'standard/question_feed', activity: 'generic/activity', flow: 'standard/flow', lwc: 'standard/custom', custom: 'standard/custom', agent: 'product/agentforce', knowledge: 'standard/knowledge', text: 'generic/file_text', image: 'doctype/image', map: 'generic/map_pin', search: 'generic/search' };
 
-const GREY = { line: '#c9c7c5', soft: '#ececec', skel: '#e4e4e4', bg: '#fafafa', head: '#fafaf9', zone: '#e5e5e5' };
+const GREY = { page: '#dde3ec', line: '#c9c7c5', soft: '#ececec', skel: '#e4e4e4', bg: '#fafafa', head: '#fafaf9', zone: '#e5e5e5' };
 const BLUE = '#0176d3';
 const TYPE_TAG = { highlights: 'Highlights Panel', path: 'Path', tabs: 'Tabs', 'record-detail': 'Record Detail', fields: 'Record Detail', 'related-list': 'Related List', 'related-lists': 'Related Lists', chart: 'Report Chart', feed: 'Chatter', activity: 'Activity', flow: 'Screen Flow', lwc: 'Custom LWC', agent: 'Agentforce', knowledge: 'Knowledge', list: 'List View', text: 'Rich Text', buttons: 'Actions', kpi: 'Metrics', form: 'Form', image: 'Image', map: 'Map', search: 'Search' };
 
@@ -15,7 +15,7 @@ export function build(spec, ctx) {
   const PAD = mobile ? 10 : 14, GAP = mobile ? 10 : 14;
   const notes = [];
   let y = 0;
-  const frame = d.node({ id: d.uid('frame'), x: 0, y: 0, w: W, h: 100, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: GREY.bg, strokeColor: GREY.line, strokeWidth: LOOK.stroke, container: '1', collapsible: '0', recursiveResize: '0' } });
+  const frame = d.node({ id: d.uid('frame'), x: 0, y: 0, w: W, h: 100, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: GREY.page, strokeColor: GREY.line, strokeWidth: LOOK.stroke, container: '1', collapsible: '0', recursiveResize: '0' } });
   const box = (x, yy, w, hh, value, style, tip) => d.node({ id: d.uid('w'), x, y: yy, w, h: hh, value: value || '', parent: frame.id, connectable: '0', style: Object.assign({ fillColor: '#ffffff', strokeColor: GREY.line, strokeWidth: 1.2, fontColor: d.ink.text, fontSize: 11 }, style), tooltip: tip });
   const mono = (x, yy, w, hh, text, size = 10, color = LOOK.sub) => box(x, yy, w, hh, `<b>${h(text)}</b>`, { fillColor: 'none', strokeColor: 'none', fontFamily: SANS, fontSize: size, fontColor: color, align: 'left', whiteSpace: undefined });
   const skel = (x, yy, w, hh = 8, c = GREY.skel) => box(x, yy, Math.max(4, w), hh, '', { fillColor: c, strokeColor: 'none', rounded: '1', arcSize: 6, absoluteArcSize: '1' });
@@ -148,7 +148,7 @@ export function build(spec, ctx) {
       used += cw;
       let cy = y;
       const zoneLabel = !mobile && (c.label || c.region) ? String(c.label || c.region) : null;
-      const zone = zoneLabel ? box(x - 6, y - 4, cw + 12, 30, '', { fillColor: GREY.head, strokeColor: GREY.line, strokeWidth: LOOK.stroke, rounded: '1', arcSize: 20, absoluteArcSize: '1' }) : null;
+      const zone = zoneLabel ? box(x - 6, y - 4, cw + 12, 30, '', { fillColor: GREY.page, strokeColor: GREY.line, strokeWidth: LOOK.stroke, rounded: '1', arcSize: 20, absoluteArcSize: '1' }) : null;
       if (zone) { box(x + 4, y + 2, cw - 8, 20, `<b>${h(zoneLabel)}</b>`, { fillColor: 'none', strokeColor: 'none', fontFamily: SANS, fontSize: LOOK.title, align: 'left', whiteSpace: undefined }); cy += 32; }
       for (const comp of c.components || []) { const ch = compHeight(comp, cw); drawComp(comp, x, cy, cw, ch); cy += ch + GAP; }
       if (zone) { zone.geo.h = cy - y + 4 - GAP + 6; cy += 6; }

@@ -19,6 +19,7 @@
     },
     {
       "label": "Evidence",
+      "kind": "integration",
       "style": "chips",
       "cells": [
         ["Mobile app"],
@@ -57,6 +58,7 @@
     { "divider": "Line of internal interaction" },
     {
       "label": "Systems",
+      "kind": "data",
       "style": "chips",
       "chipKind": "data",
       "cells": [

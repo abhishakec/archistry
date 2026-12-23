@@ -44,6 +44,22 @@ Every `kind` is a light tint plus a solid stroke of the same hue. Colour is
 classification: a kind you use shows up in the key, so do not use one for
 decoration.
 
+### Boxes and containers
+
+The engine picks the fills, so a box never blends into the container behind it.
+A page gets one of two looks:
+
+| Look   | When                                                                            | Containers           | Boxes                                       |
+| ------ | ------------------------------------------------------------------------------- | -------------------- | ------------------------------------------- |
+| White  | Swimlanes, agent maps, and pages where boxes share their container's `kind`     | Soft tint            | White with a crisp border in the kind colour |
+| Tinted | Box colours differ inside a container (status, product), and on plans and roadmaps | Almost white         | One soft tint strength for every kind       |
+
+- Text on a tint has a contrast of at least 7:1; badges are solid with white
+  text and no border; the key repeats the fill the boxes wear.
+- In a tree the last level stays white, so the levels above it lead. Table cells
+  with a coloured value are tinted and their chip is white; the rest stay white.
+- To get the white look, give the cards the same `kind` as their zone.
+
 | `kind`        | Meaning                             | Aliases                           |
 | ------------- | ----------------------------------- | --------------------------------- |
 | `salesforce`  | Salesforce core clouds and platform | `sf`, `core`, `crm`               |

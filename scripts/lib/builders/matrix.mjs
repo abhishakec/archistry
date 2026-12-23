@@ -2,7 +2,7 @@
 // workshop plan), quadrant (prioritisation, stakeholder map), heat grid (risk matrix) and board (story map, MoSCoW, SWOT).
 // Headers are 10px bold grey sans caps (or bold 13px sentence case group titles); cells and cards are rounded 16 boxes with a
 // 1.5 stroke and a tinted kind fill; values are white chips with a kind-coloured border.
-import { Diagram, finishPage, measure, h, small, up10, up20, snap10, clamp, textWidth, mixHex, drawCard, measureCard, bodyGap, LOOK } from '../dsl.mjs';
+import { Diagram, finishPage, measure, h, small, up10, up20, snap10, clamp, textWidth, mixHex, drawCard, measureCard, bodyGap, LOOK, wash as boxTint } from '../dsl.mjs';
 
 const ACCENT = '#c2410c';
 const VALUE_PRESETS = {
@@ -27,6 +27,9 @@ const boldW = (d, t) => textWidth(String(t), 13, true, d.skin.sans) + 4;
 const cap = (t) => `<font style="font-size:10px" color="${LOOK.sub}"><b>${h(upper(t))}</b></font>`;
 const subLine = (t) => bodyGap(small(h(t), LOOK.sub, 11));
 const titled = (t, sub) => `<b>${h(t)}</b>${sub ? '<br>' + subLine(sub) : ''}`;
+const QUIET = '#f1f4f9'; // a cell whose value needs no attention (none, informed, not run)
+const cellTint = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v) < 20 ? QUIET : boxTint(hex); };
+const RULE = '#d5dbe6'; // table borders stay quiet so the coloured cells speak
 const wash = (d, k) => (k ? k.fill : mixHex(d.palette.kinds.salesforce.strong, 0.05));
 const boxStyle = (d, extra = {}) => Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: TXT }, extra);
 const chipStyle = (d, k, solid, size = 10) => ({ rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strongOf(k), strokeWidth: 1.2, fontFamily: d.skin.sans, fontStyle: 1, fontColor: solid ? strongOf(k) : d.ink.text, fontSize: size, whiteSpace: undefined, part: '1' });
@@ -57,7 +60,7 @@ function buildTable(d, spec, targetW = 0) {
   const headH = up10(Math.max(40, ...cols.map((c, i) => measure(colHead(c), { fontFamily: d.skin.sans, fontSize: 10, align: 'center' }, colW[i] - GAP - 16).h + 18)));
   const totalW = firstW + colW.reduce((s, v) => s + v, 0);
   let y = 0;
-  const hdr = (x, w, k, value, align) => d.node({ id: d.uid('th'), x, y, w: w - GAP, h: headH - GAP, value, connectable: '0', style: boxStyle(d, { fillColor: wash(d, k), strokeColor: k ? strongOf(k) : LOOK.greyline, fontSize: 10, fontColor: LOOK.sub, align, verticalAlign: 'middle', spacingLeft: 12, spacingRight: 8 }) });
+  const hdr = (x, w, k, value, align) => d.node({ id: d.uid('th'), x, y, w: w - GAP, h: headH - GAP, value, connectable: '0', style: boxStyle(d, { fillColor: k ? boxTint(strongOf(k)) : wash(d, k), sfdTint: k ? '1' : undefined, strokeColor: k ? strongOf(k) : RULE, fontSize: 10, fontColor: LOOK.sub, align, verticalAlign: 'middle', spacingLeft: 12, spacingRight: 8 }) });
   hdr(0, firstW, null, cap(spec.rowHeader || ''), 'left');
   let x = firstW;
   cols.forEach((c, i) => {
@@ -69,7 +72,7 @@ function buildTable(d, spec, targetW = 0) {
   const used = new Set();
   for (const r of rows) {
     if (r.section) {
-      d.node({ id: d.uid('sec'), x: 0, y, w: totalW - GAP, h: 32, value: `<b>${h(r.section)}</b>`, connectable: '0', style: boxStyle(d, { fillColor: wash(d, null), strokeColor: LOOK.greyline, fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: 14 }) });
+      d.node({ id: d.uid('sec'), x: 0, y, w: totalW - GAP, h: 32, value: `<b>${h(r.section)}</b>`, connectable: '0', style: boxStyle(d, { fillColor: wash(d, null), strokeColor: RULE, fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: 14 }) });
       y += 32 + GAP; continue;
     }
     const vals = r.cells || r.values || [];
@@ -77,7 +80,7 @@ function buildTable(d, spec, targetW = 0) {
     let rh = measure(labelV, { fontFamily: d.skin.sans, fontSize: 13, align: 'left' }, firstW - GAP - 24).h + 18;
     vals.forEach((v, i) => { if (i < cols.length && !(cellText(v) in valueKinds) && !(v && typeof v === 'object' && v.kind)) rh = Math.max(rh, measure(h(cellText(v)), { fontFamily: d.skin.sans, fontSize: TXT, align: 'left' }, colW[i] - GAP - 2 * PAD_X - 4).h + 18); });
     rh = up10(Math.max(40, rh));
-    d.node({ id: d.uid('rh'), x: 0, y, w: firstW - GAP, h: rh - GAP, value: labelV, connectable: '0', style: boxStyle(d, { fillColor: r.bold ? wash(d, null) : '#ffffff', strokeColor: LOOK.greyline, fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: 14, spacingRight: 8 }), tooltip: r.note });
+    d.node({ id: d.uid('rh'), x: 0, y, w: firstW - GAP, h: rh - GAP, value: labelV, connectable: '0', style: boxStyle(d, { fillColor: r.bold ? wash(d, null) : '#ffffff', strokeColor: RULE, fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: 14, spacingRight: 8 }), tooltip: r.note });
     x = firstW;
     cols.forEach((c, i) => {
       const v = vals[i];
@@ -85,7 +88,7 @@ function buildTable(d, spec, targetW = 0) {
       const explicitKind = v && typeof v === 'object' ? v.kind : null;
       const vk = explicitKind || valueKinds[t];
       const k = vk ? d.kind(vk, false) : null;
-      const cell = d.node({ id: d.uid('c'), x, y, w: colW[i] - GAP, h: rh - GAP, value: vk ? '' : h(t), connectable: '0', style: boxStyle(d, { fillColor: k ? k.fill : '#ffffff', strokeColor: k ? strongOf(k) : LOOK.greyline, align: 'left', verticalAlign: 'middle', spacingLeft: PAD_X, spacingRight: PAD_X, whiteSpace: 'wrap', container: vk ? '1' : undefined, collapsible: vk ? '0' : undefined }) });
+      const cell = d.node({ id: d.uid('c'), x, y, w: colW[i] - GAP, h: rh - GAP, value: vk ? '' : h(t), connectable: '0', style: boxStyle(d, { fillColor: k ? cellTint(strongOf(k)) : '#ffffff', sfdTint: k ? '1' : undefined, strokeColor: k ? mixHex(strongOf(k), 0.35) : RULE, align: 'left', verticalAlign: 'middle', spacingLeft: PAD_X, spacingRight: PAD_X, whiteSpace: 'wrap', container: vk ? '1' : undefined, collapsible: vk ? '0' : undefined }) });
       if (vk && t) {
         used.add(t);
         const cw = clamp(up10(textWidth(t, 10, true, d.skin.sans) + 24), 32, colW[i] - GAP - 12);
@@ -96,7 +99,7 @@ function buildTable(d, spec, targetW = 0) {
     y += rh;
   }
   // key swatches are small squares: one-character codes sit inside, longer codes go in the label instead of spilling out
-  for (const t of Object.keys(valueKinds)) if (used.has(t)) { const k = d.kind(valueKinds[t], false); const short = t.length === 1; d.legendExtra.push({ swatch: { text: short ? t : '', style: { fillColor: solid ? mixHex(strongOf(k), 0.16) : k.fill, strokeColor: strongOf(k), fontColor: solid ? strongOf(k) : d.ink.text } }, label: !valueLabels[t] ? t : short ? valueLabels[t] : `${t} · ${valueLabels[t]}` }); }
+  for (const t of Object.keys(valueKinds)) if (used.has(t)) { const k = d.kind(valueKinds[t], false); const short = t.length === 1; d.legendExtra.push({ swatch: { text: short ? t : '', style: { fillColor: cellTint(strongOf(k)), sfdTint: '1', strokeColor: strongOf(k), fontColor: d.ink.text } }, label: !valueLabels[t] ? t : short ? valueLabels[t] : `${t} · ${valueLabels[t]}` }); }
   return totalW - GAP; // the last column ends GAP short of totalW, so this is the table's true right edge
 }
 
@@ -117,10 +120,10 @@ function buildQuadrant(d, spec, targetW = 0) {
     let k, title = '', sub = '';
     if (heat) k = d.kind(heatKind(i, j), false);
     else { const qi = j * 2 + i; const qd = q[qi] || {}; k = d.kind(typeof qd === 'object' && qd.kind ? qd.kind : ['warning', 'success', 'muted', 'salesforce'][qi], false); title = typeof qd === 'string' ? qd : qd.label || ''; sub = typeof qd === 'object' ? qd.sub || '' : ''; }
-    const fill = heat ? mixHex(strongOf(k), 0.1) : k.fill;
+    const fill = heat ? boxTint(strongOf(k)) : k.fill;
     const zv = title ? titled(title, sub) : '';
     if (title) titleBand = Math.max(titleBand, 9 + measure(zv, { fontFamily: d.skin.sans, fontSize: 13, align: 'left' }, CW - ZG - 28).h + 10);
-    d.node({ id: d.uid(`q_${i}_${j}`), x: AX + i * CW, y: j * CH, w: CW - ZG, h: CH - ZG, value: zv, connectable: '0', style: { rounded: '1', arcSize: heat ? LOOK.cardArc : LOOK.zoneArc, absoluteArcSize: '1', fillColor: fill, strokeColor: strongOf(k), strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 13, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 9, spacingRight: 10, container: '1', collapsible: '0' } });
+    d.node({ id: d.uid(`q_${i}_${j}`), x: AX + i * CW, y: j * CH, w: CW - ZG, h: CH - ZG, value: zv, connectable: '0', style: { rounded: '1', arcSize: heat ? LOOK.cardArc : LOOK.zoneArc, absoluteArcSize: '1', fillColor: fill, sfdTint: heat ? '1' : undefined, strokeColor: heat ? mixHex(strongOf(k), 0.35) : strongOf(k), strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 13, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 9, spacingRight: 10, container: '1', collapsible: '0' } });
   }
   // axes: grey caps captions
   if (ya.label) d.node({ id: d.uid('yaxis'), x: 0, y: 0, w: 22, h: H - ZG, value: cap(ya.label), connectable: '0', style: { text: '', fillColor: 'none', strokeColor: 'none', horizontal: '0', whiteSpace: undefined, fontFamily: d.skin.sans, fontSize: 10, fontColor: LOOK.sub } });
@@ -165,7 +168,7 @@ function buildQuadrant(d, spec, targetW = 0) {
     const stroke = isTop ? ACCENT : it.kind ? strongOf(k) : LOOK.greyline;
     d.node({ id: d.uid('item_' + (it.id || label)), x: px, y: py, w, h: hh, value: `<b>${h(label)}</b>`, style: boxStyle(d, { fillColor: !heat && it.kind ? k.fill : '#ffffff', strokeColor: stroke, fontColor: isTop ? ACCENT : d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'middle', spacingLeft: 12, spacingRight: 8 }), tooltip: it.note });
   }
-  if (heat) for (const [kind, label] of [['success', 'Low'], ['warning', 'Medium'], ['danger', 'High']]) { const k = d.kind(kind, false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(strongOf(k), 0.1), strokeColor: strongOf(k) } }, label: (spec.heatLabels && spec.heatLabels[kind]) || label }); }
+  if (heat) for (const [kind, label] of [['success', 'Low'], ['warning', 'Medium'], ['danger', 'High']]) { const k = d.kind(kind, false); d.legendExtra.push({ swatch: { style: { fillColor: boxTint(strongOf(k)), sfdTint: '1', strokeColor: strongOf(k) } }, label: (spec.heatLabels && spec.heatLabels[kind]) || label }); }
   return AX + W - ZG; // the right edge of the board
 }
 

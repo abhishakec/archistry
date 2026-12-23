@@ -1,6 +1,6 @@
 // tables.mjs — golden card-tables + notated relationships.
 // Powers: data-model (Salesforce ERD notation) and class-diagram (UML, for Apex).
-import { Diagram, finishPage, h, small, snap10, clamp, textWidth, resolveIcon, GOLDEN, LOOK, zoneBox, tileValue } from '../dsl.mjs';
+import { Diagram, finishPage, h, small, snap10, clamp, textWidth, resolveIcon, GOLDEN, LOOK, zoneBox, tileValue, wash } from '../dsl.mjs';
 
 const MONO = GOLDEN.mono, SANS = GOLDEN.sans;
 const up4 = (v) => Math.ceil(v / 4 - 1e-9) * 4;
@@ -257,12 +257,12 @@ export function build(spec, ctx) {
   for (const e of ents) {
     const p = place.get(e.id);
     const k = d.kind(e._ek.kind, false), strong = k.strong || k.stroke;
-    const stroke = e._lic ? e._lic.stroke : strong, headFill = e._lic ? e._lic.head : k.fill, ruleC = e._lic ? '#c9c7c5' : k.stroke;
+    const stroke = e._lic ? e._lic.stroke : strong, headFill = e._lic ? e._lic.head : wash(strong), ruleC = e._lic ? '#c9c7c5' : k.stroke;
     const cell = d.node({ id: d.uid(e.id), x: p.x, y: p.y, w: e._w, h: e._h, value: '', style: Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: stroke, strokeWidth: LOOK.stroke, container: '1', collapsible: '0', recursiveResize: '0' }, e._mod ? e._mod.style : {}), link: e.link, tooltip: e.description || e.tooltip });
     // header: soft wash of the kind with the icon beside the title
-    d.node({ id: d.uid(e.id + '_head'), x: 1, y: 1, w: e._w - 2, h: e._hh - 1, value: '', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: LOOK.cardArc - 1, absoluteArcSize: '1', fillColor: headFill }) });
+    d.node({ id: d.uid(e.id + '_head'), x: 1, y: 1, w: e._w - 2, h: e._hh - 1, value: '', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: LOOK.cardArc - 1, absoluteArcSize: '1', fillColor: headFill, sfdTint: '1' }) });
     const half = Math.round(e._hh / 2);
-    d.node({ id: d.uid(e.id + '_head_sq'), x: 1, y: half, w: e._w - 2, h: e._hh - half, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: headFill }) });
+    d.node({ id: d.uid(e.id + '_head_sq'), x: 1, y: half, w: e._w - 2, h: e._hh - half, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: headFill, sfdTint: '1' }) });
     d.node({ id: d.uid(e.id + '_rule'), x: 1, y: e._hh, w: e._w - 2, h: 1, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: ruleC }) });
     const sub = e._stereo ? '«' + e._stereo + '»' : e._api;
     const tx = e._icon ? 10 + HEAD_ICON + 10 : 14;

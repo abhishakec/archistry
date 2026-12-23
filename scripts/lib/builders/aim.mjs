@@ -3,7 +3,7 @@
 // can run and what grounds them. Topics that carry "steps" get their own Agent Instruction Diagram page,
 // linked from the topic box (drill-down). Approach inspired by Elements.cloud's AIM / AID diagrams.
 // Golden look: soft mono-caps zones for people, the agent and data & systems; hairline cards with icons; grey connectors.
-import { Diagram, finishPage, measure, measureCard, drawCard, cardStyle, h, small, up10, up20, snap10, textWidth, wrapPlain, GOLDEN, bodyGap, LOOK, zoneBox, tile, tileH, tint } from '../dsl.mjs';
+import { band as bandTint, Diagram, finishPage, measure, measureCard, drawCard, cardStyle, h, small, up10, up20, snap10, textWidth, wrapPlain, GOLDEN, bodyGap, LOOK, zoneBox, tile, tileH, tint } from '../dsl.mjs';
 import { drawAid } from './flow.mjs';
 
 const ACTION_KINDS = {
@@ -107,12 +107,12 @@ export function build(spec, ctx) {
   }
   // B
   const by = by0;
-  const agentCell = zone(d, 'agent', bx, by, BW, BH, null, '#eef1ff', '#3a49da', { strokeWidth: 2, fontSize: 12, spacingLeft: 66, spacingTop: 12, spacingRight: 12, shadow: '1' });
+  const agentCell = zone(d, 'agent', bx, by, BW, BH, null, bandTint('#3a49da'), '#3a49da', { sfdTint: '2', strokeWidth: 2, fontSize: 12, spacingLeft: 66, spacingTop: 12, spacingRight: 12, shadow: '1' });
   agentCell.value = headV;
   d.icon(agent.icon || 'standard/agent_astro', 16, 16, 38, agentCell.id);
   let sy = secTop;
   for (const s of sections) {
-    d.node({ id: d.uid('agent_sec'), x: 14, y: sy, w: IN, h: s.h, value: s.v, parent: agentCell.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: s.fill, strokeColor: s.stroke, strokeWidth: s.w, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, align: 'left', verticalAlign: 'top', spacingLeft: 10, spacingTop: 6, spacingRight: 8, part: '1' } });
+    d.node({ id: d.uid('agent_sec'), x: 14, y: sy, w: IN, h: s.h, value: s.v, parent: agentCell.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: s.stroke, strokeWidth: s.w, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, align: 'left', verticalAlign: 'top', spacingLeft: 10, spacingTop: 6, spacingRight: 8, part: '1' } });
     sy += s.h + 10;
   }
   if (zoneA) d.edge({ id: d.uid('e_request'), source: zoneA.id, target: agentCell.id, value: 'Utterance /<br>request', style: { edgeStyle: 'orthogonalEdgeStyle', arcSize: 8, labelBackgroundColor: 'none' }, exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: (zoneA.geo.y + AH / 2 - by) / BH }, points: [], labelOffset: { x: 0, y: -18 } });
@@ -124,9 +124,9 @@ export function build(spec, ctx) {
   const dotted = '4 3';
   for (const t of topics) {
     const kind = t._esc ? 'warning' : (t.kind || 'salesforce');
-    const [tf, ts] = tint(d, kind);
+    const [, ts] = tint(d, kind);
     const tcy = ty + t._rowH / 2;
-    const topicCell = d.node({ id: d.uid('topic_' + slug(t.name)), x: cx, y: snap10(tcy - t._h / 2), w: CW, h: t._h, value: t._v, link: t._pageId ? 'data:page/id,' + t._pageId : undefined, tooltip: t._pageId ? 'Open the Agent Instruction Diagram for this topic' : t.note, style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: tf, strokeColor: ts, strokeWidth: 1.5, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 10, spacingRight: 12, container: '1', collapsible: '0', recursiveResize: '0' } });
+    const topicCell = d.node({ id: d.uid('topic_' + slug(t.name)), x: cx, y: snap10(tcy - t._h / 2), w: CW, h: t._h, value: t._v, link: t._pageId ? 'data:page/id,' + t._pageId : undefined, tooltip: t._pageId ? 'Open the Agent Instruction Diagram for this topic' : t.note, style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: ts, strokeWidth: 1.5, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 10, spacingRight: 12, container: '1', collapsible: '0', recursiveResize: '0' } });
     if (t._pageId) d.node({ id: d.uid('drill'), x: CW - 150, y: t._h - 26, w: 140, h: 18, value: '<b>Instruction diagram ▸</b>', parent: topicCell.id, connectable: '0', link: 'data:page/id,' + t._pageId, style: { rounded: '1', arcSize: 18, absoluteArcSize: '1', fillColor: GOLDEN.link, strokeColor: 'none', fontFamily: d.skin.sans, fontColor: '#ffffff', fontSize: 9, whiteSpace: undefined, part: '1' } });
     const cyPort = topicCell.geo.y + t._h / 2;
     const L1 = trunk1 - (bx + BW), L2 = Math.abs(cyPort - agentMidY), L3 = cx - trunk1;
@@ -136,8 +136,8 @@ export function build(spec, ctx) {
     let ay2 = Math.round(cyPort - actsH / 2);
     const trunk2 = cx + CW + 30;
     for (const a of t._acts) {
-      const [af, as] = tint(d, a._card.kind);
-      const cell = tile(d, a._card, { x: dx, y: ay2, w: DW, h: a._s.h }, '1', af, as);
+      const [, as] = tint(d, a._card.kind);
+      const cell = tile(d, a._card, { x: dx, y: ay2, w: DW, h: a._s.h }, '1', '#ffffff', as);
       if (a.id) actionCells.set(a.id, cell);
       a._cell = cell;
       const acy = ay2 + a._s.h / 2;
@@ -184,7 +184,7 @@ export function build(spec, ctx) {
     let x1 = 0;
     for (const c of d.cells) if (c.vertex && c.parent === '1') x1 = Math.max(x1, c.geo.x + c.geo.w);
     // one row: lock, bold title, then the chips
-    const band = zone(d, 'trust', 0, totalH + 40, x1, 50, 'Einstein Trust Layer', '#fdf0f7', '#b60554', { arcSize: 16, fontSize: 12, verticalAlign: 'middle', spacingLeft: 44, spacingTop: 0 });
+    const band = zone(d, 'trust', 0, totalH + 40, x1, 50, 'Einstein Trust Layer', bandTint('#b60554'), '#b60554', { sfdTint: '2', arcSize: 16, fontSize: 12, verticalAlign: 'middle', spacingLeft: 44, spacingTop: 0 });
     d.icon('utility/lock', 12, 13, 24, band.id);
     let px = Math.ceil((44 + textWidth('Einstein Trust Layer', 12, true, d.skin.sans) + 24) / 10) * 10;
     for (const t of spec.trustLayer) { const w = up10(textWidth(t, 10, true, d.skin.sans) + 20); d.node({ id: d.uid('trust_chip'), x: px, y: 15, w, h: 20, value: `<b>${lbl(t)}</b>`, parent: band.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: '#b60554', strokeWidth: 1, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 10, whiteSpace: undefined, part: '1' } }); px += w + 8; }

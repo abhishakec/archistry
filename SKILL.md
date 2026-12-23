@@ -236,6 +236,14 @@ For a discovery workshop, a usual set is: `discovery-mind-map` and
   `data`, `ai`, `integration`, `engagement`, `external`, `security`, `success`,
   `warning`, `danger`, …). The key is generated from the kinds you use, so use a
   kind only when it means something.
+- **The goal is a beautiful diagram**: clean, modern, easy to read and with
+  impact. The engine keeps every inner box clearly apart from its container and
+  its text easy to read (see "Boxes and containers" in
+  [references/spec-common.md](references/spec-common.md)); you keep it calm.
+  Give each container one `kind`, let its boxes share it unless the box colour
+  says something of its own (status, product), stay near four colours, line
+  cards up, and add colour icons. Look at the PNG before you hand it over: if it
+  looks dull, crowded or uneven, fix the spec and rebuild.
 - **Icons.** `"icon": "product/sales_cloud"`. Find keys with
   `archistry icons search <text>`. If nothing fits, omit the icon; a wrong icon
   is worse than none.

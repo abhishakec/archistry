@@ -7,7 +7,7 @@
 //     cards: [{ id, zone, col, row, rows?, label, lines?, icon, kind?, role?, status?, badge?, w?, h? }],
 //     links: [{ from, to, label, role?: data | main | api | dashed, exit?, entry?, fromAt?, toAt?, mid? }],
 //     lineLabels: { main: "Main journey", ... }, columnGaps: { "<col>": px } }
-import { Diagram, finishPage, h, drawCard, resolveIcon, mixHex, zoneBox, tint, measureCard, cardLines, productColor, LOOK, PILL } from '../dsl.mjs';
+import { Diagram, finishPage, h, drawCard, resolveIcon, wash, solid, mixHex, zoneBox, tint, measureCard, cardLines, productColor, LOOK, PILL } from '../dsl.mjs';
 import { textWidth } from '../mx.mjs';
 import { layoutGrid, autoPlace } from './grid.mjs';
 import { routeAll, placeLabels } from './canvas-route.mjs';
@@ -67,11 +67,6 @@ export function build(spec, ctx) {
   // connector runs level from box to box (user, 2026-12-23)
   const level = spec.type === 'current-future-state';
   const STATUS = level ? Object.assign({}, STATUS0, { new: Object.assign({}, STATUS0.new, { kind: 'data' }) }) : STATUS0; // the Salesforce zone is blue, so its new boxes take the violet (it also reads well in dark mode)
-  // status boxes: one strength for every colour (same luminance), strong enough to stand clear of the pale zone behind them
-  // while the grey detail text keeps 4.5:1
-  const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
-  const wash = (hex) => { let t = 0.08; while (t < 0.5 && lum(mixHex(hex, t)) > 0.7) t += 0.01; return mixHex(hex, t); };
-  const solid = (hex) => { let c = hex; for (let i = 0; i < 40 && 1.05 / (lum(c) + 0.05) < 5; i++) c = '#' + [1, 3, 5].map((k) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.96).toString(16).padStart(2, '0')).join(''); return c; }; // a badge fill that carries white text
   const chipW = (txt) => up4(textWidth(String(txt).toUpperCase(), 10, true, T.sans) + 18);
   const badgeOf = (c) => { const st = c.status ? STATUS[String(c.status).toLowerCase()] : null; return c.badge === undefined ? st && st.badge : c.badge; };
   // the width a card's title and detail lines need, with room for its icon and badge

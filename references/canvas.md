@@ -42,7 +42,7 @@ diagram of that type.
 | `col`        | Column, left to right, whole numbers. Same column = same x.                                                                                                                                                                                                                  |
 | `row`        | Row, top to bottom. Fractions are allowed (`1.5`) to sit a card between two rows.                                                                                                                                                                                            |
 | `rows`       | How many rows a card spans (a hub that receives or sends several connectors spans 2 to 5).                                                                                                                                                                                   |
-| `role`       | `card` (white), `focal` (hub, soft tint, 1.6px line), `store` (data store), `external` (outside system), `channel` (person or channel), `terminal` (start or end pill), `decision` (a question with branches).                                                               |
+| `role`       | `card`, `focal` (hub, soft tint, 1.6px line), `store` (data store), `external` (outside system), `channel` (person or channel), `terminal` (start or end pill), `decision` (a question with branches).                                                               |
 | `kind`       | Colour of the card's line, from the same list as zones. A role has a default kind (store: data, external: external, channel: user, others: salesforce).                                                                                                                      |
 | `status`     | `new`, `keep`, `retire` or `gap`: colours the card (blue, green, red, amber; new is violet in `current-future-state`) and puts a small badge on its top edge. Each status used gets an entry in the key. `statusLabels` renames them. For `current-future-state`.                                                     |
 | `badge`      | A free badge text on the card's top edge (coloured by `badgeKind`, default the card's kind).                                                                                                                                                                                 |
@@ -147,8 +147,8 @@ the hub, then the connected systems and the gaps.
 
 - The header card carries the diagram type as an eyebrow, the title, the
   description and the key. Cards, zones and connectors use the shared golden
-  drawing (`drawCard`): white card, hairline in the kind colour, icon beside the
-  title.
+  drawing (`drawCard`): border in the kind colour, icon beside the title. The fill
+  follows "Boxes and containers" in [spec-common.md](spec-common.md).
 - A connector alone on a side starts or ends at that side's centre. Several
   connectors on one side never merge into one arrow: each keeps its own port and
   they fan out at least 12px apart. Nothing leaves a card within 8px of a corner.

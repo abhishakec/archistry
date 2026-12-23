@@ -1,6 +1,6 @@
 // journey.mjs (golden look) — phase x row grids: customer-journey map (with emotion curve) and service-blueprint.
 // Phases are soft zones with mono caps titles, rows are soft lanes, cells are golden cards, the emotion curve a thin line.
-import { Diagram, finishPage, stackLanes, measure, h, small, up10, clamp, textWidth, resolveIcon, mixHex, GOLDEN, LOOK } from '../dsl.mjs';
+import { Diagram, finishPage, stackLanes, measure, h, small, up10, clamp, textWidth, resolveIcon, mixHex, GOLDEN, LOOK, wash } from '../dsl.mjs';
 
 const cap = (t, color = LOOK.sub) => `<font style="font-size:10px" color="${color}"><b>${t}</b></font>`;
 const sans = (t, size, color) => `<font style="font-size:${size}px" color="${color}">${t}</font>`;
@@ -94,7 +94,7 @@ export function build(spec, ctx) {
       const cell = d.node({ id: d.uid('jc'), x: LW + i * CW + 2, y: y + 8, w: CW - 8, h: rh, value: chips ? '' : (prepared[i] || ''), connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strong, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, align: 'left', verticalAlign: chips ? 'top' : 'middle', spacingLeft: 10, spacingRight: 8, container: chips ? '1' : undefined, collapsible: chips ? '0' : undefined } });
       if (chips) for (const ch of prepared[i] || []) {
         const ck = d.kind(r.chipKind || r.kind || 'salesforce', false);
-        d.node({ id: d.uid('chip'), x: ch.x + 4, y: ch.y + 4, w: ch.w, h: 20, value: `<b>${h(ch.t)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: ck.strong || ck.stroke, strokeWidth: 1.2, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 10, whiteSpace: undefined, part: '1' } });
+        d.node({ id: d.uid('chip'), x: ch.x + 4, y: ch.y + 4, w: ch.w, h: 20, value: `<b>${h(ch.t)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: wash(ck.strong || ck.stroke), sfdTint: '1', strokeColor: ck.strong || ck.stroke, strokeWidth: 1.2, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 10, whiteSpace: undefined, part: '1' } });
       }
     }
     y += rh + 16;

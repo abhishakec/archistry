@@ -43,7 +43,8 @@ Types: `org-chart` (aliases `team-structure`, `governance-model`) and
 | `levels`                 | Optional labels for soft mono-caps level bands (`["L0 value chain", "L1 process"]`), drawn only when no leaf group is stacked (`compactLeaves: false`) |
 
 The root is a focal card (soft blue tint) by default; other nodes are white
-hairline cards unless you set `kind`. A `sub` with `|` separators is shown as
+hairline cards unless you set `kind`, which tints a parent and colours the border
+of a last-level card. A `sub` with `|` separators is shown as
 one detail line per part. Cards on the same level share one size.
 
 Rules:
