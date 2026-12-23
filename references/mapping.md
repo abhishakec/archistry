@@ -21,7 +21,7 @@ Hand-written:
 ```json
 {
   "type": "data-cloud-mapping",
-  "title": "Customer Profile — Data Cloud Field Mapping",
+  "title": "Customer Profile",
   "stages": [
     {
       "label": "Source",
@@ -34,7 +34,7 @@ Hand-written:
           "api": "Sales Cloud",
           "icon": "standard/contact",
           "fields": [
-            { "name": "Id", "type": "Id", "key": true },
+            { "name": "Id", "key": true },
             "FirstName",
             "Email"
           ]
@@ -49,7 +49,7 @@ Hand-written:
         {
           "id": "dlo",
           "label": "Contact_Home",
-          "api": "__dll",
+          "api": "Contact_Home__dll",
           "fields": [
             { "name": "Id__c", "key": true },
             "FirstName__c",
@@ -67,20 +67,17 @@ Hand-written:
           "id": "ind",
           "label": "Individual",
           "api": "ssot__Individual__dlm",
-          "fields": [{ "name": "Individual Id", "key": true }, "First Name"]
+          "fields": [{ "name": "Individual ID", "key": true }, "First Name"]
         }
       ]
     }
   ],
   "maps": [
     { "from": "crm.Id", "to": "dlo.Id__c", "kind": "key" },
+    { "from": "crm.FirstName", "to": "dlo.FirstName__c" },
     { "from": "crm.Email", "to": "dlo.Email__c" },
-    {
-      "from": "dlo.FirstName__c",
-      "to": "ind.First Name",
-      "label": "TRIM()",
-      "kind": "transform"
-    }
+    { "from": "dlo.Id__c", "to": "ind.Individual ID", "kind": "key" },
+    { "from": "dlo.FirstName__c", "to": "ind.First Name" }
   ]
 }
 ```
@@ -91,23 +88,45 @@ Hand-written:
 | `tables` | `{ id, label, api, icon, fields }`. `api` is a small second line (system, API name, DMO category) |
 | `fields` | Strings or `{ name, type, key }`. Every field is a row that a map can attach to                   |
 | `maps`   | `{ from: "<tableId>.<field name>", to: "<tableId>.<field name>", label, kind, note }`             |
-| `gap`    | Space between stages (default 96, or 150 when maps carry labels)                                  |
+| `gap`    | Space between stages (default 250 when a gap is drawn with curves, 150 with labels, else 96)      |
 
-| Map `kind`              | Drawn as                                  | Use for                                                                |
-| ----------------------- | ----------------------------------------- | ---------------------------------------------------------------------- |
-| `direct` (default)      | blue line                                 | Copy as is                                                             |
-| `transform` / `formula` | orange dashed line with the rule as label | Formula, concatenation, format change. Default when a `label` is given |
-| `key`                   | thick purple line                         | Primary key and identity fields                                        |
-| `lookup`                | teal dotted line                          | Foreign key resolved to another object                                 |
-| `default`               | grey dotted line                          | Constant or default value                                              |
+| Map `kind`              | Drawn as                          | Use for                                                                |
+| ----------------------- | --------------------------------- | ---------------------------------------------------------------------- |
+| `direct` (default)      | grey line                         | Copy as is                                                             |
+| `transform` / `formula` | blue line with the rule as label  | Formula, concatenation, format change. Default when a `label` is given |
+| `key`                   | orange line                       | Primary key and identity fields                                        |
+| `lookup`                | grey dashed line                  | Foreign key resolved to another object                                 |
+| `default`               | grey dotted line                  | Constant or default value                                              |
+
+How a gap between two stages is drawn:
+
+- **Fields face each other** (same row, or up to two rows apart): plain arrows.
+- **Any line runs further up or down**: the whole gap is drawn like the Data 360
+  field mapping page, with a ring on every field, a curve to a small arrow pill
+  beside the target field, and a straight line into it. Sources of one target
+  share its pill, and a rule they all share is written in the pill. An empty
+  ring is a field that is not mapped onwards.
+
+In the HTML editor, a stage has a Title and a Subtitle, and an object has a
+Title, a Subtitle and its Fields: rename, add or remove fields there, and use
+Connect to map one field to another.
 
 Rules:
 
 - List every field you want the reader to see, mapped or not. Unmapped fields
   are greyed, which is how the diagram shows what is left behind.
-- Keep labels to the rule itself (`LOWER()`, `ISO → name`). Longer logic goes in
+- Keep labels to the rule itself (`LOWER()`, `TRIM()`). Longer logic goes in
   `note`.
 - Order fields so most lines run straight across.
 - About 30 mappings per page. Split by source object or by DMO beyond that.
 - For Data Cloud, name DMOs as they appear in the data model (`Individual`,
   `Contact Point Email`, `Unified Individual`) and show the API name in `api`.
+- Give a DLO its full API name in `api` (`Contact_Home__dll`), never only the
+  suffix. A CRM data stream names it `<Object>_Home__dll`, and its fields end in
+  `__c`.
+- A formula adds a **new** field to the DLO beside the ingested one
+  (`email_address__c` and `email_normalized__c`), so draw both.
+- One DLO field can feed several DMO fields, but a DMO field takes only one
+  field from each DLO.
+- `Party` on a Contact Point DMO holds the `Individual ID`, so map the same DLO
+  key to both.

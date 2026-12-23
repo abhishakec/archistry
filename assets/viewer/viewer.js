@@ -165,6 +165,7 @@
       S.sel.forEach(function (id) {
         var c = cellById(id); if (!c) return;
         if (c.vertex) { var b = S.last.bounds.get(id); if (b) s += '<rect class="sel-box" x="' + (b.x - 3) + '" y="' + (b.y - 3) + '" width="' + (b.w + 6) + '" height="' + (b.h + 6) + '" rx="3"/>'; }
+        else if (c.style.curved === '1') { var cv = svg.querySelector('[data-id="' + cssEsc(id) + '"] .sfd-edge'); if (cv) s += '<path class="sel-edge" d="' + cv.getAttribute('d') + '"/>'; }
         else { var pts = S.last.edges.get(id); if (pts) s += '<polyline class="sel-edge" points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/>'; }
       });
       if (S.sel.size === 1) {
@@ -183,14 +184,14 @@
   // reconnect). Double-click a selected connector to add a bend. "Straighten / re-route" clears all of it.
   function edgeHandles(c) {
     var pts = S.last.edges.get(c.id); if (!pts || pts.length < 2) return '';
-    var r = 5 / S.view.k, q = 8 / S.view.k, o = '';
-    for (var k = 0; k < pts.length - 1; k++) {
+    var r = 5 / S.view.k, q = 8 / S.view.k, o = '', bow = c.style.curved === '1'; // a curve shapes itself: only its ends move
+    for (var k = 0; !bow && k < pts.length - 1; k++) {
       var a = pts[k], b = pts[k + 1], len = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
       if (len < 24 / S.view.k) continue;
       var hz = Math.abs(a.y - b.y) < 0.5, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       o += '<rect class="handle ehandle" data-eh="seg:' + k + '" x="' + (mx - q / 2) + '" y="' + (my - q / 2) + '" width="' + q + '" height="' + q + '" style="cursor:' + (hz ? 'ns' : 'ew') + '-resize"/>';
     }
-    for (var i = 1; i < pts.length - 1; i++) o += '<circle class="handle ehandle" data-eh="bend:' + i + '" cx="' + pts[i].x + '" cy="' + pts[i].y + '" r="' + r + '" style="cursor:move"/>';
+    for (var i = 1; !bow && i < pts.length - 1; i++) o += '<circle class="handle ehandle" data-eh="bend:' + i + '" cx="' + pts[i].x + '" cy="' + pts[i].y + '" r="' + r + '" style="cursor:move"/>';
     if (c.source) o += '<circle class="handle ehandle eend" data-eh="end:0" cx="' + pts[0].x + '" cy="' + pts[0].y + '" r="' + (r * 1.2) + '" style="cursor:crosshair"/>';
     crossingsOf(c).forEach(function (x) { var mine = hopsOver(c, x.other); o += '<circle class="handle xmark' + (mine ? ' on' : '') + '" data-eh="x:' + esc(x.other.id) + '" cx="' + x.x + '" cy="' + x.y + '" r="' + (r * 1.3) + '" style="cursor:pointer"><title>' + (mine ? 'This line hops here: click to let the other line hop' : 'The other line hops here: click to make this line hop') + '</title></circle>'; });
     if (c.target) o += '<circle class="handle ehandle eend" data-eh="end:1" cx="' + pts[pts.length - 1].x + '" cy="' + pts[pts.length - 1].y + '" r="' + (r * 1.2) + '" style="cursor:crosshair"/>';
@@ -236,9 +237,9 @@
     return ok;
   }
   function crossingsOf(c) {
-    var A = S.last.edges.get(c.id), out = []; if (!A) return out;
+    var A = S.last.edges.get(c.id), out = []; if (!A || c.style.curved === '1') return out;
     S.last.edges.forEach(function (B, id) {
-      if (id === c.id) return; var o = cellById(id); if (!o || !o.edge) return;
+      if (id === c.id) return; var o = cellById(id); if (!o || !o.edge || o.style.curved === '1') return;
       for (var i = 1; i < A.length; i++) for (var j = 1; j < B.length; j++) {
         var a0 = A[i - 1], a1 = A[i], b0 = B[j - 1], b1 = B[j];
         var ah = Math.abs(a0.y - a1.y) < 0.5, bh = Math.abs(b0.y - b1.y) < 0.5, av = Math.abs(a0.x - a1.x) < 0.5, bv = Math.abs(b0.x - b1.x) < 0.5;
@@ -302,7 +303,8 @@
       var box = over ? S.last.bounds.get(over) : (end === 0 ? sb : tb);
       if (!box) return;
       if (over) { if (end === 0) c.source = over; else c.target = over; }
-      setPort(c, end, portFor(box, pt));
+      var oc = cellById(end === 0 ? c.source : c.target), at = isRow(oc) || (oc && oc.style.sfdPill === '1'); // a line joins a field at the middle of its side
+      setPort(c, end, at ? { x: end === 0 ? 1 : 0, y: 0.5 } : portFor(box, pt));
     }
     frame();
   }
@@ -311,6 +313,11 @@
     var ids = new Set([id]);
     var family = new Set([id]); descendants(id).forEach(function (c) { family.add(c.id); ids.add(c.id); });
     page().cells.forEach(function (c) { if (c.edge && (family.has(c.source) || family.has(c.target))) { ids.add(c.id); if (c.source) ids.add(c.source); if (c.target) ids.add(c.target); } });
+    page().cells.forEach(function (p) { // a line that runs through a pill: trace it to the far end
+      if (p.style.sfdPill !== '1' || !ids.has(p.id)) return;
+      descendants(p.id).forEach(function (k) { ids.add(k.id); });
+      page().cells.forEach(function (e) { if (e.edge && (e.source === p.id || (e.target === p.id && family.has(p.id)))) { ids.add(e.id); ids.add(e.source); ids.add(e.target); } });
+    });
     return ids;
   }
   // real contents of a box: descendants other than decorative parts (the icon inside a card)
@@ -1437,7 +1444,8 @@
         var family = new Set([f.id]); descendants(f.id).forEach(function (x) { family.add(x.id); });
         page().cells.forEach(function (e) {
           if (!e.edge) return;
-          if (family.has(e.source) && e.target) outs.push([e.target, plain(e.value)]);
+          if (family.has(e.source) && family.has(e.target)) return; // a mapping pill to its own field
+          if (family.has(e.source) && e.target) { var pl = cellById(e.target), pr = pl && pl.style.sfdPill === '1'; outs.push([pr ? pl.parent : e.target, plain(e.value) || (pr && /\w/.test(pl.value) ? plain(pl.value) : '')]); }
           else if (family.has(e.target) && e.source) ins.push([e.source, plain(e.value)]);
         });
         var item = function (x) { var o = cellById(x[0]); var on = o ? cardTitle(o).title : x[0]; return '<li data-go="' + esc(x[0]) + '" tabindex="0"><span class="nb-n">' + esc(on) + '</span>' + (x[1] ? '<span class="nb-l">' + esc(x[1]) + '</span>' : '') + '</li>'; };
@@ -1473,7 +1481,7 @@
     var once = false;
     var change = function (fn) { return function (ev) { if (!once) { pushUndo(); once = true; } cells.forEach(function (c) { fn(c, ev.target.value, ev); }); if (cells.some(function (c) { return c.edge && !/^key_/.test(c.id); })) syncKeyLines(); softRender(); }; };
     var on = function (id, evn, fn) { var el = $('#' + id); if (el) el.addEventListener(evn, fn); };
-    bindRich();
+    bindRich(); bindFields(cells[0]);
     on('i-fill', 'input', change(function (c, v) { if (c.vertex) c.style.fillColor = v; }));
     on('i-stroke', 'input', change(function (c, v) { c.style.strokeColor = v; }));
     on('i-font', 'input', change(setInk));
@@ -1835,6 +1843,7 @@
     var lsnap = labelSnap();
     var copy = function (o) { return JSON.parse(JSON.stringify(o)); };
     c.value = oc.value; ['html', 'fontSize', 'fontColor', 'fontStyle', 'fontFamily'].forEach(function (k) { if (oc.style[k] === undefined) delete c.style[k]; else c.style[k] = oc.style[k]; });
+    if (fieldRows(c).length) resetRows(c, op, oc);
     if (RT_CARD === c) {
       var cells = page().cells, cur = kidsIn(page(), c.id), at = cells.indexOf(c) + 1;
       cur.forEach(function (k) { var i = cells.indexOf(k); if (i >= 0) cells.splice(i, 1); });
@@ -1844,6 +1853,121 @@
     }
     labelFix(lsnap);
     render(); toast('Text restored');
+  }
+  /* ----------------------------------------------- fields of an object table -- */
+  // An object table (data mapping) keeps its fields as rows: parts of the table that connectors attach to. A pill beside
+  // a target field (sfdPill) is a part of that row, so it goes where the row goes.
+  var ROW_H = 24;
+  function isRow(k) { return !!(k && k.vertex && k.style.part === '1' && 'text' in k.style && k.style.portConstraint === 'eastwest'); }
+  function fieldRows(c) { return c && c.vertex && 'swimlane' in c.style ? page().cells.filter(function (k) { return k.parent === c.id && isRow(k); }).sort(function (a, b) { return a.geo.y - b.geo.y; }) : []; }
+  function rowAt(id) { var c = cellById(id), n = 0; while (c && !isRow(c) && n++ < 5) c = cellById(c.parent); return isRow(c) ? c : null; }
+  function pillOf(row) { return page().cells.filter(function (k) { return k.parent === row.id && k.style.sfdPill === '1'; })[0] || null; }
+  // the tables drawn on a stage (a box behind them, not their parent)
+  function tablesIn(z) {
+    if (!z || !z.vertex || !z.geo || 'swimlane' in z.style) return [];
+    return page().cells.filter(function (t) { return t !== z && t.vertex && 'swimlane' in t.style && t.parent === z.parent && t.geo.x >= z.geo.x && t.geo.x + t.geo.w <= z.geo.x + z.geo.w && t.geo.y >= z.geo.y && t.geo.y < z.geo.y + z.geo.h; });
+  }
+  function rowParts(v) { // a row holds its name (bold for a key) and, after it, its type in small grey text
+    var m = /^([\s\S]*?)\s*<font face="[^"]*" style="font-size:10px"[^>]*>([\s\S]*?)<\/font>\s*$/.exec(v || '');
+    return { name: plain(m ? m[1] : v), type: m ? plain(m[2]) : '', key: /<b>/i.test(m ? m[1] : v || '') };
+  }
+  function setRow(k, name, type) {
+    var p = rowParts(k.value), n = esc(name);
+    k.value = (p.key ? '<b>' + n + '</b>' : n) + (type ? '  <font face="Inter" style="font-size:10px" color="#5c5c5c">' + esc(type) + '</font>' : '');
+    k.style.html = '1'; k.style.whiteSpace = 'wrap'; // a long name wraps inside the table
+  }
+  // Runs a change to the rows of a table, then closes the rows up, fits the table and what lies below it, and keeps the
+  // stages, which all have the height of the tallest, equal.
+  function fitRows(c, fn) {
+    var z = page().cells.filter(function (k) { return tablesIn(k).indexOf(c) >= 0; }).sort(function (a, b) { return a.geo.w * a.geo.h - b.geo.w * b.geo.h; })[0];
+    var mates = z ? page().cells.filter(function (k) { return k.vertex && k.parent === z.parent && k.geo && tablesIn(k).length && Math.abs(k.geo.y - z.geo.y) < 2 && Math.abs(k.geo.h - z.geo.h) < 2; }) : [];
+    var held = mates.map(tablesIn), low = function () { return Math.max.apply(null, held.map(function (ts) { return Math.max.apply(null, ts.map(function (t) { return t.geo.y + t.geo.h; })); })); };
+    var pad = z ? z.geo.y + z.geo.h - low() : 0, last = fieldRows(c).pop(), foot = last ? c.geo.h - last.geo.y - last.geo.h : 12;
+    fn();
+    var y = parseFloat(c.style.startSize) || 23;
+    fieldRows(c).forEach(function (r, i, all) {
+      var hh = r.style.whiteSpace === 'wrap' ? Math.max(ROW_H, Math.ceil(tmNeed(r)) + 4) : r.geo.h, d = (hh - r.geo.h) / 2;
+      if (d) { page().cells.forEach(function (k) { if (k.parent === r.id && k.vertex) k.geo.y += d; }); r.geo.h = hh; }
+      if (r.style.shape === 'partialRectangle') r.style.bottom = i < all.length - 1 ? '1' : '0'; // no line under the last one
+      r.geo.y = y; y += hh;
+    });
+    var dy = y + foot - c.geo.h; c.geo.h += dy; makeRoom(c, dy);
+    if (z) { var hz = low() + pad - z.geo.y; mates.forEach(function (k) { k.geo.h = hz; }); }
+  }
+  // takes cells out with everything in them, their connectors, and any pill that no field feeds any more
+  function dropCells(ids) {
+    var p = page(), gone = {}, n = -1, has = function (id) { return !!(id && gone[id]); };
+    ids.forEach(function (id) { gone[id] = 1; });
+    while (n !== Object.keys(gone).length) {
+      n = Object.keys(gone).length;
+      var fed = {}; p.cells.forEach(function (c) { if (c.edge && !gone[c.id] && c.target) fed[c.target] = 1; });
+      p.cells.forEach(function (c) { if (has(c.parent) || (c.edge && (has(c.source) || has(c.target))) || (c.style.sfdPill === '1' && !fed[c.id])) gone[c.id] = 1; });
+    }
+    p.cells = p.cells.filter(function (c) { return !gone[c.id]; });
+  }
+  function copyOf(o) { return JSON.parse(JSON.stringify(o)); }
+  function addRow(c) {
+    var rows = fieldRows(c), src = rows[rows.length - 1], cs = page().cells, neu = copyOf(src), kids = cs.filter(function (k) { return k.parent === src.id && 'ellipse' in k.style; }).map(copyOf);
+    neu.id = newId(c.id + '_f'); neu.value = 'New field'; neu.style.fontColor = '#747474'; neu.geo.y = src.geo.y + src.geo.h; delete neu.tooltip; // grey: not mapped yet
+    kids.forEach(function (k, i) { k.id = newId(neu.id + '_p' + i); k.parent = neu.id; });
+    var own = kidsIn(page(), c.id), at = cs.indexOf(c); own.forEach(function (k) { at = Math.max(at, cs.indexOf(k)); });
+    fitRows(c, function () { Array.prototype.splice.apply(cs, [at + 1, 0, neu].concat(kids)); });
+    return neu;
+  }
+  // Connecting two fields: where the fields of this table are fed through pills, the new line gets one too.
+  function connectRows(a, b) {
+    var cs = page().cells, tb = cellById(b.parent), pill = pillOf(b), curve = cs.filter(function (e) { var t = e.edge && e.target && cellById(e.target); return t && t.style.sfdPill === '1'; })[0];
+    var model = curve && fieldRows(tb).map(pillOf).filter(Boolean)[0], ta = cellById(a.parent);
+    pushUndo();
+    [a, b].forEach(function (r) { r.style.fontColor = tb.style.fontColor || '#032d60'; });
+    var line = function (st, s, t) { var e = { id: newId('map'), value: '', style: Object.assign(st, { exitX: '1', exitY: '0.5', entryX: '0', entryY: '0.5' }), edge: true, parent: '1', source: s, target: t, geo: { x: 0, y: 0, w: 0, h: 0, relative: true } }; cs.push(e); return e; };
+    var plainLook = function (e) { var st = copyOf(e.style); st.strokeColor = '#514f4d'; delete st.dashed; delete st.dashPattern; return st; };
+    var e, ltr = ta.geo.x < tb.geo.x;
+    if (model && ltr && curve.source && Math.abs(cellById(cellById(curve.source).parent).geo.x - ta.geo.x) < 2) {
+      if (!pill) {
+        var into = cs.filter(function (k) { return k.edge && k.source === model.id; })[0];
+        pill = copyOf(model); pill.id = newId('pill'); pill.parent = b.id; pill.value = '\u2192'; delete pill.tooltip; pill.style.strokeColor = pill.style.fontColor = '#514f4d'; pill.style.fontSize = '11'; pill.geo.x += pill.geo.w - 40; pill.geo.w = 40; pill.geo.y = (b.geo.h - pill.geo.h) / 2;
+        var rings = cs.filter(function (k) { return k.parent === model.id; }).map(copyOf); rings.forEach(function (k, i) { k.id = newId('port' + i); k.parent = pill.id; k.style.strokeColor = '#514f4d'; k.geo.x = (i ? 40 : 0) - k.geo.w / 2; });
+        Array.prototype.splice.apply(cs, [cs.indexOf(b) + 1, 0, pill].concat(rings));
+        if (into) line(plainLook(into), pill.id, b.id);
+      }
+      e = line(plainLook(curve), a.id, pill.id);
+    } else { e = line({ html: '1', edgeStyle: 'orthogonalEdgeStyle', rounded: '1', arcSize: '8', strokeColor: '#514f4d', strokeWidth: '1.2', endArrow: 'block', endFill: '1', endSize: '5', fontSize: '9' }, a.id, b.id); if (!ltr) { e.style.exitX = '0'; e.style.entryX = '1'; } }
+    S.sel = new Set([e.id]); render();
+  }
+  function fieldsHtml(c) {
+    var rows = fieldRows(c); if (!rows.length) return '';
+    return '<div class="rt-lab">Fields</div><div class="fx">' + rows.map(function (r) {
+      var p = rowParts(r.value);
+      return '<div class="fx-r" data-fx="' + esc(r.id) + '"><input type="text" value="' + esc(p.name) + '" placeholder="Field name" aria-label="Field name" spellcheck="false"><input type="text" class="fx-t" value="' + esc(p.type) + '" placeholder="Type" aria-label="Field type" spellcheck="false"><button type="button" class="rt-x" title="Remove this field and its connectors" aria-label="Remove ' + esc(p.name) + '"' + (rows.length < 2 ? ' disabled' : '') + '>' + ic('trash') + '</button></div>';
+    }).join('') + '</div><div class="stack">' + ibtn('fx-add', 'plus', 'Add a field', 'Add a field at the end of this table') + '</div>';
+  }
+  function fieldFocus(id) { var i = inspector.querySelector('[data-fx="' + cssEsc(id) + '"] input'); if (i) { i.focus(); i.select(); } }
+  function bindFields(c) {
+    var add = $('#fx-add'); if (!add) return;
+    var once = false, more = function () { pushUndo(); var r = addRow(c); render(); fieldFocus(r.id); };
+    add.onclick = more;
+    inspector.querySelectorAll('.fx-r').forEach(function (el) {
+      var id = el.getAttribute('data-fx'), ins = el.querySelectorAll('input');
+      ins.forEach(function (i) {
+        i.addEventListener('input', function () { var k = cellById(id); if (!k) return; if (!once) { pushUndo(); once = true; } fitRows(c, function () { setRow(k, ins[0].value, ins[1].value.trim()); }); softRender(); });
+        i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); more(); } });
+      });
+      el.querySelector('.rt-x').onclick = function () { pushUndo(); fitRows(c, function () { dropCells([id]); }); render(); };
+    });
+  }
+  // puts the fields, pills and connectors of a table back as they were when the file was opened
+  function resetRows(c, op, oc) {
+    fitRows(c, function () {
+      var cur = {}; kidsIn(page(), c.id).forEach(function (k) { cur[k.id] = 1; });
+      var cs = page().cells = page().cells.filter(function (k) { return !cur[k.id]; }), first = kidsIn(op, c.id);
+      Array.prototype.splice.apply(cs, [cs.indexOf(c) + 1, 0].concat(first.map(copyOf)));
+      // a pill in another table goes with its last source: bring it back with the fields that feed it
+      op.cells.forEach(function (k) { if (k.style.sfdPill === '1' && !cellById(k.id) && cellById(k.parent) && op.cells.some(function (e) { return e.edge && e.target === k.id && cellById(e.source); })) Array.prototype.splice.apply(cs, [cs.indexOf(cellById(k.parent)) + 1, 0, copyOf(k)].concat(kidsIn(op, k.id).map(copyOf))); });
+      op.cells.forEach(function (e) { if (e.edge && e.source && e.target && !cellById(e.id) && cellById(e.source) && cellById(e.target)) cs.push(copyOf(e)); });
+      dropCells([]); page().cells = page().cells.filter(function (e) { return !e.edge || !((e.source && !cellById(e.source)) || (e.target && !cellById(e.target))); });
+    });
+    c.geo.w = oc.geo.w;
   }
   /* ----------------------------------------- text model: Eyebrow, Title, Body -- */
   var TM_SP12 = '<font style="font-size:12px"> </font>', TM_SP4 = '<font style="font-size:4px"> </font>';
@@ -1937,7 +2061,7 @@
     if (M.noBody) M.boxes = M.boxes.filter(function (b) { return b.kind !== 'body' || b.n > 0; });
     var st0 = M.srcs[0].style, fsz = parseFloat(st0.fontSize) || 12;
     M.boxes.forEach(function (b) {
-    b.label = { eyebrow: 'Eyebrow', title: 'Title', body: M.hdr || M.zone ? 'Subtitle' : 'Body' }[b.kind]; b.ph = 'Add ' + b.label.toLowerCase();
+    b.label = { eyebrow: 'Eyebrow', title: 'Title', body: M.hdr || M.zone || fieldRows(c).length || tablesIn(c).length ? 'Subtitle' : 'Body' }[b.kind]; b.ph = 'Add ' + b.label.toLowerCase();
     var raw = tmRaw(E, b.a, b.n); b.cur = cleanRich(raw);
     if (b.n === 0 && (!M.part || M.hdr)) {
     if (M.zone) b.defWrap = b.kind === 'title' ? ['<b>', '</b>'] : b.kind === 'eyebrow' ? ['<font style="font-size:10px" color="#5c5c5c">', '</font>'] : ['<font style="font-size:11px" color="' + (MX.normColor(st0.fontColor) || '#032d60') + '">', '</font>'];
@@ -2096,7 +2220,7 @@
     return M.boxes.map(function (b, j) {
     var al = (RT_TARGETS[j][0].style.align) || 'center';
     return '<div class="rt-lab">' + esc(b.label) + '</div><div class="rt-box" data-rt-i="' + j + '" data-rt-kind="' + b.kind + '" data-ph="' + esc(b.ph) + '" contenteditable="true" spellcheck="true" style="text-align:' + al + '">' + b.cur + '</div>';
-    }).join('');
+    }).join('') + fieldsHtml(c);
   }
   var AUTO_H = {}, RT_V0 = {};
   // The height a box needs for its text: at least the height it had, plus whatever its text grew by since.
@@ -2435,7 +2559,7 @@
     var closing = lanes.filter(function (l) { var s = laneSides(l); return s.t || s.b; });
     lanes.forEach(function (l) { inLane(l).forEach(function (o) { gone.add(o.id); descendants(o.id).forEach(function (c) { gone.add(c.id); }); }); });
     p.cells.forEach(function (c) { if (c.edge && ((c.source && gone.has(c.source)) || (c.target && gone.has(c.target)))) { gone.add(c.id); descendants(c.id).forEach(function (k) { gone.add(k.id); }); } });
-    p.cells = p.cells.filter(function (c) { return !gone.has(c.id); });
+    p.cells = p.cells.filter(function (c) { return !gone.has(c.id); }); dropCells([]);
     closing.forEach(function (l) { var g = l.geo; shiftBelow(l.parent, g.x, g.w, g.y + g.h, -g.h); });
     if (lanes.length) relane();
     S.sel.clear(); render();
@@ -2501,6 +2625,7 @@
   }
   function connect(a, b) {
     if (a === b) return;
+    var ra = cellById(a), rb = cellById(b); if (isRow(ra) && isRow(rb)) { if (ra.parent !== rb.parent) connectRows(ra, rb); return; }
     pushUndo();
     var c = { id: newId('edge'), value: '', style: { html: '1', edgeStyle: 'orthogonalEdgeStyle', rounded: '1', strokeColor: '#514f4d', strokeWidth: '1.5', endArrow: 'block', endFill: '1', endSize: '6', fontSize: '11', fontColor: '#032d60', labelBackgroundColor: '#ffffff' }, edge: true, parent: '1', source: a, target: b, geo: { x: 0, y: 0, w: 0, h: 0, relative: true } };
     page().cells.push(c);
@@ -2532,8 +2657,10 @@
     if (!g) return null;
     return resolveUnit(g.getAttribute('data-id'));
   }
+  var press = null; // the first press of a possible double-click, and the cell under it
   stage.addEventListener('pointerdown', function (e) {
     if (e.button === 2) return;
+    if (!press || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id') }; }
     closeMenus();
     var pt = toDiagram(e);
     var handle = e.target.getAttribute && e.target.getAttribute('data-handle');
@@ -2543,7 +2670,7 @@
     var c = hitCell(e);
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already captured */ }
     if (S.editing && handle && S.sel.size === 1) { var hc = cellById(Array.from(S.sel)[0]); drag = { type: 'resize', handle: handle, cell: hc, g0: Object.assign({}, hc.geo), start: pt, moved: false, lsnap: labelSnap() }; return; }
-    if (S.editing && e.button === 0 && c && S.tool === 'connect') { drag = { type: 'click', cell: c, sx: e.clientX, sy: e.clientY }; return; }
+    if (S.editing && e.button === 0 && c && S.tool === 'connect') { var g0 = e.target.closest('.sfd-cell'); drag = { type: 'click', cell: rowAt(g0.getAttribute('data-id')) || c, sx: e.clientX, sy: e.clientY }; return; }
     if (S.editing && e.button === 0 && c) {
       if (e.shiftKey) { if (S.sel.has(c.id)) S.sel.delete(c.id); else S.sel.add(c.id); }
       else if (!S.sel.has(c.id)) S.sel = new Set([c.id]);
@@ -2586,7 +2713,8 @@
     } else if (drag.type === 'edge') {
       if (drag.kind === 'end') { // dropping an end on another box reconnects it
         var under = document.elementsFromPoint(e.clientX, e.clientY).map(function (el) { return el.closest && el.closest('.sfd-cell'); }).filter(Boolean)[0];
-        var u = under ? resolveUnit(under.getAttribute('data-id')) : null;
+        var u = under ? rowAt(under.getAttribute('data-id')) || resolveUnit(under.getAttribute('data-id')) : null;
+        if (isRow(u) && drag.k === 1 && drag.cell.style.curved === '1') u = pillOf(u) || u;
         var other = drag.k === 0 ? drag.cell.target : drag.cell.source;
         drag.over = u && u.vertex && u.id !== other && u.id !== (drag.k === 0 ? drag.cell.source : drag.cell.target) ? u.id : null;
       }
@@ -2646,15 +2774,17 @@
       else if ((sIn || tIn) && topLevelMove) {
         // one end moves: let the line re-route itself
         var ortho = /orthogonal|elbow|entityRelation/.test(e.style.edgeStyle || '');
-        if (ortho) { e.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete e.style[k]; }); delete e.geo.x; e.geo.x = 0; }
-        else if (e.style.curved === '1') e.geo.points = [];
+        if (e.style.curved === '1') e.geo.points = []; // keeps its ends
+        else if (ortho) { e.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete e.style[k]; }); delete e.geo.x; e.geo.x = 0; }
       }
     });
   }
   stage.addEventListener('dblclick', function (e) {
-    var c = hitCell(e);
+    // the first press counts: it captured the pointer, and the panel it opened may have moved the drawing
+    var hit = press && press.id;
+    var c = hit ? resolveUnit(hit) : null;
     if (!c) return;
-    if (S.editing && c.edge && S.sel.has(c.id)) {
+    if (S.editing && c.edge && S.sel.has(c.id) && c.style.curved !== '1') {
       var pts = S.last.edges.get(c.id), pt = toDiagram(e);
       if (pts && pts.length > 1) {
         var best = 0, bd = Infinity;
@@ -2669,6 +2799,8 @@
     if (!S.editing) { setEditing(true); }
     S.ipTab = 'text';
     S.sel = new Set([c.id]); drawOverlay(); renderInspector();
+    var rw = rowAt(hit);
+    if (rw && rw.parent === c.id) { fieldFocus(rw.id); return; } // a field: straight to its name
     var ta = inspector.querySelector('.rt-box'); if (ta) { ta.focus(); var r = document.createRange(); r.selectNodeContents(ta); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }
   });
   stage.addEventListener('wheel', function (e) {

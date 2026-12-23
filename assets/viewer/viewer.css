@@ -481,3 +481,9 @@ body.editing #inspector.open { padding: 0; }
 #inspector .seg-b[data-ico] { height: 58px; padding: 0 4px; font-size: 10.5px; line-height: 1.15; text-align: center; }
 #inspector .seg-b[data-ico] span { white-space: normal; }
 #inspector .fl .fl-h { font-weight: 400; color: var(--sub); margin-left: 4px; font-size: 11px; }
+#inspector .fx { display: grid; gap: 6px; }
+#inspector .fx-r { display: grid; grid-template-columns: 1fr 76px 26px; gap: 6px; align-items: center; }
+#inspector .fx-r input { width: 100%; min-width: 0; height: 32px; padding: 0 9px; font: 12px 'JetBrains Mono', monospace; }
+#inspector .fx-r .fx-t { font-family: inherit; }
+#inspector .fx-r .rt-x { width: 26px; height: 26px; }
+#inspector .fx-r .rt-x:disabled { opacity: .3; pointer-events: none; }

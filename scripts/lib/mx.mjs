@@ -626,6 +626,11 @@ export function edgePath(c, idx, bounds) {
     const x = sb.x + sb.w, y = sb.y + sb.h / 2;
     return { pts: [{ x, y: y - 10 }, { x: x + 30, y: y - 10 }, { x: x + 30, y: y + 14 }, { x, y: y + 14 }], curved: false };
   }
+  // an S-curve: out of the side for `segment` px, a slope, and into the other side (draw.io's entity relation route, curved)
+  if (!way.length && p0 && p1 && st.curved === '1' && es === 'entityRelationEdgeStyle') {
+    const k = p1.x >= p0.x ? 1 : -1, seg = Math.min(num(st.segment, 30), Math.abs(p1.x - p0.x) / 2) * k;
+    return Math.abs(p0.y - p1.y) < 0.5 ? { pts: [p0, p1], curved: false } : { pts: [p0, { x: p0.x + seg, y: p0.y }, { x: p1.x - seg, y: p1.y }, p1], curved: true };
+  }
   if (!way.length && ortho) {
     // automatic orthogonal route
     if (!p0 || !p1) {
@@ -654,7 +659,7 @@ export function edgePath(c, idx, bounds) {
       if (straightOk) return { pts: [p0, p1], curved: false };
     }
     const span = Math.min(20, Math.max(8, Math.min(Math.abs(p1.x - p0.x), Math.abs(p1.y - p0.y)) / 2 || 20));
-    return { pts: orthoRoute(p0, s0, p1, s1, span), curved: false };
+    return { pts: orthoRoute(p0, s0, p1, s1, span), curved: st.curved === '1' };
   }
   // waypoints given (or straight edge): floating ends use the perimeter
   const first = way.length ? way[0] : (p1 || tc);
@@ -840,7 +845,7 @@ export function renderSvg(page, opts = {}) {
         return `<path d="${rrPath(x, y, w, Math.min(h, hs), r)}"${F()}${S()}/><path d="M${f1(x + w / 2)},${f1(y + hs)}V${f1(y + h)}" fill="none" stroke="${C(st.strokeColor, 'stroke', '#000000')}" stroke-width="${f1(sw)}" stroke-dasharray="6 5"/>`;
       }
       case 'partialRectangle': {
-        s = `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"${F()} stroke="none"/>`;
+        s = `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"${F()} stroke="none" pointer-events="all"/>`;
         let d = '';
         if (st.top !== '0') d += `M${f1(x)},${f1(y)}H${f1(x + w)}`;
         if (st.right !== '0') d += `M${f1(x + w)},${f1(y)}V${f1(y + h)}`;

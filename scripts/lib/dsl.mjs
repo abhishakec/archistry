@@ -487,10 +487,10 @@ export function lineLook(st) {
   const col = String(st.strokeColor || '').toLowerCase();
   if (col && col !== 'none' && !DARK.has(col)) p.push('colour ' + col);
   if (st.dashed === '1' || st.dashed === 1) p.push('dash ' + (st.dashPattern || '3 3'));
-  if (st.startArrow && st.startArrow !== 'none') p.push('start ' + st.startArrow + (String(st.startFill) === '0' ? ' hollow' : ''));
+  if (st.startArrow && st.startArrow !== 'none' && st.startArrow !== 'oval') p.push('start ' + st.startArrow + (String(st.startFill) === '0' ? ' hollow' : ''));
   const ea = st.endArrow || 'block';
   if (ea === 'none') p.push('no arrow');
-  else if (!['block', 'classic'].includes(ea) || String(st.endFill) === '0') p.push('end ' + ea + (String(st.endFill) === '0' ? ' hollow' : ''));
+  else if (!['block', 'classic', 'oval'].includes(ea) || String(st.endFill) === '0') p.push('end ' + ea + (String(st.endFill) === '0' ? ' hollow' : ''));
   if (+st.strokeWidth >= 2) p.push('width ' + st.strokeWidth);
   return p.join(', ');
 }
