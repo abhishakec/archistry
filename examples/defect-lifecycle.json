@@ -4,17 +4,76 @@
   "title": "SIT and UAT Defects",
   "subtitle": "Status workflow for defects raised in SIT and UAT",
   "illustrative": true,
-  "legendLabels": { "salesforce": "In progress", "warning": "Decision", "integration": "Fixed, ready to retest", "success": "Closed", "external": "Rejected" },
+  "legendLabels": {
+    "salesforce": "In progress",
+    "warning": "Decision",
+    "integration": "Fixed, ready to retest",
+    "success": "Closed",
+    "external": "Rejected"
+  },
+  "lineLabels": {
+    "main": "Happy path",
+    "data": "Transition",
+    "dashed": "Reopened"
+  },
   "cards": [
     { "id": "start", "col": 0, "row": 0, "label": "Start", "role": "terminal" },
-    { "id": "new", "col": 1, "row": 0, "label": "New", "icon": "generic/bug" },
-    { "id": "triage", "col": 2, "row": 0, "label": "Valid defect?", "role": "decision" },
-    { "id": "open", "col": 3, "row": 0, "label": "Open", "lines": ["Assigned to developer"], "icon": "standard/task" },
-    { "id": "fixed", "col": 4, "row": 0, "label": "Fixed", "lines": ["Deployed to test org"], "icon": "generic/wrench", "kind": "integration" },
-    { "id": "retest", "col": 5, "row": 0, "label": "Retest passes?", "role": "decision" },
-    { "id": "closed", "col": 6, "row": 0, "label": "Closed", "icon": "generic/badge_check", "kind": "success" },
+    {
+      "id": "new",
+      "col": 1,
+      "row": 0,
+      "label": "New",
+      "icon": "tile/bug:blue"
+    },
+    {
+      "id": "triage",
+      "col": 2,
+      "row": 0,
+      "label": "Valid defect?",
+      "role": "decision"
+    },
+    {
+      "id": "open",
+      "col": 3,
+      "row": 0,
+      "label": "Open",
+      "lines": ["Assigned to developer"],
+      "icon": "tile/code:blue"
+    },
+    {
+      "id": "fixed",
+      "col": 4,
+      "row": 0,
+      "label": "Fixed",
+      "lines": ["Deployed to test org"],
+      "icon": "tile/wrench:teal",
+      "kind": "integration"
+    },
+    {
+      "id": "retest",
+      "col": 5,
+      "row": 0,
+      "label": "Retest passes?",
+      "role": "decision"
+    },
+    {
+      "id": "closed",
+      "col": 6,
+      "row": 0,
+      "label": "Closed",
+      "icon": "tile/badge_check:green",
+      "kind": "success"
+    },
     { "id": "end", "col": 7, "row": 0, "label": "End", "role": "terminal" },
-    { "id": "rejected", "col": 3, "row": 1.5, "label": "Rejected", "lines": ["Duplicate, as designed"], "icon": "generic/inbox", "kind": "external" }
+    {
+      "id": "rejected",
+      "col": 3,
+      "row": 1,
+      "label": "Rejected",
+      "lines": ["Duplicate, as designed"],
+      "icon": "tile/archive:navy",
+      "kind": "external"
+    }
   ],
   "links": [
     { "from": "start", "to": "new", "label": "Tester raises", "role": "main" },
@@ -24,9 +83,13 @@
     { "from": "open", "to": "fixed", "label": "Fix merged", "role": "main" },
     { "from": "fixed", "to": "retest", "role": "main" },
     { "from": "retest", "to": "closed", "label": "Yes", "role": "main" },
-    { "from": "retest", "to": "open", "label": "No, reopened", "role": "dashed" },
+    {
+      "from": "retest",
+      "to": "open",
+      "label": "No, reopened",
+      "role": "dashed"
+    },
     { "from": "closed", "to": "end", "role": "main" },
     { "from": "rejected", "to": "end" }
-  ],
-  "lineLabels": { "main": "Happy path", "data": "Transition", "dashed": "Reopened" }
+  ]
 }

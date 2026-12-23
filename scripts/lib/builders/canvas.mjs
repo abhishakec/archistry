@@ -27,6 +27,8 @@ const STATUS0 = {
   retire: { kind: 'danger', badge: 'RETIRE', label: 'Retire' },
   gap: { kind: 'warning', badge: 'GAP', label: 'Gap' },
 };
+// The grid family: every box one size, zones level with their neighbours, equal gaps, straight lines (user, 2026-12-23)
+const LEVEL = new Set(['current-future-state', 'data-flow', 'solution-architecture', 'integration-architecture', 'environment-strategy', 'omni-channel-routing', 'system-context', 'flow-logic', 'flowchart', 'state-lifecycle', 'defect-lifecycle']);
 const LINK_ALIAS = { sync: 'api', flow: 'data', read: 'data', feed: 'data', async: 'dashed', event: 'dashed', batch: 'dashed', writeback: 'dashed', reference: 'dashed' };
 
 // A flow-style spec ({ nodes, edges, lanes }: from `flow-from-metadata` or written for the old flow engine) is turned into a grid spec:
@@ -49,6 +51,7 @@ function fromFlowSpec(spec) {
 export function build(spec, ctx) {
   if (!spec.cards && Array.isArray(spec.nodes)) spec = fromFlowSpec(spec);
   const d = new Diagram(spec, ctx);
+  d.gridLook = true; // one look for the family: light boxes on near-white containers
   const T = d.skin, ink = d.ink;
   const LINKS = {
     main: { stroke: T.accent, w: 1.4 }, api: { stroke: T.link, w: 1.2 }, data: { stroke: ink.line, w: 1.2 }, dashed: { stroke: ink.line, w: 1, dash: '4 3' },
@@ -62,10 +65,9 @@ export function build(spec, ctx) {
   if (!(spec.cards || []).length) throw new Error('layout "canvas" needs "cards": [{ id, zone, col, row, label }]');
   const links0 = (spec.links || []).map((l) => Object.assign({}, l));
   // terminals (start / end) are small rounded pills; decisions are plain cards that carry a branch icon (the question is the label)
-  const sized = spec.cards.map((c) => { const r = String(c.role || '').toLowerCase(); if (r === 'terminal') return Object.assign({ h: c.icon ? 40 : 32, w: Math.max(96, up4(textWidth(String(c.label || c.id), 12, true, T.sans) * 1.04 + (c.icon ? 24 : 0) + 40)) }, c); if (r === 'decision' && !c.icon) return Object.assign({}, c, { icon: 'generic/git_branch' }); return c; });
-  // current vs future state: rows are read across, so every box has the same width, rows keep one spacing and every
-  // connector runs level from box to box (user, 2026-12-23)
-  const level = spec.type === 'current-future-state';
+  const sized = spec.cards.map((c) => { const r = String(c.role || '').toLowerCase(); if (r === 'terminal') return Object.assign({ h: c.icon ? 40 : 32, w: Math.max(96, up4(textWidth(String(c.label || c.id), 12, true, T.sans) * 1.04 + (c.icon ? 24 : 0) + 40)) }, c); if (r === 'decision' && !c.icon) return Object.assign({}, c, { icon: 'tile/git_branch:orange' }); return c; });
+  // rows are read across, so every box has the same width, rows keep one spacing and every connector runs level from box to box
+  const level = LEVEL.has(spec.typeName || spec.type), terminal = (c) => /^terminal$/i.test(c.role || '');
   const STATUS = STATUS0;
   const chipW = (txt) => up4(textWidth(String(txt).toUpperCase(), 10, true, T.sans) + 18);
   const badgeOf = (c) => { const st = c.status ? STATUS[String(c.status).toLowerCase()] : null; return c.badge === undefined ? st && st.badge : c.badge; };
@@ -74,7 +76,9 @@ export function build(spec, ctx) {
     const badge = badgeOf(c), side = (c.icon ? 52 : 14) + (badge ? chipW(badge) + 12 : 8);
     return Math.max(Math.ceil(textWidth(String(c.label || c.id), LOOK.title, true, T.sans) * 1.04) + 2 + side + 4, Math.max(0, ...cardLines(c).map((l) => textWidth(l, LOOK.detail, false, T.sans))) + side + 8);
   };
-  if (level) { const w = Math.max(...sized.map((c) => Math.max(c.w || 0, up4(Math.min(needW(c), 300))))); for (let i = 0; i < sized.length; i++) sized[i] = Object.assign({}, sized[i], { w }); }
+  const tall = (c) => String(c.role || '').toLowerCase() === 'focal' && (c.rows || 1) >= 3 && c.icon; // drawn with a large icon and title
+  const hubW = (c) => (tall(c) ? up4(Math.max(...String(c.label || c.id).split(/\s+/).map((x) => textWidth(x, 16, true, T.sans))) * 1.06 + 102) : 0); // no word of its title breaks
+  if (level) { const w = Math.max(120, ...sized.filter((c) => !terminal(c)).map((c) => Math.max(c.w || 0, up4(Math.min(needW(c), 300)), hubW(c)))); for (let i = 0; i < sized.length; i++) if (!terminal(sized[i])) sized[i] = Object.assign({}, sized[i], { w }); }
   const g = layoutGrid({ zones: spec.zones || [], cards: autoPlace({ maxCols: spec.flowSpec ? 7 : 3, zones: spec.zones || [], cards: sized, links: links0 }), links: links0, T, columnGaps: spec.columnGaps || {}, fitSpans: level || sized.some((c) => /^(terminal|decision)$/i.test(c.role || '')), rowGap: level ? 44 : undefined });
   const zones = g.zones.filter((z) => typeof z.x === 'number'), cards = g.cards;
   for (const w of g.warnings) d.warnings.push(w);
@@ -95,6 +99,15 @@ export function build(spec, ctx) {
     if (nh > c.h) { c.y -= Math.floor((nh - c.h) / 2 / 4) * 4; c.h = nh; }
     growth.set(c.col, Math.max(growth.get(c.col) || 0, nw - c.w));
     c._nw2 = nw;
+  }
+  if (level) { // one height for every single-row box, so rows line up across the page
+    const one = cards.filter((c) => c.rows === 1 && !terminal(c)), h1 = Math.max(0, ...one.map((c) => c.h));
+    for (const c of one) if (c.h < h1) { c.y = snap4(c.y + c.h / 2 - h1 / 2); c.h = h1; }
+    for (const c of cards) if (c.rows > 1 && Number.isInteger(c.row) && Number.isInteger(c.rows)) { // a hub starts and ends with the rows it spans
+      const first = one.filter((o) => o.row === c.row).map((o) => o.y), last = one.filter((o) => o.row === c.row + c.rows - 1).map((o) => o.y + o.h);
+      const top = Math.min(c.y, ...first), bottom = Math.max(c.y + c.h, ...last);
+      c.y = top; c.h = bottom - top;
+    }
   }
   {
     const cols = [...new Set(cards.map((c) => c.col))].sort((x, y) => x - y);
@@ -128,6 +141,9 @@ export function build(spec, ctx) {
     if (!a || !b || a.col === b.col || l.fromAt !== undefined || l.toAt !== undefined || l.exit || l.entry) continue;
     const s = a.h <= b.h ? a : b, o = s === a ? b : a, y = s.y + s.h / 2;
     if (y < o.y + 12 || y > o.y + o.h - 12) continue;
+    if (links0.some((k) => k !== l && ((k.from === l.from && k.to === l.to) || (k.from === l.to && k.to === l.from)))) continue; // a pair of lines fans out
+    const [lo, hi] = a.x < b.x ? [a.x + a.w, b.x] : [b.x + b.w, a.x];
+    if (cards.some((c) => c !== a && c !== b && c.x < hi && c.x + c.w > lo && c.y - 8 < y && c.y + c.h + 8 > y)) continue; // a box stands in the way
     l.fromAt = l.toAt = y; l.exit = a.col < b.col ? 'E' : 'W'; l.entry = a.col < b.col ? 'W' : 'E';
   }
 
@@ -215,6 +231,16 @@ export function build(spec, ctx) {
     if (z.label && z.w < zoneTitleW(z) + 28) z.w = zoneTitleW(z) + 28;
   }
 
+  if (level) { // zones that stand side by side share their top and bottom
+    const band = zones.filter((z) => cards.some((c) => c.zone === z.id)).sort((p, q) => p.y - q.y), groups = [];
+    for (const z of band) { const g0 = groups[groups.length - 1]; if (g0 && z.y < g0.bottom) { g0.list.push(z); g0.bottom = Math.max(g0.bottom, z.y + z.h); } else groups.push({ list: [z], bottom: z.y + z.h }); }
+    for (const g0 of groups) {
+      if (g0.list.some((p) => g0.list.some((q) => p !== q && p.x < q.x + q.w && q.x < p.x + p.w))) continue; // stacked zones keep their own size
+      const top = Math.min(...g0.list.map((z) => z.y));
+      for (const z of g0.list) { z.y = top; z.h = g0.bottom - top; }
+    }
+  }
+
   const box = new Map(), cellOf = new Map();
   const blocks = { zones: [], cards: [], edges: [], labels: [] };
   const mark = (arr, fn) => { const a = d.cells.length; fn(); arr.push(...d.cells.splice(a)); };
@@ -227,6 +253,7 @@ export function build(spec, ctx) {
 
   // ---- cards (shared helpers: the same drawing every golden engine uses)
   const statusSeen = new Map();
+  let ownKey = '';
   const plainKinds = new Set(level ? [] : zones.map((z) => z.kind && d.palette.kindKey(z.kind)).filter(Boolean));
   for (const c of cards) {
     if (!c.id) { d.warnings.push('a card has no id'); continue; }
@@ -247,6 +274,8 @@ export function build(spec, ctx) {
         const own = role === 'focal' && productColor(c.label), k = d.kind(kind, false), col = own || k.strong || k.stroke;
         Object.assign(cell.style, { fillColor: wash(col), strokeColor: col, sfdTint: '1' });
       }
+      const pink = level && !st && /^service cloud$/i.test(String(c.label || '')) && productColor(c.label); // Service Cloud wears its own colour
+      if (pink) { Object.assign(cell.style, { fillColor: wash(pink), strokeColor: pink, sfdTint: '1' }); ownKey = pink; }
       if (level && role === 'focal' && (c.rows || 1) >= 3 && c.icon) { // the tall hub: a large icon and title, so it reads as the centre of the picture
         const ic = d.cells.find((k) => k.parent === cell.id && k.style && k.style.shape === 'image');
         if (ic) { const n = 56, gap = 14; ic.geo.x = 16; ic.geo.y = Math.round((c.h - n) / 2); ic.geo.w = ic.geo.h = n; Object.assign(cell.style, { fontSize: 16, spacingLeft: 16 + n + gap, spacingRight: 12 }); }
@@ -298,7 +327,8 @@ export function build(spec, ctx) {
   if (level) for (const z of zones) { const kk = z.kind && d.palette.kindKey(z.kind); if (kk && !plainKinds.has(kk)) d.usedKinds.delete(kk); }
   // ---- key entries (the header card draws the key): hub swatch, status swatches, line styles
   const LABELS = Object.assign({ main: 'Main journey', api: 'API / SSO', data: 'Data feed / read', dashed: 'Write-back / async', focal: 'Hub / focal system' }, spec.lineLabels || {});
-  if (cards.some((c) => roleOf(c) === 'focal' && !(level && c.status))) { const k = d.kind('salesforce', false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(k.strong || k.stroke, 0.08), strokeColor: k.strong || k.stroke, strokeWidth: 1.6 } }, label: LABELS.focal }); }
+  if (LABELS.focal !== false && cards.some((c) => roleOf(c) === 'focal' && !(level && c.status))) { const k = d.kind('salesforce', false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(k.strong || k.stroke, 0.08), strokeColor: k.strong || k.stroke, strokeWidth: 1.6 } }, label: LABELS.focal }); }
+  if (ownKey) d.legendExtra.push({ swatch: { style: { fillColor: wash(ownKey), strokeColor: ownKey, strokeWidth: 1.2, sfdTint: '1' } }, label: 'Service Cloud' });
   for (const [key, st] of statusSeen) {
     const k = d.kind(st.kind, false), kk = d.palette.kindKey(st.kind);
     if (!plainKinds.has(kk)) d.usedKinds.delete(kk); // a status colour is keyed by its status name, not its kind

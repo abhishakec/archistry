@@ -1,51 +1,243 @@
 {
   "type": "data-flow",
   "title": "Legacy CRM Migration",
-  "subtitle": "Where customer data starts, how it is cleansed and mapped, where it lands and how rejects return",
+  "subtitle": "How legacy customer data is staged, cleansed, loaded into Salesforce and checked before cutover",
   "illustrative": true,
-  "legendLabels": { "external": "Source or external system", "integration": "Staging and transform", "data": "Data 360", "salesforce": "Salesforce org", "analytics": "Analytics", "success": "Reconciliation", "warning": "Rejects and audit" },
   "layout": "canvas",
-  "lineLabels": { "main": "Migration path", "data": "Data feed / read", "dashed": "Rework / audit", "focal": "Target org" },
+  "legendLabels": {
+    "external": "Source or outside system",
+    "integration": "Staging",
+    "ai": "Transform",
+    "salesforce": "Salesforce",
+    "data": "Data 360",
+    "analytics": "Analytics",
+    "success": "Checked and approved",
+    "danger": "Failed rows",
+    "warning": "Correction"
+  },
+  "lineLabels": {
+    "main": "Migration path",
+    "dashed": "Correction loop",
+    "focal": false
+  },
   "zones": [
-    { "id": "src", "label": "Sources", "kind": "external", "rows": [0,4.2] },
-    { "id": "stage", "label": "Staging", "kind": "integration", "rows": [0,4.2] },
-    { "id": "tx", "label": "Transform", "kind": "neutral", "rows": [1,4.2] },
-    { "id": "sf", "label": "Salesforce", "kind": "salesforce", "rows": [1,4.2] },
-    { "id": "use", "label": "Consumers", "kind": "analytics", "rows": [1,4.2] },
-    { "id": "qa", "label": "Quality and audit", "kind": "warning", "rows": [4.9,6.1] }
+    { "id": "src", "label": "1. Sources", "kind": "external" },
+    { "id": "stage", "label": "2. Staging", "kind": "integration" },
+    { "id": "tx", "label": "3. Transform", "kind": "ai" },
+    { "id": "ld", "label": "4. Load", "kind": "salesforce" },
+    { "id": "sf", "label": "5. Target org", "kind": "salesforce" },
+    { "id": "use", "label": "6. After go-live", "kind": "analytics" },
+    {
+      "id": "qa",
+      "label": "Quality control: every load run is checked, corrected and signed off",
+      "kind": "neutral"
+    }
   ],
   "cards": [
-    { "id": "legacy", "zone": "src", "col": 0, "row": 0, "label": "Legacy CRM", "lines": ["SQL Server, 2.1M accounts"], "icon": "generic/database", "role": "external", "w": 200 },
-    { "id": "sheets", "zone": "src", "col": 0, "row": 1, "label": "Regional spreadsheets", "lines": ["contacts, preferences"], "icon": "generic/sheet", "role": "external", "w": 200 },
-    { "id": "lists", "zone": "src", "col": 0, "row": 2, "label": "Marketing lists", "lines": ["CSV exports"], "icon": "generic/file_text", "role": "external", "w": 200 },
-    { "id": "stg", "zone": "stage", "col": 1, "row": 0, "rows": 3, "label": "Staging database", "lines": ["raw landing tables", "full and delta loads"], "icon": "generic/hard_drive", "role": "store", "kind": "integration", "w": 180 },
-    { "id": "clean", "zone": "tx", "col": 2, "row": 1, "label": "Cleanse and dedupe", "lines": ["address standards, match rules"], "icon": "generic/sparkles", "kind": "integration", "w": 200 },
-    { "id": "map", "zone": "tx", "col": 2, "row": 2, "label": "Map and transform", "lines": ["fields, picklist translation"], "icon": "generic/workflow", "kind": "integration", "w": 200 },
-    { "id": "keys", "zone": "tx", "col": 2, "row": 3, "label": "Key cross-reference", "lines": ["legacy Id to External Id"], "icon": "generic/key_round", "role": "store", "kind": "integration", "w": 200 },
-    { "id": "load", "zone": "sf", "col": 3, "row": 2, "label": "Bulk load", "lines": ["Bulk API 2.0, parents first"], "icon": "utility/integration", "w": 200 },
-    { "id": "recon", "zone": "sf", "col": 3, "row": 3, "label": "Reconcile", "lines": ["counts, checksums, audit"], "icon": "standard/report", "kind": "success", "w": 200 },
-    { "id": "org", "zone": "sf", "col": 4, "row": 1, "rows": 3, "label": "Production org", "lines": ["Account, Contact, Case"], "icon": "product/sales_cloud", "role": "focal", "w": 180 },
-    { "id": "crma", "zone": "use", "col": 5, "row": 1, "label": "CRM Analytics", "lines": ["service dashboards"], "icon": "cloud/analytics", "kind": "analytics", "w": 180 },
-    { "id": "dc", "zone": "use", "col": 5, "row": 2, "label": "Data 360", "lines": ["unified profile"], "icon": "product/data_360", "role": "store", "w": 180 },
-    { "id": "dwh", "zone": "use", "col": 5, "row": 3, "label": "Data warehouse", "lines": ["Snowflake"], "icon": "brand/snowflake_logo", "role": "external", "w": 180 },
-    { "id": "rej", "zone": "qa", "col": 3, "row": 5, "label": "Reject queue", "lines": ["failed rows, reasons"], "icon": "generic/inbox", "kind": "warning", "w": 200 },
-    { "id": "audit", "zone": "qa", "col": 4, "row": 5, "label": "Audit log", "lines": ["who loaded what, when"], "icon": "generic/file_check", "kind": "warning", "w": 180 }
+    {
+      "id": "legacy",
+      "zone": "src",
+      "col": 0,
+      "row": 0,
+      "label": "Legacy CRM",
+      "lines": ["Accounts, contacts, cases"],
+      "icon": "tile/database:navy",
+      "role": "external"
+    },
+    {
+      "id": "sheets",
+      "zone": "src",
+      "col": 0,
+      "row": 1,
+      "label": "Regional spreadsheets",
+      "lines": ["Contacts, preferences"],
+      "icon": "tile/sheet:green",
+      "role": "external"
+    },
+    {
+      "id": "lists",
+      "zone": "src",
+      "col": 0,
+      "row": 2,
+      "label": "Marketing lists",
+      "lines": ["CSV exports"],
+      "icon": "tile/megaphone:orange",
+      "role": "external"
+    },
+    {
+      "id": "stg",
+      "zone": "stage",
+      "col": 1,
+      "row": 0,
+      "label": "Staging database",
+      "lines": ["Raw source copies", "Full, then deltas"],
+      "icon": "tile/layers:teal",
+      "rows": 3,
+      "role": "focal",
+      "kind": "integration"
+    },
+    {
+      "id": "clean",
+      "zone": "tx",
+      "col": 2,
+      "row": 0,
+      "label": "Cleanse and dedupe",
+      "lines": ["Formats, match rules"],
+      "icon": "tile/sparkles:indigo",
+      "kind": "ai"
+    },
+    {
+      "id": "map",
+      "zone": "tx",
+      "col": 2,
+      "row": 1,
+      "label": "Map and transform",
+      "lines": ["Fields, picklist values"],
+      "icon": "tile/arrow_left_right:indigo",
+      "kind": "ai"
+    },
+    {
+      "id": "keys",
+      "zone": "tx",
+      "col": 2,
+      "row": 2,
+      "label": "Assign record keys",
+      "lines": ["Legacy Id as External ID"],
+      "icon": "tile/key_round:indigo",
+      "kind": "ai"
+    },
+    {
+      "id": "load",
+      "zone": "ld",
+      "col": 3,
+      "row": 0,
+      "label": "Bulk API 2.0",
+      "lines": ["Upsert by External ID", "Parents first"],
+      "icon": "tile/rocket:blue",
+      "rows": 3,
+      "role": "focal"
+    },
+    {
+      "id": "org",
+      "zone": "sf",
+      "col": 4,
+      "row": 0,
+      "label": "Salesforce org",
+      "lines": ["Sales Cloud", "Service Cloud"],
+      "icon": "tile/cloud:blue",
+      "rows": 3,
+      "role": "focal"
+    },
+    {
+      "id": "crma",
+      "zone": "use",
+      "col": 5,
+      "row": 0,
+      "label": "CRM Analytics",
+      "lines": ["Service dashboards"],
+      "icon": "tile/trending_up:teal",
+      "kind": "analytics"
+    },
+    {
+      "id": "dc",
+      "zone": "use",
+      "col": 5,
+      "row": 1,
+      "label": "Data 360",
+      "lines": ["Unified profiles"],
+      "icon": "product/data_360",
+      "role": "store"
+    },
+    {
+      "id": "dwh",
+      "zone": "use",
+      "col": 5,
+      "row": 2,
+      "label": "Snowflake",
+      "lines": ["Data warehouse"],
+      "icon": "brand/snowflake_logo",
+      "role": "external"
+    },
+    {
+      "id": "audit",
+      "zone": "qa",
+      "col": 0,
+      "row": 4,
+      "label": "Audit log",
+      "lines": ["Who changed what, when"],
+      "icon": "tile/clipboard_list:navy",
+      "kind": "external"
+    },
+    {
+      "id": "fix",
+      "zone": "qa",
+      "col": 1,
+      "row": 4,
+      "label": "Data stewards",
+      "lines": ["Correct and approve rows"],
+      "icon": "tile/users:orange",
+      "kind": "warning"
+    },
+    {
+      "id": "rej",
+      "zone": "qa",
+      "col": 2,
+      "row": 4,
+      "label": "Reject queue",
+      "lines": ["Failed rows and reasons"],
+      "icon": "tile/triangle_alert:red",
+      "kind": "danger"
+    },
+    {
+      "id": "res",
+      "zone": "qa",
+      "col": 3,
+      "row": 4,
+      "label": "Load results",
+      "lines": ["Done, failed, unprocessed"],
+      "icon": "tile/list_checks:blue",
+      "kind": "salesforce"
+    },
+    {
+      "id": "recon",
+      "zone": "qa",
+      "col": 4,
+      "row": 4,
+      "label": "Reconciliation",
+      "lines": ["Counts, sampled records"],
+      "icon": "tile/scale:green",
+      "kind": "success"
+    },
+    {
+      "id": "sign",
+      "zone": "qa",
+      "col": 5,
+      "row": 4,
+      "label": "Cutover sign-off",
+      "lines": ["Approved by the business"],
+      "icon": "tile/badge_check:green",
+      "kind": "success"
+    }
   ],
   "links": [
-    { "from": "legacy", "to": "stg", "label": "Nightly extract" },
+    { "from": "legacy", "to": "stg", "label": "Extract" },
     { "from": "sheets", "to": "stg", "label": "Upload" },
-    { "from": "lists", "to": "stg", "label": "Files" },
+    { "from": "lists", "to": "stg", "label": "Import" },
     { "from": "stg", "to": "clean", "label": "Raw rows", "role": "main" },
     { "from": "clean", "to": "map", "label": "Clean rows", "role": "main" },
-    { "from": "map", "to": "keys", "label": "Ids" },
-    { "from": "map", "to": "load", "label": "CSV batches", "role": "main" },
+    { "from": "map", "to": "keys", "label": "Mapped rows", "role": "main" },
+    { "from": "keys", "to": "load", "label": "CSV files", "role": "main" },
     { "from": "load", "to": "org", "label": "Upserts", "role": "main" },
-    { "from": "org", "to": "recon", "label": "Counts" },
-    { "from": "org", "to": "crma", "label": "Reads" },
-    { "from": "org", "to": "dc", "label": "Feeds" },
-    { "from": "org", "to": "dwh", "label": "Replicates" },
-    { "from": "recon", "to": "rej", "label": "Mismatches" },
-    { "from": "rej", "to": "stg", "label": "Rework", "role": "dashed" },
-    { "from": "org", "to": "audit", "label": "Change history", "role": "dashed" }
+    { "from": "org", "to": "crma", "label": "Data sync" },
+    { "from": "org", "to": "dc", "label": "Ingest" },
+    { "from": "org", "to": "dwh", "label": "Replicate" },
+    { "from": "load", "to": "res", "label": "Job results" },
+    { "from": "org", "to": "recon", "label": "Org counts" },
+    { "from": "res", "to": "recon", "label": "Load counts" },
+    { "from": "recon", "to": "sign", "label": "Matched" },
+    { "from": "res", "to": "rej", "label": "Failed", "role": "dashed" },
+    { "from": "rej", "to": "fix", "label": "Review", "role": "dashed" },
+    { "from": "fix", "to": "stg", "label": "Corrected rows", "role": "dashed" },
+    { "from": "fix", "to": "audit", "label": "Log" }
   ]
 }

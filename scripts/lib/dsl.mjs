@@ -865,7 +865,7 @@ function liftBoxes(d) {
   }
   const zones = held.filter((b) => isHex(b.on.style.strokeColor) && b.on.style.sfdTint !== '1');
   const own = zones.filter((b) => sameHue(b.c.style.strokeColor, b.on.style.strokeColor)).length;
-  const white = !isPlan && !held.some((b) => b.c.style.sfdTint === '1') && zones.length > 0 && (isAgent || zones.some((b) => b.on.style.sfdLane === '1') || own >= zones.length * 0.8);
+  const white = !isPlan && !d.gridLook && !held.some((b) => b.c.style.sfdTint === '1') && zones.length > 0 && (isAgent || zones.some((b) => b.on.style.sfdLane === '1') || own >= zones.length * 0.8);
   const painted = []; // boxes, whose fill the key repeats
   const paint = (c, tinted) => { if (tinted) Object.assign(c.style, { fillColor: wash(c.style.strokeColor), sfdTint: '1' }); else { c.style.fillColor = '#ffffff'; delete c.style.sfdTint; } painted.push(c); };
   const ons = new Set(zones.map((b) => b.on)), looks = new Set([...ons].map(look));

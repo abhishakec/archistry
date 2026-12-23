@@ -4,7 +4,16 @@
   "title": "Case Escalation: Record-Triggered Flow",
   "subtitle": "Case · after save · runs when Priority or Status changes",
   "illustrative": true,
-  "legendLabels": { "warning": "Decision", "salesforce": "Flow element", "danger": "Fault handling" },
+  "legendLabels": {
+    "warning": "Decision",
+    "salesforce": "Flow element",
+    "danger": "Fault handling"
+  },
+  "lineLabels": {
+    "main": "Premium path",
+    "data": "Standard path",
+    "dashed": "Default or fault"
+  },
   "zones": [
     { "id": "entry", "label": "Entry criteria", "kind": "neutral" },
     { "id": "sla", "label": "Entitlement and SLA", "kind": "salesforce" },
@@ -12,14 +21,76 @@
     { "id": "fault", "label": "Fault path", "kind": "danger" }
   ],
   "cards": [
-    { "id": "start", "zone": "entry", "col": 0, "row": 0, "label": "Case updated", "role": "terminal" },
-    { "id": "isHigh", "zone": "entry", "col": 1, "row": 0, "label": "High priority, still open?", "role": "decision" },
-    { "id": "getEnt", "zone": "sla", "col": 2, "row": 0, "label": "Get Entitlement", "lines": ["Get Records: Entitlement"], "icon": "utility/database" },
-    { "id": "hasSla", "zone": "sla", "col": 3, "row": 0, "label": "Premium SLA?", "role": "decision" },
-    { "id": "assign", "zone": "act", "col": 4, "row": 0, "label": "Assign to Tier 2 queue", "lines": ["Update Records: Case"], "icon": "utility/database" },
-    { "id": "notify", "zone": "act", "col": 5, "row": 0, "label": "Notify duty manager", "lines": ["Action: Send Email"], "icon": "utility/email" },
-    { "id": "task", "zone": "act", "col": 4, "row": 1, "label": "Create follow-up task", "lines": ["Create Records: Task"], "icon": "utility/database" },
-    { "id": "log", "zone": "fault", "col": 3, "row": 2, "label": "Log fault", "lines": ["Create Records: Integration_Log__c"], "icon": "generic/bug", "kind": "danger" },
+    {
+      "id": "start",
+      "zone": "entry",
+      "col": 0,
+      "row": 0,
+      "label": "Case updated",
+      "role": "terminal"
+    },
+    {
+      "id": "isHigh",
+      "zone": "entry",
+      "col": 1,
+      "row": 0,
+      "label": "High priority, still open?",
+      "role": "decision"
+    },
+    {
+      "id": "getEnt",
+      "zone": "sla",
+      "col": 2,
+      "row": 0,
+      "label": "Get Entitlement",
+      "lines": ["Get Records: Entitlement"],
+      "icon": "tile/search:blue"
+    },
+    {
+      "id": "hasSla",
+      "zone": "sla",
+      "col": 3,
+      "row": 0,
+      "label": "Premium SLA?",
+      "role": "decision"
+    },
+    {
+      "id": "assign",
+      "zone": "act",
+      "col": 4,
+      "row": 0,
+      "label": "Assign to Tier 2 queue",
+      "lines": ["Update Records: Case"],
+      "icon": "tile/inbox:blue"
+    },
+    {
+      "id": "notify",
+      "zone": "act",
+      "col": 5,
+      "row": 0,
+      "label": "Notify duty manager",
+      "lines": ["Action: Send Email"],
+      "icon": "tile/mail:blue"
+    },
+    {
+      "id": "task",
+      "zone": "act",
+      "col": 4,
+      "row": 1,
+      "label": "Create follow-up task",
+      "lines": ["Create Records: Task"],
+      "icon": "tile/clipboard_list:blue"
+    },
+    {
+      "id": "log",
+      "zone": "fault",
+      "col": 2,
+      "row": 2,
+      "label": "Log fault",
+      "lines": ["Create Records: Integration_Log__c"],
+      "icon": "tile/bug:red",
+      "kind": "danger"
+    },
     { "id": "end", "col": 6, "row": 0, "label": "End", "role": "terminal" }
   ],
   "links": [
@@ -34,6 +105,5 @@
     { "from": "notify", "to": "end", "role": "main" },
     { "from": "task", "to": "end" },
     { "from": "log", "to": "end", "role": "dashed" }
-  ],
-  "lineLabels": { "main": "Premium path", "data": "Standard path", "dashed": "Default or fault" }
+  ]
 }

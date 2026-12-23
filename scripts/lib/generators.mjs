@@ -99,12 +99,12 @@ export function mappingFromCsv(csvText, { title = null } = {}) {
 
 /* ------------------------------------------------ Flow metadata -> flowchart */
 const FLOW_ELEMENTS = {
-  decisions: { kind: 'gateway' }, screens: { kind: 'user', sub: 'Screen', icon: 'utility/desktop' }, assignments: { kind: 'task', sub: 'Assignment' },
-  recordLookups: { kind: 'system', sub: 'Get Records', icon: 'utility/database' }, recordCreates: { kind: 'system', sub: 'Create Records', icon: 'utility/database' },
-  recordUpdates: { kind: 'system', sub: 'Update Records', icon: 'utility/database' }, recordDeletes: { kind: 'system', sub: 'Delete Records', icon: 'utility/database' },
-  actionCalls: { kind: 'system', sub: 'Action', icon: 'standard/apex' }, subflows: { kind: 'subprocess', sub: 'Subflow' }, loops: { kind: 'gateway' },
-  waits: { kind: 'event' }, collectionProcessors: { kind: 'task', sub: 'Collection' }, customErrors: { kind: 'task', sub: 'Custom Error', color: 'danger' },
-  transforms: { kind: 'task', sub: 'Transform' }, orchestratedStages: { kind: 'subprocess', sub: 'Stage' }, apexPluginCalls: { kind: 'system', sub: 'Apex Plugin', icon: 'standard/apex' }, recordRollbacks: { kind: 'system', sub: 'Roll Back' },
+  decisions: { kind: 'gateway' }, screens: { kind: 'user', sub: 'Screen', icon: 'tile/monitor:blue' }, assignments: { kind: 'task', sub: 'Assignment', icon: 'tile/calculator:blue' },
+  recordLookups: { kind: 'system', sub: 'Get Records', icon: 'tile/search:blue' }, recordCreates: { kind: 'system', sub: 'Create Records', icon: 'tile/clipboard_list:blue' },
+  recordUpdates: { kind: 'system', sub: 'Update Records', icon: 'tile/refresh_cw:blue' }, recordDeletes: { kind: 'system', sub: 'Delete Records', icon: 'tile/archive:blue' },
+  actionCalls: { kind: 'system', sub: 'Action', icon: 'standard/apex' }, subflows: { kind: 'subprocess', sub: 'Subflow', icon: 'standard/flow' }, loops: { kind: 'gateway' },
+  waits: { kind: 'event' }, collectionProcessors: { kind: 'task', sub: 'Collection', icon: 'tile/list_checks:blue' }, customErrors: { kind: 'task', sub: 'Custom Error', icon: 'tile/triangle_alert:red', color: 'danger' },
+  transforms: { kind: 'task', sub: 'Transform', icon: 'tile/arrow_left_right:blue' }, orchestratedStages: { kind: 'subprocess', sub: 'Stage', icon: 'tile/layers:blue' }, apexPluginCalls: { kind: 'system', sub: 'Apex Plugin', icon: 'standard/apex' }, recordRollbacks: { kind: 'system', sub: 'Roll Back', icon: 'tile/repeat:blue' },
 };
 export function flowFromMetadata(xmlText, { title = null } = {}) {
   const doc = parseXml(xmlText);

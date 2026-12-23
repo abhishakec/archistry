@@ -4,26 +4,156 @@
   "title": "Service Cloud",
   "subtitle": "From channel to agent: routing configuration, queue, skills and overflow",
   "illustrative": true,
-  "legendLabels": { "user": "Channel", "salesforce": "Queue", "warning": "Overflow queue", "success": "Agents" },
+  "legendLabels": {
+    "user": "Channel",
+    "salesforce": "Queue",
+    "warning": "Overflow queue",
+    "success": "Agents"
+  },
+  "lineLabels": {
+    "main": "Messaging journey",
+    "data": "Routed work",
+    "dashed": "Overflow",
+    "focal": false
+  },
   "zones": [
     { "id": "ch", "label": "Channels", "kind": "user" },
     { "id": "rt", "label": "Routing and queues", "kind": "salesforce" },
     { "id": "ag", "label": "Agents", "kind": "success" }
   ],
   "cards": [
-    { "id": "chat", "zone": "ch", "col": 0, "row": 0, "label": "Web chat", "lines": ["Enhanced Web Chat"], "icon": "utility/chat", "role": "channel" },
-    { "id": "wa", "zone": "ch", "col": 0, "row": 1, "label": "WhatsApp", "lines": ["Enhanced WhatsApp"], "icon": "brand/whatsapp", "role": "channel" },
-    { "id": "email", "zone": "ch", "col": 0, "row": 2, "label": "Email-to-Case", "lines": ["Support mailbox"], "icon": "utility/email", "role": "channel" },
-    { "id": "phone", "zone": "ch", "col": 0, "row": 3, "label": "Phone", "lines": ["Partner Contact Center"], "icon": "utility/phone_portrait", "role": "channel" },
-    { "id": "flow", "zone": "rt", "col": 1, "row": 0, "rows": 4, "label": "Omni-Channel Flow", "lines": ["Checks availability", "and expected wait,", "then routes the work"], "icon": "standard/flow", "role": "focal" },
-    { "id": "qmsg", "zone": "rt", "col": 2, "row": 0, "label": "Messaging Queue", "lines": ["Routing: Least Active", "Max 3 per agent"], "icon": "generic/inbox" },
-    { "id": "qcase", "zone": "rt", "col": 2, "row": 2, "label": "Case Queue", "lines": ["Routing: Most Available", "Max 5 per agent"], "icon": "generic/inbox" },
-    { "id": "qvoice", "zone": "rt", "col": 2, "row": 3, "label": "Voice Queue", "lines": ["Routing: Skills-based", "Max 1 per agent"], "icon": "generic/inbox" },
-    { "id": "over", "zone": "rt", "col": 2, "row": 1, "label": "Overflow Queue", "lines": ["Used when the wait is long"], "icon": "generic/timer", "kind": "warning" },
-    { "id": "t1", "zone": "ag", "col": 3, "row": 0, "label": "Tier 1 Agents", "lines": ["Presence: Available - Chat"], "icon": "generic/user", "kind": "success" },
-    { "id": "cb", "zone": "ag", "col": 3, "row": 1, "label": "Backup Agents", "lines": ["Nobody free: offer callback"], "icon": "generic/headset", "kind": "success" },
-    { "id": "t2", "zone": "ag", "col": 3, "row": 2, "label": "Billing Specialists", "lines": ["Skill: Billing", "Available - Email"], "icon": "generic/user", "kind": "success" },
-    { "id": "vip", "zone": "ag", "col": 3, "row": 3, "label": "VIP Desk", "lines": ["Skill: Premier", "Available - Voice"], "icon": "generic/user", "kind": "success" }
+    {
+      "id": "chat",
+      "zone": "ch",
+      "col": 0,
+      "row": 0,
+      "label": "Web chat",
+      "lines": ["Enhanced Web Chat"],
+      "icon": "tile/message_square:blue",
+      "role": "channel"
+    },
+    {
+      "id": "wa",
+      "zone": "ch",
+      "col": 0,
+      "row": 1,
+      "label": "WhatsApp",
+      "lines": ["Enhanced WhatsApp"],
+      "icon": "brand/whatsapp",
+      "role": "channel"
+    },
+    {
+      "id": "email",
+      "zone": "ch",
+      "col": 0,
+      "row": 2,
+      "label": "Email-to-Case",
+      "lines": ["Support mailbox"],
+      "icon": "tile/mail:orange",
+      "role": "channel"
+    },
+    {
+      "id": "phone",
+      "zone": "ch",
+      "col": 0,
+      "row": 3,
+      "label": "Phone",
+      "lines": ["Partner Contact Center"],
+      "icon": "tile/phone:teal",
+      "role": "channel"
+    },
+    {
+      "id": "flow",
+      "zone": "rt",
+      "col": 1,
+      "row": 0,
+      "rows": 4,
+      "label": "Omni-Channel Flow",
+      "lines": [
+        "Checks availability",
+        "and expected wait,",
+        "then routes the work"
+      ],
+      "icon": "standard/flow",
+      "role": "focal"
+    },
+    {
+      "id": "qmsg",
+      "zone": "rt",
+      "col": 2,
+      "row": 0,
+      "label": "Messaging Queue",
+      "lines": ["Routing: Least Active", "Max 3 per agent"],
+      "icon": "tile/inbox:blue"
+    },
+    {
+      "id": "qcase",
+      "zone": "rt",
+      "col": 2,
+      "row": 2,
+      "label": "Case Queue",
+      "lines": ["Routing: Most Available", "Max 5 per agent"],
+      "icon": "tile/inbox:blue"
+    },
+    {
+      "id": "qvoice",
+      "zone": "rt",
+      "col": 2,
+      "row": 3,
+      "label": "Voice Queue",
+      "lines": ["Routing: Skills-based", "Max 1 per agent"],
+      "icon": "tile/inbox:blue"
+    },
+    {
+      "id": "over",
+      "zone": "rt",
+      "col": 2,
+      "row": 1,
+      "label": "Overflow Queue",
+      "lines": ["Used when the wait is long"],
+      "icon": "tile/timer:orange",
+      "kind": "warning"
+    },
+    {
+      "id": "t1",
+      "zone": "ag",
+      "col": 3,
+      "row": 0,
+      "label": "Tier 1 Agents",
+      "lines": ["Presence: Available - Chat"],
+      "icon": "tile/users:green",
+      "kind": "success"
+    },
+    {
+      "id": "cb",
+      "zone": "ag",
+      "col": 3,
+      "row": 1,
+      "label": "Backup Agents",
+      "lines": ["Nobody free: offer callback"],
+      "icon": "tile/headset:green",
+      "kind": "success"
+    },
+    {
+      "id": "t2",
+      "zone": "ag",
+      "col": 3,
+      "row": 2,
+      "label": "Billing Specialists",
+      "lines": ["Skill: Billing", "Available - Email"],
+      "icon": "tile/receipt:green",
+      "kind": "success"
+    },
+    {
+      "id": "vip",
+      "zone": "ag",
+      "col": 3,
+      "row": 3,
+      "label": "VIP Desk",
+      "lines": ["Skill: Premier", "Available - Voice"],
+      "icon": "tile/badge_check:green",
+      "kind": "success"
+    }
   ],
   "links": [
     { "from": "chat", "to": "flow", "role": "main" },
@@ -38,6 +168,5 @@
     { "from": "qvoice", "to": "vip", "label": "Skill: Premier" },
     { "from": "flow", "to": "over", "label": "Long wait", "role": "dashed" },
     { "from": "over", "to": "cb", "label": "Wider pool", "role": "dashed" }
-  ],
-  "lineLabels": { "main": "Messaging journey", "data": "Routed work", "dashed": "Overflow", "focal": "Routing flow" }
+  ]
 }

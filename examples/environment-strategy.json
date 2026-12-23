@@ -3,43 +3,198 @@
   "title": "Path to Production",
   "subtitle": "The promotion path from sandbox to production, with the release tools and gates on the way",
   "illustrative": true,
-  "legendLabels": { "salesforce": "Development", "integration": "Integration testing", "warning": "UAT and training", "data": "Staging", "success": "Production", "danger": "Hotfix sandbox", "external": "Release tooling" },
+  "legendLabels": {
+    "salesforce": "Development",
+    "integration": "Integration testing",
+    "warning": "UAT and training",
+    "data": "Staging and approval",
+    "success": "Production",
+    "danger": "Hotfix",
+    "external": "Release tooling"
+  },
   "layout": "canvas",
-  "lineLabels": { "main": "Release path", "data": "Tooling / gate", "dashed": "Hotfix", "focal": "Main org on the path" },
+  "lineLabels": {
+    "main": "Release path",
+    "data": "Tooling / gate",
+    "dashed": "Hotfix",
+    "focal": false
+  },
   "zones": [
-    { "id": "dev", "label": "Develop", "kind": "salesforce", "rows": [0,3.2] },
-    { "id": "int", "label": "Integrate", "kind": "integration", "rows": [0,3.2] },
-    { "id": "ver", "label": "Verify", "kind": "warning", "rows": [0,3.2] },
-    { "id": "stg", "label": "Stage", "kind": "data", "rows": [0,3.2] },
-    { "id": "run", "label": "Run", "kind": "success", "rows": [0,3.2] },
-    { "id": "tool", "label": "Release tooling", "kind": "external", "rows": [3.9,5.1] }
+    { "id": "dev", "label": "1. Develop", "kind": "salesforce" },
+    { "id": "int", "label": "2. Integrate", "kind": "integration" },
+    { "id": "ver", "label": "3. Verify", "kind": "warning" },
+    { "id": "stg", "label": "4. Stage", "kind": "data" },
+    { "id": "run", "label": "5. Run", "kind": "success" },
+    { "id": "tool", "label": "Release tools", "kind": "external" }
   ],
   "cards": [
-    { "id": "dev", "zone": "dev", "col": 0, "row": 0, "label": "Developer sandboxes", "lines": ["one per developer", "source-tracked"], "icon": "standard/apex", "w": 200 },
-    { "id": "scratch", "zone": "dev", "col": 0, "row": 1, "label": "Scratch orgs", "lines": ["CI validation, 7 days"], "icon": "utility/package", "w": 200 },
-    { "id": "sit", "zone": "int", "col": 1, "row": 0, "rows": 2, "label": "SIT", "lines": ["Developer Pro", "merged build"], "icon": "utility/integration", "kind": "integration", "role": "focal", "w": 180 },
-    { "id": "uat", "zone": "ver", "col": 2, "row": 0.5, "label": "UAT", "lines": ["Partial Copy, sampled data"], "icon": "utility/groups", "kind": "warning", "w": 200 },
-    { "id": "train", "zone": "ver", "col": 2, "row": 1.6, "label": "Training", "lines": ["Partial Copy, per release"], "icon": "product/trailhead", "kind": "warning", "w": 200 },
-    { "id": "stage", "zone": "stg", "col": 3, "row": 0.5, "label": "Staging", "lines": ["Full Copy", "performance, cutover rehearsal"], "icon": "utility/database", "kind": "data", "w": 200 },
-    { "id": "prod", "zone": "run", "col": 4, "row": 0, "rows": 2, "label": "Production", "lines": ["unlocked packages", "and metadata"], "icon": "product/platform", "role": "focal", "kind": "success", "w": 200 },
-    { "id": "hotfix", "zone": "run", "col": 4, "row": 2, "label": "Hotfix sandbox", "lines": ["mirrors production"], "icon": "utility/warning", "kind": "danger", "w": 200 },
-    { "id": "git", "zone": "tool", "col": 0, "row": 4, "label": "Source control", "lines": ["trunk and feature branches"], "icon": "brand/github", "role": "external", "w": 200 },
-    { "id": "ci", "zone": "tool", "col": 1, "row": 4, "label": "CI/CD pipeline", "lines": ["validate, test, deploy"], "icon": "generic/git_branch", "role": "external", "w": 180 },
-    { "id": "pkg", "zone": "tool", "col": 2, "row": 4, "label": "Unlocked packages", "lines": ["Dev Hub, promoted versions"], "icon": "generic/boxes", "role": "external", "w": 200 },
-    { "id": "cab", "zone": "tool", "col": 3, "row": 4, "label": "Change approval", "lines": ["go / no-go board"], "icon": "generic/gavel", "role": "external", "w": 200 }
+    {
+      "id": "dev",
+      "zone": "dev",
+      "col": 0,
+      "row": 0,
+      "label": "Developer sandboxes",
+      "lines": ["One per developer"],
+      "icon": "tile/code:blue"
+    },
+    {
+      "id": "scratch",
+      "zone": "dev",
+      "col": 0,
+      "row": 1,
+      "label": "Scratch orgs",
+      "lines": ["Short-lived, 7 days"],
+      "icon": "tile/zap:blue"
+    },
+    {
+      "id": "sit",
+      "zone": "int",
+      "col": 1,
+      "row": 0,
+      "label": "SIT sandbox",
+      "lines": ["Developer Pro, merged build"],
+      "icon": "tile/puzzle:teal",
+      "kind": "integration"
+    },
+    {
+      "id": "tests",
+      "zone": "int",
+      "col": 1,
+      "row": 1,
+      "label": "Automated tests",
+      "lines": ["Apex, LWC and UI"],
+      "icon": "tile/flask_conical:teal",
+      "kind": "integration"
+    },
+    {
+      "id": "uat",
+      "zone": "ver",
+      "col": 2,
+      "row": 0,
+      "label": "UAT sandbox",
+      "lines": ["Partial Copy, sampled data"],
+      "icon": "tile/users:orange",
+      "kind": "warning"
+    },
+    {
+      "id": "train",
+      "zone": "ver",
+      "col": 2,
+      "row": 1,
+      "label": "Training sandbox",
+      "lines": ["Partial Copy, per release"],
+      "icon": "tile/graduation_cap:orange",
+      "kind": "warning"
+    },
+    {
+      "id": "stage",
+      "zone": "stg",
+      "col": 3,
+      "row": 0,
+      "label": "Staging sandbox",
+      "lines": ["Full Copy, cutover rehearsal"],
+      "icon": "tile/layers:purple",
+      "kind": "data"
+    },
+    {
+      "id": "cab",
+      "zone": "stg",
+      "col": 3,
+      "row": 1,
+      "label": "Change approval",
+      "lines": ["Go or no-go board"],
+      "icon": "tile/gavel:purple",
+      "kind": "data"
+    },
+    {
+      "id": "prod",
+      "zone": "run",
+      "col": 4,
+      "row": 0,
+      "label": "Production",
+      "lines": ["Live users", "and data"],
+      "icon": "tile/rocket:green",
+      "rows": 2,
+      "role": "focal",
+      "kind": "success"
+    },
+    {
+      "id": "git",
+      "zone": "tool",
+      "col": 0,
+      "row": 3,
+      "label": "Source control",
+      "lines": ["Trunk, feature branches"],
+      "icon": "brand/github",
+      "role": "external"
+    },
+    {
+      "id": "ci",
+      "zone": "tool",
+      "col": 1,
+      "row": 3,
+      "label": "CI/CD pipeline",
+      "lines": ["Validate, test, deploy"],
+      "icon": "tile/workflow:navy",
+      "role": "external"
+    },
+    {
+      "id": "pkg",
+      "zone": "tool",
+      "col": 2,
+      "row": 3,
+      "label": "Unlocked packages",
+      "lines": ["Promoted versions"],
+      "icon": "tile/package:navy",
+      "role": "external"
+    },
+    {
+      "id": "back",
+      "zone": "tool",
+      "col": 3,
+      "row": 3,
+      "label": "Rollback plan",
+      "lines": ["Previous package version"],
+      "icon": "tile/refresh_cw:navy",
+      "role": "external"
+    },
+    {
+      "id": "hotfix",
+      "zone": "tool",
+      "col": 4,
+      "row": 3,
+      "label": "Hotfix sandbox",
+      "lines": ["Matches production"],
+      "icon": "tile/triangle_alert:red",
+      "kind": "danger"
+    }
   ],
   "links": [
     { "from": "dev", "to": "sit", "label": "Pull request", "role": "main" },
-    { "from": "scratch", "to": "sit", "label": "CI checks" },
-    { "from": "sit", "to": "uat", "label": "Release candidate", "role": "main" },
+    {
+      "from": "sit",
+      "to": "uat",
+      "label": "Release candidate",
+      "role": "main"
+    },
     { "from": "uat", "to": "stage", "label": "UAT sign-off", "role": "main" },
     { "from": "stage", "to": "prod", "label": "Deploy", "role": "main" },
-    { "from": "hotfix", "to": "prod", "label": "Emergency fix", "role": "dashed" },
+    { "from": "scratch", "to": "tests", "label": "CI checks" },
+    { "from": "tests", "to": "sit", "label": "Passed" },
+    { "from": "stage", "to": "cab", "label": "Test evidence" },
+    { "from": "cab", "to": "prod", "label": "Go / no-go" },
     { "from": "git", "to": "scratch", "label": "Checkout" },
     { "from": "git", "to": "ci", "label": "Webhook" },
-    { "from": "ci", "to": "sit", "label": "Validate and deploy" },
+    { "from": "ci", "to": "tests", "label": "Runs" },
     { "from": "ci", "to": "pkg", "label": "Publish" },
     { "from": "pkg", "to": "train", "label": "Install" },
-    { "from": "cab", "to": "prod", "label": "Go / no-go", "role": "data" }
+    { "from": "pkg", "to": "back", "label": "Keep last" },
+    { "from": "back", "to": "cab", "label": "Attached" },
+    {
+      "from": "hotfix",
+      "to": "prod",
+      "label": "Emergency fix",
+      "role": "dashed"
+    }
   ]
 }

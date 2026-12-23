@@ -4,28 +4,117 @@
   "title": "Case Status Lifecycle",
   "subtitle": "Allowed status transitions and what triggers them",
   "illustrative": true,
-  "legendLabels": { "salesforce": "Open", "warning": "Waiting", "danger": "Escalated", "success": "Resolved", "external": "Closed" },
+  "legendLabels": {
+    "salesforce": "Open",
+    "warning": "Waiting",
+    "danger": "Escalated",
+    "success": "Resolved",
+    "external": "Closed"
+  },
+  "lineLabels": {
+    "main": "Happy path",
+    "data": "Transition",
+    "dashed": "Return to earlier state"
+  },
   "cards": [
     { "id": "start", "col": 0, "row": 1, "label": "Start", "role": "terminal" },
-    { "id": "new", "col": 1, "row": 1, "label": "New", "icon": "generic/clipboard_list" },
-    { "id": "waiting", "col": 2, "row": 0, "label": "Waiting on Customer", "icon": "generic/hourglass", "kind": "warning" },
-    { "id": "working", "col": 2, "row": 1, "label": "Working", "icon": "standard/task" },
-    { "id": "escalated", "col": 2, "row": 2, "label": "Escalated", "icon": "generic/trending_up", "kind": "danger" },
-    { "id": "resolved", "col": 3, "row": 1, "label": "Resolved", "icon": "generic/badge_check", "kind": "success" },
-    { "id": "closed", "col": 4, "row": 1, "label": "Closed", "icon": "generic/boxes", "kind": "external" },
+    {
+      "id": "new",
+      "col": 1,
+      "row": 1,
+      "label": "New",
+      "icon": "tile/clipboard_list:blue"
+    },
+    {
+      "id": "waiting",
+      "col": 2,
+      "row": 0,
+      "label": "Waiting on Customer",
+      "icon": "tile/hourglass:orange",
+      "kind": "warning"
+    },
+    {
+      "id": "working",
+      "col": 2,
+      "row": 1,
+      "label": "Working",
+      "icon": "tile/headset:blue"
+    },
+    {
+      "id": "escalated",
+      "col": 2,
+      "row": 2,
+      "label": "Escalated",
+      "icon": "tile/trending_up:red",
+      "kind": "danger"
+    },
+    {
+      "id": "resolved",
+      "col": 3,
+      "row": 1,
+      "label": "Resolved",
+      "icon": "tile/badge_check:green",
+      "kind": "success"
+    },
+    {
+      "id": "closed",
+      "col": 4,
+      "row": 1,
+      "label": "Closed",
+      "icon": "tile/archive:navy",
+      "kind": "external"
+    },
     { "id": "end", "col": 5, "row": 1, "label": "End", "role": "terminal" }
   ],
   "links": [
-    { "from": "start", "to": "new", "label": "Email, web, chat", "role": "main" },
-    { "from": "new", "to": "working", "label": "Agent accepts", "role": "main" },
+    {
+      "from": "start",
+      "to": "new",
+      "label": "Email, web, chat",
+      "role": "main"
+    },
+    {
+      "from": "new",
+      "to": "working",
+      "label": "Agent accepts",
+      "role": "main"
+    },
     { "from": "working", "to": "waiting", "label": "Info requested" },
-    { "from": "waiting", "to": "working", "label": "Customer replies", "role": "dashed" },
-    { "from": "working", "to": "escalated", "label": "SLA breach or Tier 2 needed" },
-    { "from": "escalated", "to": "working", "label": "Specialist assigned", "role": "dashed" },
-    { "from": "working", "to": "resolved", "label": "Solution provided", "role": "main" },
-    { "from": "resolved", "to": "working", "label": "Customer reopens", "role": "dashed" },
-    { "from": "resolved", "to": "closed", "label": "5 days, no reply", "role": "main" },
+    {
+      "from": "waiting",
+      "to": "working",
+      "label": "Customer replies",
+      "role": "dashed"
+    },
+    {
+      "from": "working",
+      "to": "escalated",
+      "label": "SLA breach or Tier 2 needed"
+    },
+    {
+      "from": "escalated",
+      "to": "working",
+      "label": "Specialist assigned",
+      "role": "dashed"
+    },
+    {
+      "from": "working",
+      "to": "resolved",
+      "label": "Solution provided",
+      "role": "main"
+    },
+    {
+      "from": "resolved",
+      "to": "working",
+      "label": "Customer reopens",
+      "role": "dashed"
+    },
+    {
+      "from": "resolved",
+      "to": "closed",
+      "label": "5 days, no reply",
+      "role": "main"
+    },
     { "from": "closed", "to": "end", "role": "main" }
-  ],
-  "lineLabels": { "main": "Happy path", "data": "Transition", "dashed": "Return to earlier state" }
+  ]
 }

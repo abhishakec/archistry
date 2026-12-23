@@ -345,7 +345,7 @@ In short:
   `rows` span. Cards that are linked go on the same row; flow reads left to
   right; data and governance sit under the main band.
 - Every card has an icon (Salesforce product, `brand/<name>` logo or
-  `generic/<name>` line icon; find with `archistry icons search`). Detail goes
+  `tile/<name>:<colour>` tile; find with `archistry icons search`). Detail goes
   in `lines`. Link labels are short and in sentence case.
 - The engine places the connectors (centre of the side when a connector is alone
   there, straight where cards share a row, fanned out when several share a side)

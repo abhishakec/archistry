@@ -3,50 +3,284 @@
   "title": "Order-to-Cash Integration",
   "subtitle": "How an order flows from Salesforce through MuleSoft to the back office, and how status returns",
   "illustrative": true,
-  "legendLabels": { "user": "Order capture", "external": "Finance and fulfilment", "security": "Security", "analytics": "Monitoring" },
+  "legendLabels": {
+    "user": "Who orders",
+    "salesforce": "Salesforce",
+    "engagement": "Commerce",
+    "integration": "MuleSoft",
+    "external": "Finance and fulfilment",
+    "security": "Security",
+    "analytics": "Monitoring"
+  },
   "layout": "canvas",
-  "lineLabels": { "main": "Order path", "api": "REST / SOAP call", "data": "Data feed / read", "dashed": "Event / status return" },
+  "lineLabels": {
+    "main": "Order path",
+    "api": "REST / SOAP call",
+    "data": "User or setup step",
+    "dashed": "Event / status return",
+    "focal": false
+  },
   "zones": [
-    { "id": "ch", "label": "Order capture", "kind": "user", "rows": [0,5.2] },
-    { "id": "sf", "label": "Salesforce", "kind": "salesforce", "rows": [0,5.2] },
-    { "id": "mw", "label": "Middleware", "kind": "integration", "rows": [0,5.2] },
-    { "id": "erp", "label": "Finance and fulfilment", "kind": "external", "rows": [0,5.2] },
-    { "id": "gov", "label": "Security and operations", "kind": "security", "rows": [5.9,7.1], "padRight": 40 }
+    { "id": "ch", "label": "Order capture", "kind": "user" },
+    { "id": "sf", "label": "Salesforce", "kind": "salesforce" },
+    { "id": "mw", "label": "Middleware", "kind": "integration" },
+    { "id": "erp", "label": "Finance and fulfilment", "kind": "external" },
+    { "id": "gov", "label": "Security and operations", "kind": "security" }
   ],
   "cards": [
-    { "id": "store", "zone": "ch", "col": 0, "row": 0, "label": "Online store", "icon": "generic/shopping_cart", "role": "channel", "w": 160 },
-    { "id": "rep", "zone": "ch", "col": 0, "row": 2, "label": "Sales rep", "icon": "generic/user", "role": "channel", "w": 160 },
-    { "id": "partner", "zone": "ch", "col": 0, "row": 3.5, "label": "Partner users", "icon": "product/partners", "role": "channel", "w": 160 },
-    { "id": "comm", "zone": "sf", "col": 1, "row": 0, "label": "Commerce Cloud", "lines": ["baskets, checkout"], "icon": "product/commerce_cloud", "kind": "engagement", "w": 180 },
-    { "id": "sales", "zone": "sf", "col": 1, "row": 2, "label": "Sales Cloud", "lines": ["quotes, orders"], "icon": "product/sales_cloud", "w": 180 },
-    { "id": "xc", "zone": "sf", "col": 1, "row": 3.5, "label": "Experience Cloud", "lines": ["partner portal"], "icon": "product/experience_cloud", "w": 180 },
-    { "id": "oms", "zone": "sf", "col": 2, "row": 0, "rows": 5, "label": "Order Management", "lines": ["order lifecycle", "fulfilment orders", "returns"], "icon": "standard/orders", "role": "focal", "w": 180 },
-    { "id": "mule", "zone": "mw", "col": 3, "row": 0, "rows": 5, "label": "MuleSoft", "lines": ["Anypoint Platform", "order and finance APIs"], "icon": "product/mulesoft", "kind": "integration", "role": "focal", "w": 180 },
-    { "id": "sap", "zone": "erp", "col": 4, "row": 0, "label": "SAP S/4HANA", "lines": ["orders, stock"], "icon": "brand/sap_logo", "role": "external", "w": 200 },
-    { "id": "bill", "zone": "erp", "col": 4, "row": 1, "label": "Billing", "lines": ["invoices"], "icon": "generic/receipt", "role": "external", "w": 200 },
-    { "id": "tax", "zone": "erp", "col": 4, "row": 2, "label": "Tax engine", "icon": "generic/calculator", "role": "external", "w": 200 },
-    { "id": "pay", "zone": "erp", "col": 4, "row": 3, "label": "Payment gateway", "lines": ["authorise, capture"], "icon": "brand/stripe", "role": "external", "w": 200 },
-    { "id": "wh", "zone": "erp", "col": 4, "row": 4, "label": "Warehouse system", "lines": ["pick, ship"], "icon": "generic/warehouse", "role": "external", "w": 200 },
-    { "id": "idp", "zone": "gov", "col": 2, "row": 6, "label": "Identity provider", "lines": ["OAuth 2.0 tokens"], "icon": "brand/okta", "kind": "security", "w": 180 },
-    { "id": "apim", "zone": "gov", "col": 3, "row": 6, "label": "API Manager", "lines": ["policies, rate limits"], "icon": "generic/shield_check", "kind": "security", "w": 180 },
-    { "id": "mon", "zone": "gov", "col": 4, "row": 6, "label": "Monitoring", "lines": ["alerts, replay"], "icon": "brand/splunk", "kind": "analytics", "w": 200 }
+    {
+      "id": "store",
+      "zone": "ch",
+      "col": 0,
+      "row": 0,
+      "label": "Online shopper",
+      "lines": ["Web and app"],
+      "icon": "tile/shopping_cart:green",
+      "role": "channel"
+    },
+    {
+      "id": "b2b",
+      "zone": "ch",
+      "col": 0,
+      "row": 1,
+      "label": "Business buyer",
+      "lines": ["Contract prices"],
+      "icon": "tile/building_2:navy",
+      "role": "channel"
+    },
+    {
+      "id": "rep",
+      "zone": "ch",
+      "col": 0,
+      "row": 2,
+      "label": "Sales rep",
+      "lines": ["Negotiated deals"],
+      "icon": "tile/briefcase:blue",
+      "role": "channel"
+    },
+    {
+      "id": "partner",
+      "zone": "ch",
+      "col": 0,
+      "row": 3,
+      "label": "Partner user",
+      "lines": ["Resale orders"],
+      "icon": "tile/handshake:purple",
+      "role": "channel"
+    },
+    {
+      "id": "agent",
+      "zone": "ch",
+      "col": 0,
+      "row": 4,
+      "label": "Service agent",
+      "lines": ["Returns, exchanges"],
+      "icon": "tile/headset:pink",
+      "role": "channel"
+    },
+    {
+      "id": "comm",
+      "zone": "sf",
+      "col": 1,
+      "row": 0,
+      "label": "B2C Commerce",
+      "lines": ["Baskets, checkout"],
+      "icon": "product/commerce_cloud",
+      "kind": "engagement"
+    },
+    {
+      "id": "b2bc",
+      "zone": "sf",
+      "col": 1,
+      "row": 1,
+      "label": "B2B Commerce",
+      "lines": ["Catalogs, reorders"],
+      "icon": "tile/store:green",
+      "kind": "engagement"
+    },
+    {
+      "id": "sales",
+      "zone": "sf",
+      "col": 1,
+      "row": 2,
+      "label": "Sales Cloud",
+      "lines": ["Quotes, orders"],
+      "icon": "product/sales_cloud"
+    },
+    {
+      "id": "xc",
+      "zone": "sf",
+      "col": 1,
+      "row": 3,
+      "label": "Experience Cloud",
+      "lines": ["Partner portal"],
+      "icon": "product/experience_cloud"
+    },
+    {
+      "id": "svc",
+      "zone": "sf",
+      "col": 1,
+      "row": 4,
+      "label": "Service Cloud",
+      "lines": ["Cases, return requests"],
+      "icon": "product/service_cloud"
+    },
+    {
+      "id": "oms",
+      "zone": "sf",
+      "col": 2,
+      "row": 0,
+      "label": "Order Management",
+      "lines": ["Order lifecycle", "Fulfilment orders", "Returns"],
+      "icon": "standard/orders",
+      "rows": 5,
+      "role": "focal"
+    },
+    {
+      "id": "mule",
+      "zone": "mw",
+      "col": 3,
+      "row": 0,
+      "label": "MuleSoft",
+      "lines": ["Anypoint Platform", "Order and", "finance APIs"],
+      "icon": "product/mulesoft",
+      "rows": 5,
+      "role": "focal",
+      "kind": "integration"
+    },
+    {
+      "id": "sap",
+      "zone": "erp",
+      "col": 4,
+      "row": 0,
+      "label": "SAP S/4HANA",
+      "lines": ["Orders, stock"],
+      "icon": "brand/sap_logo",
+      "role": "external"
+    },
+    {
+      "id": "bill",
+      "zone": "erp",
+      "col": 4,
+      "row": 1,
+      "label": "Billing",
+      "lines": ["Invoices"],
+      "icon": "tile/receipt:orange",
+      "role": "external"
+    },
+    {
+      "id": "tax",
+      "zone": "erp",
+      "col": 4,
+      "row": 2,
+      "label": "Tax engine",
+      "lines": ["Rates per address"],
+      "icon": "tile/calculator:purple",
+      "role": "external"
+    },
+    {
+      "id": "pay",
+      "zone": "erp",
+      "col": 4,
+      "row": 3,
+      "label": "Payment gateway",
+      "lines": ["Authorise, capture"],
+      "icon": "brand/stripe",
+      "role": "external"
+    },
+    {
+      "id": "wh",
+      "zone": "erp",
+      "col": 4,
+      "row": 4,
+      "label": "Warehouse system",
+      "lines": ["Pick, pack, ship"],
+      "icon": "tile/warehouse:teal",
+      "role": "external"
+    },
+    {
+      "id": "perm",
+      "zone": "gov",
+      "col": 0,
+      "row": 6,
+      "label": "Permission set",
+      "lines": ["Who may call out"],
+      "icon": "tile/users:pink",
+      "kind": "security"
+    },
+    {
+      "id": "nc",
+      "zone": "gov",
+      "col": 1,
+      "row": 6,
+      "label": "Named credential",
+      "lines": ["Endpoint and login"],
+      "icon": "tile/key_round:pink",
+      "kind": "security"
+    },
+    {
+      "id": "idp",
+      "zone": "gov",
+      "col": 2,
+      "row": 6,
+      "label": "Identity provider",
+      "lines": ["OAuth 2.0 tokens"],
+      "icon": "brand/okta",
+      "kind": "security"
+    },
+    {
+      "id": "apim",
+      "zone": "gov",
+      "col": 3,
+      "row": 6,
+      "label": "API Manager",
+      "lines": ["Policies, rate limits"],
+      "icon": "tile/shield_check:pink",
+      "kind": "security"
+    },
+    {
+      "id": "mon",
+      "zone": "gov",
+      "col": 4,
+      "row": 6,
+      "label": "Monitoring",
+      "lines": ["Alerts, dashboards"],
+      "icon": "tile/activity:teal",
+      "kind": "analytics"
+    }
   ],
   "links": [
     { "from": "store", "to": "comm", "label": "Checkout" },
+    { "from": "b2b", "to": "b2bc", "label": "Reorder" },
     { "from": "rep", "to": "sales", "label": "Quote" },
-    { "from": "partner", "to": "xc", "label": "HTTPS" },
-    { "from": "xc", "to": "oms", "label": "Order", "role": "main" },
+    { "from": "partner", "to": "xc", "label": "Order form" },
+    { "from": "agent", "to": "svc", "label": "Return" },
     { "from": "comm", "to": "oms", "label": "Order", "role": "main" },
+    { "from": "b2bc", "to": "oms", "label": "Order", "role": "main" },
     { "from": "sales", "to": "oms", "label": "Order", "role": "main" },
+    { "from": "xc", "to": "oms", "label": "Order", "role": "main" },
+    { "from": "svc", "to": "oms", "label": "Return", "role": "main" },
     { "from": "oms", "to": "mule", "label": "Order events", "role": "main" },
+    {
+      "from": "mule",
+      "to": "oms",
+      "label": "Status updates",
+      "role": "dashed"
+    },
     { "from": "mule", "to": "sap", "label": "Create order", "role": "api" },
     { "from": "mule", "to": "bill", "label": "Invoice", "role": "api" },
     { "from": "mule", "to": "tax", "label": "Calculate", "role": "api" },
     { "from": "mule", "to": "pay", "label": "Capture", "role": "api" },
-    { "from": "wh", "to": "mule", "label": "Shipment status", "role": "dashed" },
-    { "from": "mule", "to": "oms", "label": "Status updates", "role": "dashed" },
-    { "from": "idp", "to": "mule", "label": "Tokens", "role": "api" },
+    {
+      "from": "wh",
+      "to": "mule",
+      "label": "Shipment status",
+      "role": "dashed"
+    },
+    { "from": "perm", "to": "nc", "label": "Grants use" },
+    { "from": "nc", "to": "idp", "label": "Asks for token", "role": "api" },
+    { "from": "idp", "to": "apim", "label": "Token check", "role": "api" },
     { "from": "apim", "to": "mule", "label": "Policies", "role": "api" },
-    { "from": "mule", "to": "mon", "label": "Logs and metrics" }
+    { "from": "apim", "to": "mon", "label": "API metrics" }
   ]
 }

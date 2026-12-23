@@ -4,39 +4,22 @@
   "title": "Which Automation Tool? Decision Flow",
   "subtitle": "Declarative first: pick the simplest tool that meets the requirement",
   "illustrative": true,
-  "legendLabels": { "warning": "Decision", "success": "Flow (declarative)", "integration": "Apex (code)", "salesforce": false },
-  "lineLabels": {
-    "data": "Next step",
-    "focal": "Final step"
+  "legendLabels": {
+    "warning": "Decision",
+    "success": "Flow (declarative)",
+    "integration": "Apex (code)",
+    "salesforce": false
   },
+  "lineLabels": { "data": "Next step", "focal": "Final step" },
   "zones": [
-    {
-      "id": "q",
-      "label": "Questions",
-      "kind": "neutral",
-      "rows": [
-        1,
-        5
-      ]
-    },
+    { "id": "q", "label": "Questions", "kind": "neutral", "rows": [1, 5] },
     {
       "id": "t",
       "label": "Recommended tool",
       "kind": "neutral",
-      "rows": [
-        1,
-        5
-      ]
+      "rows": [1, 5]
     },
-    {
-      "id": "w",
-      "label": "Wrap-up",
-      "kind": "neutral",
-      "rows": [
-        1,
-        5
-      ]
-    }
+    { "id": "w", "label": "Wrap-up", "kind": "neutral", "rows": [1, 5] }
   ],
   "cards": [
     {
@@ -76,9 +59,7 @@
       "col": 1,
       "row": 1,
       "label": "Screen Flow",
-      "lines": [
-        "Guided user input"
-      ],
+      "lines": ["Guided user input"],
       "icon": "standard/flow",
       "kind": "success"
     },
@@ -88,9 +69,7 @@
       "col": 1,
       "row": 2,
       "label": "Record-triggered Flow",
-      "lines": [
-        "Fast field update (before save)"
-      ],
+      "lines": ["Fast field update (before save)"],
       "icon": "standard/flow",
       "kind": "success"
     },
@@ -100,9 +79,7 @@
       "col": 1,
       "row": 3,
       "label": "Record-triggered Flow",
-      "lines": [
-        "Actions and related records (after save)"
-      ],
+      "lines": ["Actions and related records (after save)"],
       "icon": "standard/flow",
       "kind": "success"
     },
@@ -112,9 +89,7 @@
       "col": 1,
       "row": 4,
       "label": "Apex trigger + handler",
-      "lines": [
-        "Bulk-safe, complex logic"
-      ],
+      "lines": ["Bulk-safe, complex logic"],
       "icon": "standard/apex",
       "kind": "integration"
     },
@@ -125,61 +100,22 @@
       "row": 1,
       "rows": 4,
       "label": "Document and test",
-      "icon": "generic/file_check",
+      "icon": "tile/list_checks:blue",
       "role": "focal",
       "kind": "salesforce"
     }
   ],
   "links": [
-    {
-      "from": "start",
-      "to": "ui"
-    },
-    {
-      "from": "ui",
-      "to": "screen",
-      "label": "Yes"
-    },
-    {
-      "from": "ui",
-      "to": "sameRec",
-      "label": "No"
-    },
-    {
-      "from": "sameRec",
-      "to": "before",
-      "label": "Yes"
-    },
-    {
-      "from": "sameRec",
-      "to": "complex",
-      "label": "No"
-    },
-    {
-      "from": "complex",
-      "to": "after",
-      "label": "No"
-    },
-    {
-      "from": "complex",
-      "to": "apex",
-      "label": "Yes"
-    },
-    {
-      "from": "screen",
-      "to": "end"
-    },
-    {
-      "from": "before",
-      "to": "end"
-    },
-    {
-      "from": "after",
-      "to": "end"
-    },
-    {
-      "from": "apex",
-      "to": "end"
-    }
+    { "from": "start", "to": "ui" },
+    { "from": "ui", "to": "screen", "label": "Yes" },
+    { "from": "ui", "to": "sameRec", "label": "No" },
+    { "from": "sameRec", "to": "before", "label": "Yes" },
+    { "from": "sameRec", "to": "complex", "label": "No" },
+    { "from": "complex", "to": "after", "label": "No" },
+    { "from": "complex", "to": "apex", "label": "Yes" },
+    { "from": "screen", "to": "end" },
+    { "from": "before", "to": "end" },
+    { "from": "after", "to": "end" },
+    { "from": "apex", "to": "end" }
   ]
 }
