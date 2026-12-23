@@ -792,7 +792,7 @@ export function titleWithoutType(title, eyebrow) {
 // House rule (user, 2026-12-23): a box inside a container never blends into it, its text is easy to read, and the page
 // looks clean, modern and impactful. Two looks, one per page:
 //   white  - swimlanes, agent maps, and boxes that keep their container's colour family: white boxes with a crisp coloured border on a softly tinted container
-//   tinted - box colour carries meaning of its own (status, product): soft tinted boxes on almost white containers
+//   tinted - box colour carries meaning of its own (status, product): very light boxes with a crisp border on neutral, almost white containers
 const BOX_LUM = 0.82, BAND_LUM = 0.885, READ = 7, DETAIL = '#36425c';
 const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
 const ratio = (a, b) => { const p = lum(a), q = lum(b); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
@@ -805,11 +805,12 @@ const washBase = (hex) => { if (isGrey(hex)) return SLATE; const [r, , bl] = rgb
 const toLum = (hex, target) => { const c = washBase(hex); let t = 0.02; while (t < 1 && lum(mixHex(c, t)) > target) t += 0.01; return mixHex(c, t); };
 const hueOf = (hex) => { const [r, g, b] = rgb(washBase(hex)), mx = Math.max(r, g, b), dl = mx - Math.min(r, g, b) || 1; return (60 * (mx === r ? (g - b) / dl : mx === g ? 2 + (b - r) / dl : 4 + (r - g) / dl) + 360) % 360; };
 const sameHue = (a, b) => { if (isGrey(a) || isGrey(b)) return isGrey(a) && isGrey(b); const x = Math.abs(hueOf(a) - hueOf(b)); return Math.min(x, 360 - x) < 16; };
-/** The fill of a tinted box with this border colour. */
-export const wash = (hex) => toLum(hex, BOX_LUM);
-// Capability map (user's own colours, 2026-12-23): fresh, very light fills in the hue of the border
+/** A fill that carries the colour without a crisp border: a heat cell, a table cell. */
+export const heatTint = (hex) => toLum(hex, BOX_LUM);
+// Tinted boxes (user's own colours, 2026-12-23): fresh, very light fills in the hue of the crisp border
 const FRESH = { '#2e844a': '#f5fff8', '#0176d3': '#f0f8ff', '#ca8501': '#fff8eb', '#ba0517': '#fff5f5' };
-const fresh = (hex) => FRESH[hex.toLowerCase()] || (isGrey(hex) ? '#f7f9fc' : hslHex(hueOf(hex), 1, 0.975));
+/** The fill of a tinted box with this border colour. */
+export const wash = (hex) => FRESH[hex.toLowerCase()] || (isGrey(hex) ? '#f7f9fc' : hslHex(hueOf(hex), 1, 0.975));
 const hslHex = (h, s, l) => '#' + [0, 8, 4].map((n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }).join('');
 /** The fill of a container that holds white boxes. */
 export const band = (hex) => toLum(hex, BAND_LUM);
@@ -844,9 +845,8 @@ function liftBoxes(d) {
   const zones = held.filter((b) => isHex(b.on.style.strokeColor) && b.on.style.sfdTint !== '1');
   const own = zones.filter((b) => sameHue(b.c.style.strokeColor, b.on.style.strokeColor)).length;
   const white = !isPlan && !held.some((b) => b.c.style.sfdTint === '1') && zones.length > 0 && (isAgent || zones.some((b) => b.on.style.sfdLane === '1') || own >= zones.length * 0.8);
-  const fillOf = type === 'capability-map' ? fresh : wash;
   const painted = []; // boxes, whose fill the key repeats
-  const paint = (c, tinted) => { if (tinted) Object.assign(c.style, { fillColor: fillOf(c.style.strokeColor), sfdTint: '1' }); else { c.style.fillColor = '#ffffff'; delete c.style.sfdTint; } painted.push(c); };
+  const paint = (c, tinted) => { if (tinted) Object.assign(c.style, { fillColor: wash(c.style.strokeColor), sfdTint: '1' }); else { c.style.fillColor = '#ffffff'; delete c.style.sfdTint; } painted.push(c); };
   const ons = new Set(zones.map((b) => b.on)), looks = new Set([...ons].map(look));
   // empty containers of the same look change with the ones that hold boxes
   for (const b of boxes) if (!held.includes(b) && looks.has(look(b.c)) && b.c.style.sfdTint !== '1') ons.add(b.c);
@@ -858,7 +858,7 @@ function liftBoxes(d) {
   if (blends) for (const c of ons) {
     const st = c.style, l = lum(st.fillColor);
     if (white) Object.assign(st, { fillColor: band(st.strokeColor), sfdTint: '2' });
-    else if (st.sfdLane !== '1' && l > 0.85 && l < 0.97) st.fillColor = isGrey(st.strokeColor) ? '#fcfcfd' : mixHex(st.strokeColor, 0.02); // the container steps back
+    else if (st.sfdLane !== '1' && l > 0.85 && st.fillColor.toLowerCase() !== '#ffffff') st.fillColor = '#fcfcfd'; // the container steps back to a neutral near-white, so a box of its own colour still shows
   }
   // boxes on the open page: a coloured one gets the soft tint, a neutral one stays white
   if (!isAgent) for (const b of boxes) if (b.alone && b.c.value && !b.c.leaf && !ons.has(b.c) && !isGrey(b.c.style.strokeColor) && b.c.style.sfdTint !== '1' && lum(b.c.style.fillColor) > 0.6 && !boxes.some((o) => inside(o, b))) paint(b.c, true);

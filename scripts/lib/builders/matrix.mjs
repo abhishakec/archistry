@@ -2,7 +2,7 @@
 // workshop plan), quadrant (prioritisation, stakeholder map), heat grid (risk matrix) and board (story map, MoSCoW, SWOT).
 // Headers are 10px bold grey sans caps (or bold 13px sentence case group titles); cells and cards are rounded 16 boxes with a
 // 1.5 stroke and a tinted kind fill; values are white chips with a kind-coloured border.
-import { Diagram, finishPage, measure, h, small, up10, up20, snap10, clamp, textWidth, mixHex, drawCard, measureCard, bodyGap, LOOK, wash as boxTint } from '../dsl.mjs';
+import { Diagram, finishPage, measure, h, small, up10, up20, snap10, clamp, textWidth, mixHex, drawCard, measureCard, bodyGap, LOOK, wash as boxTint, heatTint } from '../dsl.mjs';
 
 const ACCENT = '#c2410c';
 const VALUE_PRESETS = {
@@ -27,7 +27,7 @@ const boldW = (d, t) => textWidth(String(t), 13, true, d.skin.sans) + 4;
 const cap = (t) => `<font style="font-size:10px" color="${LOOK.sub}"><b>${h(upper(t))}</b></font>`;
 const subLine = (t) => bodyGap(small(h(t), LOOK.sub, 11));
 const titled = (t, sub) => `<b>${h(t)}</b>${sub ? '<br>' + subLine(sub) : ''}`;
-const QUIET = '#f1f4f9'; // a cell whose value needs no attention (none, informed, not run)
+const QUIET = '#f7f9fc'; // a cell whose value needs no attention (none, informed, not run)
 const cellTint = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v) < 20 ? QUIET : boxTint(hex); };
 const RULE = '#d5dbe6'; // table borders stay quiet so the coloured cells speak
 const wash = (d, k) => (k ? k.fill : mixHex(d.palette.kinds.salesforce.strong, 0.05));
@@ -88,7 +88,7 @@ function buildTable(d, spec, targetW = 0) {
       const explicitKind = v && typeof v === 'object' ? v.kind : null;
       const vk = explicitKind || valueKinds[t];
       const k = vk ? d.kind(vk, false) : null;
-      const cell = d.node({ id: d.uid('c'), x, y, w: colW[i] - GAP, h: rh - GAP, value: vk ? '' : h(t), connectable: '0', style: boxStyle(d, { fillColor: k ? cellTint(strongOf(k)) : '#ffffff', sfdTint: k ? '1' : undefined, strokeColor: k ? mixHex(strongOf(k), 0.35) : RULE, align: 'left', verticalAlign: 'middle', spacingLeft: PAD_X, spacingRight: PAD_X, whiteSpace: 'wrap', container: vk ? '1' : undefined, collapsible: vk ? '0' : undefined }) });
+      const cell = d.node({ id: d.uid('c'), x, y, w: colW[i] - GAP, h: rh - GAP, value: vk ? '' : h(t), connectable: '0', style: boxStyle(d, { fillColor: k ? cellTint(strongOf(k)) : '#ffffff', sfdTint: k ? '1' : undefined, strokeColor: k ? (cellTint(strongOf(k)) === QUIET ? RULE : strongOf(k)) : RULE, align: 'left', verticalAlign: 'middle', spacingLeft: PAD_X, spacingRight: PAD_X, whiteSpace: 'wrap', container: vk ? '1' : undefined, collapsible: vk ? '0' : undefined }) });
       if (vk && t) {
         used.add(t);
         const cw = clamp(up10(textWidth(t, 10, true, d.skin.sans) + 24), 32, colW[i] - GAP - 12);
@@ -120,7 +120,7 @@ function buildQuadrant(d, spec, targetW = 0) {
     let k, title = '', sub = '';
     if (heat) k = d.kind(heatKind(i, j), false);
     else { const qi = j * 2 + i; const qd = q[qi] || {}; k = d.kind(typeof qd === 'object' && qd.kind ? qd.kind : ['warning', 'success', 'muted', 'salesforce'][qi], false); title = typeof qd === 'string' ? qd : qd.label || ''; sub = typeof qd === 'object' ? qd.sub || '' : ''; }
-    const fill = heat ? boxTint(strongOf(k)) : k.fill;
+    const fill = heat ? heatTint(strongOf(k)) : k.fill;
     const zv = title ? titled(title, sub) : '';
     if (title) titleBand = Math.max(titleBand, 9 + measure(zv, { fontFamily: d.skin.sans, fontSize: 13, align: 'left' }, CW - ZG - 28).h + 10);
     d.node({ id: d.uid(`q_${i}_${j}`), x: AX + i * CW, y: j * CH, w: CW - ZG, h: CH - ZG, value: zv, connectable: '0', style: { rounded: '1', arcSize: heat ? LOOK.cardArc : LOOK.zoneArc, absoluteArcSize: '1', fillColor: fill, sfdTint: heat ? '1' : undefined, strokeColor: heat ? mixHex(strongOf(k), 0.35) : strongOf(k), strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 13, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 9, spacingRight: 10, container: '1', collapsible: '0' } });
@@ -168,7 +168,7 @@ function buildQuadrant(d, spec, targetW = 0) {
     const stroke = isTop ? ACCENT : it.kind ? strongOf(k) : LOOK.greyline;
     d.node({ id: d.uid('item_' + (it.id || label)), x: px, y: py, w, h: hh, value: `<b>${h(label)}</b>`, style: boxStyle(d, { fillColor: !heat && it.kind ? k.fill : '#ffffff', strokeColor: stroke, fontColor: isTop ? ACCENT : d.ink.text, fontSize: 11, align: 'left', verticalAlign: 'middle', spacingLeft: 12, spacingRight: 8 }), tooltip: it.note });
   }
-  if (heat) for (const [kind, label] of [['success', 'Low'], ['warning', 'Medium'], ['danger', 'High']]) { const k = d.kind(kind, false); d.legendExtra.push({ swatch: { style: { fillColor: boxTint(strongOf(k)), sfdTint: '1', strokeColor: strongOf(k) } }, label: (spec.heatLabels && spec.heatLabels[kind]) || label }); }
+  if (heat) for (const [kind, label] of [['success', 'Low'], ['warning', 'Medium'], ['danger', 'High']]) { const k = d.kind(kind, false); d.legendExtra.push({ swatch: { style: { fillColor: heatTint(strongOf(k)), sfdTint: '1', strokeColor: strongOf(k) } }, label: (spec.heatLabels && spec.heatLabels[kind]) || label }); }
   return AX + W - ZG; // the right edge of the board
 }
 
