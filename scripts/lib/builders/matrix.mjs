@@ -32,7 +32,7 @@ const cellTint = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i,
 const RULE = '#d5dbe6'; // table borders stay quiet so the coloured cells speak
 const wash = (d, k) => (k ? k.fill : mixHex(d.palette.kinds.salesforce.strong, 0.05));
 const boxStyle = (d, extra = {}) => Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: TXT }, extra);
-const chipStyle = (d, k, solid, size = 10) => ({ rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strongOf(k), strokeWidth: 1.2, fontFamily: d.skin.sans, fontStyle: 1, fontColor: solid ? strongOf(k) : d.ink.text, fontSize: size, whiteSpace: undefined, part: '1' });
+const chipStyle = (d, k, size = 10) => ({ rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strongOf(k), strokeWidth: 1.2, fontFamily: d.skin.sans, fontStyle: 1, fontColor: d.ink.text, fontSize: size, whiteSpace: undefined, part: '1' });
 
 function buildTable(d, spec, targetW = 0) {
   const preset = VALUE_PRESETS[spec.type] || { kinds: {}, labels: {} };
@@ -92,7 +92,7 @@ function buildTable(d, spec, targetW = 0) {
       if (vk && t) {
         used.add(t);
         const cw = clamp(up10(textWidth(t, 10, true, d.skin.sans) + 24), 32, colW[i] - GAP - 12);
-        d.node({ id: d.uid('chip'), x: Math.round((colW[i] - GAP - cw) / 2), y: Math.round((rh - GAP - 22) / 2), w: cw, h: 22, value: h(t), parent: cell.id, connectable: '0', style: chipStyle(d, k, solid && !explicitKind) });
+        d.node({ id: d.uid('chip'), x: Math.round((colW[i] - GAP - cw) / 2), y: Math.round((rh - GAP - 22) / 2), w: cw, h: 22, value: h(t), parent: cell.id, connectable: '0', style: chipStyle(d, k) });
       }
       x += colW[i];
     });
@@ -143,8 +143,8 @@ function buildQuadrant(d, spec, targetW = 0) {
   for (const it of items) {
     const label = it.label || it.id || '';
     const w = clamp(up10(textWidth(label, 11, true, d.skin.sans) + 28), 60, heat ? CW - 16 : 200);
-    const m = measure(`<b>${h(label)}</b>`, { fontFamily: d.skin.sans, fontSize: 11, align: 'left' }, w - 20);
-    const hh = up10(Math.max(28, m.h + 12));
+    const m = measure(`<b>${h(label)}</b>`, { fontFamily: d.skin.sans, fontSize: 11, align: 'left', whiteSpace: 'wrap' }, w - 24);
+    const hh = up10(Math.max(28, m.h + (m.h > 20 ? 20 : 12))); // a wrapped label gets air above and below
     let px, py;
     if (useCell(it)) {
       const ci = clamp(it.x, 1, n) - 1, cj = n - clamp(it.y, 1, n);

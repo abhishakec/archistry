@@ -48,7 +48,7 @@ export function build(spec, ctx) {
         const on = mapped.has(ref) || !(spec.maps || []).length;
         let v = f.key ? '<b>' + h(f.name) + '</b>' : h(f.name);
         if (f.type) v += `  <font face="${SANS}" style="font-size:10px" color="${d.ink.sub}">${h(f.type)}</font>`;
-        const rc = d.node({ id: d.uid(ref), x: 0, y: HEAD + i * ROW, w, h: ROW, value: v, parent: cell.id, style: { text: '', fillColor: '#ffffff', strokeColor: SEP, strokeWidth: 0.8, fontFamily: MONO, align: 'left', verticalAlign: 'middle', spacingLeft: 12, fontSize: 10, fontColor: on ? d.ink.text : '#a0a0a0', whiteSpace: undefined, part: '1', points: '[[0,0.5],[1,0.5]]', portConstraint: 'eastwest' } });
+        const rc = d.node({ id: d.uid(ref), x: 0, y: HEAD + i * ROW, w, h: ROW, value: v, parent: cell.id, style: { text: '', fillColor: '#ffffff', strokeColor: SEP, strokeWidth: 0.8, fontFamily: MONO, align: 'left', verticalAlign: 'middle', spacingLeft: 12, fontSize: 10, fontColor: on ? d.ink.text : '#747474', whiteSpace: undefined, part: '1', points: '[[0,0.5],[1,0.5]]', portConstraint: 'eastwest' } });
         rowCell.set(ref, rc); rowStage.set(ref, si);
       });
       y += hh + 20;

@@ -93,14 +93,14 @@ export function build(spec, ctx) {
   }
   placeTree(vroot, 0);
 
-  const cells = new Map();
+  const cells = new Map(), lastLevel = Math.max(...all.map((n) => n._depth));
   for (const n of all) {
     if (n._virtual) continue;
     const p = pos.get(n);
     const box = TB ? { x: p.c, y: p.m, w: n._w, h: n._h } : { x: p.m, y: p.c, w: n._w, h: n._h };
     const cell = drawCard(d, Object.assign({}, n, { kind: n.kind || (n._team && n._team.kind) || (n._depth === 0 ? 'salesforce' : 'neutral'), role: n.role || (n._depth === 0 && roots.length === 1 ? 'focal' : undefined) }), box, '1', o);
     if (n._team) cell.style.fillColor = '#ffffff'; // white on the container's tint
-    else if (n._depth > 0 && !(n.children || []).length) { cell.style.fillColor = '#ffffff'; cell.leaf = true; } // the last level stays white, so the levels above it lead
+    else if (n._depth > 0 && n._depth === lastLevel) { cell.style.fillColor = '#ffffff'; cell.leaf = true; } // the last level stays white, so the levels above it lead
     cells.set(n, cell);
     if (n.id) cells.set(n.id, cell);
   }

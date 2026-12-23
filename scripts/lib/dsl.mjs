@@ -811,6 +811,7 @@ export const wash = (hex) => toLum(hex, BOX_LUM);
 export const band = (hex) => toLum(hex, BAND_LUM);
 /** A badge fill that carries white text. */
 export const solid = (hex) => { let c = hex; for (let i = 0; i < 40 && 1.05 / (lum(c) + 0.05) < 5; i++) c = '#' + [1, 3, 5].map((k) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.96).toString(16).padStart(2, '0')).join(''); return c; };
+const readable = (hex) => { let c = hex; for (let i = 0; i < 30 && (BAND_LUM + 0.05) / (lum(c) + 0.05) < 4.55; i++) c = '#' + rgb(c).map((v) => Math.round(v * 0.96).toString(16).padStart(2, '0')).join(''); return c; };
 const MIN_LIFT = 1.12;
 // Gives every innermost box a clear step from what lies behind it, in the look that suits the page.
 function liftBoxes(d) {
@@ -871,6 +872,8 @@ function liftBoxes(d) {
 /** Adds header + legend, normalises coordinates, returns an mx page object. */
 export function finishPage(d, opts = {}) {
   liftBoxes(d);
+  // a coloured label reads on a tinted container too: at least 4.5:1, the line keeps its own colour
+  for (const c of d.cells) if ((c.edge || c.style.fillColor === 'none') && isHex(c.style.fontColor) && lum(c.style.fontColor) < 0.4) c.style.fontColor = readable(c.style.fontColor);
   // house rule: no em or en dashes in the header text; a plain hyphen instead
   for (const k of ['title', 'subtitle', 'description', 'eyebrow']) if (typeof d.spec[k] === 'string' && /[–—]/.test(d.spec[k])) d.spec = Object.assign({}, d.spec, { [k]: d.spec[k].replace(/[ \t]*[–—][ \t]*/g, ' - ') });
   // Only the business process types say "(illustrative)" in the header; every other type leaves it out (user rule).

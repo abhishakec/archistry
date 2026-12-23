@@ -24,7 +24,7 @@ export function build(spec, ctx) {
     box(0, 0, W, 44, '', { fillColor: '#ffffff', strokeColor: GREY.zone, strokeWidth: 1, rounded: '1', arcSize: 8, absoluteArcSize: '1' });
     for (let i = 0; i < 9; i++) box(16 + (i % 3) * 7, 13 + Math.floor(i / 3) * 7, 4, 4, '', { fillColor: '#969492', strokeColor: 'none' });
     box(46, 8, mobile ? 150 : 220, 28, `<b>${h(spec.app || 'Salesforce')}</b>`, { strokeColor: 'none', fillColor: 'none', align: 'left', fontSize: 13, whiteSpace: undefined });
-    if (!mobile) box(W / 2 - 180, 9, 360, 26, small('Search...', '#939393', 11), { rounded: '1', arcSize: 26, absoluteArcSize: '1', align: 'left', spacingLeft: 14, strokeWidth: 1 });
+    if (!mobile) box(W / 2 - 180, 9, 360, 26, small('Search...', '#6b6b6b', 11), { rounded: '1', arcSize: 26, absoluteArcSize: '1', align: 'left', spacingLeft: 14, strokeWidth: 1 });
     box(W - 44, 9, 26, 26, '', { ellipse: '', fillColor: GREY.skel, strokeColor: 'none' });
     y = 44;
     const tabs = spec.tabs || [];
@@ -84,7 +84,7 @@ export function build(spec, ctx) {
       let bx = x + w - 12;
       for (const a of acts.slice().reverse()) { const bw = up10(textWidth(a, 10) + 22); bx -= bw; box(bx, yy + 10, bw, 24, h(a), { rounded: '1', arcSize: 6, absoluteArcSize: '1', strokeColor: BLUE, fontColor: BLUE, fontSize: 10, whiteSpace: undefined }); bx -= 6; }
       const n = Math.max(1, Math.min(fields.length || 4, Math.floor(iw / 120)));
-      for (let i = 0; i < n; i++) { const fx = ix + i * (iw / n); box(fx, yy + 46, iw / n - 10, 14, small(h(fields[i] || 'Field'), '#747474', 10), { fillColor: 'none', strokeColor: 'none', align: 'left', whiteSpace: undefined }); skel(fx, yy + 64, Math.min(90, iw / n - 20)); }
+      for (let i = 0; i < n; i++) { const fx = ix + i * (iw / n); box(fx, yy + 46, iw / n - 10, 14, small(h(fields[i] || 'Field'), '#5c5c5c', 10), { fillColor: 'none', strokeColor: 'none', align: 'left', whiteSpace: undefined }); skel(fx, yy + 64, Math.min(90, iw / n - 20)); }
     } else if (t === 'path') {
       const steps = c.steps || ['New', 'Working', 'Escalated', 'Closed'];
       const sw = (w - 24 - 110) / steps.length;
@@ -101,14 +101,14 @@ export function build(spec, ctx) {
     } else if (t === 'record-detail' || t === 'fields' || t === 'form') {
       const cols = c.columns || (w > 420 ? 2 : 1);
       const list = fields.length ? fields : ['Field', 'Field', 'Field', 'Field'];
-      list.forEach((f, i) => { const fx = ix + (i % cols) * (iw / cols), fy = iy + Math.floor(i / cols) * 40; box(fx, fy, iw / cols - 12, 14, small(h(f), '#747474', 10), { fillColor: 'none', strokeColor: 'none', align: 'left', whiteSpace: undefined }); if (t === 'form') box(fx, fy + 15, iw / cols - 14, 20, '', { rounded: '1', arcSize: 6, absoluteArcSize: '1' }); else { skel(fx, fy + 20, Math.min(160, iw / cols - 30) * (0.5 + ((i * 37) % 50) / 100)); box(fx, fy + 34, iw / cols - 14, 1, '', { fillColor: GREY.soft, strokeColor: 'none' }); } });
+      list.forEach((f, i) => { const fx = ix + (i % cols) * (iw / cols), fy = iy + Math.floor(i / cols) * 40; box(fx, fy, iw / cols - 12, 14, small(h(f), '#5c5c5c', 10), { fillColor: 'none', strokeColor: 'none', align: 'left', whiteSpace: undefined }); if (t === 'form') box(fx, fy + 15, iw / cols - 14, 20, '', { rounded: '1', arcSize: 6, absoluteArcSize: '1' }); else { skel(fx, fy + 20, Math.min(160, iw / cols - 30) * (0.5 + ((i * 37) % 50) / 100)); box(fx, fy + 34, iw / cols - 14, 1, '', { fillColor: GREY.soft, strokeColor: 'none' }); } });
     } else if (t === 'related-list' || t === 'knowledge' || t === 'list' || t === 'search') {
       const cols = c.columns || (t === 'related-list' ? ['Name', 'Status', 'Date'] : null);
       const rh = t === 'related-list' ? 26 : 30;
       if (cols) { box(x + 1, iy - 6, w - 2, rh, '', { fillColor: GREY.head, strokeColor: 'none' }); cols.forEach((cn, i) => box(ix + i * (iw / cols.length), iy - 2, iw / cols.length - 6, 16, small(`<b>${h(cn)}</b>`, '#5c5c5c', 10), { fillColor: 'none', strokeColor: 'none', align: 'left', whiteSpace: undefined })); iy += rh; }
       for (let r = 0; r < (c.rows || 3); r++) { const n = cols ? cols.length : 1; for (let i = 0; i < n; i++) skel(ix + i * (iw / n), iy + r * rh + 4, (iw / n - 24) * (0.45 + (((r + 1) * (i + 3) * 29) % 50) / 100), 8, i === 0 ? '#aacbff' : GREY.skel); box(x + 1, iy + r * rh + rh - 6, w - 2, 1, '', { fillColor: GREY.soft, strokeColor: 'none' }); }
     } else if (t === 'related-lists') {
-      (c.lists || ['Related']).forEach((l, i) => { box(ix, iy + i * 40, iw, 32, `<b>${h(l)}</b>  ${small('(3)', '#939393', 10)}`, { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: GREY.head, align: 'left', spacingLeft: 10, whiteSpace: undefined }); });
+      (c.lists || ['Related']).forEach((l, i) => { box(ix, iy + i * 40, iw, 32, `<b>${h(l)}</b>  ${small('(3)', '#6b6b6b', 10)}`, { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: GREY.head, align: 'left', spacingLeft: 10, whiteSpace: undefined }); });
     } else if (t === 'chart') {
       const bars = [0.5, 0.8, 0.35, 0.95, 0.6, 0.75];
       const bw = Math.min(46, (iw - 20) / bars.length - 10);
@@ -116,9 +116,9 @@ export function build(spec, ctx) {
       box(ix, yy + hh - 16, iw, 1, '', { fillColor: GREY.line, strokeColor: 'none' });
     } else if (t === 'kpi') {
       const items = c.items || ['Open Cases', 'Avg Handle Time', 'CSAT'];
-      items.forEach((it, i) => { const fx = ix + i * (iw / items.length); box(fx, iy, iw / items.length - 10, 14, small(h(it), '#747474', 10), { fillColor: 'none', strokeColor: 'none', align: 'left', whiteSpace: undefined }); skel(fx, iy + 20, 60, 14, '#cfd8e6'); });
+      items.forEach((it, i) => { const fx = ix + i * (iw / items.length); box(fx, iy, iw / items.length - 10, 14, small(h(it), '#5c5c5c', 10), { fillColor: 'none', strokeColor: 'none', align: 'left', whiteSpace: undefined }); skel(fx, iy + 20, 60, 14, '#cfd8e6'); });
     } else if (t === 'feed' || t === 'activity') {
-      box(ix, iy, iw, 30, small(t === 'feed' ? 'Share an update...' : 'Log a call, new task, email...', '#939393', 11), { rounded: '1', arcSize: 8, absoluteArcSize: '1', align: 'left', spacingLeft: 10 });
+      box(ix, iy, iw, 30, small(t === 'feed' ? 'Share an update...' : 'Log a call, new task, email...', '#6b6b6b', 11), { rounded: '1', arcSize: 8, absoluteArcSize: '1', align: 'left', spacingLeft: 10 });
       for (let r = 0; r < (c.rows || 3); r++) { const ry = iy + 40 + r * 44; box(ix, ry, 26, 26, '', { ellipse: '', fillColor: GREY.skel, strokeColor: 'none' }); skel(ix + 36, ry + 4, iw * 0.4); skel(ix + 36, ry + 18, iw * (0.5 + ((r * 31) % 30) / 100), 6, GREY.soft); }
     } else if (t === 'buttons') {
       let bx = x + 12;
@@ -126,7 +126,7 @@ export function build(spec, ctx) {
     } else if (t === 'text') {
       for (let r = 0; r < (c.lines || 3); r++) skel(ix, iy + r * 16, iw * (r === (c.lines || 3) - 1 ? 0.55 : 0.92), 7, GREY.soft);
     } else if (t === 'image' || t === 'map') {
-      box(ix, iy, iw, hh - 58, small(t === 'map' ? 'Map' : 'Image', '#939393', 11), { fillColor: GREY.bg, strokeColor: GREY.soft, rounded: '1', arcSize: 8, absoluteArcSize: '1' });
+      box(ix, iy, iw, hh - 58, small(t === 'map' ? 'Map' : 'Image', '#6b6b6b', 11), { fillColor: GREY.bg, strokeColor: GREY.soft, rounded: '1', arcSize: 8, absoluteArcSize: '1' });
     } else {
       box(ix, iy, iw, hh - 56, c.description ? small(h(c.description), '#5c5c5c', 11) : '', { fillColor: k ? k.fill : GREY.head, strokeColor: 'none', rounded: '1', arcSize: 8, absoluteArcSize: '1', align: 'left', verticalAlign: 'top', spacingLeft: 8, spacingTop: 6, spacingRight: 8 });
     }

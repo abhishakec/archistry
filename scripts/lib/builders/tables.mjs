@@ -273,7 +273,7 @@ export function build(spec, ctx) {
     const drawRows = (rows) => {
       for (const r of rows) {
         let nx = 12;
-        if (r.markType === 'key') d.node({ id: d.uid(e.id + '_key'), x: 10, y: ry + 2, w: 11, h: 11, value: '<b>#</b>', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: 2, absoluteArcSize: '1', fillColor: k.fill, strokeColor: strong, strokeWidth: 0.8, fontFamily: SANS, fontSize: 9, fontColor: strong, align: 'center', verticalAlign: 'middle' }) });
+        if (r.markType === 'key') d.node({ id: d.uid(e.id + '_key'), x: 10, y: ry + 2, w: 11, h: 11, value: '<b>#</b>', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: 2, absoluteArcSize: '1', fillColor: k.fill, strokeColor: strong, strokeWidth: 0.8, fontFamily: SANS, fontSize: 9, fontColor: d.ink.text, align: 'center', verticalAlign: 'middle' }) });
         else if (r.markType) d.node({ id: d.uid(e.id + '_mk'), x: 10, y: ry, w: 11, h: ROW_H, value: h(r.mark), parent: cell.id, connectable: '0', style: part({ fontFamily: SANS, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle' }) });
         if (r.markType) nx = 26;
         const nw = Math.ceil(textWidth(r.name, MONO_SZ, !!r.bold, MONO)) + 4;
