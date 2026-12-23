@@ -301,7 +301,7 @@ export function build(spec, ctx) {
     for (const ed of made) liftLabel(d, ed, cells);
   }
   for (const [label, kind] of kindsSeen) {
-    const sw = typeof kind === 'object' ? { fillColor: kind.head, strokeColor: kind.stroke } : (() => { const k = d.palette.resolve(kind); return { fillColor: k.fill, strokeColor: k.strong || k.stroke }; })();
+    const sw = typeof kind === 'object' ? { fillColor: kind.head, strokeColor: kind.stroke } : (() => { const k = d.palette.resolve(kind); return { fillColor: wash(k.strong || k.stroke), sfdTint: '1', strokeColor: k.strong || k.stroke }; })();
     d.legendExtra.push({ swatch: { style: Object.assign({ strokeWidth: 1.2 }, sw) }, label });
   }
   for (const [label, style] of modsSeen) d.legendExtra.push({ swatch: { style: Object.assign({ fillColor: '#ffffff', strokeColor: d.ink.text, strokeWidth: 1.2 }, style, style.strokeColor === 'none' ? { fillColor: '#e5e5e5' } : {}) }, label });
