@@ -1,7 +1,7 @@
 {
   "type": "business-process",
   "title": "Quote-to-Order - To-Be Process",
-  "subtitle": "Sales Cloud owns the quote, the discount approval and the order; SAP S/4HANA owns credit, delivery and billing",
+  "subtitle": "From quote to invoice: discounts above 15% need approval, Salesforce holds the order, SAP S/4HANA delivers and bills it",
   "illustrative": true,
   "direction": "LR",
   "gap": 64,
@@ -25,11 +25,6 @@
       "id": "sf",
       "label": "Salesforce",
       "kind": "salesforce"
-    },
-    {
-      "id": "mule",
-      "label": "MuleSoft",
-      "kind": "integration"
     },
     {
       "id": "sap",
@@ -70,9 +65,9 @@
       "id": "submit",
       "kind": "system",
       "label": "Submit for approval",
-      "sub": "Flow Approval Process",
+      "sub": "Approval process",
       "lane": "sf",
-      "icon": "standard/flow"
+      "icon": "generic/file_check"
     },
     {
       "id": "review",
@@ -99,8 +94,8 @@
     {
       "id": "send",
       "kind": "user",
-      "label": "Email quote PDF",
-      "sub": "Create PDF, Email Quote",
+      "label": "Send quote",
+      "sub": "Emailed as PDF",
       "lane": "rep",
       "icon": "generic/user",
       "rank": 4
@@ -116,42 +111,44 @@
       "id": "won",
       "kind": "user",
       "label": "Close the deal",
-      "sub": "Opportunity: Closed Won",
+      "sub": "Opportunity won",
       "lane": "rep",
       "icon": "generic/user"
     },
     {
       "id": "order",
       "kind": "system",
-      "label": "Create and activate order",
-      "sub": "Record-triggered Flow",
+      "label": "Create order",
+      "sub": "Automation",
       "lane": "sf",
-      "icon": "standard/flow"
-    },
-    {
-      "id": "call",
-      "kind": "system",
-      "label": "Send order to SAP",
-      "sub": "Sales Order API",
-      "lane": "mule",
-      "color": "integration",
-      "icon": "product/mulesoft"
+      "icon": "standard/orders"
     },
     {
       "id": "so",
       "kind": "task",
       "label": "Create sales order",
-      "sub": "Pricing, availability check",
+      "sub": "Price and stock check",
       "lane": "sap",
       "color": "external",
-      "icon": "brand/sap"
+      "icon": "brand/sap",
+      "rank": 6
+    },
+    {
+      "id": "number",
+      "kind": "system",
+      "label": "Save SAP order number",
+      "sub": "Automation",
+      "lane": "sf",
+      "icon": "standard/orders",
+      "rank": 6
     },
     {
       "id": "credit",
       "kind": "gateway",
       "label": "Credit check passed?",
       "lane": "sap",
-      "color": "external"
+      "color": "external",
+      "rank": 7
     },
     {
       "id": "block",
@@ -160,20 +157,21 @@
       "sub": "Release or reject",
       "lane": "credit_team",
       "color": "user",
-      "icon": "generic/user"
+      "icon": "generic/user",
+      "rank": 7
     },
     {
       "id": "stop",
       "kind": "end",
       "label": "Order rejected",
       "lane": "credit_team",
-      "rank": 5
+      "rank": 6
     },
     {
       "id": "deliver",
       "kind": "task",
       "label": "Deliver goods",
-      "sub": "Pick, post goods issue",
+      "sub": "Pick and ship",
       "lane": "sap",
       "color": "external",
       "icon": "generic/truck"
@@ -181,26 +179,16 @@
     {
       "id": "bill",
       "kind": "task",
-      "label": "Create billing document",
-      "sub": "Posts revenue, receivable",
+      "label": "Invoice customer",
       "lane": "sap",
       "color": "external",
       "icon": "generic/receipt"
     },
     {
-      "id": "sync",
-      "kind": "system",
-      "label": "Return SAP status",
-      "sub": "Order no., delivery, invoice",
-      "lane": "mule",
-      "color": "integration",
-      "icon": "product/mulesoft"
-    },
-    {
       "id": "update",
       "kind": "system",
-      "label": "Update order",
-      "sub": "SAP order no. and status",
+      "label": "Update order status",
+      "sub": "Automation",
       "lane": "sf",
       "icon": "standard/orders"
     },
@@ -320,14 +308,29 @@
     },
     {
       "from": "order",
-      "to": "call",
-      "label": "Platform event",
-      "kind": "message"
+      "to": "so",
+      "label": "Order details",
+      "kind": "message",
+      "meaning": "Sent between systems",
+      "fromSide": {
+        "S": 0
+      },
+      "toSide": {
+        "W": 0
+      }
     },
     {
-      "from": "call",
-      "to": "so",
-      "main": true
+      "from": "so",
+      "to": "number",
+      "label": "SAP order number",
+      "kind": "message",
+      "meaning": "Sent between systems",
+      "fromSide": {
+        "N": 0
+      },
+      "toSide": {
+        "S": 0
+      }
     },
     {
       "from": "so",
@@ -377,14 +380,20 @@
     },
     {
       "from": "bill",
-      "to": "sync",
-      "label": "Status event",
-      "kind": "message"
+      "to": "update",
+      "label": "Invoice status",
+      "kind": "message",
+      "meaning": "Sent between systems",
+      "fromSide": {
+        "N": 0
+      },
+      "toSide": {
+        "S": 0
+      }
     },
     {
-      "from": "sync",
-      "to": "update",
-      "main": true
+      "from": "number",
+      "to": "update"
     },
     {
       "from": "update",
@@ -395,7 +404,6 @@
   "legendLabels": {
     "engagement": "Customer",
     "external": "SAP S/4HANA",
-    "integration": "MuleSoft",
     "user": "Internal teams"
   }
 }

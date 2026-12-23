@@ -130,8 +130,9 @@ detail line); decisions are white diamonds.
 
 **business-process** — Lanes are roles or systems, not departments' wish lists.
 One start, one or more ends. A step lives in the lane of who or what performs
-it. Automation goes in a `Salesforce` lane as `system` nodes. Show only
-decisions that change the path. As-is and to-be are two files.
+it. Automation goes in a `Salesforce` lane as `system` nodes. Keep the wording
+for the business: `sub` says "Automation" or "Approval process", not the Flow type,
+API or middleware. Show only decisions that change the path. As-is and to-be are two files.
 
 **flowchart** — `TB`, no lanes. One question per diamond, phrased so the answers
 are the edge labels.
