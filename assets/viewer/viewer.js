@@ -819,7 +819,7 @@
           var d = document.createElement('div'), w, n, hit = false; d.innerHTML = o.value;
           w = document.createTreeWalker(d, 4);
           while ((n = w.nextNode())) if (n.nodeValue.trim() === from) { n.nodeValue = to; hit = true; }
-          if (hit) { if (RT_V0[o.id] === undefined) RT_V0[o.id] = o.value; o.value = d.innerHTML; was[o.id] = o.value; fitText(o); }
+          if (hit) { if (RT_V0[o.id] === undefined) RT_V0[o.id] = o.value; o.value = d.innerHTML; was[o.id] = o.value; if (!(o.geo.x === s.geo.x && o.geo.w === s.geo.w && Math.abs(o.geo.y - s.geo.y) < 3 && o.geo.h < 60)) fitText(o); } // one that lies on the edited cell already has its size
         });
         if (s.tooltip === from) s.tooltip = to;
       });
@@ -1803,7 +1803,8 @@
   function mockRoom(p, sibs, oldBottom, dy, moved) {
     var cells = page().cells, need = 0, level = function (o, d) {
       if (moved[o.id]) return; moved[o.id] = 1;
-      var end = o.geo.h; o.geo.h += d;
+      var end = o.geo.h, B = MOCK_H[o.id]; if (!B || B.last !== end) B = MOCK_H[o.id] = { h: end };
+      o.geo.h += d; B.last = o.geo.h;
       cells.forEach(function (k) { if (k.parent === o.id && k.vertex && k.geo && !k.geo.relative && k.geo.y <= 1 && Math.abs(k.geo.y + k.geo.h - end) < 2) level(k, d); });
     };
     if (cellById(p.id).style.sfdMock === '1' || p.parent === mockFrame().id) sibs.forEach(function (o) {
@@ -1811,8 +1812,9 @@
       var gap = oldBottom - o.geo.y - o.geo.h;
       if (Math.abs(gap) < 2) level(o, dy); else if (o.hidden && gap > 0 && gap <= 8) { moved[o.id] = 1; o.geo.y += dy; }
     });
-    cells.forEach(function (k) { if (k.parent === p.id && k.vertex && k.geo && !k.geo.relative) need = Math.max(need, k.geo.y + k.geo.h); });
-    need += p.style.sfdMock === '1' ? 3 : p.parent === mockFrame().id || p.style.fillColor !== 'none' ? 12 : 0;
+    // the space kept below the last part; a pane as tall as its card needs none
+    var pad = p.style.sfdMock === '1' ? 3 : p.parent === mockFrame().id || p.style.fillColor !== 'none' ? 12 : 0;
+    cells.forEach(function (k) { if (k.parent === p.id && k.vertex && k.geo && !k.geo.relative) need = Math.max(need, k.geo.y + k.geo.h + (k.geo.y <= 1 && pad === 12 ? 0 : pad)); });
     var B = MOCK_H[p.id]; if (!B || B.last !== p.geo.h) B = MOCK_H[p.id] = { h: p.geo.h };
     var h = Math.max(B.h, Math.ceil(need)), d = h - p.geo.h;
     p.geo.h = B.last = h;
@@ -1829,7 +1831,7 @@
     var overlapX = function (o) { return inCard || o.geo.x < g.x + g.w - 1 && g.x < o.geo.x + o.geo.w - 1; };
     var sibs = cells.filter(function (o) { return o !== cell && o.vertex && o.parent === cell.parent && o.geo && !o.geo.relative && !moved[o.id] && o.style.sfdHeader !== 'top'; });
     // a zone drawn as a separate box around the card (same parent): it grows or shrinks with the card
-    var around = sibs.filter(function (o) { return o.geo.x <= g.x + 1 && o.geo.x + o.geo.w >= g.x + g.w - 1 && o.geo.y <= g.y + 1 && o.geo.y + o.geo.h >= oldBottom - 1; });
+    var around = isMock(cell) ? [] : sibs.filter(function (o) { return o.geo.x <= g.x + 1 && o.geo.x + o.geo.w >= g.x + g.w - 1 && o.geo.y <= g.y + 1 && o.geo.y + o.geo.h >= oldBottom - 1; });
     // what sits below the card: moves with it
     var now = [];
     sibs.forEach(function (o) {
@@ -1949,7 +1951,7 @@
     var lsnap = labelSnap();
     var copy = function (o) { return JSON.parse(JSON.stringify(o)); };
     c.value = oc.value; ['html', 'fontSize', 'fontColor', 'fontStyle', 'fontFamily'].forEach(function (k) { if (oc.style[k] === undefined) delete c.style[k]; else c.style[k] = oc.style[k]; });
-    if (isPill(c)) c.geo = copy(oc.geo);
+    if (isPill(c)) c.geo = copy(oc.geo); else if (isMock(c) && RT_CARD !== c) fitText(c);
     if (fieldRows(c).length) resetRows(c, op, oc);
     if (RT_CARD === c) {
       var cells = page().cells, cur = kidsIn(page(), c.id), at = cells.indexOf(c) + 1;
@@ -2673,7 +2675,7 @@
 
   var softT = null;
   // draws the page again and leaves the panel alone, so that typing in it goes on
-  function redraw() { dotSync(); var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); applyView(); drawOverlay(); }
+  function redraw() { dotSync(); var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); applyView(); drawOverlay(); applyHighlight(); }
   function softRender() { clearTimeout(softT); softT = setTimeout(function () { redraw(); $('#st-dirty').textContent = 'Unsaved edits: Export, then Save HTML or Download .drawio'; $('#st-dirty').className = 'dirty'; $('#undo').disabled = false; }, 60); }
 
   /* ---------------------------------------------------------- editing -- */
@@ -2913,7 +2915,9 @@
   var press = null; // the first press of a possible double-click, and the cell under it
   stage.addEventListener('pointerdown', function (e) {
     if (e.button === 2) return;
-    if (!press || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id'), pt: toDiagram(e) }; press.hit = pg && mockFrame() ? mockHit(pg, press.pt) : press.id; }
+    // (in a mockup that is being tried out every press is a click of its own)
+    var tried = !S.editing && mockFrame(), went = tried && press && e.timeStamp - press.t < 600 && (press.went || !!linkAt(press.id));
+    if (!press || tried || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id'), pt: toDiagram(e) }; press.hit = pg && mockFrame() ? mockHit(pg, press.pt) : press.id; press.went = went; }
     closeMenus();
     var pt = toDiagram(e);
     // the second press of a double-click on a box means its text, whatever handle has come under the pointer; moving on makes it a drag
@@ -3011,7 +3015,7 @@
   stage.addEventListener('pointercancel', endDrag);
   function isFocusable(c) { return c.vertex; }
   var raf = 0;
-  function frame() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; pillSync(); var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); if (S.live) svg.classList.add('live'); applyView(); drawOverlay(); }); }
+  function frame() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; pillSync(); var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); if (S.live) svg.classList.add('live'); applyView(); drawOverlay(); if (mockFrame()) applyHighlight(); }); }
   // a mapping line is a curve, and stays one however it is edited (files saved earlier may hold a plain or elbow line)
   function asCurve(e) { if (e.style.curved === '1') return; e.style.edgeStyle = 'entityRelationEdgeStyle'; e.style.curved = '1'; e.style.segment = '70'; delete e.style.rounded; delete e.style.arcSize; }
   function beginMove() {
@@ -3042,6 +3046,7 @@
   }
   function startText() {
     if (!press || press.done) return;
+    if (!S.editing && mockFrame() && (document.body.classList.contains('present') || press.went || linkAt(press.id))) return; // two quick clicks on a button are two clicks
     press.done = true;
     // the first press counts: it captured the pointer, and the panel it opened may have moved the drawing
     var hit = press && press.hit;

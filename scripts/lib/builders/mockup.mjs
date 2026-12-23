@@ -118,27 +118,27 @@ export function build(spec, ctx) {
   if (chrome) {
     const cloud = resolveIcon('utility/salesforce1');
     if (cloud) img(frame, 14, 6, 38, styleImage('data:image/svg+xml;base64,' + Buffer.from(Buffer.from(cloud.entry.uri.split('base64,')[1], 'base64').toString('utf8').replace('fill="#747474"', 'fill="#00a1e0"')).toString('base64')));
-    if (!mobile) { const s = pill(frame, W / 2 - 200, 9, 400, 32, h('Search...'), { strokeColor: C.edge, align: 'left', spacingLeft: 38, fontColor: C.sub }); img(s, 14, 8, 16, glyph('search')); }
+    if (!mobile) { const s = block(pill(frame, W / 2 - 200, 9, 400, 32, h('Search...'), { strokeColor: C.edge, align: 'left', spacingLeft: 38, fontColor: C.sub })); img(s, 14, 8, 16, glyph('search')); }
     let ix = W - 46;
-    pill(frame, ix, 9, 32, 32, `<b>${h(initials(spec.user || 'Service Agent'))}</b>`, { fillColor: '#107cad', fontColor: '#ffffff', fontSize: 12 });
+    block(pill(frame, ix, 9, 32, 32, `<b>${h(initials(spec.user || 'Service Agent'))}</b>`, { fillColor: '#107cad', fontColor: '#ffffff', fontSize: 12 }));
     const tools = mobile ? ['bell'] : ['bell', 'gear', 'help', ...(spec.agentforce ? ['sparkle'] : []), 'plus', 'star'];
     for (const t of tools) {
       ix -= 36;
       const key = t === 'bell' && spec.notifications ? 'bell' : t === 'sparkle' ? 'agent' : null;
-      const b = pill(frame, ix, 9, 32, 32, '', { fillColor: t === 'sparkle' ? C.tint : C.card }, { on: key && popup(key), tip: { bell: 'Notifications', gear: 'Setup', help: 'Salesforce Help', sparkle: 'Agentforce', plus: 'Global Actions', star: 'Favorites' }[t] });
+      const b = block(pill(frame, ix, 9, 32, 32, '', { fillColor: t === 'sparkle' ? C.tint : C.card }, { on: key && popup(key), tip: { bell: 'Notifications', gear: 'Setup', help: 'Salesforce Help', sparkle: 'Agentforce', plus: 'Global Actions', star: 'Favorites' }[t] }));
       img(b, 7, 7, 18, glyph(t, t === 'sparkle' ? C.brand : GREY));
       if (key === 'bell') { pill(b, 17, 1, 15, 15, `<b>${spec.notifications.length}</b>`, { fillColor: '#b60554', fontColor: '#ffffff', fontSize: 10 }); popups.push(['bell', W - 372, 48, 340, { title: 'Notifications', items: spec.notifications }]); }
     }
     y = 50;
     if (!mobile) {
-      const launch = box(frame, 10, y + 4, 32, 32, '', {}, { on: spec.apps && popup('apps'), tip: 'App Launcher' });
+      const launch = block(box(frame, 10, y + 4, 32, 32, '', {}, { on: spec.apps && popup('apps'), tip: 'App Launcher' }));
       img(launch, 7, 7, 18, 'data:image/svg+xml,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${C.sub}">${[3, 12, 21].flatMap((a) => [3, 12, 21].map((b) => `<circle cx="${a}" cy="${b}" r="2.5"/>`)).join('')}</svg>`).toString('base64'));
       if (spec.apps) popups.push(['apps', 10, y + 42, 300, { title: 'App Launcher', items: spec.apps }]);
       const app = spec.app || 'Salesforce', aw = Math.ceil(textWidth(app, 18, false, SANS)) + 12;
       text(frame, 50, y, aw, 40, h(app), 18, C.head);
       let tx = 50 + aw + 14;
       if (consoleApp) {
-        const ow = 120, o = box(frame, tx, y, ow, 40, `<b>${h(spec.object || 'Cases')}</b>`, { shape: 'partialRectangle', top: '0', bottom: '0', left: '1', right: '1', strokeColor: C.line, spacingLeft: 14, fontColor: C.sub });
+        const ow = 120, o = block(box(frame, tx, y, ow, 40, `<b>${h(spec.object || 'Cases')}</b>`, { shape: 'partialRectangle', top: '0', bottom: '0', left: '1', right: '1', strokeColor: C.line, spacingLeft: 14, fontColor: C.sub }));
         img(o, ow - 26, 13, 14, glyph('down', GREY, 2.5));
         tx += ow;
         const tw = Math.min(200, (W - tx - 20) / records.length);
@@ -156,7 +156,7 @@ export function build(spec, ctx) {
   function workTab(p, r, on) {
     const [tx, tw] = r.tab, hl = deep(all(r.rows)).find((c) => c.type === 'highlights') || {}, no = (hl.fields || []).find((f) => f && f.value && /number$/i.test(f.label || ''));
     const name = r.label || (no && no.value) || hl.label || spec.object || 'Case';
-    const c = box(p, tx, 50, tw, 40, `<b>${h(ell(name, tw - 74, 13, true))}</b>`, { shape: 'partialRectangle', top: '0', bottom: '0', left: '0', right: '1', strokeColor: C.line, fillColor: on ? C.tint : C.card, fontColor: on ? C.head : C.sub, spacingLeft: 40, sfdSame: `${r.key}=${name}` }, { on: on ? null : () => openRecord(r) });
+    const c = block(box(p, tx, 50, tw, 40, `<b>${h(ell(name, tw - 74, 13, true))}</b>`, { shape: 'partialRectangle', top: '0', bottom: '0', left: '0', right: '1', strokeColor: C.line, fillColor: on ? C.tint : C.card, fontColor: on ? C.head : C.sub, spacingLeft: 40, sfdSame: `${r.key}=${name}` }, { on: on ? null : () => openRecord(r) }));
     img(c, 15, 12, 16, glyph(GLYPH[r.glyph] ? r.glyph : 'case', GREY));
     if (on) { img(c, tw - 42, 13, 14, glyph('down', GREY, 2.5)); box(c, 0, 37, tw, 3, '', { fillColor: C.link }); }
     // its own cell beside the tab, so that a click on the cross does not open the case
@@ -526,7 +526,7 @@ export function build(spec, ctx) {
   if (util.length) line(frame, 0, bottom, W, C.line);
   util.forEach((u, i) => {
     const uw = Math.ceil(textWidth(u.label, 13, true, SANS)) + 46;
-    const b = box(frame, ux, bottom + 1, uw, 36, `<b>${h(u.label)}</b>`, { spacingLeft: 32, fontColor: C.head }, { on: u.items || u.text ? popup('util' + i) : null });
+    const b = block(box(frame, ux, bottom + 1, uw, 36, `<b>${h(u.label)}</b>`, { spacingLeft: 32, fontColor: C.head }, { on: u.items || u.text ? popup('util' + i) : null }));
     img(b, 9, 10, 16, glyph(GLYPH[u.icon] ? u.icon : 'note', GREY));
     if (u.items || u.text) popups.push(['util' + i, ux, bottom, 320, Object.assign({ title: u.title || u.label }, u), true]);
     ux += uw + 6;
