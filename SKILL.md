@@ -153,7 +153,7 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Discover   | `stakeholder-map`           | matrix    | Who has influence and interest?                                                                         |
 | Discover   | `org-chart`                 | tree      | Who reports to whom?                                                                                    |
 | Discover   | `raci`                      | matrix    | Who is responsible, accountable, consulted, informed?                                                   |
-| Discover   | `capability-map`            | blocks    | Which capabilities are live, in scope or a gap?                                                         |
+| Discover   | `capability-map`            | blocks    | Which capabilities are live, in scope or a gap, and which system delivers each?                         |
 | Discover   | `business-process-overview` | flow      | What are the main stages end to end, who owns each, which have a detail map? (8 to 10 steps)            |
 | Discover   | `business-process-detail`   | flow      | Who does which step of one sub-process, in what order? (BPMN-style swimlanes)                           |
 | Discover   | `customer-journey`          | journey   | What does the persona do, think and feel per stage?                                                     |

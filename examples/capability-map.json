@@ -1,140 +1,267 @@
 {
   "type": "capability-map",
-  "title": "Customer Service",
-  "subtitle": "What the service organisation must be able to do, coloured by delivery status",
+  "title": "Lead to Cash",
+  "subtitle": "What the business does from campaign to cash, and which system delivers it",
   "illustrative": true,
   "layout": "column",
+  "systems": [
+    "Marketing Cloud",
+    "Data 360",
+    "Sales Cloud",
+    "Revenue Cloud",
+    "Experience Cloud",
+    "Field Service",
+    "Service Cloud",
+    "SAP S/4HANA",
+    "Billing system"
+  ],
   "children": [
     {
-      "zone": "Engage",
-      "kind": "salesforce",
+      "zone": "Market",
+      "kind": "neutral",
       "layout": "grid",
       "columns": 5,
       "children": [
         {
-          "label": "Self-service portal",
-          "icon": "standard/portal",
-          "status": "live"
+          "label": "Campaign management",
+          "icon": "tile/megaphone:orange",
+          "status": "live",
+          "systems": [
+            "Marketing Cloud"
+          ]
         },
         {
-          "label": "Web chat",
-          "icon": "generic/message_square",
-          "status": "live"
+          "label": "Consent management",
+          "icon": "tile/shield_check:green",
+          "status": "in scope",
+          "systems": [
+            "Marketing Cloud"
+          ]
         },
         {
-          "label": "Messaging (WhatsApp)",
-          "icon": "brand/whatsapp",
-          "status": "in scope"
+          "label": "Customer segmentation",
+          "icon": "tile/users:teal",
+          "status": "planned",
+          "systems": [
+            "Data 360",
+            "Marketing Cloud"
+          ]
         },
         {
-          "label": "Voice",
-          "icon": "generic/phone",
-          "status": "planned"
+          "label": "Lead capture",
+          "icon": "tile/inbox:purple",
+          "status": "live",
+          "systems": [
+            "Marketing Cloud",
+            "Sales Cloud"
+          ]
         },
         {
-          "label": "Proactive notifications",
-          "icon": "generic/bell",
-          "status": "gap"
+          "label": "Lead scoring",
+          "icon": "tile/gauge:pink",
+          "status": "planned",
+          "systems": [
+            "Marketing Cloud"
+          ]
         }
       ]
     },
     {
-      "zone": "Resolve",
-      "kind": "salesforce",
+      "zone": "Sell",
+      "kind": "neutral",
       "layout": "grid",
       "columns": 5,
       "children": [
         {
-          "label": "Case management",
+          "label": "Lead management",
+          "icon": "standard/lead",
+          "status": "live",
+          "systems": [
+            "Sales Cloud"
+          ]
+        },
+        {
+          "label": "Account management",
+          "icon": "standard/account",
+          "status": "live",
+          "systems": [
+            "Sales Cloud"
+          ]
+        },
+        {
+          "label": "Opportunity management",
+          "icon": "standard/opportunity",
+          "status": "live",
+          "systems": [
+            "Sales Cloud"
+          ]
+        },
+        {
+          "label": "Sales forecasting",
+          "icon": "tile/trending_up:indigo",
+          "status": "in scope",
+          "systems": [
+            "Sales Cloud"
+          ]
+        },
+        {
+          "label": "Partner sales",
+          "icon": "standard/partners",
+          "status": "planned",
+          "systems": [
+            "Sales Cloud",
+            "Experience Cloud"
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Quote and contract",
+      "kind": "neutral",
+      "layout": "grid",
+      "columns": 5,
+      "children": [
+        {
+          "label": "Product catalog",
+          "icon": "standard/product",
+          "status": "in scope",
+          "systems": [
+            "Revenue Cloud",
+            "SAP S/4HANA"
+          ]
+        },
+        {
+          "label": "Price management",
+          "icon": "tile/tag:orange",
+          "status": "in scope",
+          "systems": [
+            "Revenue Cloud",
+            "SAP S/4HANA"
+          ]
+        },
+        {
+          "label": "Quote management",
+          "icon": "tile/calculator:purple",
+          "status": "in scope",
+          "systems": [
+            "Revenue Cloud"
+          ]
+        },
+        {
+          "label": "Discount approval",
+          "icon": "tile/badge_check:green",
+          "status": "in scope",
+          "systems": [
+            "Revenue Cloud"
+          ]
+        },
+        {
+          "label": "Contract management",
+          "icon": "standard/contract",
+          "status": "gap",
+          "systems": [
+            "Revenue Cloud"
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Order and deliver",
+      "kind": "neutral",
+      "layout": "grid",
+      "columns": 5,
+      "children": [
+        {
+          "label": "Order management",
+          "icon": "standard/orders",
+          "status": "in scope",
+          "systems": [
+            "Revenue Cloud",
+            "SAP S/4HANA"
+          ]
+        },
+        {
+          "label": "Credit management",
+          "icon": "tile/credit_card:navy",
+          "status": "live",
+          "systems": [
+            "SAP S/4HANA"
+          ]
+        },
+        {
+          "label": "Stock availability",
+          "icon": "tile/warehouse:indigo",
+          "status": "live",
+          "systems": [
+            "SAP S/4HANA"
+          ]
+        },
+        {
+          "label": "Delivery management",
+          "icon": "tile/truck:teal",
+          "status": "live",
+          "systems": [
+            "SAP S/4HANA"
+          ]
+        },
+        {
+          "label": "Installation scheduling",
+          "icon": "standard/service_appointment",
+          "status": "planned",
+          "systems": [
+            "Field Service"
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Invoice and collect",
+      "kind": "neutral",
+      "layout": "grid",
+      "columns": 5,
+      "children": [
+        {
+          "label": "Customer invoicing",
+          "icon": "tile/receipt:purple",
+          "status": "live",
+          "systems": [
+            "SAP S/4HANA"
+          ]
+        },
+        {
+          "label": "Subscription billing",
+          "icon": "tile/repeat:blue",
+          "status": "gap",
+          "systems": [
+            "Billing system"
+          ]
+        },
+        {
+          "label": "Payment collection",
+          "icon": "tile/wallet:green",
+          "status": "live",
+          "systems": [
+            "SAP S/4HANA"
+          ]
+        },
+        {
+          "label": "Dispute management",
           "icon": "standard/case",
-          "status": "live"
+          "status": "planned",
+          "systems": [
+            "Service Cloud",
+            "SAP S/4HANA"
+          ]
         },
         {
-          "label": "Omni-Channel routing",
-          "icon": "standard/omni_channel",
-          "status": "in scope"
-        },
-        {
-          "label": "Knowledge management",
-          "icon": "standard/knowledge",
-          "status": "in scope"
-        },
-        {
-          "label": "AI agent deflection",
-          "icon": "product/agentforce",
-          "status": "in scope"
-        },
-        {
-          "label": "Field service dispatch",
-          "icon": "cloud/field_service",
-          "status": "planned"
-        },
-        {
-          "label": "Entitlements and SLAs",
-          "icon": "generic/timer",
-          "status": "live"
-        },
-        {
-          "label": "Escalation management",
-          "icon": "generic/siren",
-          "status": "in scope"
-        },
-        {
-          "label": "Returns and refunds",
-          "icon": "generic/refresh_cw",
-          "status": "gap"
-        },
-        {
-          "label": "Complaints handling",
-          "icon": "generic/clipboard_list",
-          "status": "planned"
-        },
-        {
-          "label": "Swarming",
-          "icon": "generic/users",
-          "status": "future"
-        }
-      ]
-    },
-    {
-      "zone": "Improve",
-      "kind": "salesforce",
-      "layout": "grid",
-      "columns": 5,
-      "children": [
-        {
-          "label": "Service analytics",
-          "icon": "cloud/analytics",
-          "status": "live"
-        },
-        {
-          "label": "Customer feedback",
-          "icon": "generic/message_square",
-          "status": "in scope"
-        },
-        {
-          "label": "Quality monitoring",
-          "icon": "generic/badge_check",
-          "status": "planned"
-        },
-        {
-          "label": "Workforce planning",
-          "icon": "generic/calendar",
-          "status": "future"
-        },
-        {
-          "label": "Unified customer profile",
-          "icon": "cloud/customer_360",
-          "status": "planned"
+          "label": "Revenue recognition",
+          "icon": "tile/landmark:navy",
+          "status": "live",
+          "systems": [
+            "SAP S/4HANA"
+          ]
         }
       ]
     }
-  ],
-  "legendLabels": {
-    "success": "Live",
-    "salesforce": "In scope",
-    "warning": "Planned",
-    "danger": "Gap",
-    "muted": "Future"
-  }
+  ]
 }

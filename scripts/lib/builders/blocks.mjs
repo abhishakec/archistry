@@ -2,7 +2,7 @@
 // Powers: capability-map, sharing-model.
 // Spec: top-level `children` are zones ({ zone, sub, kind, icon, layout, columns, children: cards });
 // the top level is laid out as a row, a column or a grid (`layout`, `columns`).
-import { Diagram, finishPage, measureCard, drawCard, lineStyle, h, up10, resolveIcon, textWidth, wrapPlain, LOOK, tint } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, lineStyle, h, up10, resolveIcon, textWidth, wrapPlain, LOOK, tint, systemList, drawDots } from '../dsl.mjs';
 
 const STATUS_KIND = {
   live: 'success', existing: 'success', done: 'success', 'in scope': 'salesforce', 'in-scope': 'salesforce', mvp: 'salesforce', 'phase 1': 'salesforce', new: 'salesforce',
@@ -26,6 +26,7 @@ export function build(spec, ctx) {
   for (const c of cards) {
     if (c.status && !c.kind) { c.kind = STATUS_KIND[String(c.status).toLowerCase()] || 'neutral'; statusKinds[c.kind] = statusKinds[c.kind] || cap(String(c.status)); }
   }
+  const systems = systemList(d, spec, cards);
   const sizes = cards.map((c) => measureCard(d, c, cardOpts));
   const cardW = Math.max(...sizes.map((m) => m.w)), cardH = Math.max(...sizes.map((m) => m.h));
   // a conflict card keeps room for its marker chip inside the card (24px band at the bottom)
@@ -79,6 +80,7 @@ export function build(spec, ctx) {
       const conflict = c.kind === 'warning' && c.badge;
       // the conflict card gets a terracotta hairline and a small white chip inside it (not a pill on the border)
       const cell = drawCard(d, conflict ? Object.assign({}, c, { badge: undefined }) : c, { x: cx, y: yy[rr] + Math.round((z._rowH[rr] - c._h) / 2), w: c._w, h: c._h }, zc.id, Object.assign({}, cardOpts, z.kind && !c.kind ? { kind: z.kind } : {}, conflict ? { style: { strokeColor: T.accent } } : {}));
+      drawDots(d, cell, { w: c._w, h: c._h }, systems.of(c), systems.all);
       if (conflict) {
         conflicts.push(cell);
         const bw = up10(textWidth(String(c.badge), 9, true) + 16);
@@ -90,6 +92,8 @@ export function build(spec, ctx) {
     });
   });
   if (conflicts.length) { d.usedKinds.delete('warning'); d.legendExtra.push({ swatch: { style: { fillColor: '#ffffff', strokeColor: T.accent, strokeWidth: 1.2 } }, label: 'Conflict' }); }
+
+  for (const s of systems.all) d.legendExtra.push({ dot: s, label: s.label });
 
   // ---- links
   const routed = [];

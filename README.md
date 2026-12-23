@@ -253,8 +253,8 @@ Who is Responsible, Accountable, Consulted and Informed for each activity?<br>
 <td width="50%" valign="top">
 <a href="examples/capability-map.html"><img src="docs/previews/capability-map.png" alt="capability-map example" width="100%"></a>
 <br><b><code>capability-map</code></b><br>
-Which business capabilities exist and which are in scope, live or a gap?<br>
-<sub><b>Ask:</b> "Build a capability map for customer service and colour it by live, in scope and gap."</sub><br>
+Which business capabilities exist, which are in scope, live or a gap, and which system delivers each?<br>
+<sub><b>Ask:</b> "Build a Lead to Cash capability map: colour it by live, in scope and gap, and show with dots which system delivers each capability."</sub><br>
 <sub><a href="examples/capability-map.json">spec</a> · <a href="examples/capability-map.drawio">draw.io</a> · <a href="examples/capability-map.html">HTML</a></sub>
 </td>
 </tr>

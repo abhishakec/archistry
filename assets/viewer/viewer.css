@@ -362,6 +362,14 @@ body.editing #inspector.open { padding: 0; }
 #inspector .kchip { width: 14px; height: 14px; border: 1.5px solid; border-radius: 4px; }
 #inspector .kline { width: 20px; height: 0; border-top: 2px solid; }
 #inspector .krow .ktext { height: 32px; }
+#inspector .kchip.dot { border-radius: 50%; }
+#inspector .srow { grid-template-columns: 32px 1fr 32px; }
+#inspector .sdot { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--sub); cursor: pointer; }
+#inspector .sdot .ic { width: 16px; height: 16px; }
+#inspector .sdot:hover { border-color: var(--accent); color: var(--accent); }
+#inspector .sdot.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+#inspector .sysl li { display: flex; align-items: center; gap: 8px; cursor: default; }
+#inspector .sysl .kchip { flex: none; border: 0; }
 #inspector .fl-n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--hover); color: var(--accent); font-size: 11px; text-align: center; }
 #inspector .h4-act.danger:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
 

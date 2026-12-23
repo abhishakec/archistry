@@ -75,7 +75,7 @@
     '<button class="btn icon" id="helpbtn" title="Shortcuts (?)" aria-label="Shortcuts">' + tic('help') + '</button>' +
     '</div></div><div id="stage"></div><aside id="inspector"></aside>' +
     '<div id="status"><span id="st-mode"></span><span id="st-count"></span><span id="st-zoom"></span><span class="grow" style="flex:1"></span><span id="st-dirty"></span><span>archistry</span></div>' +
-    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">What you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><nav class="h-tabs" role="tablist"><button type="button" class="h-tab on" role="tab" data-htab="explore" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Explore</span></button><button type="button" class="h-tab" role="tab" data-htab="shapes" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/></svg><span>Shapes</span></button><button type="button" class="h-tab" role="tab" data-htab="text" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span>Content</span></button><button type="button" class="h-tab" role="tab" data-htab="connectors" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/></svg><span>Connectors</span></button><button type="button" class="h-tab" role="tab" data-htab="save" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Save</span></button></nav><div class="h-body"><section class="h-pane on" data-hpane="explore" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit the diagram to the window</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box by its text</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a box</span></div><div class="hk-d">See what comes into it and what it feeds</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade all but the box and its connections</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors in the direction of flow</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd></div><div class="hk-d">Switch between light and dark</div></div><div class="hk"><div class="hk-k"><kbd>P</kbd></div><div class="hk-d">Present full screen</div></div></section><section class="h-pane" data-hpane="shapes" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Turn edit mode on or off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move a box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Handles</span></div><div class="hk-d">Resize from a corner or from the middle of a side</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Select several boxes (or Shift and drag a frame)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">With several selected: align, distribute, same size</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd> <kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Undo and redo</div></div></section><section class="h-pane" data-hpane="text" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit the text of a box in the side panel: Title and Body (Eyebrow and Subtitle in the header)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Toolbar</span></div><div class="hk-d">Bold, italic, underline, code font, colour and size</div></div><div class="hk"><div class="hk-k"><span class="pnl">Lists</span></div><div class="hk-d">Bullets or numbers; Enter adds an item, Enter twice ends the list</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">Left, centre or right and top, middle or bottom, for the whole box</div></div><div class="hk"><div class="hk-k"><span class="pnl">Space</span></div><div class="hk-d">Room above or below the lines you pick</div></div><div class="hk"><div class="hk-k"><span class="pnl">Icon</span></div><div class="hk-d">Put the icon left, right, above or below the title, or hide it</div></div><div class="hk"><div class="hk-k"><span class="pnl">Zone header</span></div><div class="hk-d">Select a zone to give it an icon, eyebrow, title and subtitle; the boxes inside move down to make room</div></div><div class="hk"><div class="hk-k"><span class="pnl">Swimlane</span></div><div class="hk-d">Add menu: a new lane goes under the selected one. Lanes stay back to back and format like zones</div></div><div class="hk"><div class="hk-k"><span class="pnl">Badge</span></div><div class="hk-d">Edit, move, remove or add the number tag of a card</div></div><div class="hk"><div class="hk-k"><span class="pnl">Link</span></div><div class="hk-d">Add, change or remove the link of any box (Content tab); a link tag also has its text, colours and place</div></div><div class="hk"><div class="hk-k"><span class="pnl">Key</span></div><div class="hk-d">Select the key to rename, recolour, add or remove items</div></div></section><section class="h-pane" data-hpane="connectors" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the start, then the end</div></div><div class="hk"><div class="hk-k"><span class="mouse">Squares</span></div><div class="hk-d">Drag to move a straight part of the line</div></div><div class="hk"><div class="hk-k"><span class="mouse">Dots</span></div><div class="hk-d">Drag to move a bend; double-click the line to add one</div></div><div class="hk"><div class="hk-k"><span class="mouse">Ends</span></div><div class="hk-d">Slide along the box, or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Crossing dot</span></div><div class="hk-d">Choose which of two lines hops over the other</div></div><div class="hk"><div class="hk-k"><span class="pnl">Colour, dash, arrows</span></div><div class="hk-d">A styled line gets its own row in the key; select the key to rename it. Plain arrows need none</div></div><div class="hk"><div class="hk-k"><span class="pnl">Label position</span></div><div class="hk-d">Above, on or below the line, with a distance slider; at its start, centre or end</div></div><div class="hk"><div class="hk-k"><span class="pnl">Route</span></div><div class="hk-d">Straighten, reverse, crossing style</div></div></section><section class="h-pane" data-hpane="save" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d">Save HTML: a new copy of this file with your edits</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">Download .drawio for draw.io, diagrams.net or VS Code</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">PNG, JPG or SVG for documents and slides; print to PDF</div></div><div class="hk"><div class="hk-k"><span class="mouse">Page tabs</span></div><div class="hk-d">Switch pages; a box with a link opens its drill-down page</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Follow a link while editing</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
+    '<div id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="card"><header class="h-head"><div><h2 id="help-t">Explore, edit, export</h2><p class="h-sub">What you can do in this file</p></div><button class="btn icon" id="helpx" aria-label="Close" title="Close (Esc)">×</button></header><nav class="h-tabs" role="tablist"><button type="button" class="h-tab on" role="tab" data-htab="explore" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Explore</span></button><button type="button" class="h-tab" role="tab" data-htab="shapes" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/></svg><span>Shapes</span></button><button type="button" class="h-tab" role="tab" data-htab="text" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span>Content</span></button><button type="button" class="h-tab" role="tab" data-htab="connectors" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/></svg><span>Connectors</span></button><button type="button" class="h-tab" role="tab" data-htab="save" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Save</span></button></nav><div class="h-body"><section class="h-pane on" data-hpane="explore" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Pan around the diagram</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">wheel</span></div><div class="hk-d">Zoom in and out (or <kbd>+</kbd> <kbd>−</kbd>)</div></div><div class="hk"><div class="hk-k"><kbd>0</kbd></div><div class="hk-d">Fit the diagram to the window</div></div><div class="hk"><div class="hk-k"><kbd>/</kbd></div><div class="hk-d">Find a box by its text</div></div><div class="hk"><div class="hk-k"><span class="mouse">Click a box</span></div><div class="hk-d">See what comes into it and what it feeds</div></div><div class="hk"><div class="hk-k"><kbd>H</kbd></div><div class="hk-d">Highlight: fade all but the box and its connections</div></div><div class="hk"><div class="hk-k"><kbd>L</kbd></div><div class="hk-d">Animate the connectors in the direction of flow</div></div><div class="hk"><div class="hk-k"><kbd>T</kbd></div><div class="hk-d">Switch between light and dark</div></div><div class="hk"><div class="hk-k"><kbd>P</kbd></div><div class="hk-d">Present full screen</div></div></section><section class="h-pane" data-hpane="shapes" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>E</kbd></div><div class="hk-d">Turn edit mode on or off</div></div><div class="hk"><div class="hk-k"><span class="mouse">Drag</span></div><div class="hk-d">Move a box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Handles</span></div><div class="hk-d">Resize from a corner or from the middle of a side</div></div><div class="hk"><div class="hk-k"><kbd>Shift</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Select several boxes (or Shift and drag a frame)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">With several selected: align, distribute, same size</div></div><div class="hk"><div class="hk-k"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></div><div class="hk-d">Nudge the selection</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></div><div class="hk-d">Duplicate</div></div><div class="hk"><div class="hk-k"><kbd>Del</kbd></div><div class="hk-d">Delete</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd> <kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd></div><div class="hk-d">Undo and redo</div></div></section><section class="h-pane" data-hpane="text" role="tabpanel"><div class="hk"><div class="hk-k"><span class="mouse">Double-click</span></div><div class="hk-d">Edit the text of a box in the side panel: Title and Body (Eyebrow and Subtitle in the header)</div></div><div class="hk"><div class="hk-k"><span class="pnl">Toolbar</span></div><div class="hk-d">Bold, italic, underline, code font, colour and size</div></div><div class="hk"><div class="hk-k"><span class="pnl">Lists</span></div><div class="hk-d">Bullets or numbers; Enter adds an item, Enter twice ends the list</div></div><div class="hk"><div class="hk-k"><span class="pnl">Align</span></div><div class="hk-d">Left, centre or right and top, middle or bottom, for the whole box</div></div><div class="hk"><div class="hk-k"><span class="pnl">Space</span></div><div class="hk-d">Room above or below the lines you pick</div></div><div class="hk"><div class="hk-k"><span class="pnl">Icon</span></div><div class="hk-d">Put the icon left, right, above or below the title, or hide it</div></div><div class="hk"><div class="hk-k"><span class="pnl">Zone header</span></div><div class="hk-d">Select a zone to give it an icon, eyebrow, title and subtitle; the boxes inside move down to make room</div></div><div class="hk"><div class="hk-k"><span class="pnl">Swimlane</span></div><div class="hk-d">Add menu: a new lane goes under the selected one. Lanes stay back to back and format like zones</div></div><div class="hk"><div class="hk-k"><span class="pnl">Badge</span></div><div class="hk-d">Edit, move, remove or add the number tag of a card</div></div><div class="hk"><div class="hk-k"><span class="pnl">Systems</span></div><div class="hk-d">Show with coloured dots which system delivers a card: add, recolour, rename or move the dots</div></div><div class="hk"><div class="hk-k"><span class="pnl">Link</span></div><div class="hk-d">Add, change or remove the link of any box (Content tab); a link tag also has its text, colours and place</div></div><div class="hk"><div class="hk-k"><span class="pnl">Key</span></div><div class="hk-d">Select the key to rename, recolour, add or remove items</div></div></section><section class="h-pane" data-hpane="connectors" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>C</kbd></div><div class="hk-d">Connect two boxes: click the start, then the end</div></div><div class="hk"><div class="hk-k"><span class="mouse">Squares</span></div><div class="hk-d">Drag to move a straight part of the line</div></div><div class="hk"><div class="hk-k"><span class="mouse">Dots</span></div><div class="hk-d">Drag to move a bend; double-click the line to add one</div></div><div class="hk"><div class="hk-k"><span class="mouse">Ends</span></div><div class="hk-d">Slide along the box, or drop onto another box</div></div><div class="hk"><div class="hk-k"><span class="mouse">Crossing dot</span></div><div class="hk-d">Choose which of two lines hops over the other</div></div><div class="hk"><div class="hk-k"><span class="pnl">Colour, dash, arrows</span></div><div class="hk-d">A styled line gets its own row in the key; select the key to rename it. Plain arrows need none</div></div><div class="hk"><div class="hk-k"><span class="pnl">Label position</span></div><div class="hk-d">Above, on or below the line, with a distance slider; at its start, centre or end</div></div><div class="hk"><div class="hk-k"><span class="pnl">Route</span></div><div class="hk-d">Straighten, reverse, crossing style</div></div></section><section class="h-pane" data-hpane="save" role="tabpanel"><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></div><div class="hk-d">Save HTML: a new copy of this file with your edits</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">Download .drawio for draw.io, diagrams.net or VS Code</div></div><div class="hk"><div class="hk-k"><span class="pnl">Export</span></div><div class="hk-d">PNG, JPG or SVG for documents and slides; print to PDF</div></div><div class="hk"><div class="hk-k"><span class="mouse">Page tabs</span></div><div class="hk-d">Switch pages; a box with a link opens its drill-down page</div></div><div class="hk"><div class="hk-k"><kbd>Ctrl</kbd><span class="plus">+</span><span class="mouse">click</span></div><div class="hk-d">Follow a link while editing</div></div></section></div><footer class="h-foot"><span>Press <kbd>?</kbd> any time to open this again</span><button class="btn primary" id="helpclose">Got it</button></footer></div></div><div id="toast"></div>';
   var stage = $('#stage'), inspector = $('#inspector'), svg = null;
 
   /* ------------------------------------------------------------ model -- */
@@ -117,6 +117,7 @@
 
   /* ----------------------------------------------------------- render -- */
   function render() {
+    dotSync();
     var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 });
     S.last = r;
     stage.innerHTML = r.svg;
@@ -400,6 +401,7 @@
     bTL: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="5.5" y="6.5" width="6" height="4" rx="1" fill="currentColor"/>',
     bTR: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="12.5" y="6.5" width="6" height="4" rx="1" fill="currentColor"/>',
     bBL: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="5.5" y="13.5" width="6" height="4" rx="1" fill="currentColor"/>',
+    bTC: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="9" y="6.5" width="6" height="4" rx="1" fill="currentColor"/>',
     bBC: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="9" y="13.5" width="6" height="4" rx="1" fill="currentColor"/>',
     bBR: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="12.5" y="13.5" width="6" height="4" rx="1" fill="currentColor"/>',
     eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
@@ -444,9 +446,9 @@
   // boxes: the text group (and an icon beside it) moves to the top, the middle or the bottom of the card.
   // The text of a shape is its own label, or the text boxes that are parts of it (title, detail lines). Shapes that only sit
   // inside it (the cards in a zone) have their own controls, so they are not listed with it.
-  function isTextPart(k) { return !!(k && k.vertex && !k.edge && (k.style.part === '1' || 'text' in k.style || k.connectable === '0') && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !isPanelPart(k)); }
+  function isTextPart(k) { return !!(k && k.vertex && !k.edge && (k.style.part === '1' || 'text' in k.style || k.connectable === '0') && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !isDot(k) && !isPanelPart(k)); }
   function ownTexts(c) { return page().cells.filter(function (k) { return k.parent === c.id && isTextPart(k) && !isLinkTag(k) && plain(k.value) && !keyOf(k) && !insideKey(k, c); }); }
-  function holdsShapes(c) { return page().cells.some(function (k) { return k.parent === c.id && k.vertex && !isTextPart(k) && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !k.style.sfdLabelOf; }); }
+  function holdsShapes(c) { return page().cells.some(function (k) { return k.parent === c.id && k.vertex && !isTextPart(k) && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !isDot(k) && !k.style.sfdLabelOf; }); }
   function vGroup(card) {
     var kids = page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k.geo && !k.geo.relative && !isBadge(k) && ((plain(k.value) && isTextPart(k)) || (k.style.shape === 'image' && k.style.image && k.style.opacity !== '0')); });
     if (!kids.length) return null;
@@ -708,6 +710,113 @@
     placeBadge(card, b, 'tr');
     return b;
   }
+  /* ----------------------------------------------------------- systems -- */
+  // Coloured dots on a card: the products or systems that deliver it. Every dot and its round key item carry the same
+  // sfdDot id, so a system has one colour and one name everywhere.
+  function isDot(k) { return !!(k && k.vertex && k.style.sfdDot); }
+  function isKeyDot(k) { return isDot(k) && /^key_/.test(k.id); }
+  function dotsOf(card) { return page().cells.filter(function (k) { return k.parent === card.id && isDot(k) && !isKeyDot(k); }); }
+  function pageKey() { return page().cells.filter(keyOf)[0] || null; }
+  function keepSys(sys) {
+    var key = pageKey(); if (!key || !sys.length) return;
+    var i, L = keyParts(key).items, has = {};
+    for (i = L.length - 1; i >= 0; i--) if (isDot(L[i].mark)) {
+      var s = sys.filter(function (x) { return x.id === L[i].mark.style.sfdDot; })[0], cs = page().cells;
+      if (!s) { cs.splice(cs.indexOf(L[i].mark), 1); if (L[i].text) cs.splice(cs.indexOf(L[i].text), 1); continue; }
+      has[s.id] = 1; L[i].mark.style.fillColor = L[i].mark.style.strokeColor = s.col; if (L[i].text) L[i].text.value = esc(s.label);
+    }
+    sys.forEach(function (s) { if (!has[s.id]) addKeyItem(key, null, s.label, dotStyle(s.id, s.col)); });
+    relayoutKey(key);
+  }
+  function sysList() {
+    var out = [], seen = {}, key = pageKey();
+    if (key) keyParts(key).items.forEach(function (it) { if (isDot(it.mark)) { seen[it.mark.style.sfdDot] = 1; out.push({ id: it.mark.style.sfdDot, label: it.text ? plain(it.text.value) : '', col: keyColourOf(it), item: it }); } });
+    page().cells.forEach(function (k) { if (isDot(k) && !isKeyDot(k) && !seen[k.style.sfdDot]) { seen[k.style.sfdDot] = 1; out.push({ id: k.style.sfdDot, label: k.tooltip || k.style.sfdDot, col: MX.normColor(k.style.fillColor) || '#0176d3', item: null }); } });
+    return out;
+  }
+  function dotStyle(id, col) { return { html: '1', ellipse: '', fillColor: col, strokeColor: col, strokeWidth: '1', sfdDot: id, part: '1' }; }
+  function dotPos(card) { return card.style.sfdDotPos || 'br'; }
+  function dotInside(card) { return card.style.sfdDotIn === '1'; }
+  // in the order of the key, side by side, on the border line or just inside it
+  function placeDots(card) {
+    var ds = dotsOf(card); if (!ds.length) return;
+    var order = sysList().map(function (s) { return s.id; }), g = card.geo, z = 16, step = 22, pos = dotPos(card), inn = dotInside(card);
+    ds.sort(function (a, b) { return order.indexOf(a.style.sfdDot) - order.indexOf(b.style.sfdDot); });
+    var w = z + (ds.length - 1) * step, x0 = pos.charAt(1) === 'l' ? 16 : pos.charAt(1) === 'c' ? (g.w - w) / 2 : g.w - 16 - w;
+    var y = pos.charAt(0) === 't' ? (inn ? 5 : -z / 2) : g.h - (inn ? z + 5 : z / 2);
+    ds.forEach(function (k, i) { k.geo.x = x0 + i * step; k.geo.y = y; k.geo.w = z; k.geo.h = z; });
+  }
+  // a card that changed size takes its dots along
+  var DOT_WH = {};
+  function dotSync() {
+    var byId = {}, done = {}; page().cells.forEach(function (c) { byId[c.id] = c; });
+    page().cells.forEach(function (k) {
+      if (!isDot(k) || isKeyDot(k) || done[k.parent]) return; done[k.parent] = 1;
+      var c = byId[k.parent]; if (!c || !c.geo) return;
+      var id = S.page + '/' + c.id, wh = c.geo.w + 'x' + c.geo.h; if (DOT_WH[id] !== undefined && DOT_WH[id] !== wh) placeDots(c); DOT_WH[id] = wh;
+    });
+  }
+  function toggleDot(card, sys) {
+    var cs = page().cells, have = dotsOf(card).filter(function (k) { return k.style.sfdDot === sys.id; })[0];
+    if (have) cs.splice(cs.indexOf(have), 1);
+    else {
+      var at = cs.indexOf(card); cs.forEach(function (k, i) { if (k.parent === card.id) at = Math.max(at, i); });
+      cs.splice(at + 1, 0, { id: newId(card.id + '_dot'), vertex: true, parent: card.id, connectable: '0', value: '', tooltip: sys.label, style: dotStyle(sys.id, sys.col), geo: { x: 0, y: 0, w: 16, h: 16, relative: false } });
+    }
+    placeDots(card);
+  }
+  function setSysColour(id, col) { page().cells.forEach(function (k) { if (isDot(k) && k.style.sfdDot === id) { k.style.fillColor = col; k.style.strokeColor = col; } }); }
+  function setSysName(id, name) { page().cells.forEach(function (k) { if (isDot(k) && !isKeyDot(k) && k.style.sfdDot === id) k.tooltip = name; }); }
+  function dropSys(id) { var p = page(); p.cells = p.cells.filter(function (k) { return !(isDot(k) && !isKeyDot(k) && k.style.sfdDot === id); }); }
+  function addSys(name) {
+    var used = sysList(), cols = ['#8b5e3c', '#3ba755', '#5867e8', '#ca8501', '#0b827c', '#7f2b82', '#b0adab'], n = 1, key = pageKey();
+    while (used.some(function (s) { return s.id === 'system_' + n; })) n++;
+    var col = cols.filter(function (c) { return !used.some(function (s) { return s.col === c; }); })[0] || cols[n % cols.length];
+    if (key) addKeyItem(key, null, name, dotStyle('system_' + n, col));
+    return { id: 'system_' + n, label: name, col: col };
+  }
+  function canDots(cells) { var c = cells[0]; return cells.length === 1 && c.vertex && !isBadge(c) && !isDot(c) && !keyOf(c) && !inHeader(c) && !isZone(c) && c.geo && c.geo.w >= 80 && c.geo.h >= 36 && sysList().length > 0; }
+  function sysSection(card) {
+    var on = {}; dotsOf(card).forEach(function (k) { on[k.style.sfdDot] = 1; });
+    var rows = sysList().map(function (s, i) {
+      return '<div class="krow srow"><label class="ksw" title="Colour of this system, on every card and in the key"><span class="kchip dot" style="background:' + s.col + ';border-color:' + s.col + '"></span><input type="color" data-scol="' + i + '" value="' + s.col + '" aria-label="Colour of ' + esc(s.label) + '"></label>' +
+        '<input type="text" class="ktext" data-stext="' + i + '" value="' + esc(s.label) + '" aria-label="Name of system ' + (i + 1) + '">' +
+        '<button type="button" class="sdot' + (on[s.id] ? ' on' : '') + '" data-stog="' + i + '" role="switch" aria-checked="' + (on[s.id] ? 'true' : 'false') + '" title="' + (on[s.id] ? 'Take this dot off the card' : 'Put this dot on the card') + '" aria-label="' + esc(s.label) + ' on this card">' + ic(on[s.id] ? 'check' : 'plus') + '</button></div>';
+    }).join('');
+    return '<section class="ip-sec"><h4>Systems</h4><span class="fl">Dots on this card</span><div class="klist">' + rows + '</div>' +
+      (pageKey() ? '<div class="stack">' + ibtn('s-add', 'plus', 'Add a system', 'Add a new system to the key and put its dot on this card') + '</div>' : '') +
+      (dotsOf(card).length ? '<span class="fl">Position</span>' + segBtns('data-spos', [['tl', 'bTL', 'Top left'], ['tc', 'bTC', 'Top centre'], ['tr', 'bTR', 'Top right'], ['bl', 'bBL', 'Bottom left'], ['bc', 'bBC', 'Bottom centre'], ['br', 'bBR', 'Bottom right']], dotPos(card)) +
+        segBtns('data-sin', [['edge', 'bEdge', 'On edge', 'Centred on the border line'], ['in', 'bIn', 'Inside', 'Just inside the border']], dotInside(card) ? 'in' : 'edge') +
+        '<div class="stack">' + ibtn('s-all', 'copyAll', 'Use this position on all cards', 'Place the dots of every card like this') + '</div>' : '') +
+      '<p class="ip-hint ip-info">' + ic('info') + '<span>A colour or name changes on every card and in the key.</span></p></section>';
+  }
+  function bindSystems(card) {
+    var once = false, undo = function () { if (!once) { pushUndo(); once = true; } }, L = sysList();
+    var each = function (a, fn) { inspector.querySelectorAll('[' + a + ']').forEach(function (x) { fn(x, x.getAttribute(a)); }); };
+    each('data-scol', function (x, i) {
+      x.addEventListener('input', function () { undo(); setSysColour(L[i].id, x.value); var ch = x.parentNode.querySelector('.kchip'); ch.style.background = ch.style.borderColor = x.value; softRender(); });
+      x.addEventListener('change', function () { once = false; render(); });
+    });
+    each('data-stext', function (x, i) {
+      x.addEventListener('input', function () {
+        undo(); setSysName(L[i].id, x.value);
+        var key = pageKey(), it = key && keyParts(key).items.filter(function (t) { return isDot(t.mark) && t.mark.style.sfdDot === L[i].id; })[0];
+        if (it && it.text) { it.text.value = esc(x.value); it.text.style.html = '1'; relayoutKey(key); }
+        softRender();
+      });
+      x.addEventListener('change', function () { once = false; });
+    });
+    each('data-stog', function (x, i) { x.onclick = function () { pushUndo(); toggleDot(card, sysList()[i]); render(); }; });
+    each('data-spos', function (x, v) { x.onclick = function () { pushUndo(); if (v === 'br') delete card.style.sfdDotPos; else card.style.sfdDotPos = v; placeDots(card); render(); }; });
+    each('data-sin', function (x, v) { x.onclick = function () { pushUndo(); if (v === 'in') card.style.sfdDotIn = '1'; else delete card.style.sfdDotIn; placeDots(card); render(); }; });
+    var press = function (id, fn) { var b = $('#' + id); if (b) b.onclick = fn; };
+    press('s-add', function () { pushUndo(); toggleDot(card, addSys('New system')); render(); var t = inspector.querySelectorAll('[data-stext]'), l = t[t.length - 1]; if (l) { l.focus(); l.select(); } });
+    press('s-all', function () {
+      pushUndo(); var pos = dotPos(card), inn = dotInside(card);
+      page().cells.filter(function (c) { return c.vertex && dotsOf(c).length && !keyOf(c); }).forEach(function (c) { if (pos === 'br') delete c.style.sfdDotPos; else c.style.sfdDotPos = pos; if (inn) c.style.sfdDotIn = '1'; else delete c.style.sfdDotIn; placeDots(c); });
+      render(); toast('Position applied to all cards');
+    });
+  }
   /* --------------------------------------------------------------- key -- */
   // The key is a box holding a title and items: a small swatch (or a short line) with a label beside it, in a grid.
   // a text that belongs to a key inside this box (the key is edited on its own, by selecting it)
@@ -740,21 +849,23 @@
     var SW = 11, LN = 26, ROW = 18, padX = P.title ? P.title.geo.x : 16, y0 = P.top;
     var up10 = function (v) { return Math.ceil(v / 10) * 10; };
     var widths = items.map(function (it) { var m = { w: 60 }; try { m = MX.measureLabel(it.text ? it.text.value : '', it.text ? it.text.style : { fontSize: '9' }, 0); } catch (e) { /* keep */ } return (it.line ? LN : SW) + 6 + up10(m.w + 12); });
-    var avail = key.geo.w - 2 * padX, cols = 1, colWs = [];
+    var avail = key.geo.w - 2 * padX, cols = 1, colWs = [], dot = items.map(function (it) { return isDot(it.mark); }), mixed = dot.indexOf(true) >= 0 && dot.indexOf(false) >= 0;
+    if (mixed) { items = items.filter(function (_, i) { return !dot[i]; }).concat(items.filter(function (_, i) { return dot[i]; })); widths = widths.filter(function (_, i) { return !dot[i]; }).concat(widths.filter(function (_, i) { return dot[i]; })); }
+    var n0 = dot.filter(function (d) { return !d; }).length, slot = function (i, c) { return mixed && i >= n0 ? Math.ceil(n0 / c) * c + i - n0 : i; };
     for (var c = Math.min(items.length, 6); c >= 1; c--) {
-      var rows = Math.ceil(items.length / c), cc = Math.ceil(items.length / rows), ws = [];
-      for (var ci = 0; ci < cc; ci++) ws.push(Math.max.apply(null, widths.filter(function (_, i) { return i % cc === ci; })) + 18);
+      var rows = Math.ceil(items.length / c), cc = mixed ? c : Math.ceil(items.length / rows), ws = [];
+      for (var ci = 0; ci < cc; ci++) ws.push(Math.max.apply(null, [0].concat(widths.filter(function (_, i) { return slot(i, cc) % cc === ci; }))) + 18);
       if (ws.reduce(function (a, b) { return a + b; }, 0) - 18 <= avail || c === 1) { cols = cc; colWs = ws; break; }
     }
     var colX = colWs.map(function (_, i) { return colWs.slice(0, i).reduce(function (a, b) { return a + b; }, 0); });
-    items.forEach(function (it, i) {
-      var ci = i % cols, cx = padX + colX[ci], cy = y0 + Math.floor(i / cols) * ROW, iw = it.line ? LN : SW;
+    items.forEach(function (it, n) {
+      var i = slot(n, cols), ci = i % cols, cx = padX + colX[ci], cy = y0 + Math.floor(i / cols) * ROW, iw = it.line ? LN : SW;
       if (it.line) { it.mark.geo.sourcePoint = { x: cx, y: cy + ROW / 2 }; it.mark.geo.targetPoint = { x: cx + iw, y: cy + ROW / 2 }; it.mark.geo.points = []; }
       else { it.mark.geo.x = cx; it.mark.geo.y = cy + Math.round((ROW - SW) / 2); }
       if (it.text) { it.text.geo.x = cx + iw + 6; it.text.geo.y = cy; it.text.geo.w = Math.max(40, colWs[ci] - 18 - iw - 6); it.text.geo.h = ROW; }
     });
     // the key grows or shrinks to its rows (never below where it began); its header box follows
-    var rowsN = Math.ceil(items.length / cols), need = y0 + rowsN * ROW + 12;
+    var rowsN = Math.floor(slot(items.length - 1, cols) / cols) + 1, need = y0 + rowsN * ROW + 12;
     if (key.style.sfdKeyH === undefined) key.style.sfdKeyH = String(key.geo.h);
     var newH = Math.max(+key.style.sfdKeyH, need), dy = newH - key.geo.h;
     if (Math.abs(dy) < 1) return;
@@ -768,13 +879,14 @@
     } else makeRoom(key, dy);
   }
   // a colour swatch, or (lineSt) a key line drawn in a connector's look
-  function addKeyItem(key, lineSt, label) {
+  function addKeyItem(key, lineSt, label, dotSt) {
     var P = keyParts(key), col = '#0176d3', sw;
     if (lineSt) {
       var ls = { html: '1', strokeColor: '#514f4d', strokeWidth: '1.2', endArrow: 'block', endFill: '1', endSize: '5' };
       ['strokeColor', 'strokeWidth', 'dashed', 'dashPattern', 'startArrow', 'startFill', 'startSize', 'endArrow', 'endFill'].forEach(function (k) { if (lineSt[k] !== undefined) ls[k] = lineSt[k]; });
       sw = { id: newId('key_line'), edge: true, parent: key.id, value: '', style: ls, geo: { x: 0, y: 0, w: 0, h: 0, relative: true, points: [] } };
     } else sw = { id: newId('key_sw'), vertex: true, parent: key.id, connectable: '0', value: '', style: { html: '1', whiteSpace: 'wrap', fontFamily: 'Inter', rounded: '1', arcSize: '6', absoluteArcSize: '1', fillColor: tint(col), strokeColor: col, strokeWidth: '1.2' }, geo: { x: 0, y: 0, w: 11, h: 11, relative: false } };
+    if (dotSt) sw.style = dotSt;
     var ref = P.items.filter(function (it) { return it.text; })[0], tst = ref ? JSON.parse(JSON.stringify(ref.text.style)) : { html: '1', fontFamily: 'Inter', text: '', strokeColor: 'none', fillColor: 'none', align: 'left', verticalAlign: 'top', fontColor: '#5c5c5c', fontSize: '9' };
     var tx = { id: newId('keyt'), vertex: true, parent: key.id, value: esc(label || 'New item'), style: tst, geo: { x: 0, y: 0, w: 80, h: 18, relative: false } };
     // start it one row under the last item, so it sorts last and pairs with its own label
@@ -823,6 +935,8 @@
   function removeKeyItem(key, i) {
     var it = keyParts(key).items[i]; if (!it) return;
     var cs = page().cells;
+    if (isDot(it.mark)) dropSys(it.mark.style.sfdDot); // a system taken out of the key leaves the cards too
+    cs = page().cells;
     [it.mark, it.text].forEach(function (k) { if (!k) return; var j = cs.indexOf(k); if (j >= 0) cs.splice(j, 1); });
     relayoutKey(key);
   }
@@ -830,7 +944,7 @@
     var P = keyParts(key);
     var rows = P.items.map(function (it, i) {
       var col = keyColourOf(it), fill = MX.normColor(it.mark.style.fillColor) || '#ffffff';
-      var chip = it.line ? '<span class="kline" style="border-top-color:' + col + (it.mark.style.dashed === '1' ? ';border-top-style:dashed' : '') + '"></span>' : '<span class="kchip" style="background:' + fill + ';border-color:' + col + '"></span>';
+      var chip = it.line ? '<span class="kline" style="border-top-color:' + col + (it.mark.style.dashed === '1' ? ';border-top-style:dashed' : '') + '"></span>' : '<span class="kchip' + (isDot(it.mark) ? ' dot' : '') + '" style="background:' + fill + ';border-color:' + col + '"></span>';
       return '<div class="krow"><label class="ksw" title="Colour of this item">' + chip + '<input type="color" data-kcol="' + i + '" value="' + col + '" aria-label="Colour of item ' + (i + 1) + '"></label>' +
         '<input type="text" class="ktext" data-ktext="' + i + '" value="' + esc(it.text ? plain(it.text.value) : '') + '" aria-label="Label of item ' + (i + 1) + '">' +
         '<button type="button" class="rt-x" data-kdel="' + i + '" title="Remove this item" aria-label="Remove item ' + (i + 1) + '">' + ic('x') + '</button></div>';
@@ -860,7 +974,7 @@
     var ico = iconOf(z); if (ico) b = Math.max(b, ico.geo.y + ico.geo.h);
     return b;
   }
-  function zoneKids(z) { return page().cells.filter(function (k) { return k.parent === z.id && k.vertex && k.geo && !k.geo.relative && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !isTextPart(k); }); }
+  function zoneKids(z) { return page().cells.filter(function (k) { return k.parent === z.id && k.vertex && k.geo && !k.geo.relative && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !isDot(k) && !isTextPart(k); }); }
   function zoneMark(z) { if (!isZone(z) || ZGAP[z.id] !== undefined) return; var ks = zoneKids(z); if (ks.length) ZGAP[z.id] = Math.min.apply(null, ks.map(function (k) { return k.geo.y; })) - zoneHeadBottom(z); }
   function zoneFit(z) {
     if (!isZone(z) || ZGAP[z.id] === undefined || z.style.verticalAlign !== 'top') return;
@@ -1279,6 +1393,7 @@
               '<span class="fl">Colours</span><div class="cgrid">' + bRow('b-fill', bdg, 'fillColor', 'Fill', '#ffffff', true) + bRow('b-stroke', bdg, 'strokeColor', 'Border', '#0176d3', true) + bRow('b-font', bdg, 'fontColor', 'Text', '#0176d3', false) + '</div></section>';
           } else h += '<section class="ip-sec"><h4>Badge</h4><div class="stack">' + ibtn('i-badd', 'plus', 'Add a badge', 'Add a small numbered tag in the top right corner') + '</div></section>';
         }
+        if (canDots(cells)) h += sysSection(c);
         var lt = cells.length === 1 && linkTagOf(c);
         if (cells.length === 1 && c.vertex && !c.link && !lt) h += '<section class="ip-sec"><h4>Link</h4><div class="stack">' + ibtn('i-ladd', 'plus', 'Add a link', 'Add a link tag to this shape; clicking the shape or the tag opens it') + '</div></section>';
         else if (cells.length === 1 && c.vertex) h += '<section class="ip-sec"><h4>Link</h4><button type="button" class="h4-act danger" id="i-ldel" title="Remove the link and its tag">' + ic('trash') + '<span>Remove</span></button>' +
@@ -1291,7 +1406,7 @@
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'Bring to front', 'Draw it above the shapes it overlaps') + ibtn('i-back', 'back', 'Send to back', 'Draw it behind the shapes it overlaps') + '</div></section>' +
         '<section class="ip-sec"><h4>Actions</h4><div class="grid2">' + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
-      var TABOF = { 'Text': 'text', 'Label position': 'text', 'Icon': 'text', 'Badge': 'text', 'Link': 'text', 'Key items': 'text', 'Colour': 'style', 'Line': 'style', 'Border': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size': 'layout', 'Arrange': 'layout', 'Actions': 'layout' };
+      var TABOF = { 'Text': 'text', 'Label position': 'text', 'Icon': 'text', 'Badge': 'text', 'Systems': 'text', 'Link': 'text', 'Key items': 'text', 'Colour': 'style', 'Line': 'style', 'Border': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size': 'layout', 'Arrange': 'layout', 'Actions': 'layout' };
       h = h.replace(/<section class="ip-sec"><h4>([^<]+)<\/h4>/g, function (m, t) { return '<section class="ip-sec" data-tab="' + (TABOF[t] || 'style') + '" role="tabpanel"><h4>' + t + '</h4>'; });
       var nShapes = selShapes().length, multi = nShapes >= 2 ? arrangeSection(nShapes) : '';
       // picking a second shape opens the Layout tab, where the arrange controls live (once per new group)
@@ -1338,6 +1453,7 @@
             return '<div class="' + cls + '">' + p.html + '</div>';
           }).join('') + '</div></section>';
         }
+        var fd = dotsOf(f); if (fd.length) h += '<section class="ip-sec"><h4>Systems</h4><ul class="nb sysl">' + fd.map(function (k) { return '<li><span class="kchip dot" style="background:' + (MX.normColor(k.style.fillColor) || '#706e6b') + '"></span><span class="nb-n">' + esc(k.tooltip || k.style.sfdDot) + '</span></li>'; }).join('') + '</ul></section>';
         if (f.tooltip || f.link) h += '<section class="ip-sec">' + (f.tooltip ? '<p class="info">' + esc(f.tooltip) + '</p>' : '') + (f.link ? '<button class="ibtn" id="i-open">' + ic('route') + '<span>' + (/^data:page/.test(f.link) ? 'Open drill-down page' : 'Open link') + '</span></button>' : '') + '</section>';
         if (ins.length) h += '<section class="ip-sec"><h4>Comes from</h4><ul class="nb">' + ins.map(item).join('') + '</ul></section>';
         if (outs.length) h += '<section class="ip-sec"><h4>Goes to</h4><ul class="nb">' + outs.map(item).join('') + '</ul></section>';
@@ -1449,7 +1565,7 @@
       var kOnce = false, kUndo = function () { if (!kOnce) { pushUndo(); kOnce = true; } };
       var kt = $('#k-title'); if (kt) kt.addEventListener('input', function () { var P = keyParts(kb); if (!P.title) return; kUndo(); P.title.value = esc(kt.value); P.title.style.html = '1'; softRender(); });
       inspector.querySelectorAll('[data-ktext]').forEach(function (inp) {
-        inp.addEventListener('input', function () { var it = keyParts(kb).items[+inp.getAttribute('data-ktext')]; if (!it || !it.text) return; kUndo(); it.text.value = esc(inp.value); it.text.style.html = '1'; relayoutKey(kb); softRender(); });
+        inp.addEventListener('input', function () { var it = keyParts(kb).items[+inp.getAttribute('data-ktext')]; if (!it || !it.text) return; kUndo(); it.text.value = esc(inp.value); it.text.style.html = '1'; if (isDot(it.mark)) setSysName(it.mark.style.sfdDot, inp.value); relayoutKey(kb); softRender(); });
         inp.addEventListener('change', function () { kOnce = false; render(); });
       });
       inspector.querySelectorAll('[data-kcol]').forEach(function (inp) {
@@ -1457,7 +1573,8 @@
           var it = keyParts(kb).items[+inp.getAttribute('data-kcol')]; if (!it) return; kUndo();
           var col = inp.value, st = it.mark.style;
           st.strokeColor = col;
-          if (!it.line) { var f = MX.normColor(st.fillColor); if (f && f !== '#ffffff') st.fillColor = tint(col); }
+          if (isDot(it.mark)) setSysColour(st.sfdDot, col);
+          else if (!it.line) { var f = MX.normColor(st.fillColor); if (f && f !== '#ffffff') st.fillColor = tint(col); }
           var ch = inp.parentNode.querySelector('.kchip, .kline'); if (ch) { if (it.line) ch.style.borderTopColor = col; else { ch.style.borderColor = col; ch.style.background = MX.normColor(st.fillColor) || '#ffffff'; } }
           softRender();
         });
@@ -1466,6 +1583,7 @@
       inspector.querySelectorAll('[data-kdel]').forEach(function (b) { b.onclick = function () { pushUndo(); removeKeyItem(kb, +b.getAttribute('data-kdel')); render(); }; });
       on('k-add', 'click', function () { pushUndo(); addKeyItem(kb); render(); var ins = inspector.querySelectorAll('[data-ktext]'); var l = ins[ins.length - 1]; if (l) { l.focus(); l.select(); } });
     }
+    if (canDots(cells)) bindSystems(cells[0]);
     var bt = $('#i-btext');
     if (bt) {
       var bOnce = false;
@@ -2218,7 +2336,7 @@
   }
 
   var softT = null;
-  function softRender() { clearTimeout(softT); softT = setTimeout(function () { var a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; var old = svg; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); applyView(); drawOverlay(); $('#st-dirty').textContent = 'Unsaved edits: Export, then Save HTML or Download .drawio'; $('#st-dirty').className = 'dirty'; $('#undo').disabled = false; void old; void id; void pos; }, 60); }
+  function softRender() { clearTimeout(softT); softT = setTimeout(function () { dotSync(); var a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; var old = svg; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); applyView(); drawOverlay(); $('#st-dirty').textContent = 'Unsaved edits: Export, then Save HTML or Download .drawio'; $('#st-dirty').className = 'dirty'; $('#undo').disabled = false; void old; void id; void pos; }, 60); }
 
   /* ---------------------------------------------------------- editing -- */
   function topSelected() {
@@ -2644,6 +2762,7 @@
   function setHeaderMode(mode) {
     if (!HV || !HV.pages) return;
     pushUndo();
+    var sys = sysList(); // of the page in view
     file.pages.forEach(function (pg, i) {
       var v = HV.pages[i] && HV.pages[i][mode];
       if (!v) return;
@@ -2667,6 +2786,7 @@
       if (v.pageW) pg.attrs.pageWidth = v.pageW;
     });
     S.sel.clear();
+    keepSys(sys);
     render();
     fit();
   }
