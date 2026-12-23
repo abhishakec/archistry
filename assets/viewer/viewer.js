@@ -99,7 +99,7 @@
   function isPill(c) { return !!(c && c.vertex && c.style.sfdPill === '1'); }
   function resolveUnit(id) {
     var c = cellById(id), guard = 0;
-    while (c && c.vertex && c.style.part === '1' && !isPanelPart(c) && !(S.editing && isPill(c)) && guard++ < 10) { var p = cellById(c.parent); if (!p || !p.vertex) break; c = p; }
+    while (c && c.vertex && c.style.part === '1' && !isPanelPart(c) && !(S.editing && (isPill(c) || (c.style.shape === 'image' && isMock(c)))) && guard++ < 10) { var p = cellById(c.parent); if (!p || !p.vertex) break; c = p; }
     return c;
   }
   function descendants(id, out) { out = out || []; page().cells.forEach(function (c) { if (c.parent === id) { out.push(c); descendants(c.id, out); } }); return out; }
@@ -140,8 +140,10 @@
     $('#st-zoom').textContent = 'Zoom ' + Math.round(S.view.k * 100) + '%';
   }
   function fit() {
-    var vb = S.last.viewBox, w = stage.clientWidth || 800, h = stage.clientHeight || 600;
-    var k = Math.min((w - 60) / vb[2], (h - 60) / vb[3], 1.6);
+    var vb = S.last.viewBox, mk = document.body.classList.contains('present') && mockFrame(), mb = mk && S.last.bounds.get(mk.id); // presenting a mockup: the page alone, as large as it fits
+    if (mb) vb = [mb.x, mb.y, mb.w, mb.h];
+    var w = stage.clientWidth || 800, h = stage.clientHeight || 600;
+    var k = Math.min((w - (mb ? 16 : 60)) / vb[2], (h - (mb ? 16 : 60)) / vb[3], 1.6);
     if (!(k > 0)) k = 1;
     S.view.k = k; S.view.x = vb[0] - (w / k - vb[2]) / 2; S.view.y = vb[1] - (h / k - vb[3]) / 2;
     applyView(); drawOverlay();
@@ -173,7 +175,7 @@
       if (S.sel.size === 1) {
         var only = cellById(Array.from(S.sel)[0]);
         if (only && only.edge) s += edgeHandles(only);
-        if (only && only.vertex) { var bb = S.last.bounds.get(only.id), hs = 9 / S.view.k; if (bb) [['nw', bb.x, bb.y], ['n', bb.x + bb.w / 2, bb.y], ['ne', bb.x + bb.w, bb.y], ['e', bb.x + bb.w, bb.y + bb.h / 2], ['se', bb.x + bb.w, bb.y + bb.h], ['s', bb.x + bb.w / 2, bb.y + bb.h], ['sw', bb.x, bb.y + bb.h], ['w', bb.x, bb.y + bb.h / 2]].filter(function (hd) { return !isPill(only) || hd[0] === 'e' || hd[0] === 'w'; }).forEach(function (hd) { s += '<rect class="handle" data-handle="' + hd[0] + '" x="' + (hd[1] - hs / 2) + '" y="' + (hd[2] - hs / 2) + '" width="' + hs + '" height="' + hs + '" style="cursor:' + hd[0] + '-resize"/>'; }); }
+        if (only && only.vertex) { var bb = S.last.bounds.get(only.id), hs = (bb && Math.min(bb.w, bb.h) * S.view.k < 40 ? 7 : 9) / S.view.k; if (bb) [['nw', bb.x, bb.y], ['n', bb.x + bb.w / 2, bb.y], ['ne', bb.x + bb.w, bb.y], ['e', bb.x + bb.w, bb.y + bb.h / 2], ['se', bb.x + bb.w, bb.y + bb.h], ['s', bb.x + bb.w / 2, bb.y + bb.h], ['sw', bb.x, bb.y + bb.h], ['w', bb.x, bb.y + bb.h / 2]].filter(function (hd) { var n = hd[0]; if (isPill(only)) return n === 'e' || n === 'w'; return n.length > 1 || (n === 'n' || n === 's' ? bb.w : bb.h) * S.view.k >= 40; }).forEach(function (hd) { s += '<rect class="handle" data-handle="' + hd[0] + '" x="' + (hd[1] - hs / 2) + '" y="' + (hd[2] - hs / 2) + '" width="' + hs + '" height="' + hs + '" style="cursor:' + hd[0] + '-resize"/>'; }); }
       }
       if (S.connectFrom) { var cb = S.last.bounds.get(S.connectFrom); if (cb) s += '<rect class="sel-box" style="stroke-dasharray:none;stroke-width:3" x="' + (cb.x - 5) + '" y="' + (cb.y - 5) + '" width="' + (cb.w + 10) + '" height="' + (cb.h + 10) + '" rx="5"/>'; }
     }
@@ -330,8 +332,33 @@
   }
   // nothing to trace (a lone widget with no connectors and no contents) means no fading at all
   function traceSet(id) { return hasConnectors(id) || contentsOf(id).length ? neighbours(id) : null; }
+  // A page mockup has no connectors to trace: Highlight is a spotlight on the part of the page under the pointer.
+  function blockAt(pt) {
+    var id = null;
+    svg.querySelectorAll('.sfd-cell').forEach(function (o) {
+      var c = cellById(o.getAttribute('data-id')), b = c && c.style.sfdBlock && S.last.bounds.get(c.id);
+      if (b && pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) id = c.id;
+    });
+    return id;
+  }
+  function spotlight() {
+    var old = svg.querySelector('#spot'), f = mockFrame(); if (old) old.remove();
+    if (!f) return false;
+    var ids = S.query ? S.matches : S.highlight && S.hover ? [S.hover] : [], F = S.last.bounds.get(f.id);
+    ids = ids.filter(function (id) { return S.last.bounds.has(id); });
+    if (!ids.length || !F) return true;
+    var rr = function (b, r) { r = Math.min(r, b.w / 2, b.h / 2); return 'M' + (b.x + r) + ' ' + b.y + 'h' + (b.w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'v' + (b.h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + r + 'h' + (2 * r - b.w) + 'a' + r + ' ' + r + ' 0 0 1 ' + -r + ' ' + -r + 'v' + (2 * r - b.h) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + -r + 'z'; };
+    var holes = ids.map(function (id) { var b = S.last.bounds.get(id), c = cellById(id), pad = S.query ? 2 : c.style.fillColor === 'none' ? 4 : 0; return rr({ x: b.x - pad, y: b.y - pad, w: b.w + 2 * pad, h: b.h + 2 * pad }, S.query ? 6 : c.style.rounded === '1' ? (parseFloat(c.style.arcSize) || 16) / 2 : 8); });
+    // each hole is cut from the shade with a mask, so holes may overlap
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('id', 'spot');
+    g.innerHTML = '<mask id="spot-m" maskUnits="userSpaceOnUse" x="' + F.x + '" y="' + F.y + '" width="' + F.w + '" height="' + F.h + '"><path fill="#fff" d="' + rr(F, 12) + '"/><path fill="#000" d="' + holes.join('') + '"/></mask>' +
+      '<path class="spot-shade" mask="url(#spot-m)" d="' + rr(F, 12) + '"/><path class="spot-ring" d="' + holes.join('') + '"/>';
+    svg.insertBefore(g, svg.querySelector('#ov'));
+    return true;
+  }
   function applyHighlight() {
     if (!svg) return;
+    if (spotlight()) { svg.classList.remove('dim'); return; }
     svg.querySelectorAll('.hl').forEach(function (g) { g.classList.remove('hl'); });
     var ids = null;
     if (S.query && S.matches.length) ids = new Set(S.matches);
@@ -351,8 +378,8 @@
     if (pmOpen) closeMenus();
     var idx = MX.indexPage(p), nodes = 0, edges = 0;
     p.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) edges++; else if (c.connectable !== '0' && isUnit(c, idx.kids) && !('text' in c.style)) nodes++; });
-    $('#st-count').textContent = page().cells.some(function (c) { return c.style.sfdMock; }) ? '' : nodes + ' boxes · ' + edges + ' connectors' + (file.pages.length > 1 ? ' · page ' + (S.page + 1) + ' of ' + file.pages.length : '');
-    $('#st-mode').textContent = S.editing ? (S.tool === 'connect' ? 'Connect: click the source box, then the target' : 'Editing: drag to move, double-click to edit text') : idleText();
+    $('#st-count').textContent = mockFrame() ? '' : nodes + ' boxes · ' + edges + ' connectors' + (file.pages.length > 1 ? ' · page ' + (S.page + 1) + ' of ' + file.pages.length : '');
+    $('#st-mode').textContent = S.editing ? (S.tool === 'connect' ? 'Connect: click the source box, then the target' : 'Editing: drag to move, double-click to edit text' + (mockFrame() ? ', Ctrl + click a tab or button to use it' : '')) : idleText();
     $('#st-dirty').textContent = S.dirty ? 'Unsaved edits: Export, then Save HTML or Download .drawio' : '';
     $('#st-dirty').className = S.dirty ? 'dirty' : '';
     var setTb = function (id, icon, label) { var b = $('#' + id); b.innerHTML = tic(icon) + '<span class="tl">' + label + '</span>'; b.setAttribute('aria-label', label); };
@@ -771,8 +798,36 @@
     var w = words ? Math.max(40, Math.ceil(MX.textWidth(t, parseFloat(c.style.fontSize) || 9, /<b>/i.test(c.value) || c.style.fontStyle === '1', 'Inter')) + 22) : 40;
     c.geo.x += c.geo.w - w; c.geo.w = w;
   }
+  // Cells with the same sfdSame key show one text in several places of a page mockup (a tab open and closed, a path step,
+  // a case number): a text change in one goes to the others, line by line. It runs before every drawing, inside the
+  // undo step of the edit. A line that is empty for the moment is left alone, so that retyping it still finds its twins.
+  function sameSync() {
+    var p = page(), cs = p.cells.filter(function (c) { return c.style.sfdSame; }), was = p.same, now = {};
+    if (!cs.length) return;
+    var lines = function (v) { return String(v).split(/<br\s*\/?>/i).map(plain); };
+    if (was) cs.forEach(function (s) {
+      var o0 = was[s.id]; if (o0 === undefined || o0 === s.value) return;
+      var a = lines(o0), b = lines(s.value);
+      if (a.length !== b.length) return;
+      a.forEach(function (from, i) {
+        var to = b[i]; if (!from || from === to) return;
+        if (!to) { now[s.id] = o0; return; }
+        cs.forEach(function (o) {
+          if (o === s || o.style.sfdSame !== s.style.sfdSame) return;
+          if (o.tooltip === from) o.tooltip = to;
+          if (plain(o.value).indexOf(from) < 0) return;
+          var d = document.createElement('div'), w, n, hit = false; d.innerHTML = o.value;
+          w = document.createTreeWalker(d, 4);
+          while ((n = w.nextNode())) if (n.nodeValue.trim() === from) { n.nodeValue = to; hit = true; }
+          if (hit) { if (RT_V0[o.id] === undefined) RT_V0[o.id] = o.value; o.value = d.innerHTML; was[o.id] = o.value; fitText(o); }
+        });
+        if (s.tooltip === from) s.tooltip = to;
+      });
+    });
+    p.same = {}; cs.forEach(function (c) { p.same[c.id] = now[c.id] === undefined ? c.value : now[c.id]; });
+  }
   function dotSync() {
-    pillSync();
+    pillSync(); sameSync();
     var byId = {}, done = {}; page().cells.forEach(function (c) { byId[c.id] = c; });
     page().cells.forEach(function (k) {
       if (!isDot(k) || isKeyDot(k) || done[k.parent]) return; done[k.parent] = 1;
@@ -1007,20 +1062,22 @@
     ks.forEach(function (k) { k.geo.y += d; }); z.geo.h += d; makeRoom(z, d);
   }
   // A start or end pill (both ends fully round) carries its icon as a circle, 24px, 8px from the left end; any other box gets the square tile.
-  function isPill(c) { if (!c || !c.geo || !cornerable(c) || isZone(c) || c.style.rounded !== '1' || c.geo.w <= c.geo.h) return false; var m = c.geo.h / 2 - 1; return radiiOf(c).every(function (r) { return r >= m; }); }
+  // drawn as a pill or a start / end shape (isPill, above, is the arrow label of a mapping)
+  function isImgCell(c) { return c.style.shape === 'image' && !c.value; }
+  function isOval(c) { if (!c || !c.geo || !cornerable(c) || isZone(c) || c.style.rounded !== '1' || c.geo.w <= c.geo.h) return false; var m = c.geo.h / 2 - 1; return radiiOf(c).every(function (r) { return r >= m; }); }
   function tileShape(uri, round) {
     var m = /^(data:image\/svg\+xml(?:;base64)?,)([A-Za-z0-9+/=]+)$/.exec(uri || ''); if (!m) return uri;
     try { var a = '<rect width="100" height="100" rx="', s = atob(m[2]), t = s.replace(a + (round ? '15"' : '50"'), a + (round ? '50"' : '15"')); return t === s ? uri : m[1] + btoa(t); } catch (e) { return uri; }
   }
   // the text of a pill starts as far from its icon as the text of a card does
   function pillGap(c) {
-    var ico = iconOf(c), st = c.style; if (!ico || !isPill(c) || iconPos(c) !== 'default' || !plain(c.value) || ico.geo.x > c.geo.w / 2) return;
+    var ico = iconOf(c), st = c.style; if (!ico || !isOval(c) || iconPos(c) !== 'default' || !plain(c.value) || ico.geo.x > c.geo.w / 2) return;
     var need = ico.geo.x + ico.geo.w + 10; if ((parseFloat(st.spacingLeft) || 0) >= need) return;
     st.spacingLeft = String(need); if (st.spacingRight === undefined) st.spacingRight = '14';
     if (st.sfdIcoBase) { var b = st.sfdIcoBase.split(','); b[2] = st.spacingLeft; b[3] = st.spacingRight; st.sfdIcoBase = b.join(','); }
   }
   function addIcon(card, uri) {
-    var st = card.style, pill = isPill(card), sz = (st.sfdIcoBase && +st.sfdIcoBase.split(',')[6]) || (pill ? 24 : 22); uri = tileShape(uri, pill);
+    var st = card.style, pill = isOval(card), sz = (st.sfdIcoBase && +st.sfdIcoBase.split(',')[6]) || (pill ? 24 : 22); uri = tileShape(uri, pill);
     if (isZone(card)) { // a 38px tile in the top left corner; the header text starts beside it
       zoneMark(card);
       var zi = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 16, y: 16, w: 38, h: 38, relative: false } };
@@ -1039,6 +1096,11 @@
       page().cells.forEach(function (k) { if (k.parent === card.id && k !== ico && isTextPart(k) && k.geo && k.geo.x < 8 + sz + 6 && k.geo.y < ico.geo.y + sz && k.geo.y + k.geo.h > ico.geo.y) { var d = 8 + sz + 8 - k.geo.x; k.geo.x += d; k.geo.w = Math.max(20, k.geo.w - d); } });
     }
     return ico;
+  }
+  // the picker on an icon swaps its picture in place (a round tile stays round); on a box it adds an icon
+  function setIcon(c, uri) {
+    if (c.style.shape !== 'image') { addIcon(c, uri); fitText(c); return; }
+    c.style.image = tileShape(uri, tileShape(c.style.image, false) !== c.style.image);
   }
   function iconPicker() {
     var uris = iconUris();
@@ -1343,16 +1405,18 @@
       var cells = Array.from(S.sel).map(cellById).filter(Boolean);
       var c = cells[0]; if (!c) { inspector.classList.remove('open'); return; }
       var st = c.style, isEdge = !!c.edge;
-      var titleTxt = cells.length > 1 ? cells.length + ' items' : (isEdge ? 'Connector' : isPill(c) ? 'Mapping arrow' : 'Shape');
+      var titleTxt = cells.length > 1 ? cells.length + ' items' : (isEdge ? 'Connector' : isPill(c) ? 'Mapping arrow' : c.style.shape === 'image' ? 'Icon' : 'Shape');
       var subTxt = '';
       if (cells.length === 1 && isEdge) { var sc = c.source && cellById(c.source), tc = c.target && cellById(c.target); subTxt = (sc ? unitName(sc) : 'free end') + ' \u2192 ' + (tc ? unitName(tc) : 'free end'); }
       else if (cells.length === 1 && isPill(c)) subTxt = page().cells.filter(function (e) { return e.edge && e.target === c.id && cellById(e.source); }).map(function (e) { return unitName(cellById(e.source)); }).join(', ') + ' \u2192 ' + unitName(c);
-      else if (cells.length === 1) { var ct = cardTitle(c); subTxt = ct.title || unitName(c); }
+      else if (cells.length === 1) { var ct = cardTitle(c); subTxt = isImgCell(c) ? unitName(cellById(c.parent)) : ct.title || unitName(c); }
       else subTxt = 'Changes apply to every selected item';
       h += '<div class="ip-head"><span class="ip-kind">' + ic(isEdge ? 'route' : 'square') + '</span><div class="ip-names"><div class="ip-title">' + esc(titleTxt) + '</div><div class="ip-sub" title="' + esc(subTxt) + '">' + esc(subTxt) + '</div></div></div>';
       // text
       var keyBox = cells.length === 1 ? keyOf(c) : null;
+      var isImg = cells.length === 1 && c.vertex && c.style.shape === 'image';
       if (keyBox) h += keySection(keyBox);
+      else if (isImg) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
       else h += '<section class="ip-sec"><h4>Text</h4>' + (cells.length === 1 ? '<button type="button" class="h4-act" id="rt-reset" title="Put the text back as it was when this file was opened">' + ic('reset') + '<span>Reset</span></button>' : '') + '<div class="rt-tool" role="toolbar" aria-label="Text formatting">' +
         tbtn('bold', 'bold', 'Bold (Ctrl+B)') + tbtn('italic', 'italic', 'Italic (Ctrl+I)') + tbtn('underline', 'underline', 'Underline (Ctrl+U)') +
         tbtn('ul', 'list', 'Bulleted list (click again to remove)') + tbtn('ol', 'listOrdered', 'Numbered list (click again to remove)') +
@@ -1426,7 +1490,7 @@
           (lt ? '<span class="fl">Label</span><input type="text" id="i-ltext" maxlength="40" value="' + esc(plain(lt.value)) + '">' +
           '<span class="fl">Position</span>' + segBtns('data-lpos', [['l', 'bBL', 'Bottom left'], ['c', 'bBC', 'Bottom centre'], ['r', 'bBR', 'Bottom right']], linkPos(c, lt)) +
           '<span class="fl">Colours</span><div class="cgrid" data-lk>' + bRow('l-fill', lt, 'fillColor', 'Fill', '#ffffff', true) + bRow('l-stroke', lt, 'strokeColor', 'Border', '#0176d3', true) + bRow('l-font', lt, 'fontColor', 'Text', '#0176d3', false) + '</div>' : '<div class="stack">' + ibtn('i-ladd', 'plus', 'Show a link tag', 'Add a tag on the shape for this link') + '</div>') + '<p class="ip-hint">A web address, or data:page/id, then a page id to open another page of this file.</p></section>';
-        if (cells.length === 1 && !iconOf(c) && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (!holdsShapes(c) || isZone(c)) && c.geo && c.geo.w >= 80 && c.geo.h >= 36) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
+        if (cells.length === 1 && !isImg && !iconOf(c) && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (!holdsShapes(c) || isZone(c)) && c.geo && c.geo.w >= 80 && c.geo.h >= 36) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
         if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + (isZone(c) ? '' : segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']], iconPos(c))) + '</section>';
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'Bring to front', 'Draw it above the shapes it overlaps') + ibtn('i-back', 'back', 'Send to back', 'Draw it behind the shapes it overlaps') + '</div></section>' +
@@ -1562,7 +1626,7 @@
       });
       inp.addEventListener('change', function () { radOnce = false; });
     });
-    inspector.querySelectorAll('[data-addico]').forEach(function (b) { b.onclick = function () { var u = iconUris()[+b.getAttribute('data-addico')]; if (!u) return; pushUndo(); var ls = labelSnap(); addIcon(cells[0], u); fitText(cells[0]); labelFix(ls); render(); }; });
+    inspector.querySelectorAll('[data-addico]').forEach(function (b) { b.onclick = function () { var u = iconUris()[+b.getAttribute('data-addico')]; if (!u) return; pushUndo(); var ls = labelSnap(); setIcon(cells[0], u); labelFix(ls); render(); }; });
     var up = $('#i-icoup');
     if (up) up.addEventListener('change', function () {
       var fl = up.files && up.files[0]; if (!fl) return;
@@ -1571,7 +1635,7 @@
       rd.onload = function () {
         // draw.io keeps images in the style, where ";" separates keys, so the data URI is written without ";base64"
         var uri = String(rd.result).replace(/^(data:image\/[a-z+.-]+);base64,/, '$1,');
-        pushUndo(); var ls = labelSnap(); addIcon(cells[0], uri); fitText(cells[0]); labelFix(ls); render(); toast('Icon added');
+        pushUndo(); var ls = labelSnap(); setIcon(cells[0], uri); labelFix(ls); render(); toast('Icon added');
       };
       rd.readAsDataURL(fl);
     });
@@ -1733,13 +1797,36 @@
   function kidsIn(pg, id) { var out = [], ids = {}; ids[id] = 1; var grew = true; while (grew) { grew = false; pg.cells.forEach(function (k) { if (!ids[k.id] && k.parent && ids[k.parent]) { ids[k.id] = 1; out.push(k); grew = true; } }); } return out; }
   // A card grew (dy > 0) or shrank (dy < 0) at its bottom edge. Everything directly below it moves by the same amount,
   // a zone drawn around it resizes, and whatever sits below that zone moves too, so nothing overlaps and gaps stay even.
+  // The same for a page mockup: columns, backgrounds and panels that ended level with the part that grew stay level with it,
+  // and a part that had room to spare keeps its height.
+  var MOCK_H = {};
+  function mockRoom(p, sibs, oldBottom, dy, moved) {
+    var cells = page().cells, need = 0, level = function (o, d) {
+      if (moved[o.id]) return; moved[o.id] = 1;
+      var end = o.geo.h; o.geo.h += d;
+      cells.forEach(function (k) { if (k.parent === o.id && k.vertex && k.geo && !k.geo.relative && k.geo.y <= 1 && Math.abs(k.geo.y + k.geo.h - end) < 2) level(k, d); });
+    };
+    if (cellById(p.id).style.sfdMock === '1' || p.parent === mockFrame().id) sibs.forEach(function (o) {
+      if (moved[o.id] || o.geo.y >= oldBottom - 2) return;
+      var gap = oldBottom - o.geo.y - o.geo.h;
+      if (Math.abs(gap) < 2) level(o, dy); else if (o.hidden && gap > 0 && gap <= 8) { moved[o.id] = 1; o.geo.y += dy; }
+    });
+    cells.forEach(function (k) { if (k.parent === p.id && k.vertex && k.geo && !k.geo.relative) need = Math.max(need, k.geo.y + k.geo.h); });
+    need += p.style.sfdMock === '1' ? 3 : p.parent === mockFrame().id || p.style.fillColor !== 'none' ? 12 : 0;
+    var B = MOCK_H[p.id]; if (!B || B.last !== p.geo.h) B = MOCK_H[p.id] = { h: p.geo.h };
+    var h = Math.max(B.h, Math.ceil(need)), d = h - p.geo.h;
+    p.geo.h = B.last = h;
+    if (d) makeRoom(p, d, moved);
+  }
   function makeRoom(cell, dy, moved) {
     moved = moved || {};
     moved[cell.id] = 1;
     if (!dy) return;
     var cells = page().cells, g = cell.geo;
     var oldBottom = g.y + g.h - dy;
-    var overlapX = function (o) { return o.geo.x < g.x + g.w - 1 && g.x < o.geo.x + o.geo.w - 1; };
+    // inside a card of a page mockup, everything below moves (an avatar beside its text too); columns move on their own
+    var inCard = isMock(cell) && cellById(cell.parent) && cellById(cell.parent).parent !== mockFrame().id && cell.parent !== mockFrame().id;
+    var overlapX = function (o) { return inCard || o.geo.x < g.x + g.w - 1 && g.x < o.geo.x + o.geo.w - 1; };
     var sibs = cells.filter(function (o) { return o !== cell && o.vertex && o.parent === cell.parent && o.geo && !o.geo.relative && !moved[o.id] && o.style.sfdHeader !== 'top'; });
     // a zone drawn as a separate box around the card (same parent): it grows or shrinks with the card
     var around = sibs.filter(function (o) { return o.geo.x <= g.x + 1 && o.geo.x + o.geo.w >= g.x + g.w - 1 && o.geo.y <= g.y + 1 && o.geo.y + o.geo.h >= oldBottom - 1; });
@@ -1762,6 +1849,7 @@
     around.forEach(function (z) { z.geo.h += dy; makeRoom(z, dy, moved); });
     // a real container parent: keep it around its children
     var p = cellById(cell.parent);
+    if (isMock(cell)) { if (p && p.vertex && p.geo && !moved[p.id]) mockRoom(p, sibs, oldBottom, dy, moved); return; }
     if (p && p.vertex && p.geo && !moved[p.id]) {
       var need = 0; cells.forEach(function (k) { if (k.parent === p.id && k.vertex && k.geo && !k.geo.relative) need = Math.max(need, k.geo.y + k.geo.h); });
       var pad = 16, nh = Math.max(need + pad, 20);
@@ -2296,6 +2384,7 @@
     if (!AUTO_H[c.id]) { var m0 = null; try { m0 = c.value ? MX.measureLabel(RT_V0[c.id] !== undefined ? RT_V0[c.id] : c.value, st, ww) : null; } catch (e) { m0 = null; } AUTO_H[c.id] = { h: c.geo.h, extra: Math.min(0, c.geo.h - pt - pb - (m0 ? m0.h : 0)) }; }
     var A = AUTO_H[c.id];
     if (!m || !isFinite(m.h)) return A.h;
+    if (isMock(c) && m.h <= A.h) return A.h;
     // a box drawn snug (its text a little taller than the room) keeps that; otherwise the text plus its padding must fit
     return Math.max(A.h, Math.ceil(m.h + pt + pb + A.extra));
   }
@@ -2310,12 +2399,71 @@
       return o.geo.x >= g.x + g.w - 1 || o.geo.x + o.geo.w <= g.x + 1;
     });
   }
+  // In a page mockup a label, pill, badge, tab or button is as wide as its text. When the text changes the box follows,
+  // what stands to its right in the same row moves along, and the other states of the same row stay lined up with it.
+  var AUTO_W = {};
+  function rowRight(c, cells) {
+    var g = c.geo, right = g.x + g.w, chain = [], end = right;
+    var row = cells.filter(function (o) { return o !== c && o.vertex && o.parent === c.parent && o.geo && !o.geo.relative && !o.hidden && Math.abs(o.geo.y - g.y) < 2 && Math.abs(o.geo.h - g.h) < 2; });
+    row.filter(function (o) { return o.geo.x >= right - 2; }).sort(function (a, b) { return a.geo.x - b.geo.x; }).forEach(function (o) { if (o.geo.x - end <= 16) { chain.push(o); end = Math.max(end, o.geo.x + o.geo.w); } });
+    return { row: row, chain: chain, end: end };
+  }
+  function fitWide(c) {
+    var g = c.geo, st = c.style, sp = parseFloat(st.spacing); if (!isFinite(sp)) sp = 2;
+    var pads = 2 * sp + (parseFloat(st.spacingLeft) || 0) + (parseFloat(st.spacingRight) || 0), par = cellById(c.parent);
+    var one = function (v) { try { return Math.ceil(MX.measureLabel(v, st, 4000).w); } catch (e) { return 0; } };
+    var A = AUTO_W[c.id];
+    if (!A || A.last !== g.w) { // the first time, or resized by hand since
+      var v0 = RT_V0[c.id] === undefined ? c.value : RT_V0[c.id], t0 = one(v0);
+      A = AUTO_W[c.id] = { w: g.w, last: g.w, slack: g.w - pads - t0, para: false };
+      A.para = A.slack < -2 || !par || !par.vertex; // text that ran over several lines keeps its width and grows down
+      A.snug = A.slack < 48 && st.fillColor !== 'none';
+    }
+    if (A.para) return;
+    var need = one(c.value) + pads, disc = Math.abs(A.w - g.h) < 2, w = A.snug && !disc ? need + Math.max(A.slack, 2) : Math.max(A.w, need + 3);
+    w = Math.round(Math.max(w, 20));
+    var dw = w - g.w; if (!dw) return;
+    var cells = page().cells, right = g.x + g.w;
+    // an open tab stands alone above the row of closed tabs: the row counts
+    var same = function (o, k, x, wd) { return k !== o && k.style.sfdSame === o.style.sfdSame && k.geo && k.geo.x === x && k.geo.w === wd && Math.abs(k.geo.y - o.geo.y) < 3; };
+    var src = c, look = function (c) { return rowRight(c, cells); };
+    if (st.sfdSame) cells.forEach(function (k) { if (same(c, k, g.x, g.w) && look(k).chain.length > look(src).chain.length) src = k; });
+    if (src !== c) { c = src; g = c.geo; st = c.style; par = cellById(c.parent); }
+    var R = look(c), row = R.row, chain = R.chain, end = R.end;
+    var bar = par.geo && par.style.rounded === '1' && Math.abs(par.geo.h - g.h) < 2 && Math.abs(par.geo.w - end) < 3;
+    var ch = [], put = function (o, x, wd) { ch.push([o, o.geo.x, o.geo.w, x, wd]); };
+    if (bar) { put(c, g.x, w); chain.forEach(function (o) { put(o, o.geo.x + dw, o.geo.w); }); par.geo.x -= dw; par.geo.w += dw; }
+    else if (chain.length) { if (end + dw > par.geo.w) return; put(c, g.x, w); chain.forEach(function (o) { put(o, o.geo.x + dw, o.geo.w); }); }
+    else if (st.align === 'right' || par.geo.w - right <= 30) {
+      var x = Math.max(4, g.x - dw), lf = row.filter(function (o) { return o.geo.x < g.x && g.x - (o.geo.x + o.geo.w) >= -1 && g.x - (o.geo.x + o.geo.w) <= 16; })[0];
+      put(c, x, right - x); if (lf && lf.geo.w - dw > 80) put(lf, lf.geo.x, lf.geo.w - dw);
+    } else { var rx = disc ? g.x - Math.round(dw / 2) : g.x; put(c, rx, Math.min(w, par.geo.w - rx - 4)); }
+    var done = {}, set = function (o, q) {
+      if (done[o.id]) return; done[o.id] = 1;
+      var y0 = o.geo.y, y1 = y0 + o.geo.h;
+      // what lies on it as a separate cell (an underline, a cross) goes with it
+      cells.forEach(function (k) {
+        if (k === o || done[k.id] || !k.vertex || k.parent !== o.parent || !k.geo || k.geo.h >= o.geo.h || k.geo.y < y0 - 1 || k.geo.y + k.geo.h > y1 + 4 || k.geo.x < q[1] - 1 || k.geo.x + k.geo.w > q[1] + q[2] + 1) return;
+        done[k.id] = 1;
+        if (k.geo.w === q[2]) { k.geo.x = q[3]; k.geo.w = q[4]; } else k.geo.x += (k.geo.x - q[1] > q[2] / 2 ? q[3] + q[4] - q[1] - q[2] : q[3] - q[1]);
+      });
+      cells.forEach(function (k) { if (k.parent === o.id && k.geo && k.geo.h <= 3 && k.geo.w === q[2]) k.geo.w = q[4]; });
+      o.geo.x = q[3]; o.geo.w = q[4];
+    };
+    ch.forEach(function (q) {
+      var o = q[0];
+      if (o.style.sfdSame) cells.forEach(function (k) { if (same(o, k, q[1], q[2])) { if (o === c) AUTO_W[k.id] = Object.assign({}, A, { last: q[4] }); set(k, q); } });
+      set(o, q);
+    });
+    A.last = g.w; if (src === c) AUTO_W[c.id] = A;
+  }
   // A box whose text no longer fits (more lines, bigger text, space added) grows at the bottom and makes room below,
   // and the boxes beside it in its row grow with it; when the text gets shorter they all go back, never below where they began.
   function fitText(c) {
     if (isPill(c)) { fitPill(c); return; }
     if (!c || !c.vertex || !c.geo || c.geo.relative || !c.value || c.style.sfdHeader !== undefined || c.style.part === '1' || isZone(c)) return; // a zone's height follows its contents (zoneFit)
-    var row = rowMates(c);
+    if (isMock(c)) fitWide(c);
+    var row = isMock(c) ? [c] : rowMates(c);
     var H = 0; row.forEach(function (o) { H = Math.max(H, wantH(o)); });
     if (row.every(function (o) { return Math.abs(H - o.geo.h) < 1; })) return;
     var ls = labelSnap(), moved = {};
@@ -2384,7 +2532,7 @@
         all.forEach(function (c) {
           if (v === 'center') delete c.style.align; else c.style.align = v;
           // in a pill, an icon set beside, above or below the text follows it, and the text keeps clear of an icon at the end
-          var p = iconPos(c); if (isPill(c) && iconOf(c) && plain(c.value) && /^(left|right|above|below)$/.test(p)) placeIcon(c, p); else pillGap(c);
+          var p = iconPos(c); if (isOval(c) && iconOf(c) && plain(c.value) && /^(left|right|above|below)$/.test(p)) placeIcon(c, p); else pillGap(c);
         });
         inspector.querySelectorAll('.rt-box').forEach(function (bx) { var tt = RT_TARGETS[+bx.getAttribute('data-rt-i')] || []; if (tt[0]) bx.style.textAlign = tt[0].style.align || 'center'; });
         alignState(i); softRender();
@@ -2524,7 +2672,9 @@
   }
 
   var softT = null;
-  function softRender() { clearTimeout(softT); softT = setTimeout(function () { dotSync(); var a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; var old = svg; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); applyView(); drawOverlay(); $('#st-dirty').textContent = 'Unsaved edits: Export, then Save HTML or Download .drawio'; $('#st-dirty').className = 'dirty'; $('#undo').disabled = false; void old; void id; void pos; }, 60); }
+  // draws the page again and leaves the panel alone, so that typing in it goes on
+  function redraw() { dotSync(); var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); applyView(); drawOverlay(); }
+  function softRender() { clearTimeout(softT); softT = setTimeout(function () { redraw(); $('#st-dirty').textContent = 'Unsaved edits: Export, then Save HTML or Download .drawio'; $('#st-dirty').className = 'dirty'; $('#undo').disabled = false; }, 60); }
 
   /* ---------------------------------------------------------- editing -- */
   function topSelected() {
@@ -2708,7 +2858,8 @@
   }
   // The nearest link at or above the pressed cell, within one box: a label or an icon on a button counts as the button.
   function linkAt(id) { for (var c = cellById(id), g = 0; c && g++ < 20; c = cellById(c.parent)) { if (c.link) return c.link; if (c.connectable !== '0' && c.style.part !== '1') return null; } return null; }
-  function idleText() { return page().cells.some(function (c) { return c.style.sfdMock; }) ? 'Mockup: click the tabs, rows and buttons to try the page' : 'Exploring: click a box to see its connections'; }
+  function mockFrame() { return page().cells.find(function (c) { return c.style.sfdMock === '1'; }); }
+  function idleText() { return mockFrame() ? 'Mockup: click the tabs, rows and buttons to try the page' : 'Exploring: click a box to see its connections'; }
   function isMock(c) { for (var g = 0; c && g++ < 20; c = cellById(c.parent)) if (c.style.sfdMock === '1') return true; return false; }
   // draw.io custom actions (show, hide, toggle, wait, open a page). They change what this viewer shows, never the file.
   function runActions(steps, i) {
@@ -2723,6 +2874,7 @@
       });
       if (/^data:page/.test(s.open || '')) openLink(s.open);
     }
+    if (S.editing && inspector.contains(document.activeElement)) { redraw(); return; } // a message that closes itself must not end the typing
     render();
     S.sel.forEach(function (id) { if (!S.last.bounds.has(id)) S.sel.delete(id); }); drawOverlay();
   }
@@ -2738,17 +2890,34 @@
 
   /* ---------------------------------------------------------- pointer -- */
   var drag = null;
+  // Text and pictures of a page mockup let the pointer through to the box behind them. When editing, find the
+  // topmost one under the pointer that is drawn above that box, so every label, badge and icon can be picked.
+  function mockHit(g, pt) {
+    var c = cellById(g.getAttribute('data-id'));
+    if (!isMock(c)) return c && c.id;
+    var best = g.getAttribute('data-id');
+    svg.querySelectorAll('.sfd-cell').forEach(function (o) {
+      if (o === g || !(g.compareDocumentPosition(o) & 4)) return;
+      var id = o.getAttribute('data-id'), b = S.last.bounds.get(id), k = b && cellById(id);
+      if (!k || !k.vertex || !(k.style.shape === 'image' || plain(k.value))) return;
+      if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) best = id;
+    });
+    return best;
+  }
   function hitCell(e) {
     var g = e.target.closest ? e.target.closest('.sfd-cell') : null;
     if (!g) return null;
+    if (S.editing && mockFrame()) return resolveUnit(mockHit(g, toDiagram(e)));
     return resolveUnit(g.getAttribute('data-id'));
   }
   var press = null; // the first press of a possible double-click, and the cell under it
   stage.addEventListener('pointerdown', function (e) {
     if (e.button === 2) return;
-    if (!press || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id'), pt: toDiagram(e) }; }
+    if (!press || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id'), pt: toDiagram(e) }; press.hit = pg && mockFrame() ? mockHit(pg, press.pt) : press.id; }
     closeMenus();
     var pt = toDiagram(e);
+    // the second press of a double-click on a box means its text, whatever handle has come under the pointer; moving on makes it a drag
+    if (S.editing && S.tool !== 'connect' && e.timeStamp > press.t && !e.shiftKey && !e.ctrlKey && !e.metaKey && secondClick(e)) { var pc = resolveUnit(press.hit); if (pc && pc.vertex) { try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } drag = { type: 'again', start: pt, sx: e.clientX, sy: e.clientY, moved: false, cell: pc }; return; } }
     var handle = e.target.getAttribute && e.target.getAttribute('data-handle');
     var eh = e.target.getAttribute && e.target.getAttribute('data-eh');
     if (S.editing && eh && eh.indexOf('x:') === 0 && S.sel.size === 1) { var xc = cellById(Array.from(S.sel)[0]), xo = cellById(eh.slice(2)); if (xc && xo) { pushUndo(); if (hopsOver(xc, xo)) makeHop(xo, xc); else makeHop(xc, xo); var okOrder = applyHopOrder(); render(); if (!okOrder) toast('These crossing choices form a loop: the HTML and images show them, but draw.io can only follow drawing order'); } return; }
@@ -2770,10 +2939,12 @@
   });
   stage.addEventListener('pointermove', function (e) {
     if (!drag) {
+      if (S.highlight && !S.query && mockFrame()) { var sp = blockAt(toDiagram(e)); if (sp !== S.hover) { S.hover = sp; applyHighlight(); } return; }
       if (S.highlight && !S.editing && !S.focus && !S.query) { var hc = hitCell(e); var id = hc && !contentsOf(hc.id).length ? hc.id : null; if (id !== S.hover) { S.hover = id; applyHighlight(); } }
       return;
     }
     var pt = toDiagram(e);
+    if (drag.type === 'again') { if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < 4) return; drag.type = 'move'; }
     if (drag.type === 'pan') {
       var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
@@ -2815,6 +2986,7 @@
     var d = drag; drag = null;
     stage.classList.remove('panning');
     try { stage.releasePointerCapture(e.pointerId); } catch (err) { /* already released */ }
+    if (d.type === 'again') { startText(); return; }
     if (d.type === 'pan' && !d.moved) {
       if (S.editing) { if (S.tool === 'connect') { S.connectFrom = null; } S.sel.clear(); drawOverlay(); updateChrome(); return; }
       var c = d.cell, lk = c && ((press && linkAt(press.id)) || c.link);
@@ -2868,9 +3040,11 @@
       }
     });
   }
-  stage.addEventListener('dblclick', function (e) {
+  function startText() {
+    if (!press || press.done) return;
+    press.done = true;
     // the first press counts: it captured the pointer, and the panel it opened may have moved the drawing
-    var hit = press && press.id;
+    var hit = press && press.hit;
     var c = hit ? resolveUnit(hit) : null;
     if (!c) return;
     if (S.editing && c.edge && c.style.curved !== '1') {
@@ -2891,6 +3065,12 @@
     var rw = rowAt(hit);
     if (rw && rw.parent === c.id) { fieldFocus(rw.id); return; } // a field: straight to its name
     var ta = Array.from(inspector.querySelectorAll('.rt-box')).filter(function (x) { return x.textContent.trim(); })[0] || inspector.querySelector('.rt-box'); if (ta) { ta.focus(); var r = document.createRange(); r.selectNodeContents(ta); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }
+  }
+  stage.addEventListener('dblclick', startText);
+  // The panel that the first click opens can slide under the pointer: the second click still belongs to the box, not to a button there.
+  function secondClick(e) { return !!press && press.hit && e.timeStamp - press.t < 600 && Math.hypot(e.clientX - press.x, e.clientY - press.y) <= 6; }
+  ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'].forEach(function (k) {
+    inspector.addEventListener(k, function (e) { if (!secondClick(e)) return; e.preventDefault(); e.stopPropagation(); if (k === 'dblclick') startText(); }, true);
   });
   stage.addEventListener('wheel', function (e) {
     e.preventDefault();
@@ -2900,7 +3080,7 @@
 
   /* --------------------------------------------------------- commands -- */
   function setEditing(on) { S.editing = on; S.focus = null; S.hover = null; S.tool = 'select'; S.connectFrom = null; if (!on) S.sel.clear(); render(); if (on) iconChoices(); }
-  function setHighlight(on) { S.highlight = on; S.hover = null; applyHighlight(); updateChrome(); toast(on ? 'Highlight on: hover or click a box' : 'Highlight off'); }
+  function setHighlight(on) { S.highlight = on; S.hover = null; applyHighlight(); updateChrome(); toast(!on ? 'Highlight off' : mockFrame() ? 'Highlight on: point at a part of the page' : S.editing ? 'Highlight on: press Done, then hover or click a box' : 'Highlight on: hover or click a box'); }
   function setTheme(t) { S.theme = t; document.documentElement.setAttribute('data-theme', t); render(); }
   // a menu opens under its button, right edges lined up, and is pushed back inside the window when it would spill
   function placeMenu(m) {
@@ -2915,7 +3095,7 @@
   function closeMenus() { document.querySelectorAll('.menu.open').forEach(function (m) { m.classList.remove('open'); }); }
   function runSearch(q) {
     S.query = q.trim().toLowerCase(); S.matches = []; S.matchAt = 0;
-    if (S.query) { var idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (c.vertex && S.last.bounds.has(c.id) && isUnit(c, idx.kids) && plain(c.value).toLowerCase().indexOf(S.query) >= 0) S.matches.push(c.id); }); }
+    if (S.query) { var idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (c.vertex && S.last.bounds.has(c.id) && (isUnit(c, idx.kids) || isMock(c)) && plain(c.value).toLowerCase().indexOf(S.query) >= 0) S.matches.push(c.id); }); }
     applyHighlight();
     $('#st-mode').textContent = S.query ? S.matches.length + ' match' + (S.matches.length === 1 ? '' : 'es') + '. Enter jumps to the next one' : (S.editing ? 'Editing' : idleText());
   }
@@ -3068,7 +3248,7 @@
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
     if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); if (S.editing) duplicate(); return; }
-    if (mod && e.key.toLowerCase() === 'a') { if (S.editing) { e.preventDefault(); var idx = MX.indexPage(page()); S.sel = new Set(page().cells.filter(function (c) { return (c.vertex && isUnit(c, idx.kids)) || c.edge; }).map(function (c) { return c.id; })); drawOverlay(); renderInspector(); } return; }
+    if (mod && e.key.toLowerCase() === 'a') { if (S.editing) { e.preventDefault(); var idx = MX.indexPage(page()); S.sel = new Set(page().cells.filter(function (c) { return S.last.bounds.has(c.id) ? c.vertex && isUnit(c, idx.kids) : c.edge; }).map(function (c) { return c.id; })); drawOverlay(); renderInspector(); } return; }
     if (mod) return;
     switch (e.key) {
       case 'Escape': $('#help').classList.remove('open'); closeMenus(); if (document.body.classList.contains('present')) present(); S.sel.clear(); S.focus = null; S.connectFrom = null; S.tool = 'select'; applyHighlight(); drawOverlay(); updateChrome(); break;

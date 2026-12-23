@@ -93,7 +93,7 @@ field called `Status` always shows the current step of the path. `tone` is
 
 | Component `type`           | Extra fields                                                              | What it does                                                                       |
 | -------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `highlights`               | `label`, `object`, `icon`, `fields`, `actions`                            | Record header; each action shows a message                                         |
+| `highlights`               | `label`, `object`, `icon`, `fields`, `actions`                            | Record header; each action shows a message (see below)                             |
 | `path`                     | `steps`, `current`                                                        | Mark Status as Complete moves the status here, in the header, Details and the list |
 | `tabs`                     | `tabs: [{ label, components }]`                                           | Tabs that switch                                                                   |
 | `record-detail` / `fields` | `fields`, `columns`                                                       | Fields with values                                                                 |
@@ -110,6 +110,12 @@ field called `Status` always shows the current step of the path. `tone` is
 | `buttons`, `text`          | `actions`; `text` or `lines`                                              | Buttons, rich text                                                                 |
 | `image`, `map`, `search`   |                                                                           | Placeholders, Knowledge search                                                     |
 
+**Actions** (in `highlights`, `buttons` and `agent`) are a name (`"Edit"`) or
+`{ "label": "Edit", "toast": "Case \"00012345\" was saved." }`. Give the main
+actions the message that Salesforce would show.
+
+**The feed** shows `items` in the order you write them: put the newest first.
+
 **The drafted reply.** Give one article a `draft`
 (`{ from, to, subject, body, sent, status }`): its menu gets **Draft Einstein
 Email**, which opens the email composer with the draft. Send adds the email to
@@ -123,8 +129,14 @@ How the clicks work: each hidden state is a group with `visible="0"`, and what
 you click holds a draw.io custom action (`data:action/json,{"actions":[…]}`)
 that shows and hides groups by tag. In the HTML file, click to try the page; in
 Edit, Ctrl + click a tab to reach what is behind it. A click never changes the
-file: it opens in its first state again. draw.io runs the same actions in its
-viewer and presentation mode.
+file: it opens in its first state again. The actions are draw.io's own format,
+so the `.drawio` file carries them too; the clicks are tested in the HTML file.
+
+Editing: every label, pill, badge, button, tab and icon can be picked and
+changed by itself. The box follows its text and its neighbours make room. Text
+that stands in several places (a case number, the subject, a status, a tab)
+changes everywhere at once. **Highlight** (<kbd>H</kbd>) is a spotlight on the
+part of the page under the pointer, which helps when you present the page.
 
 Rules:
 

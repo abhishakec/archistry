@@ -62,7 +62,10 @@ A single offline file. No server, no network, no dependencies.
 **Highlight** is a toolbar toggle (key `H`), off by default. When on, hovering
 or clicking a box fades everything except that box, its contents and the
 connectors attached to it. Boxes with no connectors and no contents (a lone
-mockup widget) fade nothing, and hovering a container does not fade the page.
+mockup widget) fade nothing, and hovering a container does not fade the page. On
+a Lightning page mockup, which has no connectors, Highlight is a spotlight on
+the card, row or panel under the pointer, in Edit as well.
+
 With Highlight off, clicking a box still shows its details in the side panel,
 and search still highlights matches.
 

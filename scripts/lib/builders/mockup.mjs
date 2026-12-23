@@ -67,13 +67,18 @@ export function build(spec, ctx) {
     labels.forEach((l, i) => { const c = box(bar, bx, 0, ws[i], 32, l === '▾' ? '' : `<b>${h(l)}</b>`, { shape: 'partialRectangle', top: '0', left: '0', bottom: '0', right: i < labels.length - 1 ? '1' : '0', strokeColor: C.edge, fillColor: 'none', fontColor: C.link, align: 'center' }, { on: on && on(l, i) }); if (l === '▾') img(c, 10, 9, 14, glyph('down', C.brand, 3)); bx += ws[i]; });
     return x;
   }
-  const badge = (p, x, y, t, tone) => { const [f, ink] = TONE[tone] || TONE.neutral, w = Math.ceil(textWidth(t, 11, true, SANS)) + 16; box(p, x, y, w, 20, `<b>${h(t)}</b>`, Object.assign(round(4), { fillColor: f, fontColor: ink, fontSize: 11, align: 'center' })); return w; };
+  const badge = (p, x, y, t, tone) => { const [f, ink] = TONE[tone] || TONE.neutral, w = Math.ceil(textWidth(t, 11, true, SANS)) + 16; return box(p, x, y, w, 20, `<b>${h(t)}</b>`, Object.assign(round(4), { fillColor: f, fontColor: ink, fontSize: 11, align: 'center' })); };
   const stencil = (p, x, y, w, hh = 8) => box(p, x, y, Math.max(8, w), hh, '', Object.assign(round(hh / 2), { fillColor: C.soft }));
 
   /* ---- states: a set holds one group of cells per key; showing a key hides the others ---- */
   // (each set and each key is a draw.io tag, so a link names two tags and not every cell)
   const reg = (set, key, cell) => { const s = (sets[set] = sets[set] || { tag: 's' + (Object.keys(sets).length + 1), keys: [] }); if (!s.keys.includes(key)) s.keys.push(key); cell.data = { tags: `${s.tag} ${s.tag}-${s.keys.indexOf(key)}` }; return cell; };
   const pick = (set, key) => { const s = sets[set]; return s ? { hide: ['#' + s.tag], show: s.keys.includes(key) ? [`#${s.tag}-${s.keys.indexOf(key)}`] : [] } : {}; };
+  // cells that show the same text in different states: editing one of them edits them all
+  const same = (key, c) => { c.style.sfdSame = key; return c; };
+  // the same for a value of one record that stands in several places (case number, subject, contact, priority)
+  const twin = (r, v, c) => { if (r && v && !c.style.sfdSame) c.style.sfdSame = `${r.key}=${v}`; return c; };
+  const block = (c) => { c.style.sfdBlock = '1'; return c; }; // a part of the page that Highlight can put in the light
   const toast = (t) => { if (!toasts.has(t)) toasts.set(t, d.uid('toast')); return toasts.get(t); };
   // steps(...parts): parts are { hide, show, toggle } lists of ids and #tags, or { toast: id }
   const steps = (...parts) => {
@@ -101,7 +106,7 @@ export function build(spec, ctx) {
   const byKey = new Map(records.map((r) => [r.key, r]));
   let rec = records[0];
   // one cell per status the record can still reach; they all change together with the path
-  function statusCells(r, draw) { for (let k = r.cur; k < r.steps.length; k++) reg('status ' + r.key, k, draw(r.steps[k], k, k !== r.cur)); }
+  function statusCells(r, draw) { for (let k = r.cur; k < r.steps.length; k++) same(`${r.key}-s${k}`, reg('status ' + r.key, k, draw(r.steps[k], k, k !== r.cur))); }
   const setStatus = (r, k) => pick('status ' + r.key, k);
 
   /* ---- frame, global header and navigation ---- */
@@ -149,11 +154,13 @@ export function build(spec, ctx) {
     }
   }
   function workTab(p, r, on) {
-    const [tx, tw] = r.tab, name = r.label || r.key;
-    const c = box(p, tx, 50, tw, 40, `<b>${h(ell(name, tw - 74, 13, true))}</b>`, { shape: 'partialRectangle', top: '0', bottom: '0', left: '0', right: '1', strokeColor: C.line, fillColor: on ? C.tint : C.card, fontColor: on ? C.head : C.sub, spacingLeft: 40 }, { on: on ? null : () => openRecord(r) });
+    const [tx, tw] = r.tab, hl = deep(all(r.rows)).find((c) => c.type === 'highlights') || {}, no = (hl.fields || []).find((f) => f && f.value && /number$/i.test(f.label || ''));
+    const name = r.label || (no && no.value) || hl.label || spec.object || 'Case';
+    const c = box(p, tx, 50, tw, 40, `<b>${h(ell(name, tw - 74, 13, true))}</b>`, { shape: 'partialRectangle', top: '0', bottom: '0', left: '0', right: '1', strokeColor: C.line, fillColor: on ? C.tint : C.card, fontColor: on ? C.head : C.sub, spacingLeft: 40, sfdSame: `${r.key}=${name}` }, { on: on ? null : () => openRecord(r) });
     img(c, 15, 12, 16, glyph(GLYPH[r.glyph] ? r.glyph : 'case', GREY));
     if (on) { img(c, tw - 42, 13, 14, glyph('down', GREY, 2.5)); box(c, 0, 37, tw, 3, '', { fillColor: C.link }); }
-    img(c, tw - 22, 13, 14, glyph('close', GREY, 2.5));
+    // its own cell beside the tab, so that a click on the cross does not open the case
+    const x = box(p, tx + tw - 30, 58, 26, 24, '', { fillColor: on ? C.tint : C.card }); img(x, 8, 5, 14, glyph('close', GREY, 2.5));
   }
   const openRecord = (r) => steps(pick('record', r.key), { hide: pick('popup', '').hide || [] });
   const top = y;
@@ -165,7 +172,7 @@ export function build(spec, ctx) {
   if (consoleApp && spec.list) {
     listW = 290;
     const L = spec.list, items = L.items || [];
-    listBg = box(frame, 0, top, listW, 100, '', { shape: 'partialRectangle', top: '0', left: '0', bottom: '0', right: '1', strokeColor: C.line });
+    listBg = block(box(frame, 0, top, listW, 100, '', { shape: 'partialRectangle', top: '0', left: '0', bottom: '0', right: '1', strokeColor: C.line }));
     icon(listBg, L.icon || 'standard/case', 14, 14, 32);
     text(listBg, 56, 12, listW - 100, 36, `${font(h(spec.object || 'Cases'), 11, C.sub)}<br>${font(h(ell(L.label || 'Recently Viewed', listW - 130, 16)), 16, C.head)}`, 13);
     img(listBg, 56 + Math.min(listW - 126, textWidth(L.label || 'Recently Viewed', 16, false, SANS)) + 8, 30, 14, glyph('down', GREY, 2.5));
@@ -175,11 +182,12 @@ export function build(spec, ctx) {
     items.forEach((it, i) => {
       const r = byKey.get(String(it.record)), ry = 83 + i * 66;
       const row = box(listBg, 0, ry, listW - 1, 66, `<b>${h(it.id || '')}</b>`, { shape: 'partialRectangle', top: '0', left: '0', right: '0', bottom: '1', strokeColor: C.line, fontColor: C.link, fontSize: 12, verticalAlign: 'top', spacingTop: 9, spacingLeft: 16 }, { on: r && (() => openRecord(r)) });
-      text(row, 16, 26, listW - 32, 18, h(ell(it.title, listW - 34, 12)), 12);
+      block(row); twin(r, it.id, row);
+      twin(r, it.title, text(row, 16, 26, listW - 32, 18, h(ell(it.title, listW - 34, 12)), 12));
       if (it.date) text(row, listW - 126, 7, 110, 18, h(it.date), 11, C.sub, { align: 'right' });
       const stat = (s, k, hid) => text(row, 16, 43, 150, 17, h(s), 11, C.sub, {}, { hidden: hid });
       if (r && r.steps) statusCells(r, stat); else if (it.status) stat(it.status);
-      if (it.priority) { const w = Math.ceil(textWidth(it.priority, 11, true, SANS)) + 16; badge(row, listW - 16 - w, 39, it.priority, it.tone || (/^(high|critical)$/i.test(it.priority) ? 'error' : /^medium$/i.test(it.priority) ? 'warning' : 'neutral')); }
+      if (it.priority) { const w = Math.ceil(textWidth(it.priority, 11, true, SANS)) + 16; twin(r, it.priority, badge(row, listW - 16 - w, 39, it.priority, it.tone || (/^(high|critical)$/i.test(it.priority) ? 'error' : /^medium$/i.test(it.priority) ? 'warning' : 'neutral'))); }
       if (r) r.mark = [ry, 66];
     });
   }
@@ -194,7 +202,8 @@ export function build(spec, ctx) {
     } else {
       const long = has && f.long, t = has ? `<br>${font(h(long ? v : ell(v, w - (f.edit === false ? 2 : 20), 13)), 13, f.link ? C.link : C.ink)}` : '';
       const hh = long ? Math.max(46, wrapH(h(v), 13, w - 4) + 26) : 46;
-      box(p, x, yy, w, hh, font(h(name), 11, C.sub) + t, { shape: 'partialRectangle', top: '0', left: '0', right: '0', bottom: '1', strokeColor: C.line, fillColor: 'none', verticalAlign: 'top', spacingTop: 5 });
+      const c = box(p, x, yy, w, hh, font(h(name), 11, C.sub) + t, { shape: 'partialRectangle', top: '0', left: '0', right: '0', bottom: '1', strokeColor: C.line, fillColor: 'none', verticalAlign: 'top', spacingTop: 5 });
+      if (has) twin(rec, v, c);
       if (!has) stencil(p, x, yy + 26, w * (0.35 + ((i * 37) % 40) / 100)); else if (f.edit !== false && !f.link) img(p, x + w - 14, yy + 26, 12, glyph('pencil'));
       return hh;
     }
@@ -222,15 +231,16 @@ export function build(spec, ctx) {
     return 62;
   }
   function publisher(p, x, yy, w, c) {
-    const acts = (c.publisher || ['Post', 'Log a Call', 'Email']).map((a) => (typeof a === 'string' ? { label: a } : a)), set = 'publisher ' + d.uid('s');
+    const acts = (c.publisher || ['Post', 'Log a Call', 'Email']).map((a) => (typeof a === 'string' ? { label: a } : a)), pid = d.uid('p'), set = 'publisher ' + pid;
+    rec.reply = [set, acts.findIndex((a) => /mail/i.test(a.label))];
     const b = box(p, x, yy, w, 104, '', round(8));
     box(b, 0, 0, w, 40, '', Object.assign(round(8), { fillColor: C.page }));
     let tx = 0;
     const spot = acts.map((a) => { const tw = Math.ceil(textWidth(a.label, 13, true, SANS)) + 28, s = [tx, tw]; tx += tw; return s; });
-    acts.forEach((a, i) => text(b, spot[i][0], 1, spot[i][1], 38, h(a.label), 13, C.ink, { align: 'center', fillColor: C.page, ...round(8) }, { on: () => steps(pick(set, i)) }));
+    acts.forEach((a, i) => text(b, spot[i][0], 1, spot[i][1], 38, h(a.label), 13, C.ink, { align: 'center', fillColor: C.page, ...round(8), sfdSame: `${pid}-${i}` }, { on: () => steps(pick(set, i)) }));
     acts.forEach((a, i) => {
       const g = reg(set, i, group(b, 0, 0, w, 104, { hidden: i > 0, id: 'publisher' })), go = a.button || (/call/i.test(a.label) ? 'Add' : /mail/i.test(a.label) ? 'Send' : 'Share'), bw = btnW(go);
-      box(g, spot[i][0], 0, spot[i][1], 40, `<b>${h(a.label)}</b>`, { shape: 'partialRectangle', top: '0', bottom: '0', left: i ? '1' : '0', right: '1', strokeColor: C.line, fontColor: C.link, align: 'center' });
+      box(g, spot[i][0], 0, spot[i][1], 40, `<b>${h(a.label)}</b>`, { shape: 'partialRectangle', top: '0', bottom: '0', left: i ? '1' : '0', right: '1', strokeColor: C.line, fontColor: C.link, align: 'center', sfdSame: `${pid}-${i}` });
       box(g, 12, 54, w - bw - 36, 36, h(a.hint || (/call/i.test(a.label) ? 'Recap your call...' : /mail/i.test(a.label) ? 'Write an email...' : 'Share an update...')), Object.assign(round(8), { strokeColor: C.edge, fontColor: C.sub, spacingLeft: 12 }));
       const tid = toast(a.toast || (/call/i.test(a.label) ? 'Call logged.' : /mail/i.test(a.label) ? 'Email sent.' : 'Your update was shared.'));
       button(g, w - bw - 12, 56, go, { brand: true, w: bw, on: () => steps({ toast: tid }) });
@@ -238,16 +248,18 @@ export function build(spec, ctx) {
     box(b, 0, 0, w, 104, '', Object.assign(round(8), { fillColor: 'none', strokeColor: C.line, pointerEvents: '0' }));
     return 104;
   }
-  function feedItems(p, x, yy, w, items) {
+  function feedItems(p, x, yy, w, items, from = 0) {
     let cy = yy;
-    items.forEach((it) => {
-      pill(p, x, cy + 10, 32, 32, `<b>${h(initials(it.who))}</b>`, { fillColor: it.color || '#107cad', fontColor: '#ffffff', fontSize: 12 });
+    const fid = `${rec.key}-f`, r = rec;
+    items.forEach((it, n0) => {
+      const n = n0 + from, k = (part, c) => (n < 0 ? c : same(`${fid}${n}${part}`, c));
+      k('i', pill(p, x, cy + 10, 32, 32, `<b>${h(initials(it.who))}</b>`, { fillColor: it.color || '#107cad', fontColor: '#ffffff', fontSize: 12 }));
       const tw = it.time ? Math.ceil(textWidth(it.time, 11, false, SANS)) + 6 : 0, bw = w - 44;
-      text(p, x + 44, cy + 8, bw - tw - 6, 36, `${font(h(it.who || ''), 13, C.link, true)}${it.what ? '<br>' + font(h(ell(it.what, bw - tw - 8, 12)), 12, C.sub) : ''}`, 13);
-      if (it.time) text(p, x + w - tw, cy + 8, tw, 18, h(it.time), 11, C.sub, { align: 'right' });
+      k('w', text(p, x + 44, cy + 8, bw - tw - 6, 36, `${font(h(it.who || ''), 13, C.link, true)}${it.what ? '<br>' + font(h(ell(it.what, bw - tw - 8, 12)), 12, C.sub) : ''}`, 13));
+      if (it.time) k('t', text(p, x + w - tw, cy + 8, tw, 18, h(it.time), 11, C.sub, { align: 'right' }));
       let hh = 48;
-      if (it.text) { const t = h(it.text).replace(/\n/g, '<br>'), th = wrapH(t, 13, bw - 8) + 4; text(p, x + 44, cy + 48, bw - 8, th, t, 13, C.ink, { verticalAlign: 'top' }); hh += th + 4; }
-      if (it.reply) { text(p, x + 44, cy + hh, bw, 20, '<b>Reply</b>&nbsp;&nbsp;&nbsp;&nbsp;<b>Reply All</b>&nbsp;&nbsp;&nbsp;&nbsp;<b>Forward</b>', 12, C.link); hh += 24; }
+      if (it.text) { const t = h(it.text).replace(/\n/g, '<br>'), th = wrapH(t, 13, bw - 8) + 4; k('b', text(p, x + 44, cy + 48, bw - 8, th, t, 13, C.ink, { verticalAlign: 'top' })); hh += th + 4; }
+      if (it.reply) { text(p, x + 44, cy + hh, bw, 20, '<b>Reply</b>&nbsp;&nbsp;&nbsp;&nbsp;<b>Reply All</b>&nbsp;&nbsp;&nbsp;&nbsp;<b>Forward</b>', 12, C.link, {}, { on: r.reply && r.reply[1] >= 0 ? () => steps(pick(...r.reply)) : null }); hh += 24; }
       cy += hh + 8;
       line(p, x, cy, w);
       cy += 1;
@@ -271,7 +283,7 @@ export function build(spec, ctx) {
     if (sent) {
       const me = spec.user || 'Service Agent';
       const g1 = reg(set, 1, group(p, x, cy, w, 10, { hidden: true, id: 'feed' }));
-      const h1 = feedItems(g1, 0, 0, w, [{ who: me, what: `Email to ${sent.to || 'customer'}`, time: 'Just now', text: sent.sent || sent.subject, reply: true }].concat(items.slice(0, Math.max(1, items.length - 1))));
+      const h1 = feedItems(g1, 0, 0, w, [{ who: me, what: `Email to ${sent.to || 'customer'}`, time: 'Just now', text: sent.sent || sent.subject, reply: true }].concat(items), -1);
       g1.geo.h = h1; hh = Math.max(hh, h1);
       rec.composer = { p, x, y: yy, w, draft: sent, set };
     }
@@ -299,7 +311,7 @@ export function build(spec, ctx) {
       if (a.match) { text(p, x, cy + hh, w, 18, `<b>${h(a.match)}</b>`, 11, C.doneInk); hh += 18; }
       const my = cy + 30, mw = 190, labels = mk.concat(a.draft ? ['Draft Einstein Email'] : []);
       later.push(() => {
-        const m = box(p, x + w - mw, my, mw, labels.length * 34 + 12, '', Object.assign(round(8), { strokeColor: C.line, shadow: '1' }), { hidden: true, id: 'menu' });
+        const m = box(p, x + w - mw, my, mw, labels.length * 34 + 12, '', Object.assign(round(8), { strokeColor: C.line, shadow: '1' }), { hidden: true, id: 'menu' }); block(m);
         g.push(m.id); p.geo.h = Math.max(p.geo.h, my + m.geo.h);
         labels.forEach((l, k) => { const dr = l === 'Draft Einstein Email', it = box(m, 6, 6 + k * 34, mw - 12, 34, dr ? `<b>${h(l)}</b>` : h(l), Object.assign(round(6), { fillColor: dr ? C.tint : C.card, fontColor: C.link, spacingLeft: dr ? 32 : 10 }), { on: () => steps({ hide: g }, dr ? draftOpen(rec0) : { toast: tid }) }); if (dr) img(it, 9, 9, 16, glyph('sparkle', C.brand)); });
       });
@@ -312,7 +324,7 @@ export function build(spec, ctx) {
   // the email composer with the drafted reply: it covers the feed until the email is sent or closed
   function composer(r) {
     const k = r.composer; if (!k) return;
-    const D = k.draft, w = k.w, g = box(k.p, k.x, k.y, w, 100, '', Object.assign(round(8), { strokeColor: C.line }), { hidden: true, id: 'composer' });
+    const D = k.draft, w = k.w, g = box(k.p, k.x, k.y, w, 100, '', Object.assign(round(8), { strokeColor: C.line }), { hidden: true, id: 'composer' }); block(g);
     k.id = g.id;
     box(g, 1, 1, w - 2, 38, '', Object.assign(round(8), { fillColor: C.page }));
     text(g, 14, 0, 200, 40, '<b>Email</b>', 13, C.link);
@@ -336,20 +348,20 @@ export function build(spec, ctx) {
   function draw(c, p, x, yy, w, flat) {
     const t = c.type || 'custom', fields = c.fields || [];
     if (t === 'highlights') {
-      const g = group(p, x, yy, w, 100, { id: 'highlights' });
+      const g = block(group(p, x, yy, w, 100, { id: 'highlights' }));
       const ic = icon(g, c.icon || 'standard/case', 4, 4, 40), tx = ic ? 56 : 4;
-      const labels = (c.actions || []).concat(c.actions && c.actions.length > 1 && !mobile ? ['▾'] : []);
-      const done = labels.map((l) => (l === '▾' ? null : toast(l === 'Follow' ? 'You are following this case.' : `${l}: action started.`)));
-      const left = labels.length && !mobile ? joined(g, w - 4, 8, labels, (l, i) => (done[i] ? () => (rec.close && /^close case$/i.test(l) ? steps() : steps({ toast: done[i] })) : null)) : w;
+      const acts = c.actions || [], labels = acts.map(label).concat(acts.length > 1 && !mobile ? ['▾'] : []);
+      const done = labels.map((l, i) => (l === '▾' ? null : toast((acts[i] && acts[i].toast) || (/^follow$/i.test(l) ? 'You are following this record.' : `${l} completed.`))));
+      const left = labels.length && !mobile ? joined(g, w - 4, 8, labels, (l, i) => (done[i] ? () => steps({ toast: done[i] }) : null)) : w;
       const size = mobile ? 16 : 22;
-      text(g, tx, 0, left - tx - 12, 48, `${font(h(c.object || spec.object_label || 'Case'), 12, C.sub)}<br>${font(h(ell(c.label || 'Record', left - tx - 16, size)), size, C.head)}`, 13);
+      twin(rec, c.label, text(g, tx, 0, left - tx - 12, 48, `${font(h(c.object || spec.object_label || 'Case'), 12, C.sub)}<br>${font(h(ell(c.label || 'Record', left - tx - 16, size)), size, C.head)}`, 13));
       const n = Math.max(1, Math.min(fields.length || 4, Math.floor(w / 110))), cw = Math.min(190, w / n);
       for (let i = 0; i < n; i++) {
         const f = fields[i] || 'Field', fx = 4 + i * cw, v = typeof f === 'object' ? f.value : undefined;
         if (isStatus(f) && rec.steps) { text(g, fx, 54, cw - 10, 16, 'Status', 11, C.sub, { verticalAlign: 'top' }); statusCells(rec, (s, k, hid) => text(g, fx, 67, cw - 10, 20, `<b>${h(ell(s, cw - 12, 13, true))}</b>`, 13, C.ink, { verticalAlign: 'top' }, { hidden: hid })); continue; }
         if (v === undefined) { text(g, fx, 54, cw - 10, 16, h(label(f)), 11, C.sub, { verticalAlign: 'top' }); stencil(g, fx, 76, Math.min(90, cw - 20)); continue; }
-        if (f.tone) { text(g, fx, 54, cw - 10, 16, h(label(f)), 11, C.sub, { verticalAlign: 'top' }); badge(g, fx, 71, String(v), f.tone); continue; }
-        text(g, fx, 54, cw - 10, 36, `${font(h(label(f)), 11, C.sub)}<br>${font(h(ell(v, cw - 12, 13, true)), 13, f.link ? C.link : C.ink, true)}`, 13, C.ink, { verticalAlign: 'top' });
+        if (f.tone) { text(g, fx, 54, cw - 10, 16, h(label(f)), 11, C.sub, { verticalAlign: 'top' }); twin(rec, v, badge(g, fx, 71, String(v), f.tone)); continue; }
+        twin(rec, v, text(g, fx, 54, cw - 10, 36, `${font(h(label(f)), 11, C.sub)}<br>${font(h(ell(v, cw - 12, 13, true)), 13, f.link ? C.link : C.ink, true)}`, 13, C.ink, { verticalAlign: 'top' }));
       }
       g.geo.h = 94;
       return 94;
@@ -357,7 +369,7 @@ export function build(spec, ctx) {
     if (t === 'path') {
       const S = rec.steps, last = S.length - 1;
       for (let k = rec.cur; k <= last; k++) {
-        const g = reg('status ' + rec.key, k, group(p, x, yy, w, 32, { hidden: k !== rec.cur, id: 'path' }));
+        const g = reg('status ' + rec.key, k, block(group(p, x, yy, w, 32, { hidden: k !== rec.cur, id: 'path' })));
         const mark = k < last && !mobile ? 'Mark Status as Complete' : '', mw = mark ? btnW(mark) : 0;
         const pw = w - (mw ? mw + 12 : 0), sw = pw / S.length;
         const look = (i) => (k === last ? ['#0b827c', '#ffffff'] : i < k ? [C.done, C.doneInk] : i === k ? [C.dark, '#ffffff'] : [C.soft, C.ink]);
@@ -366,8 +378,8 @@ export function build(spec, ctx) {
         for (let i = last; i >= 0; i--) {
           const end = i === last && i > 0, x0 = i ? i * sw - (end ? 20 : 0) : 12, x1 = end ? pw : (i + 1) * sw + 8, room = (i + 1) * sw - i * sw - 18;
           const t = i < k && k < last ? '✓' : `<b>${h(ell(S[i], room, 12, true))}</b>`, o = { tip: S[i], on: i >= r.cur && i !== k ? () => steps(setStatus(r, i), { toast: tid }) : null };
-          if (end) pill(g, x0, 1, x1 - x0, 30, t, { fillColor: look(i)[0], fontColor: look(i)[1], fontSize: 12, spacingLeft: 24 }, o);
-          else box(g, x0, 0, x1 - x0, 32, t, { shape: 'step', size: 10, fixedSize: '1', fillColor: look(i)[0], strokeColor: C.page, strokeWidth: 2, fontColor: look(i)[1], fontSize: 12, align: 'center' }, o);
+          if (end) pill(g, x0, 1, x1 - x0, 30, t, { fillColor: look(i)[0], fontColor: look(i)[1], fontSize: 12, spacingLeft: 24 }, o).style.sfdSame = `${r.key}-s${i}`;
+          else box(g, x0, 0, x1 - x0, 32, t, { shape: 'step', size: 10, fixedSize: '1', fillColor: look(i)[0], strokeColor: C.page, strokeWidth: 2, fontColor: look(i)[1], fontSize: 12, align: 'center' }, o).style.sfdSame = `${r.key}-s${i}`;
         }
         pill(g, 0, 1, 30, 30, '', { fillColor: look(0)[0] });
         const tid = toast('Status changed successfully.');
@@ -375,22 +387,23 @@ export function build(spec, ctx) {
       }
       return 32;
     }
-    if (t === 'buttons') { let bx = x + 4; for (const a of c.actions || [c.label || 'Action']) { const b = button(p, bx, yy, a); bx += b.geo.w + 8; } return 32; }
+    if (t === 'buttons') { let bx = x + 4; for (const a of c.actions || [c.label || 'Action']) { const m = a && a.toast ? toast(a.toast) : null, b = button(p, bx, yy, label(a), { on: m && (() => steps({ toast: m })) }); bx += b.geo.w + 8; } return 32; }
     // a card, or a flat block inside a tab
     const card = flat ? group(p, x, yy, w, 100, { id: t }) : box(p, x, yy, w, 100, '', round(mobile ? 14 : 20), { id: t });
+    if (!flat) block(card);
     const L = flat ? 0 : I, iw = w - L * 2;
     let cy = 0;
     if (t === 'tabs') {
       const tabs = (c.tabs && c.tabs.length ? c.tabs : ['Details', 'Related']).map((v, i) => (typeof v === 'string' ? { label: v, components: i === 0 ? c.components : null } : v));
-      const set = 'tab ' + d.uid('s'), top0 = 48;
+      const tid = d.uid('t'), set = 'tab ' + tid, top0 = 48;
       let tx = I, hh = 0;
       const spots = tabs.map((v) => { const tw = Math.ceil(textWidth(v.label, 13, true, SANS)) + 28, s = [tx, tw]; tx += tw; return s; });
       if (tx > w) d.warnings.push(`tabs "${tabs.map((v) => v.label).join(', ')}" are wider than their column: shorten the labels or widen the column`);
       line(card, 0, 43, w, C.line);
-      tabs.forEach((v, i) => text(card, spots[i][0], 4, spots[i][1], 39, `<b>${h(v.label)}</b>`, 13, C.sub, { align: 'center', fillColor: C.card }, { on: () => steps(pick(set, i)) }));
+      tabs.forEach((v, i) => text(card, spots[i][0], 4, spots[i][1], 39, `<b>${h(v.label)}</b>`, 13, C.sub, { align: 'center', fillColor: C.card, sfdSame: `${tid}-${i}` }, { on: () => steps(pick(set, i)) }));
       const panes = tabs.map((v, i) => {
         const g = reg(set, i, group(card, 0, 0, w, 100, { hidden: i > 0, id: 'tab' }));
-        text(g, spots[i][0], 4, spots[i][1], 37, `<b>${h(v.label)}</b>`, 13, '#022ac0', { align: 'center', fillColor: C.card });
+        text(g, spots[i][0], 4, spots[i][1], 37, `<b>${h(v.label)}</b>`, 13, '#022ac0', { align: 'center', fillColor: C.card, sfdSame: `${tid}-${i}` });
         box(g, spots[i][0], 41, spots[i][1], 3, '', { fillColor: C.link });
         let ky = top0 + 8;
         const had = rec.composer;
@@ -441,7 +454,12 @@ export function build(spec, ctx) {
       c.screens.forEach((s, i) => {
         const g = reg(set, i, group(card, L, cy, iw, 100, { hidden: i > 0, id: 'screen' })), q = h(s.text || ''), th = wrapH(q, 13, iw) + 4; let sy = th + 6;
         text(g, 0, 0, iw, th, q, 13, C.ink, { verticalAlign: 'top' });
-        (s.options || []).forEach((o, k) => { const on = k === (s.selected || 0); pill(g, 0, sy + 5, 18, 18, on ? '●' : '', { strokeColor: on ? C.brand : C.edge, fontColor: C.brand, fontSize: 11 }); text(g, 28, sy, iw - 28, 28, h(ell(o, iw - 30, 13)), 13); sy += 30; });
+        const pickOne = 'option ' + d.uid('s');
+        (s.options || []).forEach((o, k) => {
+          const row = box(g, 0, sy, iw, 28, h(ell(o, iw - 30, 13)), { fillColor: C.card, spacingLeft: 28 }, { on: () => steps(pick(pickOne, k)) });
+          pill(row, 0, 5, 18, 18, '', { strokeColor: C.edge });
+          reg(pickOne, k, pill(row, 0, 5, 18, 18, '', { strokeColor: C.brand, strokeWidth: 5 }, { hidden: k !== (s.selected || 0), id: 'chosen' })); sy += 30;
+        });
         sy += 6;
         const end = i === c.screens.length - 1, go = s.button || (end ? 'Finish' : 'Next'), tid = end ? toast(s.toast || 'Guided steps completed.') : null;
         const b = button(g, iw - btnW(go), sy, go, { brand: true, on: () => (end ? steps(pick(set, 0), { toast: tid }) : steps(pick(set, i + 1))) }); void b;
@@ -514,7 +532,7 @@ export function build(spec, ctx) {
     ux += uw + 6;
   });
   for (const [key, x, py, w, P, up] of popups) {
-    const g = reg('popup', key, box(frame, x, py, w, 100, '', Object.assign(round(12), { strokeColor: C.line, shadow: '1' }), { hidden: true, id: 'panel' }));
+    const g = reg('popup', key, box(frame, x, py, w, 100, '', Object.assign(round(12), { strokeColor: C.line, shadow: '1' }), { hidden: true, id: 'panel' })); block(g);
     text(g, 16, 0, w - 90, 44, h(P.title), 15, C.head);
     if (P.state) { const sw = Math.ceil(textWidth(P.state, 11, true, SANS)) + 16; badge(g, w - 48 - sw, 12, P.state, P.tone || 'success'); }
     const cl = box(g, w - 40, 8, 28, 28, '', {}, { on: () => steps({ hide: [g.id] }), tip: 'Close' }); img(cl, 7, 7, 14, glyph('close', GREY, 2.5));
@@ -531,7 +549,7 @@ export function build(spec, ctx) {
     if (up) g.geo.y = bottom - 6 - g.geo.h;
   }
   if (spec.agentforce && chrome && !mobile) {
-    const A = spec.agentforce, w = 340, ah = bottom - top - 16, g = reg('popup', 'agent', box(frame, W - w - 8, top + 8, w, ah, '', Object.assign(round(20), { strokeColor: C.line, shadow: '1' }), { hidden: true, id: 'agentforce' }));
+    const A = spec.agentforce, w = 340, ah = bottom - top - 16, g = reg('popup', 'agent', box(frame, W - w - 8, top + 8, w, ah, '', Object.assign(round(20), { strokeColor: C.line, shadow: '1' }), { hidden: true, id: 'agentforce' })); block(g);
     icon(g, 'standard/agent_astro', 16, 12, 28); text(g, 54, 10, 200, 32, 'Agentforce', 16, C.head);
     const cl = box(g, w - 44, 12, 28, 28, '', {}, { on: () => steps({ hide: [g.id] }), tip: 'Close' }); img(cl, 7, 7, 14, glyph('close', GREY, 2.5));
     line(g, 0, 52, w, C.line);
@@ -555,7 +573,10 @@ export function build(spec, ctx) {
     const tw = Math.ceil(textWidth(t, 13, true, SANS)) + 76, c = box(frame, (W - tw) / 2, top + 6, tw, 44, `<b>${h(t)}</b>`, Object.assign(round(8), { fillColor: C.done, fontColor: C.doneInk, spacingLeft: 42, shadow: '1' }), { hidden: true, id: 'toast_box' });
     c.id = id; c.data = { tags: 'toast' }; img(c, 14, 13, 18, glyph('check', C.doneInk, 2.5));
   }
-  // light files: a cell carries only the styles it needs
+  // light files: a cell carries only the styles it needs, and a shared key only where two cells share it
+  const uses = new Map(), short = new Map();
+  for (const c of d.cells) if (c.style.sfdSame) uses.set(c.style.sfdSame, (uses.get(c.style.sfdSame) || 0) + 1);
+  for (const c of d.cells) { const q = c.style.sfdSame; if (!q) continue; if (uses.get(q) < 2) delete c.style.sfdSame; else { if (!short.has(q)) short.set(q, String(short.size + 1)); c.style.sfdSame = short.get(q); } }
   for (const c of d.cells) {
     delete c._panes;
     const st = c.style;

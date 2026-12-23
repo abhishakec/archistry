@@ -68,7 +68,17 @@
                       "link": true
                     }
                   ],
-                  "actions": ["Follow", "Edit", "Escalate Case"]
+                  "actions": [
+                    "Follow",
+                    {
+                      "label": "Edit",
+                      "toast": "Case \"00012345\" was saved."
+                    },
+                    {
+                      "label": "Escalate Case",
+                      "toast": "Case escalated to Tier 2 Support."
+                    }
+                  ]
                 },
                 {
                   "type": "path",
@@ -162,12 +172,10 @@
                           "publisher": ["Post", "Log a Call", "Email"],
                           "items": [
                             {
-                              "who": "Priya Shah",
-                              "what": "Email from customer",
-                              "time": "9:12 AM",
-                              "text": "Hello, our broadband stopped working at 7 this morning and we cannot take card payments. The router shows a red light. Please help.",
-                              "reply": true,
-                              "color": "#9602c7"
+                              "who": "Maya Collins",
+                              "what": "Logged a call",
+                              "time": "9:26 AM",
+                              "text": "Called Priya. No planned work in the area. Line test shows no sync at the router."
                             },
                             {
                               "who": "Maya Collins",
@@ -175,10 +183,12 @@
                               "time": "9:20 AM"
                             },
                             {
-                              "who": "Maya Collins",
-                              "what": "Logged a call",
-                              "time": "9:26 AM",
-                              "text": "Called Priya. No planned work in the area. Line test shows no sync at the router."
+                              "who": "Priya Shah",
+                              "what": "Email from customer",
+                              "time": "9:12 AM",
+                              "text": "Hello, our broadband stopped working at 7 this morning and we cannot take card payments. The router shows a red light. Please help.",
+                              "reply": true,
+                              "color": "#9602c7"
                             }
                           ]
                         }
@@ -390,7 +400,17 @@
                       "link": true
                     }
                   ],
-                  "actions": ["Follow", "Edit", "Change Owner"]
+                  "actions": [
+                    "Follow",
+                    {
+                      "label": "Edit",
+                      "toast": "Case \"00012338\" was saved."
+                    },
+                    {
+                      "label": "Change Owner",
+                      "toast": "Case owner changed to Tier 1 Queue."
+                    }
+                  ]
                 },
                 {
                   "type": "path",
@@ -540,7 +560,17 @@
                       "link": true
                     }
                   ],
-                  "actions": ["Follow", "Edit", "Change Owner"]
+                  "actions": [
+                    "Follow",
+                    {
+                      "label": "Edit",
+                      "toast": "Case \"00012331\" was saved."
+                    },
+                    {
+                      "label": "Change Owner",
+                      "toast": "Case owner changed to Tier 1 Queue."
+                    }
+                  ]
                 },
                 {
                   "type": "path",
@@ -595,13 +625,13 @@
                             {
                               "who": "Maya Collins",
                               "what": "Logged a call",
-                              "time": "Yesterday",
+                              "time": "Yesterday 5:10 PM",
                               "text": "Sent the firmware update steps. Aisha will confirm tomorrow if the restarts stop."
                             },
                             {
                               "who": "Aisha Grant",
                               "what": "Called support",
-                              "time": "Yesterday",
+                              "time": "Yesterday 4:55 PM",
                               "text": "The router restarts every hour and calls drop.",
                               "color": "#9050e9"
                             }

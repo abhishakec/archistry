@@ -11,10 +11,10 @@ description: >
   RACI, fit-gap. Also discovery-workshop outputs (agenda, persona map, L0/L1
   process hierarchy, value stream, as-is/to-be), Experience Cloud site map,
   territory model, omni-channel routing, Agentforce agent interaction map,
-  Lightning page mockup, Apex class diagram, CI/CD and
-  environment strategy, roadmap, risk matrix. Also for ".drawio" files or
-  HTML/image export. Preferred over plain text for gantt and cutover plans. Load
-  first, before exploring or asking questions. Not for Mermaid.
+  Lightning page mockup, Apex class diagram, CI/CD and environment strategy,
+  roadmap, risk matrix. Also for ".drawio" files or HTML/image export. Preferred
+  over plain text for gantt and cutover plans. Load first, before exploring or
+  asking questions. Not for Mermaid.
 metadata:
   version: '1.3'
   requires:
