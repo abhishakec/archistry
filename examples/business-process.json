@@ -1,10 +1,16 @@
 {
   "type": "business-process",
   "title": "Quote-to-Order - To-Be Process",
-  "subtitle": "Discount approval path for deals above 15%, with automated order creation",
+  "subtitle": "Sales Cloud owns the quote, the discount approval and the order; SAP S/4HANA owns credit, delivery and billing",
   "illustrative": true,
   "direction": "LR",
+  "gap": 64,
   "lanes": [
+    {
+      "id": "cust",
+      "label": "Customer",
+      "kind": "engagement"
+    },
     {
       "id": "rep",
       "label": "Sales Rep",
@@ -17,13 +23,23 @@
     },
     {
       "id": "sf",
-      "label": "Salesforce (automation)",
+      "label": "Salesforce",
       "kind": "salesforce"
     },
     {
-      "id": "erp",
-      "label": "ERP",
+      "id": "mule",
+      "label": "MuleSoft",
+      "kind": "integration"
+    },
+    {
+      "id": "sap",
+      "label": "SAP S/4HANA",
       "kind": "external"
+    },
+    {
+      "id": "credit_team",
+      "label": "Credit Analyst",
+      "kind": "user"
     }
   ],
   "nodes": [
@@ -54,14 +70,14 @@
       "id": "submit",
       "kind": "system",
       "label": "Submit for approval",
-      "sub": "Approval Process",
+      "sub": "Flow Approval Process",
       "lane": "sf",
       "icon": "standard/flow"
     },
     {
       "id": "review",
       "kind": "user",
-      "label": "Review quote",
+      "label": "Review discount",
       "lane": "mgr",
       "icon": "generic/user"
     },
@@ -77,36 +93,121 @@
       "kind": "user",
       "label": "Revise quote",
       "lane": "rep",
-      "icon": "generic/user"
+      "icon": "generic/user",
+      "rank": 3
     },
     {
       "id": "send",
-      "kind": "system",
-      "label": "Generate & send quote PDF",
-      "sub": "Flow + email template",
-      "lane": "sf",
-      "icon": "standard/flow"
+      "kind": "user",
+      "label": "Email quote PDF",
+      "sub": "Create PDF, Email Quote",
+      "lane": "rep",
+      "icon": "generic/user",
+      "rank": 4
+    },
+    {
+      "id": "accept",
+      "kind": "gateway",
+      "label": "Quote accepted?",
+      "lane": "cust",
+      "color": "engagement"
+    },
+    {
+      "id": "won",
+      "kind": "user",
+      "label": "Close the deal",
+      "sub": "Opportunity: Closed Won",
+      "lane": "rep",
+      "icon": "generic/user"
     },
     {
       "id": "order",
       "kind": "system",
-      "label": "Create order",
+      "label": "Create and activate order",
       "sub": "Record-triggered Flow",
       "lane": "sf",
       "icon": "standard/flow"
     },
     {
-      "id": "fulfil",
+      "id": "call",
+      "kind": "system",
+      "label": "Send order to SAP",
+      "sub": "Sales Order API",
+      "lane": "mule",
+      "color": "integration",
+      "icon": "product/mulesoft"
+    },
+    {
+      "id": "so",
       "kind": "task",
-      "label": "Fulfil & invoice",
-      "lane": "erp",
+      "label": "Create sales order",
+      "sub": "Pricing, availability check",
+      "lane": "sap",
+      "color": "external",
+      "icon": "brand/sap"
+    },
+    {
+      "id": "credit",
+      "kind": "gateway",
+      "label": "Credit check passed?",
+      "lane": "sap",
+      "color": "external"
+    },
+    {
+      "id": "block",
+      "kind": "user",
+      "label": "Review credit block",
+      "sub": "Release or reject",
+      "lane": "credit_team",
+      "color": "user",
+      "icon": "generic/user"
+    },
+    {
+      "id": "stop",
+      "kind": "end",
+      "label": "Order rejected",
+      "lane": "credit_team",
+      "rank": 5
+    },
+    {
+      "id": "deliver",
+      "kind": "task",
+      "label": "Deliver goods",
+      "sub": "Pick, post goods issue",
+      "lane": "sap",
+      "color": "external",
+      "icon": "generic/truck"
+    },
+    {
+      "id": "bill",
+      "kind": "task",
+      "label": "Create billing document",
+      "sub": "Posts revenue, receivable",
+      "lane": "sap",
       "color": "external",
       "icon": "generic/receipt"
     },
     {
+      "id": "sync",
+      "kind": "system",
+      "label": "Return SAP status",
+      "sub": "Order no., delivery, invoice",
+      "lane": "mule",
+      "color": "integration",
+      "icon": "product/mulesoft"
+    },
+    {
+      "id": "update",
+      "kind": "system",
+      "label": "Update order",
+      "sub": "SAP order no. and status",
+      "lane": "sf",
+      "icon": "standard/orders"
+    },
+    {
       "id": "end",
       "kind": "end",
-      "label": "Closed Won",
+      "label": "Order invoiced",
       "lane": "rep"
     }
   ],
@@ -130,7 +231,13 @@
     {
       "from": "check",
       "to": "send",
-      "label": "No"
+      "label": "No",
+      "fromSide": {
+        "S": 0
+      },
+      "toSide": {
+        "S": 0
+      }
     },
     {
       "from": "submit",
@@ -146,34 +253,149 @@
       "from": "ok",
       "to": "send",
       "label": "Yes",
-      "main": true
+      "main": true,
+      "fromSide": {
+        "E": 0
+      },
+      "toSide": {
+        "W": 0
+      }
     },
     {
       "from": "ok",
       "to": "rework",
       "label": "No",
-      "kind": "exception"
+      "kind": "exception",
+      "fromSide": {
+        "N": 0
+      },
+      "toSide": {
+        "S": 0
+      }
     },
     {
       "from": "rework",
-      "to": "quote"
+      "to": "quote",
+      "fromSide": {
+        "W": 0
+      },
+      "toSide": {
+        "E": 0
+      }
     },
     {
       "from": "send",
+      "to": "accept",
+      "main": true
+    },
+    {
+      "from": "accept",
+      "to": "won",
+      "label": "Yes",
+      "main": true,
+      "fromSide": {
+        "E": 0
+      },
+      "toSide": {
+        "N": 0
+      }
+    },
+    {
+      "from": "accept",
+      "to": "rework",
+      "label": "No",
+      "kind": "exception",
+      "fromSide": {
+        "W": 0
+      },
+      "toSide": {
+        "N": 0
+      },
+      "layout": false
+    },
+    {
+      "from": "won",
       "to": "order",
-      "label": "Customer accepts",
       "main": true
     },
     {
       "from": "order",
-      "to": "fulfil",
-      "label": "Platform Event",
+      "to": "call",
+      "label": "Platform event",
       "kind": "message"
     },
     {
-      "from": "order",
+      "from": "call",
+      "to": "so",
+      "main": true
+    },
+    {
+      "from": "so",
+      "to": "credit",
+      "main": true
+    },
+    {
+      "from": "credit",
+      "to": "deliver",
+      "label": "Yes",
+      "main": true
+    },
+    {
+      "from": "credit",
+      "to": "block",
+      "label": "No",
+      "kind": "exception"
+    },
+    {
+      "from": "block",
+      "to": "deliver",
+      "label": "Released",
+      "fromSide": {
+        "E": 0
+      },
+      "toSide": {
+        "S": 0
+      }
+    },
+    {
+      "from": "block",
+      "to": "stop",
+      "label": "Rejected",
+      "kind": "exception",
+      "layout": false,
+      "fromSide": {
+        "W": 0
+      },
+      "toSide": {
+        "E": 0
+      }
+    },
+    {
+      "from": "deliver",
+      "to": "bill",
+      "main": true
+    },
+    {
+      "from": "bill",
+      "to": "sync",
+      "label": "Status event",
+      "kind": "message"
+    },
+    {
+      "from": "sync",
+      "to": "update",
+      "main": true
+    },
+    {
+      "from": "update",
       "to": "end",
       "main": true
     }
-  ]
+  ],
+  "legendLabels": {
+    "engagement": "Customer",
+    "external": "SAP S/4HANA",
+    "integration": "MuleSoft",
+    "user": "Internal teams"
+  }
 }
