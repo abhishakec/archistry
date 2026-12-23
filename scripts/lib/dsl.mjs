@@ -807,6 +807,10 @@ const hueOf = (hex) => { const [r, g, b] = rgb(washBase(hex)), mx = Math.max(r, 
 const sameHue = (a, b) => { if (isGrey(a) || isGrey(b)) return isGrey(a) && isGrey(b); const x = Math.abs(hueOf(a) - hueOf(b)); return Math.min(x, 360 - x) < 16; };
 /** The fill of a tinted box with this border colour. */
 export const wash = (hex) => toLum(hex, BOX_LUM);
+// Capability map (user's own colours, 2026-12-23): fresh, very light fills in the hue of the border
+const FRESH = { '#2e844a': '#f5fff8', '#0176d3': '#f0f8ff', '#ca8501': '#fff8eb', '#ba0517': '#fff5f5' };
+const fresh = (hex) => FRESH[hex.toLowerCase()] || (isGrey(hex) ? '#f7f9fc' : hslHex(hueOf(hex), 1, 0.975));
+const hslHex = (h, s, l) => '#' + [0, 8, 4].map((n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }).join('');
 /** The fill of a container that holds white boxes. */
 export const band = (hex) => toLum(hex, BAND_LUM);
 /** A badge fill that carries white text. */
@@ -840,8 +844,9 @@ function liftBoxes(d) {
   const zones = held.filter((b) => isHex(b.on.style.strokeColor) && b.on.style.sfdTint !== '1');
   const own = zones.filter((b) => sameHue(b.c.style.strokeColor, b.on.style.strokeColor)).length;
   const white = !isPlan && !held.some((b) => b.c.style.sfdTint === '1') && zones.length > 0 && (isAgent || zones.some((b) => b.on.style.sfdLane === '1') || own >= zones.length * 0.8);
+  const fillOf = type === 'capability-map' ? fresh : wash;
   const painted = []; // boxes, whose fill the key repeats
-  const paint = (c, tinted) => { if (tinted) Object.assign(c.style, { fillColor: wash(c.style.strokeColor), sfdTint: '1' }); else { c.style.fillColor = '#ffffff'; delete c.style.sfdTint; } painted.push(c); };
+  const paint = (c, tinted) => { if (tinted) Object.assign(c.style, { fillColor: fillOf(c.style.strokeColor), sfdTint: '1' }); else { c.style.fillColor = '#ffffff'; delete c.style.sfdTint; } painted.push(c); };
   const ons = new Set(zones.map((b) => b.on)), looks = new Set([...ons].map(look));
   // empty containers of the same look change with the ones that hold boxes
   for (const b of boxes) if (!held.includes(b) && looks.has(look(b.c)) && b.c.style.sfdTint !== '1') ons.add(b.c);

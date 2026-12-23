@@ -58,6 +58,9 @@ A page gets one of two looks:
   text and no border; the key repeats the fill the boxes wear.
 - In a tree the last level stays white, so the levels above it lead. Table cells
   with a coloured value are tinted and their chip is white; the rest stay white.
+- `capability-map` is a tinted page with its own fresh, very light fills (green
+  `#f5fff8`, blue `#f0f8ff`, amber `#fff8eb`, red `#fff5f5`); the crisp border and
+  the colour icons carry the contrast.
 - To get the white look, give the cards the same `kind` as their zone.
 
 | `kind`        | Meaning                             | Aliases                           |
