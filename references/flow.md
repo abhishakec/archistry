@@ -82,7 +82,7 @@ without a matching node are created as plain terminals.
 
 | `kind`                        | Shape                                                             | Use for                                                                                    |
 | ----------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `start`, `end`                | soft pill (green start, grey end; a small circle when unlabelled) | Trigger and outcome. Label them ("Order placed", "Case closed")                            |
+| `start`, `end`                | soft pill (green start, grey end; a small circle when unlabelled) | Trigger and outcome. Label them ("Order placed", "Case closed"); an `icon` with a coloured tile (`standard/*`, `tile/*`) is drawn as a circle at the left end |
 | `task` (default)              | white card, blue border                                           | A step                                                                                     |
 | `user`                        | card                                                              | Manual step by a person; add `"icon": "utility/user"`                                      |
 | `system`, `service`, `script` | blue tinted card                                                  | Automated step; `sub` names the automation ("Record-triggered Flow", "Apex: OrderService") |

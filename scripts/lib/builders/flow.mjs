@@ -2,7 +2,7 @@
 // Powers: business-process-overview, business-process-detail (BPMN-style swimlanes), flowchart, decision-tree, state-lifecycle, approval flows,
 // devops-pipeline, branching-strategy, flow-logic, and the Agent Instruction Diagram (UPN-style).
 import { edgePath as renderedPath } from '../mx.mjs';
-import { Diagram, finishPage, stackLanes, measureCard, drawCard, cardStyle, cardLines, cardLabel, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon, LOOK, tint, bodyGap, zoneBox } from '../dsl.mjs';
+import { Diagram, finishPage, stackLanes, measureCard, drawCard, cardStyle, cardLines, cardLabel, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon, LOOK, PILL, tint, bodyGap, zoneBox } from '../dsl.mjs';
 
 const ACCENT = '#c2410c', LINK = '#0176d3';
 const UPN_KINDS = { instruction: { color: 'ai', res: 'AI Agent', icon: 'product/agentforce' }, action: { color: 'salesforce', res: 'Action', icon: 'standard/flow' }, prompt: { color: 'data', res: 'Prompt Template', icon: 'standard/prompt_builder' }, handoff: { color: 'warning', res: 'Human handoff', icon: 'utility/user' } };
@@ -65,10 +65,10 @@ function sizeNode(d, n) {
   const label = n.label || '';
   if (k === 'start' || k === 'end') {
     if (!label) return { w: 28, h: 28 };
-    const ico = n.icon && resolveIcon(n.icon) ? 24 : 0;
-    const w = clamp(up20(textWidth(label, 12, false, d.skin.sans) + 40 + ico), 80, 180);
-    const m = measure(h(label), { fontSize: 12 }, w - 24 - ico);
-    return { w, h: Math.max(32, up20(m.h + 12)) };
+    const ico = !!(n.icon && resolveIcon(n.icon)), pad = ico ? PILL.text + PILL.right + 4 : 40;
+    const w = clamp(up20(textWidth(label, 12, false, d.skin.sans) + pad), 80, ico ? 200 : 180);
+    const m = measure(h(label), { fontSize: 12 }, w - (ico ? pad : 24));
+    return { w, h: Math.max(ico ? 40 : 32, up20(m.h + 12)) };
   }
   if (k === 'gateway' || k === 'decision') {
     if (label.length <= 2) return { w: 48, h: 48 };
@@ -92,9 +92,10 @@ function drawNode(d, n, box, parent) {
   const base = { fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, strokeWidth: LOOK.stroke };
   const mk = (style, value) => d.node({ id, x: box.x, y: box.y, w: box.w, h: box.h, value: value === undefined ? h(n.label || '') : value, parent, style: Object.assign({}, base, style, n.style || {}), link: n.link, tooltip: n.tooltip || n.note });
   const rnd = { rounded: '1', arcSize: 100, absoluteArcSize: '1' };
-  // a labelled start or end pill can carry an icon at its left edge, like a card
-  const pillIcon = (cell) => { const r = n.icon && resolveIcon(n.icon); if (r) d.icon(r.key, 12, Math.round((box.h - 18) / 2), 18, cell.id); return cell; };
-  const ico = n.icon && resolveIcon(n.icon) ? { spacingLeft: 30 } : {};
+  // a labelled start or end pill can carry an icon at its left end; the text sits beside it with the same gap as on a card
+  const pillR = n.label && n.icon && resolveIcon(n.icon);
+  const pillIcon = (cell) => { if (pillR) d.icon(pillR.key, PILL.x, Math.round((box.h - PILL.icon) / 2), PILL.icon, cell.id, undefined, true); return cell; };
+  const ico = pillR ? { align: 'left', spacingLeft: PILL.text, spacingRight: PILL.right } : {};
   if (k === 'start') { const c = col || d.kind('success'); return pillIcon(mk(Object.assign({}, rnd, ico, { fillColor: c.fill, strokeColor: c.strong || c.stroke }), n.label ? h(n.label) : '')); }
   if (k === 'end') { const c = col || { fill: d.ink.muted, strong: d.ink.text }; return pillIcon(mk(Object.assign({}, rnd, ico, { fillColor: c.fill, strokeColor: c.strong || c.stroke, strokeWidth: 2 }), n.label ? h(n.label) : '')); }
   if (k === 'gateway' || k === 'decision') { const c = col || d.kind('warning'); const small2 = (n.label || '').length <= 2; return mk({ rhombus: '', fillColor: '#ffffff', strokeColor: c.strong || c.stroke, fontSize: small2 ? 14 : 12, fontStyle: small2 ? 1 : 0 }); }

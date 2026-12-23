@@ -148,6 +148,16 @@ export function resolveIcon(key) {
   return null;
 }
 // draw.io keeps data URIs in styles without ";base64" because ';' separates style entries.
+// Start and end pills only: a tile's rounded square becomes a circle, to follow the pill's round ends.
+// Icons without a tile behind them (logos, line icons) stay as they are.
+const roundTile = (uri) => {
+  const m = /^data:image\/svg\+xml;base64,(.*)$/.exec(uri);
+  if (!m) return uri;
+  const svg = Buffer.from(m[1], 'base64').toString('utf8'), out = svg.replace('<rect width="100" height="100" rx="15"', '<rect width="100" height="100" rx="50"');
+  return out === svg ? uri : 'data:image/svg+xml;base64,' + Buffer.from(out).toString('base64');
+};
+// The icon in a start or end pill: 24px, 8px from the left end, and the same 10px + text inset to the text as on a card.
+export const PILL = { icon: 24, x: 8, text: 42, right: 14 };
 export const styleImage = (uri) => uri.replace(/^(data:image\/[a-z+.-]+);base64,/, '$1,');
 
 /* ----------------------------------------------------------------- text -- */
@@ -214,10 +224,10 @@ export class Diagram {
   text(x, y, w, hh, value, style = {}, parent = '1') {
     return this.node({ id: this.uid('t'), x, y, w, h: hh, value, parent, style: Object.assign({ text: '', strokeColor: 'none', fillColor: 'none', align: 'left', verticalAlign: 'top', fontColor: this.ink.text, fontSize: 12 }, style) });
   }
-  icon(key, x, y, size, parent = '1', id) {
+  icon(key, x, y, size, parent = '1', id, round) {
     const r = resolveIcon(key);
     if (!r) { this.warnings.push(`icon not found: ${key}`); return null; }
-    return this.node({ id: id || this.uid('ico'), x, y, w: size, h: size, value: '', parent, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(r.entry.uri), part: '1', pointerEvents: '0' } });
+    return this.node({ id: id || this.uid('ico'), x, y, w: size, h: size, value: '', parent, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(round ? roundTile(r.entry.uri) : r.entry.uri), part: '1', pointerEvents: '0' } });
   }
   // meaning: what a connector's look stands for ("Failure path"); the key shows one line per look that has a meaning
   edge({ id, source, target, value = '', style = {}, points, exit, entry, sourcePoint, targetPoint, labelT, labelOffset, parent = '1', tooltip, meaning }) {
@@ -391,7 +401,8 @@ export function drawCard(d, c, box, parent = '1', o = {}) {
   const P = cardPads(d, c, !!iconR);
   const style = Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'middle', spacingLeft: P.l, spacingRight: P.r, container: '1', collapsible: '0', recursiveResize: '0' }, c.dashed ? { dashed: '1' } : {}, o.style || {}, c.style || {});
   const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: cardValue(d, c), parent, style, link: c.link, tooltip: c.tooltip || c.note });
-  if (iconR) d.icon(iconR.key, 10, Math.round((box.h - LOOK.icon) / 2), LOOK.icon, cell.id);
+  if (iconR && o.pill) d.icon(iconR.key, PILL.x, Math.round((box.h - PILL.icon) / 2), PILL.icon, cell.id, undefined, true);
+  else if (iconR) d.icon(iconR.key, 10, Math.round((box.h - LOOK.icon) / 2), LOOK.icon, cell.id);
   if (c.badge) {
     const bk = d.kind(c.badgeKind || (c.kind ? c.kind : 'salesforce'), false), col = bk.strong || bk.stroke, bw = cardBadgeW(d, c);
     // a small white chip in the kind colour, inside the card's top-right corner

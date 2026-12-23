@@ -471,7 +471,7 @@
       var ico = iconOf(c), p = iconPos(c);
       if (ico && plain(c.value) && (p === 'left' || p === 'right' || p === 'above' || p === 'below')) placeIcon(c, p);
       else if (ico && (p === 'default' || p === 'left' || p === 'right')) {
-        var st = c.style; if (!st.sfdIcoBase) st.sfdIcoBase = [ico.geo.x, ico.geo.y, st.spacingLeft === undefined ? '' : st.spacingLeft, st.spacingRight === undefined ? '' : st.spacingRight, st.spacingTop === undefined ? '' : st.spacingTop].join(',');
+        var st = c.style; if (!st.sfdIcoBase) st.sfdIcoBase = [ico.geo.x, ico.geo.y, st.spacingLeft === undefined ? '' : st.spacingLeft, st.spacingRight === undefined ? '' : st.spacingRight, st.spacingTop === undefined ? '' : st.spacingTop, st.spacingBottom === undefined ? '' : st.spacingBottom, ico.geo.w].join(',');
         var pt = 2 + (parseFloat(st.spacingTop) || 0), pb = 2 + (parseFloat(st.spacingBottom) || 0), sh = ico.geo.h, H = c.geo.h;
         ico.geo.y = Math.round(v === 'top' ? Math.max(6, pt) : v === 'bottom' ? H - sh - Math.max(6, pb) : (H - sh) / 2);
       }
@@ -844,8 +844,8 @@
   function iconOf(c) { if (!c || !c.vertex) return null; return page().cells.filter(function (k) { return k.vertex && k.parent === c.id && k.style.shape === 'image' && k.style.image && k.geo && !k.geo.relative; })[0] || null; }
   var REMOVED_ICONS = [];
   function iconUris() {
-    var seen = []; REMOVED_ICONS.forEach(function (u) { if (seen.indexOf(u) < 0) seen.push(u); });
-    file.pages.forEach(function (p) { p.cells.forEach(function (c) { if (c.vertex && c.style.shape === 'image' && c.style.image && seen.indexOf(c.style.image) < 0) seen.push(c.style.image); }); });
+    var seen = []; REMOVED_ICONS.forEach(function (u) { u = tileShape(u, false); if (seen.indexOf(u) < 0) seen.push(u); });
+    file.pages.forEach(function (p) { p.cells.forEach(function (c) { if (c.vertex && c.style.shape === 'image' && c.style.image) { var u = tileShape(c.style.image, false); if (seen.indexOf(u) < 0) seen.push(u); } }); });
     return seen;
   }
   // An icon comes back where the old one was (the text makes room again); a card that never had one gets it at the left.
@@ -868,8 +868,21 @@
     if (!d) return;
     ks.forEach(function (k) { k.geo.y += d; }); z.geo.h += d; makeRoom(z, d);
   }
+  // A start or end pill (both ends fully round) carries its icon as a circle, 24px, 8px from the left end; any other box gets the square tile.
+  function isPill(c) { if (!c || !c.geo || !cornerable(c) || isZone(c) || c.style.rounded !== '1' || c.geo.w <= c.geo.h) return false; var m = c.geo.h / 2 - 1; return radiiOf(c).every(function (r) { return r >= m; }); }
+  function tileShape(uri, round) {
+    var m = /^(data:image\/svg\+xml(?:;base64)?,)([A-Za-z0-9+/=]+)$/.exec(uri || ''); if (!m) return uri;
+    try { var a = '<rect width="100" height="100" rx="', s = atob(m[2]), t = s.replace(a + (round ? '15"' : '50"'), a + (round ? '50"' : '15"')); return t === s ? uri : m[1] + btoa(t); } catch (e) { return uri; }
+  }
+  // the text of a pill starts as far from its icon as the text of a card does
+  function pillGap(c) {
+    var ico = iconOf(c), st = c.style; if (!ico || !isPill(c) || iconPos(c) !== 'default' || !plain(c.value) || ico.geo.x > c.geo.w / 2) return;
+    var need = ico.geo.x + ico.geo.w + 10; if ((parseFloat(st.spacingLeft) || 0) >= need) return;
+    st.spacingLeft = String(need); if (st.spacingRight === undefined) st.spacingRight = '14';
+    if (st.sfdIcoBase) { var b = st.sfdIcoBase.split(','); b[2] = st.spacingLeft; b[3] = st.spacingRight; st.sfdIcoBase = b.join(','); }
+  }
   function addIcon(card, uri) {
-    var st = card.style, sz = 22;
+    var st = card.style, pill = isPill(card), sz = (st.sfdIcoBase && +st.sfdIcoBase.split(',')[6]) || (pill ? 24 : 22); uri = tileShape(uri, pill);
     if (isZone(card)) { // a 38px tile in the top left corner; the header text starts beside it
       zoneMark(card);
       var zi = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 16, y: 16, w: 38, h: 38, relative: false } };
@@ -881,8 +894,9 @@
     var ico = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 8, y: Math.round((card.geo.h - sz) / 2), w: sz, h: sz, relative: false } };
     var cs = page().cells, at = cs.indexOf(card), after = at; cs.forEach(function (k, i) { if (k.parent === card.id) after = Math.max(after, i); });
     cs.splice(after + 1, 0, ico);
-    if (st.sfdIcoBase) { placeIcon(card, 'default'); return ico; }
-    if (plain(card.value)) { var L = parseFloat(st.spacingLeft) || 0; if (L < 8 + sz + 8) st.spacingLeft = String(8 + sz + 8); }
+    if (st.sfdIcoBase) { placeIcon(card, 'default'); pillGap(card); return ico; }
+    if (pill && plain(card.value)) pillGap(card);
+    else if (plain(card.value)) { var L = parseFloat(st.spacingLeft) || 0; if (L < 8 + sz + 8) st.spacingLeft = String(8 + sz + 8); }
     else { // inner text boxes beside the left edge slide right to make room
       page().cells.forEach(function (k) { if (k.parent === card.id && k !== ico && isTextPart(k) && k.geo && k.geo.x < 8 + sz + 6 && k.geo.y < ico.geo.y + sz && k.geo.y + k.geo.h > ico.geo.y) { var d = 8 + sz + 8 - k.geo.x; k.geo.x += d; k.geo.w = Math.max(20, k.geo.w - d); } });
     }
@@ -920,7 +934,7 @@
     var getSp = function (k) { return st[k] === undefined ? '' : st[k]; };
     if (!st.sfdIcoBase || (!st.sfdIco && pos !== 'default')) {
     kids.forEach(function (k) { if (k.style.sfdIcoX !== undefined) { k.geo.x = +k.style.sfdIcoX; delete k.style.sfdIcoX; } });
-    st.sfdIcoBase = [ico.geo.x, ico.geo.y, getSp('spacingLeft'), getSp('spacingRight'), getSp('spacingTop'), getSp('spacingBottom')].join(',');
+    st.sfdIcoBase = [ico.geo.x, ico.geo.y, getSp('spacingLeft'), getSp('spacingRight'), getSp('spacingTop'), getSp('spacingBottom'), s].join(',');
     if (!own) st.sfdIcoG = [Math.round(g.h)].concat(kids.map(function (k) { return [k.id, k.geo.x, k.geo.y, k.geo.w, k.geo.h].join(','); })).join('~');
     }
     var b = st.sfdIcoBase.split(','), ix = +b[0], iy = +b[1], num = function (v) { return v === '' || v === undefined ? null : +v; };
@@ -2031,7 +2045,11 @@
         // alignment applies to the whole shape: every text box in it
         var all = RT_TARGETS.reduce(function (a, x) { return a.concat(x); }, []); void t;
         pushUndo();
-        all.forEach(function (c) { if (v === 'center') delete c.style.align; else c.style.align = v; });
+        all.forEach(function (c) {
+          if (v === 'center') delete c.style.align; else c.style.align = v;
+          // in a pill, an icon set beside, above or below the text follows it, and the text keeps clear of an icon at the end
+          var p = iconPos(c); if (isPill(c) && iconOf(c) && plain(c.value) && /^(left|right|above|below)$/.test(p)) placeIcon(c, p); else pillGap(c);
+        });
         inspector.querySelectorAll('.rt-box').forEach(function (bx) { var tt = RT_TARGETS[+bx.getAttribute('data-rt-i')] || []; if (tt[0]) bx.style.textAlign = tt[0].style.align || 'center'; });
         alignState(i); softRender();
       });

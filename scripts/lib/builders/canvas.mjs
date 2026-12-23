@@ -7,7 +7,7 @@
 //     cards: [{ id, zone, col, row, rows?, label, lines?, icon, kind?, role?, status?, badge?, w?, h? }],
 //     links: [{ from, to, label, role?: data | main | api | dashed, exit?, entry?, fromAt?, toAt?, mid? }],
 //     lineLabels: { main: "Main journey", ... }, columnGaps: { "<col>": px } }
-import { Diagram, finishPage, h, drawCard, resolveIcon, mixHex, zoneBox, tint, measureCard, cardLines, LOOK } from '../dsl.mjs';
+import { Diagram, finishPage, h, drawCard, resolveIcon, mixHex, zoneBox, tint, measureCard, cardLines, LOOK, PILL } from '../dsl.mjs';
 import { textWidth } from '../mx.mjs';
 import { layoutGrid, autoPlace } from './grid.mjs';
 import { routeAll, placeLabels } from './canvas-route.mjs';
@@ -62,7 +62,7 @@ export function build(spec, ctx) {
   if (!(spec.cards || []).length) throw new Error('layout "canvas" needs "cards": [{ id, zone, col, row, label }]');
   const links0 = spec.links || [];
   // terminals (start / end) are small rounded pills; decisions are plain cards that carry a branch icon (the question is the label)
-  const sized = spec.cards.map((c) => { const r = String(c.role || '').toLowerCase(); if (r === 'terminal') return Object.assign({ h: 32, w: Math.max(96, up4(textWidth(String(c.label || c.id), 12, true, T.sans) * 1.04 + (c.icon ? 30 : 0) + 40)) }, c); if (r === 'decision' && !c.icon) return Object.assign({}, c, { icon: 'generic/git_branch' }); return c; });
+  const sized = spec.cards.map((c) => { const r = String(c.role || '').toLowerCase(); if (r === 'terminal') return Object.assign({ h: c.icon ? 40 : 32, w: Math.max(96, up4(textWidth(String(c.label || c.id), 12, true, T.sans) * 1.04 + (c.icon ? 24 : 0) + 40)) }, c); if (r === 'decision' && !c.icon) return Object.assign({}, c, { icon: 'generic/git_branch' }); return c; });
   const g = layoutGrid({ zones: spec.zones || [], cards: autoPlace({ maxCols: spec.flowSpec ? 7 : 3, zones: spec.zones || [], cards: sized, links: links0 }), links: links0, T, columnGaps: spec.columnGaps || {}, fitSpans: sized.some((c) => /^(terminal|decision)$/i.test(c.role || '')) });
   const zones = g.zones.filter((z) => typeof z.x === 'number'), cards = g.cards;
   for (const w of g.warnings) d.warnings.push(w);
@@ -219,7 +219,7 @@ export function build(spec, ctx) {
     if ((c.icon ? 44 : 0) + tw > c.w - 12) d.warnings.push(`card "${c.id}": the title is wider than the card; widen it or shorten the title`);
     const bw = badge ? chipW(badge) : 0, bk = badge ? d.kind(c.badgeKind || kind, false) : null, bcol = bk && (bk.strong || bk.stroke);
     mark(blocks.cards, () => {
-      const cell = drawCard(d, spec1, { x: c.x, y: c.y, w: c.w, h: c.h }, '1', role === 'terminal' ? { style: { arcSize: Math.round(c.h / 2) } } : badge ? { style: { spacingRight: bw + 12 } } : {});
+      const cell = drawCard(d, spec1, { x: c.x, y: c.y, w: c.w, h: c.h }, '1', role === 'terminal' ? (c.icon ? { pill: true, style: { arcSize: 100, spacingLeft: PILL.text, spacingRight: PILL.right } } : { style: { arcSize: Math.round(c.h / 2) } }) : badge ? { style: { spacingRight: bw + 12 } } : {});
       cellOf.set(c.id, cell);
       if (badge) d.node({ id: d.uid(cell.id + '_badge'), x: c.w - bw - 8, y: 8, w: bw, h: 18, value: `<b>${h(String(badge).toUpperCase())}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: bcol, strokeWidth: 1.2, fontFamily: T.sans, fontSize: 10, fontColor: bcol, align: 'center', verticalAlign: 'middle', whiteSpace: undefined, part: '1' } });
     });
