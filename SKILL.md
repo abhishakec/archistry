@@ -250,7 +250,7 @@ For a discovery workshop, a usual set is: `discovery-mind-map` and
   `"illustrative": true`.
 - **Header card.** The default header follows the Salesforce Architects kit of
   parts: a full-width band at least 10% of the diagram tall, the title and the
-  description (`subtitle`) on the left, and the Key on the right in even rows.
+  description (`subtitle`) on the left, and the Key on the right in even rows, in a panel as tall as the card.
   `meta` (status, version, date, author) shows under the description, or in the
   key panel when there is no key; `meta.logo` adds an icon by the title. The
   header shows the diagram type as an eyebrow, the title, the description and a

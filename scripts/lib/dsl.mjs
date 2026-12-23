@@ -712,9 +712,9 @@ function headerCard(d, M, width, contentH, metaLine, opts = {}) {
   if (logo) d.icon(logo.key, CARD.pad, Math.round((H - 40) / 2), 40, frame.id);
   if (keyH) {
     const kw = Math.min(W - (leftW + bulge + 24) - 20, items.length ? grid.w + 64 : W), kx = W - 20 - kw;
-    const ph = Math.min(H - 40, Math.max(keyH + 28, 84)), py = Math.round((H - ph) / 2);
+    const py = 20, ph = H - 2 * py; // always the full height of the header, however few entries
     const kp = d.node({ id: d.uid('hdr_key'), x: kx, y: py, w: kw, h: ph, value: '', parent: frame.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: panel.fillColor, strokeColor: 'none', container: '1', collapsible: '0', recursiveResize: '0' } });
-    const top = Math.max(12, Math.round((ph - keyH) / 2) + 4);
+    const top = 16; // the title and the first row stand at the same height in every diagram
     d.text(16, top, 60, 18, '<b>Key</b>', { fontSize: 9, fontColor: d.ink.sub }, kp.id);
     if (items.length) drawKeyItems(d, items, grid, 16, top + 22, kp.id);
     else d.text(16, top + 22, kw - 32, keyLines.length * 18, keyLines.map((t) => h(t)).join('<br>'), { fontSize: CARD.meta, fontColor: d.ink.sub }, kp.id);
