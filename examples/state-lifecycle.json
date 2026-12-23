@@ -4,6 +4,7 @@
   "title": "Case Status Lifecycle",
   "subtitle": "Allowed status transitions and what triggers them",
   "illustrative": true,
+  "legendLabels": { "salesforce": "Open", "warning": "Waiting", "danger": "Escalated", "success": "Resolved", "external": "Closed" },
   "cards": [
     { "id": "start", "col": 0, "row": 1, "label": "Start", "role": "terminal" },
     { "id": "new", "col": 1, "row": 1, "label": "New", "icon": "generic/clipboard_list" },

@@ -3,6 +3,7 @@
   "title": "Release Trains and Hotfixes",
   "subtitle": "Short-lived feature branches, a release branch per train, hotfixes from main",
   "illustrative": true,
+  "legendLabels": { "salesforce": "Feature branch", "integration": "Develop branch", "warning": "Release branch", "success": "Main branch", "danger": "Hotfix branch" },
   "lanes": [
     {
       "id": "feature",

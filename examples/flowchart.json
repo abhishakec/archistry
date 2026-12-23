@@ -4,6 +4,7 @@
   "title": "Which Automation Tool? Decision Flow",
   "subtitle": "Declarative first: pick the simplest tool that meets the requirement",
   "illustrative": true,
+  "legendLabels": { "warning": "Decision", "success": "Flow (declarative)", "integration": "Apex (code)", "salesforce": false },
   "lineLabels": {
     "data": "Next step",
     "focal": "Final step"
@@ -21,7 +22,7 @@
     {
       "id": "t",
       "label": "Recommended tool",
-      "kind": "salesforce",
+      "kind": "neutral",
       "rows": [
         1,
         5
@@ -30,7 +31,7 @@
     {
       "id": "w",
       "label": "Wrap-up",
-      "kind": "success",
+      "kind": "neutral",
       "rows": [
         1,
         5
@@ -115,7 +116,7 @@
         "Bulk-safe, complex logic"
       ],
       "icon": "standard/apex",
-      "kind": "warning"
+      "kind": "integration"
     },
     {
       "id": "end",
@@ -126,7 +127,7 @@
       "label": "Document and test",
       "icon": "generic/file_check",
       "role": "focal",
-      "kind": "success"
+      "kind": "salesforce"
     }
   ],
   "links": [

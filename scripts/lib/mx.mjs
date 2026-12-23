@@ -774,6 +774,7 @@ export function renderSvg(page, opts = {}) {
   }
   function fillAttr(st, dflt, b) {
     let fc = theme === 'dark' && isSolidFill(st.fillColor) ? normColor(st.fillColor) : C(st.fillColor, 'fill', dflt);
+    if (theme === 'dark' && st.sfdTint === '1' && normColor(st.fillColor)) { const [hh, ss] = hexToHsl(normColor(st.fillColor)); fc = hslToHex(hh, Math.min(ss, 0.45), 0.24); } // a status box keeps its colour, so it shows on a dark zone too
     if (fc !== 'none' && st.gradientColor && st.gradientColor !== 'none') {
       const id = 'g' + (++uid);
       const dir = st.gradientDirection || 'south';

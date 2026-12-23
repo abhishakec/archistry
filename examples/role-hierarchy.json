@@ -3,13 +3,14 @@
   "title": "Sales and Service",
   "subtitle": "Record visibility rolls up the tree; Account OWD is Private",
   "illustrative": true,
+  "legendLabels": { "salesforce": "Top role", "success": "Sales branch", "integration": "Service branch" },
   "compactLeaves": true,
   "root": {
     "label": "CEO",
     "kind": "salesforce",
     "children": [
       {
-        "label": "VP Global Sales",
+        "label": "VP Global Sales", "kind": "success",
         "children": [
           {
             "label": "Sales Director EMEA",

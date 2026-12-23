@@ -3,6 +3,7 @@
   "title": "Broadband Fault (As-Is)",
   "subtitle": "Report to resolution: cycle time (CT), wait time (WT) and hand-offs, lead time 9d 4h 47m",
   "illustrative": true,
+  "legendLabels": { "user": "Manual step", "salesforce":false, "data":false, "success":false, "danger": "Bottleneck", "warning": "Rework or time note" },
   "direction": "LR",
   "lanes": [
     {
@@ -46,7 +47,7 @@
     },
     {
       "id": "esc",
-      "kind": "manual",
+      "kind": "user",
       "label": "Escalate by email",
       "sub": "CT 10 min | WT 1 d | Bottleneck",
       "lane": "cc",
@@ -72,7 +73,7 @@
     },
     {
       "id": "update",
-      "kind": "manual",
+      "kind": "user",
       "label": "Update records",
       "sub": "CT 20 min | WT 5 d | Rework",
       "lane": "cc",

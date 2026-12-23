@@ -44,7 +44,7 @@
     { "from": "kb", "to": "sc", "label": "Answers" },
     { "from": "voice", "to": "sc", "label": "Call records" },
     { "from": "agent", "to": "sc", "label": "Handover" },
-    { "from": "sc", "to": "mule", "label": "Customer and order data", "role": "api" },
+    { "from": "sc", "to": "mule", "label": "Order data", "role": "api" },
     { "from": "mule", "to": "bill", "label": "Invoice lookup", "role": "api" },
     { "from": "mule", "to": "erp", "label": "Stock lookup", "role": "api" },
     { "from": "sc", "to": "alerts", "label": "Incident updates", "role": "dashed" },

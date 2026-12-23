@@ -3,6 +3,7 @@
   "title": "Customer Service",
   "subtitle": "L0 value chain to L2 sub-processes; green is in scope for phase 1",
   "illustrative": true,
+  "legendLabels": { "salesforce": "Value chain", "success": "In scope: phase 1", "data": "Phase 2", "muted": "Out of scope" },
   "direction": "LR",
   "nodeWidth": 170,
   "root": {

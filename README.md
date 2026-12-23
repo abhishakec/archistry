@@ -645,7 +645,7 @@ Plans, cutover and risk.
 <a href="examples/roadmap.html"><img src="docs/previews/roadmap.png" alt="roadmap example" width="100%"></a>
 <br><b><code>roadmap</code></b><br>
 What is delivered when, across workstreams and releases?<br>
-<sub><b>Ask:</b> "Create a three-release roadmap across Sales, Service, Data Cloud and Agentforce."</sub><br>
+<sub><b>Ask:</b> "Create a two-release roadmap across Sales, Service, Data Cloud and Agentforce."</sub><br>
 <sub><a href="examples/roadmap.json">spec</a> · <a href="examples/roadmap.drawio">draw.io</a> · <a href="examples/roadmap.html">HTML</a></sub>
 </td>
 <td width="50%" valign="top">

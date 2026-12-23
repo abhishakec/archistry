@@ -45,7 +45,16 @@
     },
     {
       "label": "REQ-012  Video chat with screen share",
-      "cells": ["Could", "AppExchange", "Visual Remote Assistant package", "M"]
+      "cells": ["Could", "AppExchange", "Video support package", "M"]
+    },
+    {
+      "label": "REQ-013  Redact card data in AI voice recordings",
+      "cells": [
+        "Should",
+        "Gap",
+        "Not supported for Agentforce voice recordings",
+        "L"
+      ]
     },
     { "section": "Reporting" },
     {

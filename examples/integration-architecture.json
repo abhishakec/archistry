@@ -3,6 +3,7 @@
   "title": "Order-to-Cash Integration",
   "subtitle": "How an order flows from Salesforce through MuleSoft to the back office, and how status returns",
   "illustrative": true,
+  "legendLabels": { "user": "Order capture", "external": "Finance and fulfilment", "security": "Security", "analytics": "Monitoring" },
   "layout": "canvas",
   "lineLabels": { "main": "Order path", "api": "REST / SOAP call", "data": "Data feed / read", "dashed": "Event / status return" },
   "zones": [

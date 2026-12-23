@@ -77,7 +77,7 @@
           "kind": "success"
         }
       ],
-      "milestones": [{ "label": "Go / no-go", "at": 8, "id": "gng" }]
+      "milestones": [{ "label": "Go / no-go", "at": 7.5, "id": "gng" }]
     },
     {
       "label": "Support",

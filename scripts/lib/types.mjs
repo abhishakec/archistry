@@ -138,7 +138,7 @@ export const ASKS = {
   'test-strategy': 'Summarise the test strategy: levels, owners, environments, tools and exit criteria.',
   'traceability-matrix': 'Build a requirements traceability matrix with SIT and UAT status.',
   'defect-lifecycle': 'Draw the defect lifecycle used in SIT and UAT.',
-  'roadmap': 'Create a three-release roadmap across Sales, Service, Data Cloud and Agentforce.',
+  'roadmap': 'Create a two-release roadmap across Sales, Service, Data Cloud and Agentforce.',
   'project-plan': 'Make a sprint-level gantt for Release 1 with dependencies and milestones.',
   'cutover-plan': 'Draw the go-live weekend cutover plan with owners and the rollback decision point.',
   'risk-matrix': 'Plot the programme risks on a 5 by 5 likelihood / impact matrix.',

@@ -3,6 +3,7 @@
   "title": "Salesforce CI/CD Pipeline",
   "subtitle": "From feature branch to production with automated quality gates",
   "illustrative": true,
+  "legendLabels": { "user": "Developer step", "integration": false, "warning": "Approval gate", "salesforce": "Automated step", "success": "Production release" },
   "lanes": [
     {
       "id": "dev",

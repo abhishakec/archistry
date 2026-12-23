@@ -67,7 +67,11 @@ export function build(spec, ctx) {
   // connector runs level from box to box (user, 2026-12-23)
   const level = spec.type === 'current-future-state';
   const STATUS = level ? Object.assign({}, STATUS0, { new: Object.assign({}, STATUS0.new, { kind: 'data' }) }) : STATUS0; // the Salesforce zone is blue, so its new boxes take the violet (it also reads well in dark mode)
-  const wash = (hex) => mixHex(hex, 0.12);
+  // status boxes: one strength for every colour (same luminance), strong enough to stand clear of the pale zone behind them
+  // while the grey detail text keeps 4.5:1
+  const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const wash = (hex) => { let t = 0.08; while (t < 0.5 && lum(mixHex(hex, t)) > 0.7) t += 0.01; return mixHex(hex, t); };
+  const solid = (hex) => { let c = hex; for (let i = 0; i < 40 && 1.05 / (lum(c) + 0.05) < 5; i++) c = '#' + [1, 3, 5].map((k) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.96).toString(16).padStart(2, '0')).join(''); return c; }; // a badge fill that carries white text
   const chipW = (txt) => up4(textWidth(String(txt).toUpperCase(), 10, true, T.sans) + 18);
   const badgeOf = (c) => { const st = c.status ? STATUS[String(c.status).toLowerCase()] : null; return c.badge === undefined ? st && st.badge : c.badge; };
   // the width a card's title and detail lines need, with room for its icon and badge
@@ -101,6 +105,8 @@ export function build(spec, ctx) {
     const cols = [...new Set(cards.map((c) => c.col))].sort((x, y) => x - y);
     const shift = new Map();
     let acc = 0;
+    // level lines run straight, so a label needs its own width only, and every gap between two zones takes the widest one's
+    const levelNeed = level ? Math.max(0, ...links0.map((l) => { const a = cards.find((c) => c.id === l.from), b = cards.find((c) => c.id === l.to); return a && b && l.label && a.zone !== b.zone && a.col !== b.col ? up4(textWidth(String(l.label), 9, false, T.sans) * 1.04 + 8) : 0; })) : 0;
     const byCol = new Map(cols.map((k) => [k, cards.filter((c) => c.col === k)]));
     const zonesOf = (k) => new Set(byCol.get(k).map((c) => c.zone).filter(Boolean));
     cols.forEach((k, i) => {
@@ -111,10 +117,11 @@ export function build(spec, ctx) {
       const here = zonesOf(k), there = zonesOf(nx), cross = [...here].some((z) => !there.has(z)) || [...there].some((z) => !here.has(z));
       let need = 0;
       for (const l of links0) { const a = cards.find((c) => c.id === l.from), b = cards.find((c) => c.id === l.to); if (!a || !b || !l.label) continue; if (Math.min(a.col, b.col) === k && Math.max(a.col, b.col) === nx) { const lw = up4(textWidth(String(l.label), 9, false, T.sans) * 1.04 + 8); need = Math.max(need, Math.abs((a.y + a.h / 2) - (b.y + b.h / 2)) > 12 ? lw * 2 - 16 : lw); } }
+      if (level && cross) { if ((spec.columnGaps || {})[k] !== undefined) return; need = Math.max(levelNeed, 32); }
       if (!need) return;
       const have = Math.min(...byCol.get(nx).map((c) => c.x)) - Math.max(...byCol.get(k).map((c) => c.x + c.w)) + (growth.get(k) || 0) * 0;
       const rights = byCol.get(k).map((c) => c.x + c.w), want = need + (cross ? 64 : 16) + (Math.max(...rights) - Math.min(...rights));
-      if (have < want) acc += want - have;
+      if (have < want || (level && cross)) acc += want - have;
     });
     for (const c of cards) { c.x += shift.get(c.col) || 0; if (c._nw2) c.w = c._nw2; }
     for (const z of zones) { const m = cards.filter((c) => c.zone === z.id); if (m.length) z.x = Math.min(...m.map((c) => c.x)) - zoneLeft.get(z.id); }
@@ -241,15 +248,15 @@ export function build(spec, ctx) {
     mark(blocks.cards, () => {
       const cell = drawCard(d, spec1, { x: c.x, y: c.y, w: c.w, h: c.h }, '1', role === 'terminal' ? (c.icon ? { pill: true, style: { arcSize: 100, spacingLeft: PILL.text, spacingRight: PILL.right } } : { style: { arcSize: Math.round(c.h / 2) } }) : badge ? { style: { spacingRight: bw + 12 } } : {});
       cellOf.set(c.id, cell);
-      if (level && String(c.status).toLowerCase() === 'new') { // a fill that shows on the blue zone; the hub wears its own product colour
-        const own = role === 'focal' && productColor(c.label), k = d.kind(kind, false);
-        if (own) Object.assign(cell.style, { fillColor: wash(own), strokeColor: own }); else if (!c.kind) cell.style.fillColor = wash(k.strong || k.stroke);
+      if (level && st) { // a fill that shows on the zone; the hub wears its own product colour
+        const own = role === 'focal' && productColor(c.label), k = d.kind(kind, false), col = own || k.strong || k.stroke;
+        Object.assign(cell.style, { fillColor: wash(col), strokeColor: col, sfdTint: '1' });
       }
       if (level && role === 'focal' && (c.rows || 1) >= 3 && c.icon) { // the tall hub: a large icon and title, so it reads as the centre of the picture
         const ic = d.cells.find((k) => k.parent === cell.id && k.style && k.style.shape === 'image');
         if (ic) { const n = 56, gap = 14; ic.geo.x = 16; ic.geo.y = Math.round((c.h - n) / 2); ic.geo.w = ic.geo.h = n; Object.assign(cell.style, { fontSize: 16, spacingLeft: 16 + n + gap, spacingRight: 12 }); }
       }
-      if (badge) d.node({ id: d.uid(cell.id + '_badge'), x: c.w - bw - 8, y: 8, w: bw, h: 18, value: `<b>${h(String(badge).toUpperCase())}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: bcol, strokeWidth: 1.2, fontFamily: T.sans, fontSize: 10, fontColor: bcol, align: 'center', verticalAlign: 'middle', whiteSpace: undefined, part: '1' } });
+      if (badge) d.node({ id: d.uid(cell.id + '_badge'), x: c.w - bw - 8, y: 8, w: bw, h: 18, value: `<b>${h(String(badge).toUpperCase())}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: level ? solid(bcol) : '#ffffff', strokeColor: level ? 'none' : bcol, strokeWidth: level ? undefined : 1.2, fontFamily: T.sans, fontSize: 10, fontColor: level ? '#ffffff' : bcol, align: 'center', verticalAlign: 'middle', whiteSpace: undefined, part: '1' } });
     });
     box.set(c.id, { x: c.x, y: c.y, w: c.w, h: c.h });
   }
@@ -300,7 +307,7 @@ export function build(spec, ctx) {
   for (const [key, st] of statusSeen) {
     const k = d.kind(st.kind, false), kk = d.palette.kindKey(st.kind);
     if (!plainKinds.has(kk)) d.usedKinds.delete(kk); // a status colour is keyed by its status name, not its kind
-    d.legendExtra.push({ swatch: { style: { fillColor: level && key === 'new' ? wash(k.strong || k.stroke) : k.fill, strokeColor: k.strong || k.stroke, strokeWidth: 1.2 } }, label: (spec.statusLabels && spec.statusLabels[key]) || st.label });
+    d.legendExtra.push({ swatch: { style: Object.assign({ fillColor: level ? wash(k.strong || k.stroke) : k.fill, strokeColor: k.strong || k.stroke, strokeWidth: 1.2 }, level ? { sfdTint: '1' } : {}) }, label: (spec.statusLabels && spec.statusLabels[key]) || st.label });
   }
   for (const r of ['main', 'api', 'data', 'dashed']) if (usedLinkRoles.has(r)) { const sty = LINKS[r]; d.legendExtra.push({ line: 'x', style: Object.assign({ strokeColor: sty.stroke, strokeWidth: sty.w, endArrow: 'block', endFill: '1', endSize: 5 }, sty.dash ? { dashed: '1', dashPattern: sty.dash } : {}), label: LABELS[r] }); }
 

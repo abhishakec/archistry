@@ -4,6 +4,7 @@
   "title": "Case Escalation: Record-Triggered Flow",
   "subtitle": "Case · after save · runs when Priority or Status changes",
   "illustrative": true,
+  "legendLabels": { "warning": "Decision", "salesforce": "Flow element", "danger": "Fault handling" },
   "zones": [
     { "id": "entry", "label": "Entry criteria", "kind": "neutral" },
     { "id": "sla", "label": "Entitlement and SLA", "kind": "salesforce" },

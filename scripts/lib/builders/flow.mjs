@@ -605,6 +605,7 @@ export function drawAid(d, spec) {
     }
   }
   const used = new Set(steps.map((s) => s.kind));
+  d.usedKinds.clear(); // here a colour means the kind of step, so the key lists only those
   for (const k of ['instruction', 'action', 'prompt', 'handoff']) if (used.has(k)) { const c = d.kind(UPN_KINDS[k].color, false); d.legendExtra.push({ swatch: { style: { fillColor: '#ffffff', strokeColor: c.strong || c.stroke, strokeWidth: 1.2 } }, label: { instruction: 'Agent instruction step (LLM reasoning)', action: 'Agent action (deterministic: Flow / Apex / API)', prompt: 'Prompt template', handoff: 'Human handoff' }[k] }); }
   void x1;
 }

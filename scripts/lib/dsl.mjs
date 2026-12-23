@@ -504,7 +504,7 @@ function legendItems(d) {
   let items = [];
   const custom = Array.isArray(spec.legend) ? spec.legend : null;
   if (custom) { for (const it of custom) items.push({ kind: it.kind, label: it.label, line: it.line }); return items.filter((i) => i.label); }
-  for (const [k, label] of d.usedKinds) items.push({ kind: k, label: (spec.legendLabels && spec.legendLabels[k]) || label });
+  for (const [k, label] of d.usedKinds) if (!spec.legendLabels || spec.legendLabels[k] !== false) items.push({ kind: k, label: (spec.legendLabels && spec.legendLabels[k]) || label });
   for (const [k, v] of d.usedLines) items.push({ line: k, label: (spec.legendLabels && spec.legendLabels[k]) || v.label });
   for (const it of d.legendExtra) items.push(it);
   items = items.filter((i) => !i.line || lineLook(keyLineStyle(i)));

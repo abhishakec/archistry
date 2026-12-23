@@ -3,6 +3,7 @@
   "title": "Field Service Discovery",
   "subtitle": "Workshop context for a utilities field service programme",
   "illustrative": true,
+  "legend": false,
   "nodeWidth": 190,
   "root": {
     "label": "Field Service Programme",
