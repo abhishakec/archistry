@@ -7,7 +7,7 @@ import { Diagram, finishPage, h, measure, resolveIcon, wash, solid, LOOK } from 
 
 const U = 54, COLS = 24, LABEL_W = 176, GAP = 14, PAD = 16, LINK_GAP = 50, BLOCK = '#4f46c8', DETAIL = '#36425c';
 const LINES = {
-  copy: { label: 'Data is copied', both: 'Copied both ways', style: { strokeColor: '#36425c', strokeWidth: 1.4 } },
+  copy: { label: 'Data is loaded or processed', both: 'Data is loaded both ways', style: { strokeColor: '#36425c', strokeWidth: 1.4 } },
   live: { label: 'Zero copy: data stays in place', both: 'Zero copy, shared both ways', style: { strokeColor: '#0b827c', strokeWidth: 2.4 } },
   out: { label: 'Shared, queried or activated', both: 'Used both ways', style: { strokeColor: '#5a1ba9', strokeWidth: 1.8 } },
 };

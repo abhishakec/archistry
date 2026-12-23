@@ -35,7 +35,7 @@ diagram, simplified: data enters at the bottom and is used at the top.
 - **Links are straight.** Two linked cards need columns, or a row, in common;
   the line runs through the middle of what they share, or at column `at`. A
   WARNING names a card that a line would cross: leave a gap there.
-- **`role`:** `copy` data is moved, `live` zero copy, `out` shared, queried or
+- **`role`:** `copy` data is loaded, mapped or processed, `live` zero copy, `out` shared, queried or
   activated. `both` puts an arrow at each end. The key explains the ones used;
   `lineLabels` renames them, `legendLabels` names the card colours.
 

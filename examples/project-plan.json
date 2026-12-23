@@ -113,6 +113,25 @@
       ]
     },
     {
+      "label": "Test",
+      "bars": [
+        {
+          "id": "sit",
+          "label": "System integration test",
+          "start": "2027-03-22",
+          "end": "2027-04-02",
+          "status": "planned"
+        },
+        {
+          "id": "uat",
+          "label": "User acceptance test",
+          "start": "2027-04-05",
+          "end": "2027-04-16",
+          "status": "planned"
+        }
+      ]
+    },
+    {
       "label": "Data",
       "bars": [
         {
@@ -133,26 +152,7 @@
           "id": "mock2",
           "label": "Mock 2",
           "start": "2027-03-22",
-          "end": "2027-03-26",
-          "status": "planned"
-        }
-      ]
-    },
-    {
-      "label": "Test",
-      "bars": [
-        {
-          "id": "sit",
-          "label": "System integration test",
-          "start": "2027-03-22",
           "end": "2027-04-02",
-          "status": "planned"
-        },
-        {
-          "id": "uat",
-          "label": "User acceptance test",
-          "start": "2027-04-05",
-          "end": "2027-04-16",
           "status": "planned"
         }
       ]

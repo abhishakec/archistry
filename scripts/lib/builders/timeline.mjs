@@ -255,7 +255,8 @@ export function build(spec, ctx) {
     if (hot) heavy = true;
     deps.push({ from: a.id, to: b.id, fromSides: { E: 0, S: 40, N: 40 }, toSides: { W: 0, N: 6, S: 6 }, style: { strokeColor: hot ? NAVY : crit.size ? PLANNED : d.ink.line, strokeWidth: hot ? 2.4 : 1.2, endArrow: 'block', endSize: hot ? 4 : 5, arcSize: 8, jumpStyle: 'none' } });
   }
-  // straight where the two share a height, else one bend into the top or bottom, else two bends in the gap; the router takes the rest
+  // straight where the two share a height, else one bend into the start of the bar (x is time), else two bends in the gap,
+  // else one bend into its middle; the router takes the rest
   const box = allBars.concat(labelCells).map((c) => d.abs(c)), byId = new Map(box.map((b) => [b.id, b]));
   const clear = (x1, y1, x2, y2, skip) => !box.some((b) => !skip.includes(b.id) && Math.max(x1, x2) > b.x - 5 && Math.min(x1, x2) < b.x + b.w + 5 && Math.max(y1, y2) > b.y - 5 && Math.min(y1, y2) < b.y + b.h + 5);
   const simple = (l) => {
@@ -263,9 +264,11 @@ export function build(spec, ctx) {
     const put = (entry, points) => d.edge({ id: d.uid(`e_${l.from}_${l.to}`), source: l.from, target: l.to, exit: { fx: 1, fy: 0.5 }, entry, points, style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle' }, l.style) });
     if (Math.abs(ay - by) < 1 && b.x > ax && clear(ax, ay, b.x, by, skip)) return put({ fx: 0, fy: 0.5 });
     if (Math.abs(ay - by) < 1) return null;
-    if (cx > ax + 14 && clear(ax, ay, cx, ay, skip) && clear(cx, ay, cx, down ? b.y : b.y + b.h, skip)) return put({ fx: 0.5, fy: down ? 0 : 1 }, [{ x: cx, y: ay }]);
+    const bend = (x) => x > ax + 14 && clear(ax, ay, x, ay, skip) && clear(x, ay, x, down ? b.y : b.y + b.h, skip) && put({ fx: (x - b.x) / b.w, fy: down ? 0 : 1 }, [{ x, y: ay }]);
+    const early = bend(Math.min(cx, b.x + 18));
+    if (early) return early;
     if (b.x - ax >= 28) for (const t of [0.5, 0.25, 0.75]) { const x = Math.round(ax + (b.x - ax) * t); if (clear(ax, ay, x, ay, skip) && clear(x, ay, x, by, skip) && clear(x, by, b.x, by, skip)) return put({ fx: 0, fy: 0.5 }, [{ x, y: ay }, { x, y: by }]); }
-    return null;
+    return bend(cx) || null;
   };
   const hard = deps.filter((l) => !simple(l));
   if (hard.length) d.routeEdges(hard, allBars.concat(labelCells), { bendCost: 8, exact: true, soft: [{ x: 0, y: 0, w: W, h: gridTop, cost: 60 }, { x: 0, y: 0, w: LW, h: bottom, cost: 60 }, ...feet.map((f) => ({ x: LW + f.x - 3, y: f.from, w: 6, h: bottom - f.from, cost: 400 }))] });
