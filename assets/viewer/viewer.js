@@ -1524,7 +1524,7 @@
     on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { var ls = labelSnap(); var d = +v - c.geo.h; c.geo.h = +v; if (c.style.sfdHeader === undefined) makeRoom(c, d); labelFix(ls); } }));
     on('i-link', 'change', change(function (c, v) { var t = linkTagOf(c); if (v) { c.link = v; if (t) t.link = v; } else delete c.link; }));
     inspector.querySelectorAll('.sw').forEach(function (sw) { sw.onclick = function () { var k = KINDS[+sw.getAttribute('data-kind')]; pushUndo(); cells.forEach(function (c) { if (!c.vertex) return; if (isLane(c)) softLane(c, k[1]); else { c.style.fillColor = k[0]; c.style.strokeColor = k[1]; } }); render(); }; });
-    on('i-reroute', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge) { c.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete c.style[k]; }); if (!c.style.edgeStyle || c.style.edgeStyle === 'none') c.style.edgeStyle = 'orthogonalEdgeStyle'; } }); render(); });
+    on('i-reroute', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge && c.style.curved === '1') { c.geo.points = []; return; } if (c.edge) { c.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete c.style[k]; }); if (!c.style.edgeStyle || c.style.edgeStyle === 'none') c.style.edgeStyle = 'orthogonalEdgeStyle'; } }); render(); });
     on('i-flip', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge) { var t = c.source; c.source = c.target; c.target = t; c.geo.points = (c.geo.points || []).slice().reverse(); var s = c.style, ex = [s.exitX, s.exitY], en = [s.entryX, s.entryY]; if (en[0] !== undefined) { s.exitX = en[0]; s.exitY = en[1]; } else { delete s.exitX; delete s.exitY; } if (ex[0] !== undefined) { s.entryX = ex[0]; s.entryY = ex[1]; } else { delete s.entryX; delete s.entryY; } } }); render(); });
     on('i-jump', 'change', change(function (c, v) { if (c.edge) c.style.jumpStyle = v; }));
     on('i-jsize', 'change', change(function (c, v) { if (c.edge) c.style.jumpSize = v; }));
@@ -2817,6 +2817,8 @@
   function isFocusable(c) { return c.vertex; }
   var raf = 0;
   function frame() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; pillSync(); var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); if (S.live) svg.classList.add('live'); applyView(); drawOverlay(); }); }
+  // a mapping line is a curve, and stays one however it is edited (files saved earlier may hold a plain or elbow line)
+  function asCurve(e) { if (e.style.curved === '1') return; e.style.edgeStyle = 'entityRelationEdgeStyle'; e.style.curved = '1'; e.style.segment = '70'; delete e.style.rounded; delete e.style.arcSize; }
   function beginMove() {
     pushUndo();
     if (drag) drag.lsnap = labelSnap();
@@ -2838,7 +2840,7 @@
       else if ((sIn || tIn) && topLevelMove) {
         // one end moves: let the line re-route itself
         var ortho = /orthogonal|elbow|entityRelation/.test(e.style.edgeStyle || '');
-        if (e.style.curved === '1' || isPill(cellById(e.source)) || isPill(cellById(e.target))) { e.geo.points = []; if (e.style.edgeStyle === 'none') { e.style.edgeStyle = 'orthogonalEdgeStyle'; e.style.rounded = '1'; e.style.arcSize = '8'; } } // keeps its ends
+        if (e.style.curved === '1' || isPill(cellById(e.source)) || isPill(cellById(e.target))) { e.geo.points = []; asCurve(e); } // keeps its ends and stays a curve
         else if (ortho) { e.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete e.style[k]; }); delete e.geo.x; e.geo.x = 0; }
       }
     });

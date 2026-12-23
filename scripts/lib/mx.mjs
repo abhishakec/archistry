@@ -628,8 +628,11 @@ export function edgePath(c, idx, bounds) {
   }
   // an S-curve: out of the side for `segment` px, a slope, and into the other side (draw.io's entity relation route, curved)
   if (!way.length && p0 && p1 && st.curved === '1' && es === 'entityRelationEdgeStyle') {
-    const k = p1.x >= p0.x ? 1 : -1, seg = Math.min(num(st.segment, 30), Math.abs(p1.x - p0.x) / 2) * k;
-    return Math.abs(p0.y - p1.y) < 0.5 ? { pts: [p0, p1], curved: false } : { pts: [p0, { x: p0.x + seg, y: p0.y }, { x: p1.x - seg, y: p1.y }, p1], curved: true };
+    const dx = p1.x - p0.x, side = (s, k) => (s === 'E' ? 1 : s === 'W' ? -1 : k), d0 = side(s0, dx >= 0 ? 1 : -1), d1 = side(s1, dx >= 0 ? -1 : 1);
+    const facing = dx * d0 > 0 && dx * d1 < 0; // else the end lies behind the side it leaves from: swing out and around
+    if (facing && Math.abs(p0.y - p1.y) < 0.5) return { pts: [p0, p1], curved: false };
+    const seg = facing ? Math.min(num(st.segment, 30), Math.abs(dx) / 2) : 30;
+    return { pts: [p0, { x: p0.x + seg * d0, y: p0.y }, { x: p1.x + seg * d1, y: p1.y }, p1], curved: true };
   }
   if (!way.length && ortho) {
     // automatic orthogonal route
