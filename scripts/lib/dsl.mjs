@@ -808,7 +808,7 @@ const sameHue = (a, b) => { if (isGrey(a) || isGrey(b)) return isGrey(a) && isGr
 /** A fill that carries the colour without a crisp border: a heat cell, a table cell. */
 export const heatTint = (hex) => toLum(hex, BOX_LUM);
 // Tinted boxes (user's own colours, 2026-12-23): fresh, very light fills in the hue of the crisp border
-const FRESH = { '#2e844a': '#f5fff8', '#0176d3': '#f0f8ff', '#ca8501': '#fff8eb', '#ba0517': '#fff5f5' };
+const FRESH = { '#2e844a': '#f5fff8', '#0176d3': '#f0f8ff', '#ca8501': '#fff8eb', '#ba0517': '#fff5f5', '#e3066a': '#fff5fa' };
 /** The fill of a tinted box with this border colour. */
 export const wash = (hex) => FRESH[hex.toLowerCase()] || (isGrey(hex) ? '#f7f9fc' : hslHex(hueOf(hex), 1, 0.975));
 const hslHex = (h, s, l) => '#' + [0, 8, 4].map((n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }).join('');
@@ -818,6 +818,26 @@ export const band = (hex) => toLum(hex, BAND_LUM);
 export const solid = (hex) => { let c = hex; for (let i = 0; i < 40 && 1.05 / (lum(c) + 0.05) < 5; i++) c = '#' + [1, 3, 5].map((k) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.96).toString(16).padStart(2, '0')).join(''); return c; };
 const readable = (hex) => { let c = hex; for (let i = 0; i < 30 && (BAND_LUM + 0.05) / (lum(c) + 0.05) < 4.55; i++) c = '#' + rgb(c).map((v) => Math.round(v * 0.96).toString(16).padStart(2, '0')).join(''); return c; };
 const MIN_LIFT = 1.12;
+// Looks the user set by hand in the editor (2026-12-23), per type.
+const TEAM_LANES = ['#faeff0', '#e9f3fb', '#fff5fa', '#ebf3ee', '#f5effd', '#fbf3e3']; // one colour per team on a process overview; the first four are the user's
+function typeLook(d, type, ons, painted) {
+  if (type === 'current-future-state') {
+    for (const c of ons) { // hairline containers; the Salesforce one is pale blue
+      const blue = sameHue(c.style.strokeColor, '#0176d3');
+      Object.assign(c.style, { strokeWidth: 0.5, fillColor: blue ? '#f5faff' : isGrey(c.style.strokeColor) ? '#fafafa' : '#fcfcfd' }, blue ? { sfdTint: '2' } : {});
+    }
+    for (const c of painted) if (c.style.strokeColor.toLowerCase() === '#0176d3') { // what is new: white with a blue border, detail text as dark as on the tinted boxes
+      c.style.fillColor = '#ffffff';
+      delete c.style.sfdTint;
+      c.value = String(c.value || '').replace(/color="#5c5c5c"/gi, `color="${DETAIL}"`);
+    }
+    for (const c of d.cells) if (/_badge$/.test(c.id) && c.style.fillColor === solid('#0176d3')) c.style.fillColor = '#0176d3'; // the full brand blue still carries white text (4.5:1)
+  }
+  if (/^business-process/.test(type)) { // lanes without a colour of their own
+    const quiet = d.cells.filter((c) => c.style.sfdLane === '1' && isHex(c.style.fillColor) && Math.max(...rgb(c.style.fillColor)) - Math.min(...rgb(c.style.fillColor)) < 10);
+    quiet.forEach((c, i) => { c.style.fillColor = /overview$/.test(type) ? TEAM_LANES[i % TEAM_LANES.length] : '#fafafa'; });
+  }
+}
 // Gives every innermost box a clear step from what lies behind it, in the look that suits the page.
 function liftBoxes(d) {
   const type = String(d.spec.type || '');
@@ -860,6 +880,7 @@ function liftBoxes(d) {
     if (white) Object.assign(st, { fillColor: band(st.strokeColor), sfdTint: '2' });
     else if (st.sfdLane !== '1' && l > 0.85 && st.fillColor.toLowerCase() !== '#ffffff') st.fillColor = '#fcfcfd'; // the container steps back to a neutral near-white, so a box of its own colour still shows
   }
+  typeLook(d, type, ons, painted);
   // boxes on the open page: a coloured one gets the soft tint, a neutral one stays white
   if (!isAgent) for (const b of boxes) if (b.alone && b.c.value && !b.c.leaf && !ons.has(b.c) && !isGrey(b.c.style.strokeColor) && b.c.style.sfdTint !== '1' && lum(b.c.style.fillColor) > 0.6 && !boxes.some((o) => inside(o, b))) paint(b.c, true);
   for (const c of d.cells) if (c.vertex && c.style.sfdTint && isHex(c.style.fillColor)) {

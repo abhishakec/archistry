@@ -64,6 +64,10 @@ this file applies to the types that stay on the flow engine.
 | `edges`     | `{ from, to, label, kind, main }`                                                                      |
 | `wrap`      | Without lanes: continue on a new row after this many columns (long linear flows)                       |
 
+**Lane colours:** on a `business-process-overview` each team lane without a colour
+of its own (kind `user` or `external`) gets a soft colour in turn; on a
+`business-process-detail` those lanes are light grey, so lanes with a kind stand out.
+
 **Swimlane layout** (left to right): a step in another lane may share its
 predecessor's column (one straight vertical run); a step in the same lane takes
 the next column. The engine tries three column-sharing modes and keeps the page

@@ -44,7 +44,7 @@ diagram of that type.
 | `rows`       | How many rows a card spans (a hub that receives or sends several connectors spans 2 to 5).                                                                                                                                                                                   |
 | `role`       | `card`, `focal` (hub, soft tint, 1.6px line), `store` (data store), `external` (outside system), `channel` (person or channel), `terminal` (start or end pill), `decision` (a question with branches).                                                               |
 | `kind`       | Colour of the card's line, from the same list as zones. A role has a default kind (store: data, external: external, channel: user, others: salesforce).                                                                                                                      |
-| `status`     | `new`, `keep`, `retire` or `gap`: colours the card (blue, green, red, amber; new is violet in `current-future-state`) and puts a small badge on its top edge. Each status used gets an entry in the key. `statusLabels` renames them. For `current-future-state`.                                                     |
+| `status`     | `new`, `keep`, `retire` or `gap`: colours the card (blue, green, red, amber) and puts a small badge on its top edge. Each status used gets an entry in the key. `statusLabels` renames them. For `current-future-state`.                                                     |
 | `badge`      | A free badge text on the card's top edge (coloured by `badgeKind`, default the card's kind).                                                                                                                                                                                 |
 | `links[]`    | `from`, `to`, `label` (sentence case, no step numbers), `role`: `data` (default grey), `main` (the one journey, terracotta), `api` (blue), `dashed` (write-back, async, return, loop back, overflow, fault).                                                                 |
 | `lineLabels` | Renames the line entries in the key, e.g. `{ "main": "Main journey" }`.                                                                                                                                                                                                      |
@@ -63,11 +63,11 @@ the hub, then the connected systems and the gaps.
   and both ends of a connector stand at the same height, so it runs straight. A
   connector can only bend when its two boxes do not share a row.
 - Give every card a `status` and leave out `kind` and `role`: the colour is the
-  status (red retire, green keep, violet new, amber gap), and the key lists only
-  that. A new box is violet so that it stands out on the blue Salesforce zone; a
+  status (red retire, green keep, blue new, amber gap), and the key lists only
+  that. A new box is white with a blue border, on a pale blue Salesforce zone; a
   hub named after a Salesforce cloud wears that product's colour (Service Cloud
-  pink) as border and fill. Every status box has the same strength of fill, so
-  it stands clear of its zone in light and dark mode, and its badge is solid
+  pink) as border and fill. Containers have a hairline border; every status box
+  stands clear of its zone in light and dark mode, and its badge is solid
   with white text. The hub takes `"role": "focal"` and `rows` over all the rows it serves;
   from three rows up it gets a large icon and title.
 - The gaps between the zones are all equal: the longest label on a connector

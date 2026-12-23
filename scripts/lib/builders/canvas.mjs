@@ -66,7 +66,7 @@ export function build(spec, ctx) {
   // current vs future state: rows are read across, so every box has the same width, rows keep one spacing and every
   // connector runs level from box to box (user, 2026-12-23)
   const level = spec.type === 'current-future-state';
-  const STATUS = level ? Object.assign({}, STATUS0, { new: Object.assign({}, STATUS0.new, { kind: 'data' }) }) : STATUS0; // the Salesforce zone is blue, so its new boxes take the violet (it also reads well in dark mode)
+  const STATUS = STATUS0;
   const chipW = (txt) => up4(textWidth(String(txt).toUpperCase(), 10, true, T.sans) + 18);
   const badgeOf = (c) => { const st = c.status ? STATUS[String(c.status).toLowerCase()] : null; return c.badge === undefined ? st && st.badge : c.badge; };
   // the width a card's title and detail lines need, with room for its icon and badge
