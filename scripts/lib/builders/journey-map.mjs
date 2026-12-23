@@ -131,7 +131,7 @@ export function build(spec, ctx) {
       placed.forEach((l, i) => {
         const lh = l.length ? l[l.length - 1].y + CH : 0, col = status || stage[i];
         for (const it of l) {
-          const c = d.node({ id: d.uid('chip'), x: colX(i) + it.x, y: y + 10 + Math.round((rh - lh) / 2) + it.y, w: it.w, h: CH, value: `<b>${h(it.t)}</b>`, connectable: '0', style: Object.assign({ rounded: '1', arcSize: icons ? 14 : 24, absoluteArcSize: '1', strokeColor: icons ? mixHex(col, 0.55) : col, strokeWidth: 1.2, fontFamily: sans, fontColor: INK, fontSize: 11, align: icons ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: icons ? (it.ic ? 32 : 12) : 0, whiteSpace: undefined }, icons ? { fillColor: '#ffffff', container: '1', collapsible: '0' } : { fillColor: wash(col), sfdTint: '1' }) });
+          const c = d.node({ id: d.uid('chip'), x: colX(i) + it.x, y: y + 10 + (icons ? 0 : Math.round((rh - lh) / 2)) + it.y, w: it.w, h: CH, value: `<b>${h(it.t)}</b>`, connectable: '0', style: Object.assign({ rounded: '1', arcSize: icons ? 14 : 24, absoluteArcSize: '1', strokeColor: icons ? mixHex(col, 0.55) : col, strokeWidth: 1.2, fontFamily: sans, fontColor: INK, fontSize: 11, align: icons ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: icons ? (it.ic ? 32 : 12) : 0, whiteSpace: undefined }, icons ? { fillColor: '#ffffff', container: '1', collapsible: '0' } : { fillColor: wash(col), sfdTint: '1' }) });
           if (it.ic) d.icon(it.ic.key, 8, (CH - 18) / 2, 18, c.id);
         }
       });
