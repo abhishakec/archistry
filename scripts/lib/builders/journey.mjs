@@ -1,110 +1,194 @@
-// journey.mjs (golden look) — phase x row grids: customer-journey map (with emotion curve) and service-blueprint.
-// Phases are soft zones with mono caps titles, rows are soft lanes, cells are golden cards, the emotion curve a thin line.
-import { Diagram, finishPage, stackLanes, measure, h, small, up10, clamp, textWidth, resolveIcon, mixHex, GOLDEN, LOOK, wash } from '../dsl.mjs';
+// journey.mjs — customer-journey and service-blueprint, one look: coloured stage arrows (user, 2026-12-23), one column colour per stage, thoughts as
+// quotes, a smooth emotion line with faces, pain points in red above opportunities in green, systems with their icons.
+// Journey after NN/g: person and scenario on top, stages with actions, thoughts and emotions, then opportunities and owners.
+// Blueprint after NN/g and IxDF: evidence, customer actions, front stage, back stage, support processes. The three lines have a
+// strip of their own between the rows, short arrows cross them (one-way, or both ways where the two sides must agree), and
+// what the customer cannot see lies on a darker ground.
+import { Diagram, finishPage, stackLanes, measure, h, up10, clamp, textWidth, resolveIcon, mixHex, LOOK, wash, solid, styleImage } from '../dsl.mjs';
 
-const cap = (t, color = LOOK.sub) => `<font style="font-size:10px" color="${color}"><b>${t}</b></font>`;
-const sans = (t, size, color) => `<font style="font-size:${size}px" color="${color}">${t}</font>`;
-const monoStyle = (size, color, extra = {}) => Object.assign({ fillColor: 'none', strokeColor: 'none', fontSize: size, fontColor: color, whiteSpace: undefined }, extra);
+const STAGE = ['#0176d3', '#0b827c', '#5a1ba9', '#dd5a1b', '#3a49da', '#2e844a'];
+const DETAIL = '#36425c', NOTCH = 14, GAP = 8;
+// a line icon for the usual rows; a row can name its own
+const ROW_ICON = [[/customer action/i, 'user'], [/front.?stage/i, 'headset'], [/back.?stage/i, 'users'], [/support|process/i, 'workflow'], [/evidence/i, 'file_text'], [/time|duration/i, 'clock'], [/doing|action|steps?$/i, 'clipboard_list'], [/think|mindset|thought/i, 'message_square'], [/touch|channel/i, 'smartphone'], [/feel|emotion/i, 'heart_pulse'], [/pain|friction|problem|fail|risk/i, 'triangle_alert'], [/opportunit|idea|improve/i, 'lightbulb'], [/owner|team|responsib/i, 'users'], [/system|product|tech/i, 'layers'], [/metric|kpi|measure/i, 'trending_up']];
+const rowIcon = (r, label) => r.icon || (ROW_ICON.find(([re]) => re.test(label)) || [])[1];
+const MOOD = (s) => (s <= -1.75 ? '#ba0517' : s < -0.25 ? '#c2610c' : s <= 0.25 ? '#5a7299' : '#2e844a');
+// a filled face: the mouth follows the score
+const face = (s) => {
+  const c = MOOD(s), m = clamp(s, -2, 2) * 1.9, y = 15.4 - m * 0.35;
+  const brow = s <= -1.75 ? '<path d="M7 7.6 10 9M17 7.6 14 9"/>' : '';
+  return 'data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="${c}" stroke="#ffffff" stroke-width="1"/><g fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"><path d="M9 10h.01M15 10h.01"/><path d="M8 ${y.toFixed(1)}Q12 ${(y + m * 1.5).toFixed(1)} 16 ${y.toFixed(1)}"/>${brow}</g></svg>`).toString('base64');
+};
+// monotone cubic through the points, as a fine polyline: it never swings past a high or a low
+const smooth = (p, step = 8) => {
+  const n = p.length, s = [], t = [], out = [p[0]];
+  for (let i = 0; i < n - 1; i++) s.push((p[i + 1].y - p[i].y) / (p[i + 1].x - p[i].x));
+  for (let i = 0; i < n; i++) t.push(i === 0 ? s[0] : i === n - 1 ? s[n - 2] : s[i - 1] * s[i] <= 0 ? 0 : (2 * s[i - 1] * s[i]) / (s[i - 1] + s[i]));
+  for (let i = 0; i < n - 1; i++) for (let k = 1; k <= step; k++) {
+    const u = k / step, w = p[i + 1].x - p[i].x, a = u * u * u, b = u * u;
+    out.push({ x: Math.round(p[i].x + u * w), y: Math.round(((2 * a - 3 * b + 1) * p[i].y + (a - 2 * b + u) * w * t[i] + (3 * b - 2 * a) * p[i + 1].y + (a - b) * w * t[i + 1]) * 10) / 10 });
+  }
+  return out;
+};
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
-  const phases = (spec.phases || []).map((p) => (typeof p === 'string' ? { label: p } : p));
-  if (!phases.length) throw new Error('a journey needs "phases"');
-  const rows = spec.rows || [];
-  const LW = spec.labelWidth || 130, CW = spec.columnWidth || clamp(Math.round(1240 / phases.length / 10) * 10, 170, 260), n = phases.length;
-  const W = LW + CW * n;
-  const SOFT = GOLDEN.soft;
+  d.ownLook = true; // colours are set here, liftBoxes leaves them
+  const sans = d.skin.sans, INK = d.ink.text;
+  const phases = (spec.phases || []).map((p) => (typeof p === 'string' ? { label: p } : p)), n = phases.length;
+  if (!n) throw new Error('a journey needs "phases"');
+  const LW = spec.labelWidth || 150, CW = spec.columnWidth || clamp(Math.round(1240 / n / 10) * 10, 180, 260), W = LW + CW * n;
+  const colX = (i) => LW + i * CW, cellW = CW - GAP;
+  const stage = phases.map((p, i) => { const k = p.kind && d.kind(p.kind, false); return k ? k.strong || k.stroke : STAGE[i % STAGE.length]; });
+  const text = (x, y, w, hh, v, st = {}, parent) => d.text(x, y, w, hh, v, Object.assign({ fontFamily: sans, whiteSpace: 'wrap', connectable: undefined }, st), parent);
+  const caption = (t) => `<font style="font-size:10px" color="${LOOK.sub}"><b>${h(t)}</b></font>`;
+  const blueprint = (spec.rows || []).some((r) => r.divider !== undefined);
   let y = 0;
-  // persona: a soft zone with the icon, name and the goal and scenario
+
+  // ---- the person: who, what they want, what happens
   const p = spec.persona;
   if (p) {
-    const ek = d.kind('external', false);
-    const iconR = resolveIcon(p.icon || 'utility/user');
-    let v = `<b>${h(p.name || 'Persona')}</b>`;
-    if (p.role) v += '  ' + small(h(p.role), d.ink.sub, 11);
-    if (p.goal) v += `<br>${small('<b>Goal:</b> ' + h(p.goal), d.ink.text, 11)}`;
-    if (p.scenario) v += `<br>${small('<b>Scenario:</b> ' + h(p.scenario), d.ink.text, 11)}`;
-    const hh = up10(measure(v, { fontFamily: d.skin.sans, fontSize: 13 }, W - 80).h + 24);
-    const c = d.node({ id: d.uid('persona'), x: 0, y, w: W, h: hh, value: v, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: ek.fill, strokeColor: ek.strong || ek.stroke, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 13, align: 'left', spacingLeft: 62, container: '1', collapsible: '0' } });
-    if (iconR) d.icon(iconR.key, 14, Math.round((hh - 32) / 2), 32, c.id);
+    const facts = [['Goal', p.goal], ['Scenario', p.scenario], ['Expects', p.expects]].filter((f) => f[1]);
+    const nameV = `<b>${h(p.name || 'Persona')}</b>` + (p.role ? `<br><font style="font-size:12px" color="${DETAIL}">${h(p.role)}</font>` : '');
+    const nameW = facts.length ? clamp(up10(Math.max(textWidth(p.name || 'Persona', 15, true), textWidth(p.role || '', 12, false)) * 1.05 + 10), 160, 320) : W - 100;
+    const factW = facts.length ? Math.floor((W - 72 - nameW - 24) / facts.length) : 0;
+    const factV = facts.map(([k, v]) => `${caption(k)}<br><div style="margin-top:4px">${h(v)}</div>`);
+    const hh = up10(Math.max(64, measure(nameV, { fontFamily: sans, fontSize: 15, whiteSpace: 'wrap' }, nameW).h + 24, ...factV.map((v) => measure(v, { fontFamily: sans, fontSize: 12, whiteSpace: 'wrap' }, factW - 36).h + 24)));
+    const c = d.node({ id: d.uid('persona'), x: 0, y, w: W, h: hh, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: '#b3c0cf', strokeWidth: 1, container: '1', collapsible: '0' } });
+    d.icon(p.icon || 'tile/user:navy', 14, Math.round((hh - 44) / 2), 44, c.id, undefined, true);
+    text(72, 0, nameW, hh, nameV, { fontSize: 15, verticalAlign: 'middle', fontColor: INK, part: '1' }, c.id);
+    factV.forEach((v, i) => {
+      const x = 72 + nameW + 12 + i * factW;
+      d.node({ id: d.uid('persona_rule'), x, y: 14, w: 1, h: hh - 28, value: '', parent: c.id, connectable: '0', style: { fillColor: '#d5dbe6', strokeColor: 'none', part: '1' } });
+      text(x + 18, 0, factW - 30, hh, v, { fontSize: 12, verticalAlign: 'middle', fontColor: INK, part: '1' }, c.id);
+    });
     y += hh + 16;
   }
-  // phases: soft zones with a mono caps title
-  const PH = phases.some((ph) => ph.sub) ? 56 : 44;
-  phases.forEach((ph, i) => {
-    const k = d.kind(ph.kind || 'salesforce', false);
-    const v = `<b>${h(String(ph.label))}</b>` + (ph.sub ? '<br>' + sans(h(ph.sub), 11, LOOK.sub) : '');
-    d.node({ id: d.uid('phase_' + ph.label), x: LW + i * CW + 2, y, w: CW - 8, h: PH, value: v, connectable: '0', style: monoStyle(LOOK.title, d.ink.text, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: LOOK.stroke, align: 'left', verticalAlign: 'middle', spacingLeft: 12, spacingRight: 6 }) });
+
+  // ---- stages: solid arrows
+  const PH = phases.some((q) => q.sub) ? 58 : 48;
+  text(0, y, LW - 10, PH, caption(String(spec.phaseLabel || 'Stage').toUpperCase()), { verticalAlign: 'middle', spacingLeft: 14 });
+  phases.forEach((q, i) => {
+    const v = `<b>${h(String(q.label))}</b>` + (q.sub ? `<br><font style="font-size:11px" color="#ffffff">${h(q.sub)}</font>` : '');
+    d.node({ id: d.uid('phase_' + q.label), x: colX(i), y, w: i === n - 1 ? CW - 2 : cellW + NOTCH, h: PH, value: v, connectable: '0', style: { shape: 'step', perimeter: 'stepPerimeter', size: NOTCH, fixedSize: '1', fillColor: solid(stage[i], 4.5), strokeColor: 'none', fontFamily: sans, fontSize: 13, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', spacingLeft: NOTCH + 2, spacingRight: NOTCH } });
   });
-  d.text(0, y, LW - 10, PH, cap(h(String(spec.phaseLabel || 'Stage').toUpperCase())), monoStyle(10, LOOK.sub, { verticalAlign: 'middle', spacingLeft: 8 }));
-  y += PH + 10;
+  y += PH + 12;
+
+  // ---- rows
+  const lanes = [], breaks = new Set(); // breaks: the lanes that start a new block below a line
+  let hidden = false, above = null, line = null; // below the line of visibility; the last row of boxes; the line just drawn
+  const unseen = new Set(), ways = new Set();
+  const lane = (yy, hh, label, sub, r) => {
+    const ic = rowIcon(r, label), key = ic && (resolveIcon('generic/' + ic) ? 'generic/' + ic : ic);
+    const v = `<b>${h(label)}</b>` + (sub ? `<br><font style="font-size:11px" color="${DETAIL}">${h(sub)}</font>` : '');
+    lanes.push(d.node({ id: d.uid('lane_' + label), x: 0, y: yy, w: W, h: hh, value: v, connectable: '0', style: { fillColor: '#fafafa', strokeColor: LOOK.greyline, fontFamily: sans, fontSize: LOOK.title, fontColor: INK, align: 'left', verticalAlign: 'middle', spacingLeft: key ? 42 : 14, spacingRight: W - LW + 6, whiteSpace: 'wrap' } }));
+    if (key) d.icon(key, 14, yy + Math.round((hh - 20) / 2), 20);
+    if (hidden) unseen.add(lanes[lanes.length - 1]);
+    if (line) breaks.add(lanes[lanes.length - 1]);
+  };
+  // a line of the blueprint: a strip between two blocks of rows, its name at the left
+  const drawLine = (r) => {
+    const name = String(r.divider), main = /visib/i.test(name), H = 36, col = main ? '#032d60' : '#5a7299';
+    d.edge({ id: d.uid('divider'), style: Object.assign({ endArrow: 'none', strokeColor: col, strokeWidth: main ? 2 : 1.2, rounded: '0', jumpStyle: 'none' }, main ? {} : { dashed: '1', dashPattern: '5 4' }), sourcePoint: { x: 0, y: y + H / 2 }, targetPoint: { x: W, y: y + H / 2 } });
+    const tw = up10(textWidth(name, 10, true) + 24);
+    d.node({ id: d.uid('divider_tag'), x: 0, y: y + H / 2 - 10, w: tw, h: 20, value: `<b>${h(name)}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: solid(col), strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+    y += H;
+    if (main) hidden = true;
+    line = r;
+  };
+  // the arrows across a line: "down" (default), "up", "both" or "none", one for all or one per step
+  const arrows = (row) => {
+    if (line && above && line.arrows !== false) for (let i = 0; i < n; i++) {
+      const a = above[i], b = row[i], dir = [].concat(line.arrows || 'down'), way = dir.length > 1 ? dir[i] || 'none' : dir[0];
+      if (!a || !b || way === 'none') continue;
+      const both = way === 'both', up = way === 'up';
+      d.edge({ id: d.uid('dep'), source: up ? b.id : a.id, target: up ? a.id : b.id, exit: { fx: 0.5, fy: up ? 0 : 1 }, entry: { fx: 0.5, fy: up ? 1 : 0 }, style: Object.assign({ strokeColor: DETAIL, strokeWidth: 1.4, endArrow: 'block', endFill: '1', endSize: 5, jumpStyle: 'none' }, both ? { startArrow: 'block', startFill: '1', startSize: 5 } : {}) });
+      ways.add(both ? 'both' : 'one');
+    }
+    above = row;
+    line = null;
+  };
   const emo = spec.emotion || null;
-  const laneRows = [], dividers = [];
-  const lane = (yy, hh, label, sub, k) => {
-    laneRows.push(d.node({ id: d.uid('lane_' + label), x: 0, y: yy, w: W - 4, h: hh, value: `<b>${h(String(label || ''))}</b>` + (sub ? '<br>' + sans(h(sub), 11, LOOK.sub) : ''), connectable: '0', style: monoStyle(LOOK.title, d.ink.text, { fillColor: k ? k.fill : '#fafaf9', strokeColor: k ? (k.strong || k.stroke) : LOOK.greyline, strokeWidth: LOOK.stroke, align: 'left', verticalAlign: 'middle', spacingLeft: 12, spacingRight: W - 4 - LW + 8, whiteSpace: 'wrap' }) }));
-  };
-  const drawEmotion = (yy) => {
-    const EH = 120;
-    lane(yy, EH, spec.emotionLabel || 'Feeling', null, null);
-    d.edge({ id: d.uid('emo_mid'), style: { endArrow: 'none', strokeColor: d.ink.border, dashed: '1', dashPattern: '2 4', strokeWidth: 0.6, rounded: '0' }, sourcePoint: { x: LW + 8, y: yy + EH / 2 }, targetPoint: { x: LW + CW * n - 16, y: yy + EH / 2 } });
+  const drawEmotion = (r) => {
     const pts = [];
-    emo.forEach((e, i) => {
-      if (i >= n || e === null || e === undefined) return;
-      const o = typeof e === 'number' ? { score: e } : e;
-      const sc = clamp(o.score || 0, -2, 2);
-      pts.push({ x: LW + i * CW + CW / 2 - 2, y: yy + EH / 2 - sc * 20 - (o.label ? 6 : 0), sc, label: o.label });
-    });
-    for (let i = 1; i < pts.length; i++) d.edge({ id: d.uid('emo_line'), style: { endArrow: 'none', strokeColor: d.ink.text, strokeWidth: 1.2, rounded: '0' }, sourcePoint: { x: pts[i - 1].x, y: pts[i - 1].y }, targetPoint: { x: pts[i].x, y: pts[i].y } });
-    const low = pts.length ? pts.reduce((a, b) => (b.sc < a.sc ? b : a)) : null;
-    for (const pt of pts) {
-      const worst = pt === low && pt.sc < 0;
-      const col = worst ? GOLDEN.accent : d.ink.text;
-      d.node({ id: d.uid('emo_pt'), x: pt.x - 5, y: pt.y - 5, w: 10, h: 10, value: '', connectable: '0', style: { ellipse: '', fillColor: worst ? col : '#ffffff', strokeColor: col, strokeWidth: 1.2 } });
-      if (pt.label) d.text(pt.x - CW / 2 + 8, pt.y + 9, CW - 20, 28, small(h(pt.label), worst ? GOLDEN.accent : d.ink.sub, 9), { align: 'center', verticalAlign: 'top', fontFamily: d.skin.sans, fontSize: 9 });
+    emo.forEach((e, i) => { if (i < n && e !== null && e !== undefined) { const o = typeof e === 'number' ? { score: e } : e; pts.push(Object.assign({}, o, { sc: clamp(o.score || 0, -2, 2), x: colX(i) + cellW / 2 })); } });
+    const EH = 184, mid = y + 82, STEP = 26, x0 = LW, w0 = W - LW - GAP;
+    lane(y, EH, spec.emotionLabel || r.label || 'Feeling', r.sub, r);
+    // above the middle line it goes well, below it goes wrong
+    for (const [id, yy, hh, k, t, va] of [['good', y + 8, mid - y - 8, '#2e844a', 'Positive', 'top'], ['bad', mid, y + EH - 8 - mid, '#ba0517', 'Negative', 'bottom']]) d.node({ id: d.uid('emo_' + id), x: x0, y: yy, w: w0, h: hh, value: `<b>${t}</b>`, connectable: '0', style: { fillColor: wash(k), sfdTint: '2', strokeColor: 'none', fontFamily: sans, fontSize: 9, fontColor: DETAIL, align: 'left', verticalAlign: va, spacingLeft: 8, spacingTop: 5, spacingBottom: 5 } });
+    d.edge({ id: d.uid('emo_mid'), style: { endArrow: 'none', strokeColor: '#b3c0cf', dashed: '1', dashPattern: '3 4', strokeWidth: 1, rounded: '0' }, sourcePoint: { x: x0, y: mid }, targetPoint: { x: x0 + w0, y: mid } });
+    for (const q of pts) q.y = mid - q.sc * STEP;
+    if (pts.length > 1) { const s = smooth(pts); d.edge({ id: d.uid('emo_line'), style: { endArrow: 'none', strokeColor: INK, strokeWidth: 2.4, rounded: '0' }, sourcePoint: s[0], targetPoint: s[s.length - 1], points: s.slice(1, -1) }); }
+    const low = pts.length ? Math.min(...pts.map((q) => q.sc)) : 0;
+    let marked = false;
+    for (const q of pts) {
+      d.node({ id: d.uid('emo_pt'), x: q.x - 14, y: q.y - 14, w: 28, h: 28, value: '', connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(face(q.sc)) } });
+      if (q.label) text(q.x - cellW / 2, q.y + 17, cellW, 18, `<b>${h(q.label)}</b>`, { align: 'center', fontSize: 11, fontColor: solid(MOOD(q.sc)) });
+      const tag = q.moment || (!marked && low < 0 && q.sc === low ? spec.lowLabel || 'Lowest point' : null);
+      if (tag) {
+        if (!q.moment) marked = true;
+        const tw = up10(textWidth(tag, 10, true) + 20);
+        d.node({ id: d.uid('emo_tag'), x: q.x - tw / 2, y: q.sc > 1 ? q.y + (q.label ? 36 : 18) : q.y - 40, w: tw, h: 20, value: `<b>${h(tag)}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: solid(MOOD(q.sc)), strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+      }
     }
-    return EH;
+    y += EH;
   };
+
   let emotionDone = false;
-  for (const r of rows) {
-    // a blueprint line (of interaction, of visibility) lies on the border between two lanes
-    if (r.divider !== undefined) { dividers.push({ r, y }); continue; }
-    if (r.emotion && emo) { y += drawEmotion(y); emotionDone = true; continue; }
-    const k = d.kind(r.kind || 'neutral', false);
-    const strong = r.kind ? (k.strong || k.stroke) : d.ink.border;
-    const cells = r.cells || [];
-    const chips = r.style === 'chips' || cells.some((c) => Array.isArray(c));
-    let rh = 44;
-    const prepared = cells.map((c) => {
-      if (chips) {
-        const list = [].concat(c || []).map(String);
-        let cx = 8, cy = 8;
-        const out = [];
-        for (const t of list) { const w = clamp(up10(textWidth(t, 10, true) + 22), 40, CW - 28); if (cx + w > CW - 20 && cx > 8) { cx = 8; cy += 26; } out.push({ t, x: cx, y: cy, w }); cx += w + 6; }
-        rh = Math.max(rh, cy + 36);
-        return out;
-      }
-      const list = [].concat(c || []).map(String);
-      const v = list.length > 1 ? list.map((t) => '• ' + h(t)).join('<br>') : h(list[0] || '');
-      rh = Math.max(rh, measure(v, { fontFamily: d.skin.sans, fontSize: 12 }, CW - 40).h + 24);
-      return v;
-    });
-    rh = up10(rh);
-    lane(y, rh + 16, r.label || '', r.sub, r.kind ? k : null);
-    for (let i = 0; i < n; i++) {
-      const cell = d.node({ id: d.uid('jc'), x: LW + i * CW + 2, y: y + 8, w: CW - 8, h: rh, value: chips ? '' : (prepared[i] || ''), connectable: '0', style: { rounded: '1', arcSize: 16, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strong, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 12, align: 'left', verticalAlign: chips ? 'top' : 'middle', spacingLeft: 10, spacingRight: 8, container: chips ? '1' : undefined, collapsible: chips ? '0' : undefined } });
-      if (chips) for (const ch of prepared[i] || []) {
-        const ck = d.kind(r.chipKind || r.kind || 'salesforce', false);
-        d.node({ id: d.uid('chip'), x: ch.x + 4, y: ch.y + 4, w: ch.w, h: 20, value: `<b>${h(ch.t)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: wash(ck.strong || ck.stroke), sfdTint: '1', strokeColor: ck.strong || ck.stroke, strokeWidth: 1.2, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 10, whiteSpace: undefined, part: '1' } });
-      }
+  for (const r of spec.rows || []) {
+    if (r.divider !== undefined) { drawLine(r); continue; }
+    if (r.summary) { hidden = false; above = null; line = r; y += 12; } // measures of the whole step: a block of their own, on the light ground
+    if (r.emotion) { if (emo) { drawEmotion(r); emotionDone = true; } continue; }
+    const label = String(r.label || ''), cells = r.cells || [];
+    const chips = r.style === 'chips' || cells.some((c) => Array.isArray(c) && r.style !== 'list');
+    const quote = r.style === 'quote' || (!r.style && !chips && /think|mindset|thought/i.test(label));
+    const icons = chips && (r.icons !== undefined ? r.icons : /system|product|tech/i.test(label));
+    // status rows wear the status colour, every other row the colour of its stage
+    const k = r.kind && ['danger', 'success', 'warning'].includes(d.palette.kindKey(r.kind)) ? d.kind(r.kind, false) : null;
+    const status = k && (k.strong || k.stroke);
+    if (chips) {
+      const CH = icons ? 28 : 24, placed = Array.from({ length: n }, (_, i) => {
+        let cx = 0, cy = 0;
+        return [].concat(cells[i] || []).map((t) => {
+          const o = typeof t === 'object' && t ? t : { label: String(t) }, ic = icons || o.icon ? resolveIcon(o.icon || o.label) : null;
+          const w = icons ? cellW : clamp(up10(textWidth(o.label, 11, true) + 22), 44, cellW);
+          if (cx && cx + w > cellW) { cx = 0; cy += CH + 6; }
+          const it = { t: o.label, ic, x: cx, y: cy, w };
+          cx += w + 6;
+          return it;
+        });
+      });
+      const rh = Math.max(CH, ...placed.map((l) => (l.length ? l[l.length - 1].y + CH : 0)));
+      lane(y, rh + 20, label, r.sub, r);
+      placed.forEach((l, i) => {
+        const lh = l.length ? l[l.length - 1].y + CH : 0, col = status || stage[i];
+        for (const it of l) {
+          const c = d.node({ id: d.uid('chip'), x: colX(i) + it.x, y: y + 10 + (icons ? 0 : Math.round((rh - lh) / 2)) + it.y, w: it.w, h: CH, value: `<b>${h(it.t)}</b>`, connectable: '0', style: Object.assign({ rounded: '1', arcSize: icons ? 14 : 24, absoluteArcSize: '1', strokeColor: icons ? mixHex(col, 0.55) : col, strokeWidth: 1.2, fontFamily: sans, fontColor: INK, fontSize: 11, align: icons ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: icons ? (it.ic ? 32 : 12) : 0, whiteSpace: undefined }, icons ? { fillColor: '#ffffff', container: '1', collapsible: '0' } : { fillColor: wash(col), sfdTint: '1' }) });
+          if (it.ic) d.icon(it.ic.key, 8, (CH - 18) / 2, 18, c.id);
+        }
+      });
+      y += rh + 20;
+      above = line = null;
+      continue;
     }
+    const vals = Array.from({ length: n }, (_, i) => { const l = [].concat(cells[i] || []).map(String); const t = l.length > 1 ? l.map((s) => '• ' + h(s)).join('<br>') : h(l[0] || ''); return t && quote ? `<i>“${t.replace(/^["“]|["”]$/g, '')}”</i>` : t; });
+    const rh = up10(Math.max(44, ...vals.map((v) => measure(v, { fontFamily: sans, fontSize: 12, whiteSpace: 'wrap' }, cellW - 26).h + 22)));
+    lane(y, rh + 16, label, r.sub, r);
+    const boxes = vals.map((v, i) => {
+      if (!v) return null; // nothing to say at this stage: no empty box
+      const col = status || stage[i], tinted = status || quote;
+      return d.node({ id: d.uid('jc'), x: colX(i), y: y + 8, w: cellW, h: rh, value: v, connectable: blueprint ? undefined : '0', style: Object.assign({ rounded: '1', arcSize: 16, absoluteArcSize: '1', strokeColor: quote && !status ? mixHex(col, 0.45) : col, strokeWidth: LOOK.stroke, fontFamily: sans, fontColor: INK, fontSize: 12, align: 'left', verticalAlign: 'middle', spacingLeft: 12, spacingRight: 10 }, tinted ? { fillColor: wash(col), sfdTint: '1' } : { fillColor: '#ffffff' }) });
+    });
+    arrows(boxes);
     y += rh + 16;
   }
-  if (emo && !emotionDone) drawEmotion(y);
-  stackLanes(laneRows);
-  for (const { r, y } of dividers) {
-    d.edge({ id: d.uid('divider'), style: { endArrow: 'none', strokeColor: d.ink.border, dashed: '1', dashPattern: '6 4', strokeWidth: 0.8, rounded: '0' }, sourcePoint: { x: 0, y }, targetPoint: { x: W - 4, y } });
-    const t = String(r.divider), tw = up10(textWidth(t, 10, true, d.skin.sans) + 24);
-    d.node({ id: d.uid('divider_tag'), x: W - tw - 20, y: y - 8, w: tw, h: 16, value: `<b>${h(t)}</b>`, connectable: '0', style: monoStyle(10, LOOK.sub, { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: LOOK.greyline, strokeWidth: 1.2 }) });
-  }
+  if (emo && !emotionDone) drawEmotion({});
+  const blocks = [];
+  for (const l of lanes) if (!blocks.length || breaks.has(l)) blocks.push([l]); else blocks[blocks.length - 1].push(l);
+  for (const b of blocks) stackLanes(b);
+  for (const l of lanes) Object.assign(l.style, unseen.has(l) ? { fillColor: '#eef2f8', strokeColor: '#d5dbe6', sfdTint: '2' } : { fillColor: '#fafafa' });
+  for (const [w, label] of [['one', 'One side hands over'], ['both', 'Both sides must agree']]) if (ways.has(w)) d.legendExtra.push({ line: 'x', style: Object.assign({ strokeColor: DETAIL, strokeWidth: 1.4, endArrow: 'block', endFill: '1', endSize: 5 }, w === 'both' ? { startArrow: 'block', startFill: '1', startSize: 5 } : {}), label: (spec.arrowLabels && spec.arrowLabels[w]) || label });
+  if (unseen.size) d.legendExtra.push({ swatch: { style: { fillColor: '#eef2f8', sfdTint: '2', strokeColor: '#b3c0cf' } }, label: 'Not visible to the customer' });
+  // lanes lie behind everything that stands on them
+  d.cells = [...lanes, ...d.cells.filter((c) => !lanes.includes(c))];
   return [finishPage(d)];
 }

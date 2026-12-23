@@ -95,42 +95,42 @@ most.
 
 ## Service blueprint
 
+Same look as the journey map, plus the three lines of a blueprint and arrows
+across them. Run `archistry init service-blueprint` for a full example.
+
 ```json
 {
   "type": "service-blueprint",
   "phaseLabel": "Step",
+  "persona": { "name": "Maya, appliance owner", "goal": "Get it fixed in one visit" },
   "phases": ["Report fault", "Diagnose", "Repair"],
   "rows": [
-    { "label": "Customer actions", "kind": "user", "cells": ["…", "…", "…"] },
-    {
-      "label": "Evidence",
-      "style": "chips",
-      "cells": [["Mobile app"], ["Chat"], ["Service report"]]
-    },
-    { "divider": "Line of interaction" },
-    {
-      "label": "Front stage",
-      "sub": "Visible to customer",
-      "kind": "salesforce",
-      "cells": ["…", "…", "…"]
-    },
-    { "divider": "Line of visibility" },
-    {
-      "label": "Back stage",
-      "sub": "Not visible",
-      "kind": "external",
-      "cells": ["…", "…", "…"]
-    },
-    { "divider": "Line of internal interaction" },
-    {
-      "label": "Systems",
-      "style": "chips",
-      "chipKind": "data",
-      "cells": [["Agentforce"], ["Service Cloud"], ["Field Service"]]
-    }
+    { "label": "Evidence", "style": "chips", "cells": [["Mobile app"], ["Chat"], ["Service report"]] },
+    { "label": "Customer actions", "cells": ["…", "…", "…"] },
+    { "divider": "Line of interaction", "arrows": ["down", "both", "both"] },
+    { "label": "Front stage", "sub": "Visible", "cells": ["…", "…", "…"] },
+    { "divider": "Line of visibility", "arrows": "down" },
+    { "label": "Back stage", "sub": "Not visible", "cells": ["…", "…", "…"] },
+    { "divider": "Line of internal interaction", "arrows": "down" },
+    { "label": "Support processes", "cells": ["…", "…", "…"] },
+    { "label": "Systems", "style": "chips", "cells": [["Agentforce"], ["Service Cloud"], ["Field Service"]] },
+    { "label": "Target time", "style": "chips", "summary": true, "cells": [["5 min"], ["10 min"], ["1 hour"]] },
+    { "label": "Fail points", "kind": "danger", "cells": ["…", "…", "…"] }
   ]
 }
 ```
 
-Keep the three lines in that order. Every customer action should have something
-under it; an empty column under a step is a finding worth pointing out.
+- **Front stage** is what staff or an agent do in sight of the customer, **back
+  stage** what staff do out of sight, **support processes** the automatic or
+  internal steps behind them. Do not put automation in the back stage.
+- Keep the three lines in that order, and customer actions straight above the
+  line of interaction, so the arrows join the right rows.
+- `arrows` on a line: `down` (default), `up`, `both` (the two sides must agree)
+  or `none`, one for all steps or a list. `false` leaves them out. They join the
+  boxes of the rows on either side; a row of chips takes none. The key explains
+  them; `arrowLabels: { "one": "…", "both": "…" }` renames them.
+- Everything below the line of visibility lies on a darker ground. A row with
+  `"summary": true` starts a block of its own on the light ground: target time,
+  fail points, metrics.
+- Every customer action should have something under it; an empty column under a
+  step is a finding worth pointing out.

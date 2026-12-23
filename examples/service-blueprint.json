@@ -4,11 +4,44 @@
   "subtitle": "What the customer sees, what staff do, and which Salesforce capabilities support each step",
   "illustrative": true,
   "phaseLabel": "Step",
-  "phases": ["Report fault", "Diagnose", "Book visit", "Repair", "Close"],
+  "persona": {
+    "name": "Maya, appliance owner",
+    "role": "Washing machine under warranty",
+    "goal": "Get it fixed in one visit",
+    "scenario": "The machine stops mid-cycle and shows an error code"
+  },
+  "phases": [
+    "Report fault",
+    "Diagnose",
+    "Book visit",
+    "Repair",
+    "Close"
+  ],
   "rows": [
     {
+      "label": "Evidence",
+      "style": "chips",
+      "cells": [
+        [
+          "Mobile app"
+        ],
+        [
+          "Chat transcript"
+        ],
+        [
+          "SMS confirmation"
+        ],
+        [
+          "Technician ETA"
+        ],
+        [
+          "Service report",
+          "Survey"
+        ]
+      ]
+    },
+    {
       "label": "Customer actions",
-      "kind": "user",
       "cells": [
         "Describes the fault in the app",
         "Answers guided questions",
@@ -18,55 +51,123 @@
       ]
     },
     {
-      "label": "Evidence",
-      "kind": "integration",
-      "style": "chips",
-      "cells": [
-        ["Mobile app"],
-        ["Chat transcript"],
-        ["SMS confirmation"],
-        ["Technician ETA"],
-        ["Service report", "Survey"]
+      "divider": "Line of interaction",
+      "arrows": [
+        "down",
+        "both",
+        "both",
+        "both",
+        "both"
       ]
     },
-    { "divider": "Line of interaction" },
     {
       "label": "Front stage",
-      "sub": "Visible to customer",
-      "kind": "salesforce",
+      "sub": "Visible",
       "cells": [
         "Agentforce greets and captures symptoms",
-        "Agent runs troubleshooting flow",
-        "Rep confirms the appointment",
-        "Technician completes work steps",
-        "Technician captures signature"
+        "Agentforce runs guided troubleshooting",
+        "Service rep confirms the appointment",
+        "Technician repairs the machine",
+        "Technician captures the signature"
       ]
     },
-    { "divider": "Line of visibility" },
+    {
+      "divider": "Line of visibility",
+      "arrows": [
+        "down",
+        "both",
+        "both",
+        "down",
+        "down"
+      ]
+    },
     {
       "label": "Back stage",
       "sub": "Not visible",
-      "kind": "external",
       "cells": [
-        "Case created and classified",
-        "Entitlement and warranty checked",
-        "Scheduling optimiser assigns technician",
-        "Parts used deducted from van stock",
-        "Invoice or warranty claim raised"
+        "Service team triages urgent cases",
+        "Specialist reviews unclear faults",
+        "Dispatcher resolves schedule conflicts",
+        "Technician records the parts used",
+        "Claims team checks warranty terms"
       ]
     },
-    { "divider": "Line of internal interaction" },
+    {
+      "divider": "Line of internal interaction",
+      "arrows": "down"
+    },
+    {
+      "label": "Support processes",
+      "cells": [
+        "Case created and classified",
+        "Warranty and entitlement check",
+        "Schedule optimisation",
+        "Van stock replenishment",
+        "Invoicing or warranty claim"
+      ]
+    },
     {
       "label": "Systems",
-      "kind": "data",
       "style": "chips",
-      "chipKind": "data",
       "cells": [
-        ["Experience Cloud", "Agentforce"],
-        ["Service Cloud", "Knowledge"],
-        ["Field Service"],
-        ["Field Service mobile", "ERP"],
-        ["Flow", "ERP", "Data 360"]
+        [
+          "Experience Cloud",
+          "Agentforce"
+        ],
+        [
+          "Service Cloud",
+          "Knowledge"
+        ],
+        [
+          "Field Service"
+        ],
+        [
+          "Field Service",
+          {
+            "label": "ERP",
+            "icon": "tile/server:navy"
+          }
+        ],
+        [
+          "Flow",
+          {
+            "label": "ERP",
+            "icon": "tile/server:navy"
+          }
+        ]
+      ]
+    },
+    {
+      "label": "Target time",
+      "style": "chips",
+      "cells": [
+        [
+          "5 min"
+        ],
+        [
+          "10 min"
+        ],
+        [
+          "Same day"
+        ],
+        [
+          "1 hour"
+        ],
+        [
+          "10 min"
+        ]
+      ],
+      "summary": true
+    },
+    {
+      "label": "Fail points",
+      "kind": "danger",
+      "cells": [
+        "Fault described too vaguely",
+        "Wrong part predicted",
+        "No slot within two days",
+        "Part missing from the van",
+        "Claim rejected, details missing"
       ]
     }
   ]
