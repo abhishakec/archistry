@@ -5,12 +5,12 @@
   "illustrative": true,
   "classes": [
     {
-      "id": "OrderTrigger",
+      "id": "OrderTrigger", "row": 0, "col": 0,
       "kind": "trigger",
       "methods": ["before insert, after update"]
     },
     {
-      "id": "TriggerHandler",
+      "id": "TriggerHandler", "row": 0, "col": 2,
       "kind": "abstract",
       "methods": [
         "+ run() : void",
@@ -19,26 +19,31 @@
       ]
     },
     {
-      "id": "OrderTriggerHandler",
+      "id": "OrderTriggerHandler", "row": 0, "col": 1,
       "methods": ["# beforeInsert() : void", "# afterUpdate() : void"]
     },
     {
-      "id": "OrderService",
+      "id": "OrderSyncJob", "row": 1, "col": 0,
+      "stereotype": "Queueable, AllowsCallouts",
+      "methods": ["+ execute(context) : void"]
+    },
+    {
+      "id": "OrderService", "row": 1, "col": 1,
       "fields": ["- erp : IErpGateway"],
       "methods": ["+ validate(orders) : void", "+ submitToErp(orderIds) : void"]
     },
     {
-      "id": "IErpGateway",
+      "id": "IErpGateway", "row": 2, "col": 1,
       "kind": "interface",
       "methods": ["+ createOrder(payload) : ErpResponse"]
     },
     {
-      "id": "MuleErpGateway",
+      "id": "MuleErpGateway", "row": 2, "col": 0,
       "methods": ["+ createOrder(payload) : ErpResponse"]
     },
-    { "id": "OrderSelector", "methods": ["+ byIds(ids) : List<Order>"] },
+    { "id": "OrderSelector", "row": 2, "col": 2, "methods": ["+ byIds(ids) : List<Order>"] },
     {
-      "id": "OrderServiceTest",
+      "id": "OrderServiceTest", "row": 1, "col": 2,
       "kind": "test",
       "methods": ["+ submitsActivatedOrders()", "+ blocksOverCreditLimit()"]
     }
@@ -51,6 +56,8 @@
       "type": "extends"
     },
     { "from": "OrderTriggerHandler", "to": "OrderService", "type": "uses" },
+    { "from": "OrderTriggerHandler", "to": "OrderSyncJob", "type": "uses", "label": "enqueues" },
+    { "from": "OrderSyncJob", "to": "OrderService", "type": "uses" },
     { "from": "OrderService", "to": "IErpGateway", "type": "association" },
     { "from": "MuleErpGateway", "to": "IErpGateway", "type": "implements" },
     { "from": "OrderService", "to": "OrderSelector", "type": "uses" },

@@ -1,7 +1,7 @@
 {
   "type": "cutover-plan",
   "title": "Weekend Go-Live",
-  "subtitle": "Weekend cutover — every step has an owner; the rollback decision point is Sunday 10:00",
+  "subtitle": "Every step has an owner; the rollback decision is Sunday 14:00",
   "illustrative": true,
   "axis": [
     "Fri 18:00",
@@ -61,7 +61,7 @@
           "end": 1,
           "kind": "warning"
         },
-        { "id": "on", "label": "Enable interfaces", "start": 6, "end": 7 }
+        { "id": "on", "label": "Enable interfaces", "start": 8, "end": 8 }
       ]
     },
     {

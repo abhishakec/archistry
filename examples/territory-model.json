@@ -1,6 +1,6 @@
 {
   "type": "territory-model",
-  "title": "Enterprise Territory Management",
+  "title": "Sales Territories",
   "subtitle": "Owner, rule and size by territory: green is phase 1, purple is phase 2, indigo is named accounts",
   "illustrative": true,
   "nodeWidth": 200,

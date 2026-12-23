@@ -436,7 +436,7 @@ Where does data originate, how is it transformed and where does it land?<br>
 <td width="50%" valign="top">
 <a href="examples/data-cloud-architecture.html"><img src="docs/previews/data-cloud-architecture.png" alt="data-cloud-architecture example" width="100%"></a>
 <br><b><code>data-cloud-architecture</code></b><br>
-How does data move through Data Cloud: ingest, harmonise, unify, analyse and activate?<br>
+How does data move through Data 360: ingest, harmonise, unify, analyse and activate?<br>
 <sub><b>Ask:</b> "Draw the Data Cloud architecture from ingestion to activation."</sub><br>
 <sub><a href="examples/data-cloud-architecture.json">spec</a> · <a href="examples/data-cloud-architecture.drawio">draw.io</a> · <a href="examples/data-cloud-architecture.html">HTML</a></sub>
 </td>
@@ -542,21 +542,21 @@ Which Apex classes and interfaces exist and how do they depend on each other?<br
 
 ### Agentforce
 
-AI agent design: orchestration on one page, each topic's logic on the next.
+AI agent design: orchestration on one page, each subagent's logic on the next.
 
 <table>
 <tr>
 <td width="50%" valign="top">
 <a href="examples/agent-interaction-map.html"><img src="docs/previews/agent-interaction-map.png" alt="agent-interaction-map example" width="100%"></a>
 <br><b><code>agent-interaction-map</code></b><br>
-How is an AI agent orchestrated: channels, reasoning, topics (jobs to be done), actions and grounding?<br>
+How is an AI agent orchestrated: channels, reasoning, subagents (jobs to be done), actions and grounding?<br>
 <sub><b>Ask:</b> "Design an Agent Interaction Map for our service agent: channels, topics, actions and grounding."</sub><br>
 <sub><a href="examples/agent-interaction-map.json">spec</a> · <a href="examples/agent-interaction-map.drawio">draw.io</a> · <a href="examples/agent-interaction-map.html">HTML</a></sub>
 </td>
 <td width="50%" valign="top">
 <a href="examples/agent-instruction-diagram.html"><img src="docs/previews/agent-instruction-diagram.png" alt="agent-instruction-diagram example" width="100%"></a>
 <br><b><code>agent-instruction-diagram</code></b><br>
-Inside one topic: which instruction steps, actions, prompts and guardrails does the agent follow?<br>
+Inside one subagent: which instruction steps, actions, prompts and guardrails does the agent follow?<br>
 <sub><b>Ask:</b> "Draw the Agent Instruction Diagram for the Order Status topic with guardrails."</sub><br>
 <sub><a href="examples/agent-instruction-diagram.json">spec</a> · <a href="examples/agent-instruction-diagram.drawio">draw.io</a> · <a href="examples/agent-instruction-diagram.html">HTML</a></sub>
 </td>

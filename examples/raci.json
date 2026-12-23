@@ -35,7 +35,7 @@
     { "section": "Build & Test" },
     {
       "label": "Configure, build and unit test",
-      "values": ["", "C", "C", "C", "A", "I", ""]
+      "values": ["", "C", "A", "C", "R", "I", ""]
     },
     {
       "label": "System and UAT test execution",
@@ -48,7 +48,7 @@
     },
     {
       "label": "Training and adoption",
-      "values": ["I", "C", "", "C", "", "", "A"]
+      "values": ["I", "A", "", "C", "", "", "R"]
     }
   ]
 }

@@ -1,9 +1,17 @@
 {
   "type": "sharing-model",
   "title": "Record Access",
-  "subtitle": "Access starts at the most restrictive baseline and is opened layer by layer",
+  "subtitle": "Access starts at the most restrictive baseline and is opened layer by layer, then restriction rules can narrow it",
   "illustrative": true,
   "layout": "column",
+  "legendLabels": {
+    "security": "Object and field access",
+    "danger": "Defaults",
+    "warning": "Role hierarchy",
+    "salesforce": "Sharing rules",
+    "success": "Teams and manual",
+    "external": "Restriction rules"
+  },
   "children": [
     {
       "zone": "0 · Object and field access",
@@ -102,11 +110,6 @@
           "label": "Criteria-based rules",
           "icon": "generic/list_checks",
           "sub": "Share cases where Type = Escalation"
-        },
-        {
-          "label": "Restriction rules",
-          "icon": "generic/shield_check",
-          "sub": "Narrow access again"
         }
       ],
       "id": "layer3"
@@ -134,6 +137,30 @@
         }
       ],
       "id": "layer4"
+    },
+    {
+      "zone": "5 · Restriction rules",
+      "sub": "Filter what sharing granted, on supported objects only",
+      "kind": "external",
+      "layout": "row",
+      "children": [
+        {
+          "label": "Custom objects",
+          "icon": "generic/shield_check",
+          "sub": "Show only matching records"
+        },
+        {
+          "label": "Tasks and events",
+          "icon": "standard/task",
+          "sub": "Hide sensitive activities"
+        },
+        {
+          "label": "Contracts and quotes",
+          "icon": "standard/contract",
+          "sub": "Limit by record criteria"
+        }
+      ],
+      "id": "layer5"
     }
   ],
   "links": [
@@ -156,6 +183,11 @@
       "from": "layer3",
       "to": "layer4",
       "label": "Exceptions per record"
+    },
+    {
+      "from": "layer4",
+      "to": "layer5",
+      "label": "Then narrow"
     }
   ]
 }

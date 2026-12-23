@@ -35,7 +35,7 @@
       "cells": [
         [{ "label": "Optimise schedule automatically", "badge": "13" }],
         [{ "label": "Notify customer of ETA", "badge": "5" }],
-        [{ "label": "Order parts from van stock", "badge": "8" }],
+        [{ "label": "Use parts from van stock", "badge": "8" }],
         [{ "label": "Take payment on site", "badge": "8" }],
         [{ "label": "Trigger satisfaction survey", "badge": "3" }]
       ]

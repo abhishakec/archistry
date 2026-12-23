@@ -50,7 +50,7 @@
         "Case created and classified",
         "Entitlement and warranty checked",
         "Scheduling optimiser assigns technician",
-        "Parts reserved from van stock",
+        "Parts used deducted from van stock",
         "Invoice or warranty claim raised"
       ]
     },
@@ -64,7 +64,7 @@
         ["Service Cloud", "Knowledge"],
         ["Field Service"],
         ["Field Service mobile", "ERP"],
-        ["Flow", "ERP", "Data Cloud"]
+        ["Flow", "ERP", "Data 360"]
       ]
     }
   ]

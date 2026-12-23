@@ -36,7 +36,7 @@
       "id": "build",
       "kind": "user",
       "label": "Build in dev sandbox",
-      "sub": "sf project retrieve",
+      "sub": "sf project retrieve start",
       "lane": "dev"
     },
     {
@@ -94,7 +94,7 @@
       "id": "prod",
       "kind": "system",
       "label": "Deploy to Production",
-      "sub": "Quick deploy, validated",
+      "sub": "Validate, then quick deploy",
       "lane": "env",
       "color": "success",
       "icon": "generic/rocket"
@@ -150,6 +150,12 @@
       "from": "signoff",
       "to": "prod",
       "label": "Yes"
+    },
+    {
+      "from": "signoff",
+      "to": "build",
+      "label": "No",
+      "kind": "exception"
     },
     {
       "from": "prod",

@@ -24,7 +24,7 @@
     { "id": "hotfix", "zone": "run", "col": 4, "row": 2, "label": "Hotfix sandbox", "lines": ["mirrors production"], "icon": "utility/warning", "kind": "danger", "w": 200 },
     { "id": "git", "zone": "tool", "col": 0, "row": 4, "label": "Source control", "lines": ["trunk and feature branches"], "icon": "brand/github", "role": "external", "w": 200 },
     { "id": "ci", "zone": "tool", "col": 1, "row": 4, "label": "CI/CD pipeline", "lines": ["validate, test, deploy"], "icon": "generic/git_branch", "role": "external", "w": 180 },
-    { "id": "pkg", "zone": "tool", "col": 2, "row": 4, "label": "Package registry", "lines": ["versioned unlocked packages"], "icon": "generic/boxes", "role": "external", "w": 200 },
+    { "id": "pkg", "zone": "tool", "col": 2, "row": 4, "label": "Unlocked packages", "lines": ["Dev Hub, promoted versions"], "icon": "generic/boxes", "role": "external", "w": 200 },
     { "id": "cab", "zone": "tool", "col": 3, "row": 4, "label": "Change approval", "lines": ["go / no-go board"], "icon": "generic/gavel", "role": "external", "w": 200 }
   ],
   "links": [
@@ -39,6 +39,6 @@
     { "from": "ci", "to": "sit", "label": "Validate and deploy" },
     { "from": "ci", "to": "pkg", "label": "Publish" },
     { "from": "pkg", "to": "train", "label": "Install" },
-    { "from": "cab", "to": "stage", "label": "Go / no-go", "role": "data" }
+    { "from": "cab", "to": "prod", "label": "Go / no-go", "role": "data" }
   ]
 }

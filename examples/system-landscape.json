@@ -78,7 +78,7 @@
       "icon": "agentforce",
       "items": [
         "Voice, Web, Mobile & Messaging",
-        "Agentforce Script",
+        "Agent Script",
         "Builder",
         "Observability",
         "Orchestration"

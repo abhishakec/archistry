@@ -41,24 +41,24 @@
         {
           "id": "cfg",
           "label": "Core configuration",
-          "start": "2027-02-15",
+          "start": "2027-02-22",
           "end": "2027-03-12",
           "status": "in progress",
-          "progress": 0.6
+          "progress": 0.5
         },
         {
           "id": "int",
           "label": "ERP integration",
           "start": "2027-02-22",
-          "end": "2027-03-26",
+          "end": "2027-03-19",
           "status": "at risk",
           "progress": 0.25
         },
         {
           "id": "agent",
-          "label": "Agentforce topics",
+          "label": "Agentforce subagents",
           "start": "2027-03-08",
-          "end": "2027-03-26",
+          "end": "2027-03-19",
           "status": "planned"
         }
       ]

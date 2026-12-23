@@ -567,11 +567,11 @@ export function drawAid(d, spec) {
   const block = (inner, top, bot) => `<div style="${top ? `margin-top:${SP}px;` : ''}${bot ? `margin-bottom:${SP}px;` : ''}">${inner}</div>`;
   const sections = (list) => list.map(([head, body], i) => (i ? `<br>${block(head, true, false)}` : `${head}<br>`) + body).join('');
   if (t.name || t.classification || t.scope) {
-    const name = `<b><font style="font-size:14px">${h(t.name || spec.title || 'Topic')}</font></b>`;
+    const name = `<b><font style="font-size:14px">${h(t.name || spec.title || 'Subagent')}</font></b>`;
     const secs = [];
     if (t.classification) secs.push([small('<b>Classification description</b>', d.ink.sub, 10), small(h(t.classification), d.ink.text, 11)]);
     if (t.scope) secs.push([small('<b>Scope</b>', d.ink.sub, 10), small(h(t.scope), d.ink.text, 11)]);
-    const v = `${cap('TOPIC · JOB TO BE DONE')}<br>${block(name, true, true)}` + sections(secs);
+    const v = `${cap('SUBAGENT · JOB TO BE DONE')}<br>${block(name, true, true)}` + sections(secs);
     panels.push({ v, w: 440, kind: 'ai', icon: 'product/agentforce' });
   }
   const guard = spec.guardrails || [];

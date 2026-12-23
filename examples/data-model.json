@@ -54,7 +54,7 @@
       "api": "Promotion__c",
       "row": 1, "col": 1,
       "fields": [
-        "# Promo_Code__c : Text (Ext ID)",
+        "# Promo_Code__c : Text (Ext ID, Unique)",
         "Merchant__c : Lookup(Merchant)",
         "Status__c : Picklist",
         "Start_Date__c : Date",
@@ -69,7 +69,7 @@
       "row": 2, "col": 1,
       "fields": [
         "Promotion__c : Master-Detail",
-        "Product__c : Master-Detail",
+        "Product__c : Lookup(Product)",
         "Discount_Pct__c : Percent"
       ]
     },
@@ -104,7 +104,7 @@
     {
       "from": "Opportunity",
       "to": "Account",
-      "type": "required-lookup",
+      "type": "lookup",
       "label": "AccountId"
     },
     {
@@ -128,7 +128,7 @@
     {
       "from": "Promotion_Product__c",
       "to": "Product2",
-      "type": "master-detail",
+      "type": "required-lookup",
       "label": "Product__c"
     },
     {

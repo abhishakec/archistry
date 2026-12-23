@@ -8,6 +8,12 @@ Agent Builder.
 | `agent-interaction-map` (AIM)     | The whole agent | Who talks to it, how it decides which topic applies, what each topic may do, what grounds it, where it hands off |
 | `agent-instruction-diagram` (AID) | One topic       | The instruction steps, deterministic actions, prompt templates, guardrails and the conditions between them       |
 
+Salesforce renamed agent topics to **subagents** in April 2026. The diagrams print
+"Subagent"; the spec keys stay `topic` and `topics`. Write "subagent" in labels and
+subtitles. An Agentforce Service Agent serves customers; use an Agentforce Employee
+Agent for internal users. Data masking is off for agents, so do not list it in
+`trustLayer`.
+
 The approach follows the Agent Interaction Map and Agent Instruction Diagram
 published by [Elements.cloud](https://elements.cloud/agent-designer/) (their
 app's menu names the second one "Agent Instruction Design"). These renditions
@@ -40,7 +46,7 @@ own. The ideas carried over are the ones Elements documents:
     "name": "Retail Service Agent",
     "type": "Agentforce Service Agent",
     "description": "Answers order, delivery and returns questions for signed-in customers.",
-    "users": ["Customer", "Service rep (copilot)"],
+    "users": ["Customer"],
     "channels": ["Web chat", "WhatsApp"],
     "instructions": ["Be concise and never guess"],
     "guardrails": ["Never reveal another customer's data"],
@@ -60,7 +66,7 @@ own. The ideas carried over are the ones Elements documents:
   ],
   "escalation": { "label": "Escalation", "target": "Omni-Channel: Tier 2 queue" },
   "data": [ { "id": "oms", "label": "Order Management", "sub": "Orders, shipments" }, { "id": "kb", "label": "Knowledge" } ],
-  "trustLayer": ["Dynamic grounding", "Data masking", "Zero data retention", "Toxicity detection", "Audit trail"]
+  "trustLayer": ["Dynamic grounding", "Prompt defense", "Zero data retention", "Toxicity detection", "Audit trail"]
 }
 ```
 

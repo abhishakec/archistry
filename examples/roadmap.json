@@ -1,7 +1,7 @@
 {
   "type": "roadmap",
   "title": "Customer 360 Programme",
-  "subtitle": "Three releases across Sales, Service, Data Cloud and Agentforce workstreams",
+  "subtitle": "Two releases across Sales, Service, Data 360 and Agentforce",
   "illustrative": true,
   "start": "2027-01-04",
   "end": "2027-09-30",
@@ -83,11 +83,18 @@
           "start": "2027-04-05",
           "end": "2027-05-07",
           "status": "planned"
+        },
+        {
+          "id": "v4",
+          "label": "UAT",
+          "start": "2027-04-26",
+          "end": "2027-05-07",
+          "status": "planned"
         }
       ]
     },
     {
-      "label": "Data Cloud",
+      "label": "Data 360",
       "kind": "data",
       "bars": [
         {

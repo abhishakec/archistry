@@ -165,7 +165,7 @@
     {
       "id": "stop",
       "kind": "end",
-      "label": "Order rejected",
+      "label": "Rejected, rep informed",
       "lane": "credit_team",
       "rank": 6
     },

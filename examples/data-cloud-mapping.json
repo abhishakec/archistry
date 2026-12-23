@@ -15,16 +15,16 @@
           "api": "Sales Cloud",
           "icon": "standard/contact",
           "fields": [
-            "MobilePhone",
             "Email",
             {
               "name": "Id",
               "type": "Id",
               "key": true
             },
-            "LastName",
+            "MobilePhone",
             "FirstName",
-            "MailingCountry"
+            "LastName",
+            "Title"
           ]
         },
         {
@@ -38,16 +38,16 @@
               "name": "customer_id",
               "key": true
             },
-            "full_name",
+            "loyalty_tier",
             "country_code",
-            "loyalty_tier"
+            "full_name"
           ]
         }
       ]
     },
     {
       "label": "Data Lake Objects",
-      "sub": "DLO — raw, as ingested",
+      "sub": "DLO: ingested, plus formula fields",
       "kind": "data",
       "tables": [
         {
@@ -56,15 +56,15 @@
           "api": "__dll",
           "icon": "generic/table",
           "fields": [
-            "MobilePhone__c",
             "Email__c",
             {
               "name": "Id__c",
               "key": true
             },
-            "LastName__c",
+            "MobilePhone__c",
             "FirstName__c",
-            "MailingCountry__c"
+            "LastName__c",
+            "Title__c"
           ]
         },
         {
@@ -78,16 +78,16 @@
               "name": "customer_id__c",
               "key": true
             },
-            "full_name__c",
-            "country_code__c",
-            "loyalty_tier__c"
+            "loyalty_tier__c",
+            "country_name__c",
+            "full_name__c"
           ]
         }
       ]
     },
     {
       "label": "Data Model Objects",
-      "sub": "DMO — harmonised Customer 360 model",
+      "sub": "DMO: harmonised Customer 360 model",
       "kind": "purple",
       "tables": [
         {
@@ -96,12 +96,12 @@
           "api": "ssot__ContactPointEmail__dlm",
           "icon": "standard/email",
           "fields": [
+            "Email Address",
             {
               "name": "Contact Point Email Id",
               "key": true
             },
-            "Party",
-            "Email Address"
+            "Party"
           ]
         },
         {
@@ -110,14 +110,15 @@
           "api": "ssot__Individual__dlm",
           "icon": "standard/individual",
           "fields": [
-            "Last Name",
             {
               "name": "Individual Id",
               "key": true
             },
             "First Name",
-            "Country",
-            "Loyalty Tier"
+            "Last Name",
+            "Loyalty Tier (custom)",
+            "Residence Country Name",
+            "Person Name"
           ]
         }
       ]
@@ -139,11 +140,9 @@
     },
     {
       "from": "crm.Email",
-      "to": "dlo_contact.Email__c"
-    },
-    {
-      "from": "crm.MailingCountry",
-      "to": "dlo_contact.MailingCountry__c"
+      "to": "dlo_contact.Email__c",
+      "label": "LOWER()",
+      "kind": "transform"
     },
     {
       "from": "shop.customer_id",
@@ -156,11 +155,15 @@
     },
     {
       "from": "shop.email_address",
-      "to": "dlo_shop.email_address__c"
+      "to": "dlo_shop.email_address__c",
+      "label": "LOWER()",
+      "kind": "transform"
     },
     {
       "from": "shop.country_code",
-      "to": "dlo_shop.country_code__c"
+      "to": "dlo_shop.country_name__c",
+      "label": "ISO to name",
+      "kind": "transform"
     },
     {
       "from": "shop.loyalty_tier",
@@ -180,17 +183,26 @@
       "to": "ind.Last Name"
     },
     {
-      "from": "dlo_contact.MailingCountry__c",
-      "to": "ind.Country"
-    },
-    {
       "from": "dlo_contact.Email__c",
-      "to": "cpe.Email Address",
-      "label": "LOWER()",
-      "kind": "transform"
+      "to": "cpe.Email Address"
     },
     {
       "from": "dlo_contact.Id__c",
+      "to": "cpe.Contact Point Email Id",
+      "kind": "key"
+    },
+    {
+      "from": "dlo_contact.Id__c",
+      "to": "cpe.Party",
+      "kind": "lookup"
+    },
+    {
+      "from": "dlo_shop.customer_id__c",
+      "to": "cpe.Contact Point Email Id",
+      "kind": "key"
+    },
+    {
+      "from": "dlo_shop.customer_id__c",
       "to": "cpe.Party",
       "kind": "lookup"
     },
@@ -201,25 +213,19 @@
     },
     {
       "from": "dlo_shop.full_name__c",
-      "to": "ind.First Name",
-      "label": "SPLIT(' ')",
-      "kind": "transform"
+      "to": "ind.Person Name"
     },
     {
-      "from": "dlo_shop.country_code__c",
-      "to": "ind.Country",
-      "label": "ISO → name",
-      "kind": "transform"
+      "from": "dlo_shop.country_name__c",
+      "to": "ind.Residence Country Name"
     },
     {
       "from": "dlo_shop.loyalty_tier__c",
-      "to": "ind.Loyalty Tier"
+      "to": "ind.Loyalty Tier (custom)"
     },
     {
       "from": "dlo_shop.email_address__c",
-      "to": "cpe.Email Address",
-      "label": "LOWER()",
-      "kind": "transform"
+      "to": "cpe.Email Address"
     }
   ]
 }

@@ -80,7 +80,8 @@
           "from": "mule",
           "to": "sf",
           "label": "PATCH Order: ERP number (Composite API)"
-        }
+        },
+        { "from": "sf", "to": "rep", "label": "Order confirmed", "kind": "reply" }
       ],
       "else": [
         {
@@ -95,7 +96,6 @@
           ]
         }
       ]
-    },
-    { "from": "sf", "to": "rep", "label": "Order confirmed", "kind": "reply" }
+    }
   ]
 }

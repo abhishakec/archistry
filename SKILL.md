@@ -187,8 +187,8 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Design     | `omni-channel-routing`      | canvas    | How does work get from each channel through queues and skills to an agent?                              |
 | Design     | `experience-site-map`       | tree      | Which Experience Cloud pages, for which audience, with which components?                                |
 | Design     | `class-diagram`             | tables    | Which Apex classes and dependencies?                                                                    |
-| Agentforce | `agent-interaction-map`     | aim       | Channels, reasoning, topics, actions and grounding of an agent                                          |
-| Agentforce | `agent-instruction-diagram` | flow      | Instruction steps, actions, prompts and guardrails in one topic                                         |
+| Agentforce | `agent-interaction-map`     | aim       | Channels, reasoning, subagents, actions and grounding of an agent                                       |
+| Agentforce | `agent-instruction-diagram` | flow      | Instruction steps, actions, prompts and guardrails in one subagent                                      |
 | Build      | `environment-strategy`      | blocks    | Which orgs and sandboxes, and the promotion path?                                                       |
 | Build      | `devops-pipeline`           | flow      | Commit to production, with gates                                                                        |
 | Build      | `branching-strategy`        | flow      | Which branches, and how do they merge?                                                                  |
@@ -206,8 +206,8 @@ order between systems is a `sequence`, not arrows numbered on an architecture. A
 status field is a `state-lifecycle`. A process that also has statuses (lead
 handling, case handling) is two diagrams: a `business-process-detail` for who does
 what and a `state-lifecycle` for the statuses. An agent's overall design is an
-`agent-interaction-map`; the logic inside one topic is an
-`agent-instruction-diagram` (put `steps` on a topic and the map links to it as a
+`agent-interaction-map`; the logic inside one subagent is an
+`agent-instruction-diagram` (put `steps` on a `topics` entry and the map links to it as a
 second page). What one flow or trigger does inside is a `flow-logic`. The whole
 value chain on one page is a `business-process-overview`; the steps, decisions and
 hand-offs of one stage are a `business-process-detail`.

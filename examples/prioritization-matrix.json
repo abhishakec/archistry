@@ -23,7 +23,7 @@
     { "label": "Case auto-routing", "x": 0.18, "y": 0.86 },
     { "label": "Knowledge search", "x": 0.3, "y": 0.72 },
     { "label": "Agentforce order status", "x": 0.42, "y": 0.92, "kind": "ai" },
-    { "label": "Data Cloud unification", "x": 0.82, "y": 0.88, "kind": "data" },
+    { "label": "Data 360 unification", "x": 0.82, "y": 0.88, "kind": "data" },
     {
       "label": "ERP real-time sync",
       "x": 0.7,

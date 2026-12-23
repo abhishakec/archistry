@@ -25,7 +25,7 @@
         "Calls support, waits in queue",
         "Repeats details to a second agent",
         "Takes a day off for the visit",
-        "Engineer replaces the line card",
+        "Engineer replaces the faulty router",
         "Receives a generic survey"
       ]
     },
@@ -93,16 +93,16 @@
         "Single case timeline in Service Cloud",
         "Field Service appointment tracking with ETA",
         "Automatic credit via Flow",
-        "Targeted follow-up from Data Cloud segment"
+        "Targeted follow-up from Data 360 segment"
       ]
     },
     {
-      "label": "Systems",
+      "label": "Future systems",
       "style": "chips",
       "chipKind": "salesforce",
       "cells": [
         [
-          "Data Cloud",
+          "Data 360",
           "Marketing Cloud"
         ],
         [
@@ -121,7 +121,7 @@
           "Billing API"
         ],
         [
-          "Data Cloud",
+          "Data 360",
           "Surveys"
         ]
       ]

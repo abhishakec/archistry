@@ -45,7 +45,7 @@ export const TYPES = [
   T('oauth-flow', 'Architect', 'sequence', sequence, 'How does this OAuth / SSO flow authenticate and authorise step by step?', {}, ['sso-flow', 'auth-flow']),
   T('data-model', 'Architect', 'tables', tables, 'Which objects and fields exist and how are they related? (Salesforce ERD notation)', {}, ['erd', 'object-model', 'datamodel']),
   T('data-flow', 'Architect', 'canvas', canvas, 'Where does data originate, how is it transformed and where does it land?', {}, ['data-lineage', 'data-migration-flow']),
-  T('data-cloud-architecture', 'Architect', 'canvas', canvas, 'How does data move through Data Cloud: ingest, harmonise, unify, analyse and activate?', {}, ['data-360-architecture']),
+  T('data-cloud-architecture', 'Architect', 'canvas', canvas, 'How does data move through Data 360: ingest, harmonise, unify, analyse and activate?', {}, ['data-360-architecture']),
   T('data-cloud-mapping', 'Architect', 'mapping', mapping, 'Which source fields map to which DLO and DMO fields, with what transformation?', {}, ['field-mapping', 'data-mapping', 'datamapping', 'data-migration-mapping']),
   T('sharing-model', 'Architect', 'blocks', blocks, 'How is record access opened up, layer by layer, from org-wide defaults to manual sharing?', { compact: true }, ['security-model', 'sharing-architecture']),
   T('role-hierarchy', 'Architect', 'tree', tree, 'How does the role hierarchy roll record visibility upward?', {}, ['territory-hierarchy']),
@@ -59,8 +59,8 @@ export const TYPES = [
   T('experience-site-map', 'Design', 'tree', tree, 'Which Experience Cloud pages exist, how are they nested, who sees each and what sits on it?', { stackAt: 3 }, ['site-map', 'portal-map', 'community-site-map']),
   T('class-diagram', 'Design', 'tables', tables, 'Which Apex classes and interfaces exist and how do they depend on each other?', { mode: 'class' }, ['uml-class', 'apex-class-diagram']),
   // ---- Agentforce
-  T('agent-interaction-map', 'Agentforce', 'aim', aim, 'How is an AI agent orchestrated: channels, reasoning, topics (jobs to be done), actions and grounding?', {}, ['aim', 'agent-map', 'agentforce-architecture']),
-  T('agent-instruction-diagram', 'Agentforce', 'flow', buildAid, 'Inside one topic: which instruction steps, actions, prompts and guardrails does the agent follow?', {}, ['aid', 'agent-instruction-design', 'agent-interaction-design', 'topic-design']),
+  T('agent-interaction-map', 'Agentforce', 'aim', aim, 'How is an AI agent orchestrated: channels, reasoning, subagents (jobs to be done), actions and grounding?', {}, ['aim', 'agent-map', 'agentforce-architecture']),
+  T('agent-instruction-diagram', 'Agentforce', 'flow', buildAid, 'Inside one subagent: which instruction steps, actions, prompts and guardrails does the agent follow?', {}, ['aid', 'agent-instruction-design', 'agent-interaction-design', 'topic-design']),
   // ---- Build
   T('environment-strategy', 'Build', 'canvas', canvas, 'Which orgs and sandboxes exist and how do changes move between them?', {}, ['sandbox-strategy', 'org-strategy-environments']),
   T('devops-pipeline', 'Build', 'flow', flow, 'What happens from commit to production, with which gates and checks?', { direction: 'LR' }, ['ci-cd', 'release-pipeline']),

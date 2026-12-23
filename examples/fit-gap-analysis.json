@@ -18,7 +18,7 @@
     },
     {
       "label": "REQ-002  Track SLA milestones per entitlement",
-      "cells": ["Must", "Fit", "Entitlements and milestones", "S"]
+      "cells": ["Must", "Config", "Entitlements and milestones", "S"]
     },
     {
       "label": "REQ-003  Merge duplicate cases automatically",
@@ -39,13 +39,13 @@
       "cells": [
         "Should",
         "Config",
-        "Agentforce Service Agent with order topic",
+        "Agentforce Service Agent with order subagent",
         "L"
       ]
     },
     {
       "label": "REQ-012  Video chat with screen share",
-      "cells": ["Could", "AppExchange", "Partner video solution", "M"]
+      "cells": ["Could", "AppExchange", "Visual Remote Assistant package", "M"]
     },
     { "section": "Reporting" },
     {
@@ -56,9 +56,9 @@
       "label": "REQ-021  Predict case volume by channel",
       "cells": [
         "Could",
-        "Gap",
-        "No standard forecast — evaluate CRM Analytics",
-        "XL"
+        "Config",
+        "Workforce Management forecast (paid add-on)",
+        "L"
       ]
     }
   ],

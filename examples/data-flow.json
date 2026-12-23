@@ -25,7 +25,7 @@
     { "id": "recon", "zone": "sf", "col": 3, "row": 3, "label": "Reconcile", "lines": ["counts, checksums, audit"], "icon": "standard/report", "kind": "success", "w": 200 },
     { "id": "org", "zone": "sf", "col": 4, "row": 1, "rows": 3, "label": "Production org", "lines": ["Account, Contact, Case"], "icon": "product/sales_cloud", "role": "focal", "w": 180 },
     { "id": "crma", "zone": "use", "col": 5, "row": 1, "label": "CRM Analytics", "lines": ["service dashboards"], "icon": "cloud/analytics", "kind": "analytics", "w": 180 },
-    { "id": "dc", "zone": "use", "col": 5, "row": 2, "label": "Data Cloud", "lines": ["unified profile"], "icon": "product/data_360", "role": "store", "w": 180 },
+    { "id": "dc", "zone": "use", "col": 5, "row": 2, "label": "Data 360", "lines": ["unified profile"], "icon": "product/data_360", "role": "store", "w": 180 },
     { "id": "dwh", "zone": "use", "col": 5, "row": 3, "label": "Data warehouse", "lines": ["Snowflake"], "icon": "brand/snowflake_logo", "role": "external", "w": 180 },
     { "id": "rej", "zone": "qa", "col": 3, "row": 5, "label": "Reject queue", "lines": ["failed rows, reasons"], "icon": "generic/inbox", "kind": "warning", "w": 200 },
     { "id": "audit", "zone": "qa", "col": 4, "row": 5, "label": "Audit log", "lines": ["who loaded what, when"], "icon": "generic/file_check", "kind": "warning", "w": 180 }
@@ -38,7 +38,7 @@
     { "from": "clean", "to": "map", "label": "Clean rows", "role": "main" },
     { "from": "map", "to": "keys", "label": "Ids" },
     { "from": "map", "to": "load", "label": "CSV batches", "role": "main" },
-    { "from": "load", "to": "org", "label": "Inserts", "role": "main" },
+    { "from": "load", "to": "org", "label": "Upserts", "role": "main" },
     { "from": "org", "to": "recon", "label": "Counts" },
     { "from": "org", "to": "crma", "label": "Reads" },
     { "from": "org", "to": "dc", "label": "Feeds" },

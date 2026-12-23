@@ -53,7 +53,7 @@
     {
       "from": "user",
       "to": "auth",
-      "label": "GET /authorize response_type=code, client_id, code_challenge"
+      "label": "GET /authorize response_type=code, client_id, redirect_uri, code_challenge"
     },
     {
       "from": "auth",
@@ -76,7 +76,7 @@
     {
       "from": "app",
       "to": "auth",
-      "label": "POST /services/oauth2/token (code + code_verifier)"
+      "label": "POST /services/oauth2/token (code, code_verifier, client_id, client_secret, redirect_uri)"
     },
     {
       "fragment": "alt",
@@ -107,7 +107,7 @@
     {
       "from": "app",
       "to": "api",
-      "label": "GET /services/data/v62.0/sobjects/Account (Bearer token)"
+      "label": "GET /services/data/v68.0/sobjects/Account/{id} (Bearer token)"
     },
     { "from": "api", "to": "app", "label": "200 JSON", "kind": "reply" },
     {

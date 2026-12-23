@@ -10,16 +10,16 @@
     { "id": "ag", "label": "Agents", "kind": "success" }
   ],
   "cards": [
-    { "id": "chat", "zone": "ch", "col": 0, "row": 0, "label": "Web chat", "lines": ["Messaging for Web"], "icon": "utility/chat", "role": "channel" },
-    { "id": "wa", "zone": "ch", "col": 0, "row": 1, "label": "WhatsApp", "lines": ["Enhanced Messaging"], "icon": "brand/whatsapp", "role": "channel" },
+    { "id": "chat", "zone": "ch", "col": 0, "row": 0, "label": "Web chat", "lines": ["Enhanced Web Chat"], "icon": "utility/chat", "role": "channel" },
+    { "id": "wa", "zone": "ch", "col": 0, "row": 1, "label": "WhatsApp", "lines": ["Enhanced WhatsApp"], "icon": "brand/whatsapp", "role": "channel" },
     { "id": "email", "zone": "ch", "col": 0, "row": 2, "label": "Email-to-Case", "lines": ["Support mailbox"], "icon": "utility/email", "role": "channel" },
-    { "id": "phone", "zone": "ch", "col": 0, "row": 3, "label": "Phone", "lines": ["Service Cloud Voice"], "icon": "utility/phone_portrait", "role": "channel" },
+    { "id": "phone", "zone": "ch", "col": 0, "row": 3, "label": "Phone", "lines": ["Partner Contact Center"], "icon": "utility/phone_portrait", "role": "channel" },
     { "id": "qmsg", "zone": "rt", "col": 1, "row": 0, "rows": 2, "label": "Messaging Queue", "lines": ["Routing: Least Active", "Max 3 per agent"], "icon": "standard/flow", "role": "focal" },
     { "id": "qcase", "zone": "rt", "col": 1, "row": 2, "label": "Case Queue", "lines": ["Routing: Most Available", "Max 5 per agent"], "icon": "standard/flow" },
     { "id": "qvoice", "zone": "rt", "col": 1, "row": 3, "label": "Voice Queue", "lines": ["Routing: Skills-based", "Max 1 per agent"], "icon": "standard/flow" },
-    { "id": "over", "zone": "rt", "col": 2, "row": 1, "label": "Overflow Queue", "lines": ["After 5 min: any available agent"], "icon": "generic/timer", "kind": "warning" },
+    { "id": "over", "zone": "rt", "col": 2, "row": 1, "label": "Overflow Queue", "lines": ["Flow checks the expected wait"], "icon": "generic/timer", "kind": "warning" },
     { "id": "t1", "zone": "ag", "col": 3, "row": 0, "label": "Tier 1 Agents", "lines": ["Presence: Available - Chat"], "icon": "generic/user", "kind": "success" },
-    { "id": "cb", "zone": "ag", "col": 3, "row": 1, "label": "Callback or Case", "lines": ["Nobody online"], "icon": "generic/headset", "kind": "external" },
+    { "id": "cb", "zone": "ag", "col": 3, "row": 1, "label": "Backup Agents", "lines": ["Nobody free: offer callback"], "icon": "generic/headset", "kind": "success" },
     { "id": "t2", "zone": "ag", "col": 3, "row": 2, "label": "Billing Specialists", "lines": ["Skill: Billing", "Available - Email"], "icon": "generic/user", "kind": "success" },
     { "id": "vip", "zone": "ag", "col": 3, "row": 3, "label": "VIP Desk", "lines": ["Skill: Premier", "Available - Voice"], "icon": "generic/user", "kind": "success" }
   ],
@@ -31,8 +31,8 @@
     { "from": "qmsg", "to": "t1", "label": "No skill needed", "role": "main" },
     { "from": "qcase", "to": "t2", "label": "Skill: Billing" },
     { "from": "qvoice", "to": "vip", "label": "Skill: Premier" },
-    { "from": "qmsg", "to": "over", "label": "Timeout", "role": "dashed" },
-    { "from": "over", "to": "cb", "label": "Nobody online", "role": "dashed" }
+    { "from": "qmsg", "to": "over", "label": "Long wait", "role": "dashed" },
+    { "from": "over", "to": "cb", "label": "Wider pool", "role": "dashed" }
   ],
   "lineLabels": { "main": "Messaging journey", "data": "Routed work", "dashed": "Overflow" }
 }

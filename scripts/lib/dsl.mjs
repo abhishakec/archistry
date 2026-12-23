@@ -400,6 +400,7 @@ const SYSTEM_COLORS = {
   'commerce cloud': '#3ba755', 'data 360': '#00b3e6', 'data cloud': '#00b3e6', agentforce: '#5867e8', mulesoft: '#0b827c', tableau: '#8a033e', slack: '#4a154b',
   sap: '#706e6b', 'sap s/4hana': '#706e6b', 'billing system': '#ea001e', 'other system': '#b0adab', 'other systems': '#b0adab',
 };
+export const productColor = (label) => SYSTEM_COLORS[String(label || '').trim().toLowerCase()];
 const SYSTEM_SPARE = ['#8b5e3c', '#ca8501', '#396547', '#7f2b82', '#00857d', '#b0adab'];
 const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 export const DOT = { size: 16, gap: 6, inset: 16 };
@@ -686,7 +687,7 @@ function headerCard(d, M, width, contentH, metaLine, opts = {}) {
   if (desc) desc = fitDesc(d, desc, leftW - textPadL - 30);
   let v = '';
   {
-    const eyebrow = String(spec.eyebrow || String(spec.type || '').replace(/[-_]+/g, ' ')).trim();
+    const eyebrow = String(spec.eyebrow || String(spec.type || '').replace(/[-_]+/g, ' ').replace(/^data cloud /, 'data 360 ')).trim();
     if (eyebrow) v += `<font style="font-family:${d.skin.mono};font-size:11px" color="${d.ink.sub}">${h(eyebrow.toUpperCase())}</font><br><font style="font-size:12px"> </font><br>`;
   }
   v += `<font style="font-size:${CARD.title}px">${h(spec.title)}</font>`;
@@ -734,7 +735,7 @@ function plainHeader(d, M, width, metaText) {
   const TW = Math.max(titleNeed, Math.min(W, 1100));
   if (desc) desc = fitDesc(d, desc, TW - 8);
   let v = '';
-  const eyebrow = String(spec.eyebrow || String(spec.type || '').replace(/[-_]+/g, ' ')).trim();
+  const eyebrow = String(spec.eyebrow || String(spec.type || '').replace(/[-_]+/g, ' ').replace(/^data cloud /, 'data 360 ')).trim();
   if (eyebrow) v += `<font style="font-family:${d.skin.mono};font-size:11px" color="${d.ink.sub}">${h(eyebrow.toUpperCase())}</font><br><font style="font-size:12px"> </font><br>`;
   v += `<font style="font-size:${CARD.title}px">${h(spec.title)}</font>`;
   if (desc) v += `<br><font style="font-size:4px"> </font><br>${small(h(desc), d.ink.text, CARD.desc)}`;
@@ -803,7 +804,7 @@ export function finishPage(d, opts = {}) {
     d.warnings.push('say whether the content is illustrative: set "illustrative": true when any name, owner, number, field or step is a placeholder you filled in, or false when every fact came from the user or the org');
   }
   {
-    const eyebrow = String(d.spec.eyebrow || String(d.spec.type || '').replace(/[-_]+/g, ' ')).trim();
+    const eyebrow = String(d.spec.eyebrow || String(d.spec.type || '').replace(/[-_]+/g, ' ').replace(/^data cloud /, 'data 360 ')).trim();
     const t2 = titleWithoutType(d.spec.title, eyebrow);
     if (t2 !== d.spec.title) d.spec = Object.assign({}, d.spec, { title: t2 });
     const nrm = (t) => String(t || '').toLowerCase().replace(/[-_:/]+/g, ' ').replace(/\s+/g, ' ').trim();

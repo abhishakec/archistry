@@ -52,7 +52,7 @@ if ((!only.length || galleryOnly) && fs.existsSync(readme)) {
     Discover: 'Requirements, people and scope: the diagrams a BA or consultant draws in workshops.',
     Architect: 'Landscape, integration, data and security: the architect\'s core set.',
     Design: 'Behaviour and experience: how records move, how logic branches, what users see.',
-    Agentforce: 'AI agent design: orchestration on one page, each topic\'s logic on the next.',
+    Agentforce: 'AI agent design: orchestration on one page, each subagent\'s logic on the next.',
     Build: 'Environments, pipelines and automation as built.',
     Test: 'What is tested, by whom, and whether every requirement is covered.',
     Release: 'Plans, cutover and risk.',

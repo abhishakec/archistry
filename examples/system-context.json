@@ -23,7 +23,7 @@
     { "id": "lms", "zone": "ext", "col": 2, "row": 3, "label": "Learning platform", "lines": ["courses, certifications"], "icon": "cloud/learning", "role": "external", "w": 200 },
     { "id": "mc", "zone": "ext", "col": 2, "row": 4, "label": "Marketing Cloud", "lines": ["partner communications"], "icon": "product/marketing_cloud", "role": "external", "kind": "engagement", "w": 200 },
     { "id": "sign", "zone": "ext", "col": 2, "row": 5, "label": "E-signature", "lines": ["partner agreements"], "icon": "generic/file_check", "role": "external", "w": 200 },
-    { "id": "dc", "zone": "ext", "col": 2, "row": 6, "label": "Data Cloud", "lines": ["partner activity profile"], "icon": "product/data_360", "role": "external", "kind": "data", "w": 200 }
+    { "id": "dc", "zone": "ext", "col": 2, "row": 6, "label": "Data 360", "lines": ["partner activity profile"], "icon": "product/data_360", "role": "external", "kind": "data", "w": 200 }
   ],
   "links": [
     { "from": "rep", "to": "portal", "label": "Registers deals", "role": "main" },
@@ -31,10 +31,10 @@
     { "from": "ops", "to": "portal", "label": "Administers" },
     { "from": "sup", "to": "portal", "label": "Supports" },
     { "from": "dist", "to": "portal", "label": "Manages" },
-    { "from": "portal", "to": "crm", "label": "Syncs records", "role": "api" },
+    { "from": "portal", "to": "crm", "label": "Shares records" },
     { "from": "portal", "to": "idp", "label": "Authenticates", "role": "api" },
     { "from": "portal", "to": "erp", "label": "Price lookup", "role": "api" },
-    { "from": "portal", "to": "lms", "label": "Completions", "role": "dashed" },
+    { "from": "lms", "to": "portal", "label": "Completions", "role": "dashed" },
     { "from": "portal", "to": "mc", "label": "Notifications", "role": "api" },
     { "from": "portal", "to": "dc", "label": "Activity events", "role": "api" },
     { "from": "portal", "to": "sign", "label": "Agreements", "role": "api" }

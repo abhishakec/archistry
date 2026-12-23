@@ -7,7 +7,7 @@
 //     cards: [{ id, zone, col, row, rows?, label, lines?, icon, kind?, role?, status?, badge?, w?, h? }],
 //     links: [{ from, to, label, role?: data | main | api | dashed, exit?, entry?, fromAt?, toAt?, mid? }],
 //     lineLabels: { main: "Main journey", ... }, columnGaps: { "<col>": px } }
-import { Diagram, finishPage, h, drawCard, resolveIcon, mixHex, zoneBox, tint, measureCard, cardLines, LOOK, PILL } from '../dsl.mjs';
+import { Diagram, finishPage, h, drawCard, resolveIcon, mixHex, zoneBox, tint, measureCard, cardLines, productColor, LOOK, PILL } from '../dsl.mjs';
 import { textWidth } from '../mx.mjs';
 import { layoutGrid, autoPlace } from './grid.mjs';
 import { routeAll, placeLabels } from './canvas-route.mjs';
@@ -21,7 +21,7 @@ const ROLE_ALIAS = { default: 'card', capability: 'card', salesforce: 'card', hu
 const ROLES = new Set(['card', 'focal', 'store', 'external', 'channel', 'terminal', 'decision']);
 const DEFAULT_KIND = { card: 'salesforce', focal: 'salesforce', store: 'data', external: 'external', channel: 'user', terminal: 'neutral', decision: 'warning' };
 // card status: colour and a small badge on the card's top edge
-const STATUS = {
+const STATUS0 = {
   new: { kind: 'salesforce', badge: 'NEW', label: 'New' },
   keep: { kind: 'success', badge: 'KEEP', label: 'Keep' },
   retire: { kind: 'danger', badge: 'RETIRE', label: 'Retire' },
@@ -66,6 +66,8 @@ export function build(spec, ctx) {
   // current vs future state: rows are read across, so every box has the same width, rows keep one spacing and every
   // connector runs level from box to box (user, 2026-12-23)
   const level = spec.type === 'current-future-state';
+  const STATUS = level ? Object.assign({}, STATUS0, { new: Object.assign({}, STATUS0.new, { kind: 'data' }) }) : STATUS0; // the Salesforce zone is blue, so its new boxes take the violet (it also reads well in dark mode)
+  const wash = (hex) => mixHex(hex, 0.12);
   const chipW = (txt) => up4(textWidth(String(txt).toUpperCase(), 10, true, T.sans) + 18);
   const badgeOf = (c) => { const st = c.status ? STATUS[String(c.status).toLowerCase()] : null; return c.badge === undefined ? st && st.badge : c.badge; };
   // the width a card's title and detail lines need, with room for its icon and badge
@@ -239,6 +241,10 @@ export function build(spec, ctx) {
     mark(blocks.cards, () => {
       const cell = drawCard(d, spec1, { x: c.x, y: c.y, w: c.w, h: c.h }, '1', role === 'terminal' ? (c.icon ? { pill: true, style: { arcSize: 100, spacingLeft: PILL.text, spacingRight: PILL.right } } : { style: { arcSize: Math.round(c.h / 2) } }) : badge ? { style: { spacingRight: bw + 12 } } : {});
       cellOf.set(c.id, cell);
+      if (level && String(c.status).toLowerCase() === 'new') { // a fill that shows on the blue zone; the hub wears its own product colour
+        const own = role === 'focal' && productColor(c.label), k = d.kind(kind, false);
+        if (own) Object.assign(cell.style, { fillColor: wash(own), strokeColor: own }); else if (!c.kind) cell.style.fillColor = wash(k.strong || k.stroke);
+      }
       if (level && role === 'focal' && (c.rows || 1) >= 3 && c.icon) { // the tall hub: a large icon and title, so it reads as the centre of the picture
         const ic = d.cells.find((k) => k.parent === cell.id && k.style && k.style.shape === 'image');
         if (ic) { const n = 56, gap = 14; ic.geo.x = 16; ic.geo.y = Math.round((c.h - n) / 2); ic.geo.w = ic.geo.h = n; Object.assign(cell.style, { fontSize: 16, spacingLeft: 16 + n + gap, spacingRight: 12 }); }
@@ -294,7 +300,7 @@ export function build(spec, ctx) {
   for (const [key, st] of statusSeen) {
     const k = d.kind(st.kind, false), kk = d.palette.kindKey(st.kind);
     if (!plainKinds.has(kk)) d.usedKinds.delete(kk); // a status colour is keyed by its status name, not its kind
-    d.legendExtra.push({ swatch: { style: { fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: 1.2 } }, label: (spec.statusLabels && spec.statusLabels[key]) || st.label });
+    d.legendExtra.push({ swatch: { style: { fillColor: level && key === 'new' ? wash(k.strong || k.stroke) : k.fill, strokeColor: k.strong || k.stroke, strokeWidth: 1.2 } }, label: (spec.statusLabels && spec.statusLabels[key]) || st.label });
   }
   for (const r of ['main', 'api', 'data', 'dashed']) if (usedLinkRoles.has(r)) { const sty = LINKS[r]; d.legendExtra.push({ line: 'x', style: Object.assign({ strokeColor: sty.stroke, strokeWidth: sty.w, endArrow: 'block', endFill: '1', endSize: 5 }, sty.dash ? { dashed: '1', dashPattern: sty.dash } : {}), label: LABELS[r] }); }
 

@@ -51,7 +51,7 @@ export function build(spec, ctx) {
   const sections = [];
   const eng = agent.engine || 'Atlas Reasoning Engine';
   const bullets = (arr) => arr.map((s) => ln11('• ' + lbl(s))).join('<br>');
-  sections.push({ fill: '#ffffff', stroke: '#3a49da', w: 1.5, v: `<b>${lbl(eng)}</b><br>` + bodyGap(ln11((agent.reasoning || ['Understand the request', 'Classify to a topic', 'Plan and run actions', 'Check and respond']).map((s, i) => `${i + 1}. ${lbl(s)}`).join('<br>'))) });
+  sections.push({ fill: '#ffffff', stroke: '#3a49da', w: 1.5, v: `<b>${lbl(eng)}</b><br>` + bodyGap(ln11((agent.reasoning || ['Understand the request', 'Classify to a subagent', 'Plan and run actions', 'Check and respond']).map((s, i) => `${i + 1}. ${lbl(s)}`).join('<br>'))) });
   if ((agent.instructions || []).length) sections.push({ fill: '#ffffff', stroke: GREYLINE, w: 1, v: cap10('Global instructions') + '<br>' + bodyGap(bullets(agent.instructions)) });
   if ((agent.guardrails || []).length) sections.push({ fill: '#fdf0f7', stroke: '#b60554', w: 1, v: cap10('Guardrails') + '<br>' + bodyGap(bullets(agent.guardrails)) });
   if ((agent.variables || []).length) sections.push({ fill: '#f6f2fb', stroke: '#5a1ba9', w: 1, v: cap10('Variables & filters') + '<br>' + bodyGap(ln11(agent.variables.map(lbl).join(' · '))) });
@@ -68,7 +68,7 @@ export function build(spec, ctx) {
   const GAP_BC = 160, GAP_CD = 50, ROWGAP = 20, AG = 18;
   const topSt = { fontFamily: d.skin.sans, fontSize: 12, align: 'left', whiteSpace: 'wrap' };
   for (const t of topics) {
-    t._v = `<font style="font-size:10px" color="${SUB}">${lbl(((t._esc ? 'Escalation' : 'Topic ' + t._n) + ' · job to be done').toUpperCase())}</font><br><b><font style="font-size:14px">${lbl(t.name)}</font></b>` + (t.scope ? '<br>' + bodyGap(ln11('<b>Scope</b> ' + lbl(t.scope))) : '');
+    t._v = `<font style="font-size:10px" color="${SUB}">${lbl(((t._esc ? 'Escalation' : 'Subagent ' + t._n) + ' · job to be done').toUpperCase())}</font><br><b><font style="font-size:14px">${lbl(t.name)}</font></b>` + (t.scope ? '<br>' + bodyGap(ln11('<b>Scope</b> ' + lbl(t.scope))) : '');
     t._h = Math.max(64, Math.ceil((measure(t._v, topSt, CW - 14 - 12 - 4).h + 22 + (t._pageId ? 22 : 0)) / 10) * 10);
     t._lines = t.classification ? wrapPlain(t.classification, GAP_BC - 56, 9) : [];
     t._acts = (t.actions || []).map((a) => (typeof a === 'string' ? { label: a } : Object.assign({}, a)));
@@ -192,14 +192,14 @@ export function build(spec, ctx) {
   d.usedKinds.clear();
   const sw = (kind, label) => { const k = d.kind(kind, false); d.legendExtra.push({ swatch: { style: { fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: 1.2 } }, label }); };
   sw('ai', 'Agent + reasoning engine');
-  sw('salesforce', 'Topic (scope in the box, classification description on the line in)');
+  sw('salesforce', 'Subagent (scope in the box, classification description on the line in)');
   if (topics.some((t) => t._esc)) sw('warning', 'Escalation to a human');
   const pages = [finishPage(d, { id: firstPageId, name: 'Agent Interaction Map' })];
 
   // ---- drill-down pages: one Agent Instruction Diagram per topic that has steps
   for (const t of topics) {
     if (!t._pageId) continue;
-    const sub = { type: 'agent-instruction-diagram', header: spec.header, meta: spec.meta, illustrative: spec.illustrative, title: `${t.name} — Agent Instruction Diagram`, subtitle: `Topic ${t._n} of ${agent.name || 'the agent'} · drill-down from the Agent Interaction Map`, topic: { name: t.name, classification: t.classification, scope: t.scope }, guardrails: t.guardrails || [], inputs: t.inputs, data: t.data, steps: t.steps, flows: t.flows || [], wrap: t.wrap, brand: spec.brand };
+    const sub = { type: 'agent-instruction-diagram', header: spec.header, meta: spec.meta, illustrative: spec.illustrative, title: `${t.name} — Agent Instruction Diagram`, subtitle: `Subagent ${t._n} of ${agent.name || 'the agent'} · drill-down from the Agent Interaction Map`, topic: { name: t.name, classification: t.classification, scope: t.scope }, guardrails: t.guardrails || [], inputs: t.inputs, data: t.data, steps: t.steps, flows: t.flows || [], wrap: t.wrap, brand: spec.brand };
     const d2 = new Diagram(sub, ctx);
     drawAid(d2, sub);
     let x0 = Infinity, y0 = Infinity;

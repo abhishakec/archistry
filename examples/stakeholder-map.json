@@ -45,6 +45,6 @@
     { "label": "Contact centre agents", "x": 0.88, "y": 0.3 },
     { "label": "Team leaders", "x": 0.68, "y": 0.4 },
     { "label": "Marketing ops", "x": 0.3, "y": 0.25 },
-    { "label": "Works council", "x": 0.15, "y": 0.42 }
+    { "label": "Works council", "x": 0.4, "y": 0.82 }
   ]
 }

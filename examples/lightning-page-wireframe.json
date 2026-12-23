@@ -24,7 +24,7 @@
                 "Owner"
               ],
               "actions": ["Edit", "Escalate", "Close Case"],
-              "note": "Compact layout shows SLA milestone countdown; Escalate launches the Tier 2 handoff flow."
+              "note": "Compact layout shows key case fields; Escalate launches the Tier 2 handoff flow."
             },
             {
               "type": "path",
