@@ -81,7 +81,7 @@ function sizeNode(d, n) {
   if (k === 'commit') return { w: 16, h: 16 };
   if (k === 'note') { const m = measure(h(label), { fontSize: 11 }, 150); return { w: 180, h: Math.max(48, up20(m.h + 20)) }; }
   const c = cardSpec(n);
-  const o = UPN_KINDS[k] ? { minW: n.width ? up20(n.width) : 200, maxW: n.width ? up20(n.width) : 220, minH: 56 } : { minW: 160, maxW: 280, minH: 48 };
+  const o = n._w ? { minW: up20(n._w), maxW: up20(n._w), minH: 56 } : UPN_KINDS[k] ? { minW: n.width ? up20(n.width) : 200, maxW: n.width ? up20(n.width) : 220, minH: 56 } : { minW: 160, maxW: 280, minH: 48 };
   return measureCard(d, c, o);
 }
 
@@ -221,7 +221,7 @@ export function drawFlow(d, spec, opts = {}) {
   if (!nodes.length) throw new Error('flow spec has no nodes');
   for (const e of edges) { if (!byId.has(e.from)) throw new Error(`edge refers to unknown node "${e.from}"`); if (!byId.has(e.to)) throw new Error(`edge refers to unknown node "${e.to}"`); }
   const aid = !!opts.aid;
-  for (const n of nodes) { if (!n.id) throw new Error('every flow node needs an id'); if (lanes.length && !laneIds.has(n.lane)) n.lane = lanes[0].id; if (aid) n._aid = true; Object.assign(n, { _s: sizeNode(d, n) }); }
+  for (const n of nodes) { if (!n.id) throw new Error('every flow node needs an id'); if (lanes.length && !laneIds.has(n.lane)) n.lane = lanes[0].id; if (aid) n._aid = true; if (spec.nodeWidth && !n.width) n._w = spec.nodeWidth; Object.assign(n, { _s: sizeNode(d, n) }); }
   // Agent Instruction Diagram: every step card has one size (the largest)
   if (aid) {
     const st = nodes.filter((n) => UPN_KINDS[n.kind || 'task'] && n.number !== undefined);

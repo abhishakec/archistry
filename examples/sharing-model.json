@@ -21,22 +21,22 @@
       "children": [
         {
           "label": "Profiles",
-          "icon": "generic/id_card",
+          "icon": "tile/id_card:pink",
           "sub": "Minimum access baseline"
         },
         {
           "label": "Permission Sets",
-          "icon": "generic/key_round",
+          "icon": "tile/key_round:pink",
           "sub": "Additive, task-based"
         },
         {
           "label": "Permission Set Groups",
-          "icon": "generic/layers",
+          "icon": "tile/layers:pink",
           "sub": "Persona bundles + muting"
         },
         {
           "label": "Field-Level Security",
-          "icon": "generic/lock",
+          "icon": "tile/lock:pink",
           "sub": "Read / edit per field"
         }
       ],
@@ -84,12 +84,12 @@
       "children": [
         {
           "label": "Grant access using hierarchies",
-          "icon": "utility/org_chart",
+          "icon": "tile/network:orange",
           "sub": "On for standard objects"
         },
         {
           "label": "Territory hierarchy",
-          "icon": "generic/map_pin",
+          "icon": "tile/map_pin:orange",
           "sub": "Account access by territory"
         }
       ],
@@ -103,12 +103,12 @@
       "children": [
         {
           "label": "Owner-based rules",
-          "icon": "generic/user",
+          "icon": "tile/user:blue",
           "sub": "Share EMEA accounts with EMEA Service"
         },
         {
           "label": "Criteria-based rules",
-          "icon": "generic/list_checks",
+          "icon": "tile/list_checks:blue",
           "sub": "Share cases where Type = Escalation"
         }
       ],
@@ -122,12 +122,12 @@
       "children": [
         {
           "label": "Account & opportunity teams",
-          "icon": "generic/users",
+          "icon": "tile/users:green",
           "sub": "Collaborators per record"
         },
         {
           "label": "Manual sharing",
-          "icon": "generic/share_2",
+          "icon": "tile/share_2:green",
           "sub": "Owner shares one record"
         },
         {
@@ -146,7 +146,7 @@
       "children": [
         {
           "label": "Custom objects",
-          "icon": "generic/shield_check",
+          "icon": "tile/shield_check:navy",
           "sub": "Show only matching records"
         },
         {

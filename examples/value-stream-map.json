@@ -3,7 +3,14 @@
   "title": "Broadband Fault (As-Is)",
   "subtitle": "Report to resolution: cycle time (CT), wait time (WT) and hand-offs, lead time 9d 4h 47m",
   "illustrative": true,
-  "legendLabels": { "user": "Manual step", "salesforce":false, "data":false, "success":false, "danger": "Bottleneck", "warning": "Rework or time note" },
+  "legendLabels": {
+    "user": "Manual step",
+    "salesforce": false,
+    "data": false,
+    "success": false,
+    "danger": "Bottleneck",
+    "warning": "Rework or time note"
+  },
   "direction": "LR",
   "lanes": [
     {
@@ -35,7 +42,7 @@
       "label": "Log case",
       "sub": "CT 12 min | WT 0",
       "lane": "cc",
-      "icon": "generic/user"
+      "icon": "tile/clipboard_list:navy"
     },
     {
       "id": "diag",
@@ -43,7 +50,7 @@
       "label": "Diagnose by phone",
       "sub": "CT 20 min | WT 2 h",
       "lane": "cc",
-      "icon": "generic/user"
+      "icon": "tile/phone:navy"
     },
     {
       "id": "esc",
@@ -52,7 +59,7 @@
       "sub": "CT 10 min | WT 1 d | Bottleneck",
       "lane": "cc",
       "color": "danger",
-      "icon": "utility/email"
+      "icon": "tile/mail:red"
     },
     {
       "id": "book",
@@ -60,7 +67,7 @@
       "label": "Book visit",
       "sub": "CT 15 min | WT 3 d | Bottleneck",
       "lane": "field",
-      "icon": "generic/user",
+      "icon": "tile/calendar:red",
       "color": "danger"
     },
     {
@@ -69,7 +76,7 @@
       "label": "Repair on site",
       "sub": "CT 90 min | WT 0",
       "lane": "field",
-      "icon": "generic/user"
+      "icon": "tile/wrench:navy"
     },
     {
       "id": "update",
@@ -78,7 +85,7 @@
       "sub": "CT 20 min | WT 5 d | Rework",
       "lane": "cc",
       "color": "warning",
-      "icon": "utility/database"
+      "icon": "tile/database:orange"
     },
     {
       "id": "end",
@@ -131,5 +138,6 @@
       "to": "esc",
       "kind": "note"
     }
-  ]
+  ],
+  "nodeWidth": 280
 }

@@ -3,7 +3,13 @@
   "title": "Release Trains and Hotfixes",
   "subtitle": "Short-lived feature branches, a release branch per train, hotfixes from main",
   "illustrative": true,
-  "legendLabels": { "salesforce": "Feature branch", "integration": "Develop branch", "warning": "Release branch", "success": "Main branch", "danger": "Hotfix branch" },
+  "legendLabels": {
+    "salesforce": "Feature branch",
+    "integration": "Develop branch",
+    "warning": "Release branch",
+    "success": "Main branch",
+    "danger": "Hotfix branch"
+  },
   "lanes": [
     {
       "id": "feature",
@@ -38,14 +44,14 @@
       "label": "Sprint start",
       "lane": "develop",
       "color": "integration",
-      "icon": "generic/git_branch"
+      "icon": "tile/git_branch:teal"
     },
     {
       "id": "f1",
       "kind": "state",
       "label": "feature/US-101",
       "lane": "feature",
-      "icon": "generic/git_branch"
+      "icon": "tile/git_branch:blue"
     },
     {
       "id": "d1",
@@ -54,7 +60,7 @@
       "sub": "Deploys to SIT",
       "lane": "develop",
       "color": "integration",
-      "icon": "generic/share_2"
+      "icon": "tile/share_2:teal"
     },
     {
       "id": "r1",
@@ -63,7 +69,7 @@
       "sub": "Deploys to UAT",
       "lane": "release",
       "color": "warning",
-      "icon": "generic/git_branch"
+      "icon": "tile/git_branch:orange"
     },
     {
       "id": "r2",
@@ -71,7 +77,7 @@
       "label": "UAT fixes",
       "lane": "release",
       "color": "warning",
-      "icon": "generic/wrench"
+      "icon": "tile/wrench:orange"
     },
     {
       "id": "m1",
@@ -80,7 +86,7 @@
       "sub": "Deploys to Prod",
       "lane": "main",
       "color": "success",
-      "icon": "generic/tag"
+      "icon": "tile/tag:green"
     },
     {
       "id": "h1",
@@ -88,7 +94,7 @@
       "label": "hotfix/INC-77",
       "lane": "hotfix",
       "color": "danger",
-      "icon": "generic/git_branch"
+      "icon": "tile/git_branch:red"
     },
     {
       "id": "m2",
@@ -96,7 +102,7 @@
       "label": "Tag v2027.03.1",
       "lane": "main",
       "color": "success",
-      "icon": "generic/tag"
+      "icon": "tile/tag:green"
     },
     {
       "id": "d2",
@@ -104,7 +110,7 @@
       "label": "Back-merge",
       "lane": "develop",
       "color": "integration",
-      "icon": "generic/repeat"
+      "icon": "tile/repeat:teal"
     }
   ],
   "edges": [
@@ -148,5 +154,6 @@
       "label": "back-merge",
       "kind": "optional"
     }
-  ]
+  ],
+  "nodeWidth": 220
 }

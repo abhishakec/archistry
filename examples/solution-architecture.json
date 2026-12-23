@@ -18,7 +18,6 @@
     "ai": "Agentforce",
     "integration": "MuleSoft",
     "external": "Other system",
-    "security": "Identity",
     "data": "Data 360",
     "analytics": "Analytics"
   },
@@ -231,9 +230,9 @@
       "col": 0,
       "row": 6,
       "label": "Identity provider",
-      "lines": ["Customers and staff"],
-      "icon": "tile/fingerprint:pink",
-      "kind": "security"
+      "lines": ["Customer accounts"],
+      "icon": "tile/fingerprint:navy",
+      "role": "external"
     },
     {
       "id": "login",
@@ -242,8 +241,8 @@
       "row": 6,
       "label": "Salesforce login",
       "lines": ["SAML or OpenID Connect"],
-      "icon": "tile/lock:pink",
-      "kind": "security"
+      "icon": "tile/lock:blue",
+      "kind": "salesforce"
     },
     {
       "id": "crma",
@@ -304,7 +303,7 @@
     { "from": "agent", "to": "omni", "label": "Escalates", "role": "main" },
     { "from": "agent", "to": "svc", "label": "Case actions" },
     { "from": "omni", "to": "svc", "label": "Assigned work", "role": "main" },
-    { "from": "kb", "to": "svc", "label": "Logs a case" },
+    { "from": "kb", "to": "svc", "label": "Articles" },
     { "from": "svc", "to": "mule", "label": "REST APIs", "role": "api" },
     { "from": "mule", "to": "sap", "label": "Orders", "role": "api" },
     { "from": "mule", "to": "bill", "label": "Payments", "role": "api" },

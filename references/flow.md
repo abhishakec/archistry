@@ -14,6 +14,11 @@ Instruction Diagram uses the same engine with its own step kinds; see
 spec for those types is still accepted and converted automatically. The rest of
 this file applies to the types that stay on the flow engine.
 
+**One box size:** set `"nodeWidth": 240` at the top of the spec so every step card
+is equally wide (a node's own `width` still wins; start, end, decision and note
+shapes keep their size). Give steps coloured `tile/<name>:<colour>` icons that
+follow the lane or status colour.
+
 ## Shape of the spec
 
 ```json

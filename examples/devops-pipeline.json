@@ -3,7 +3,13 @@
   "title": "Salesforce CI/CD Pipeline",
   "subtitle": "From feature branch to production with automated quality gates",
   "illustrative": true,
-  "legendLabels": { "user": "Developer step", "integration": false, "warning": "Approval gate", "salesforce": "Automated step", "success": "Production release" },
+  "legendLabels": {
+    "user": "Developer step",
+    "integration": false,
+    "warning": "Approval gate",
+    "salesforce": "Automated step",
+    "success": "Production release"
+  },
   "lanes": [
     {
       "id": "dev",
@@ -38,14 +44,15 @@
       "kind": "user",
       "label": "Build in dev sandbox",
       "sub": "sf project retrieve start",
-      "lane": "dev"
+      "lane": "dev",
+      "icon": "tile/code:navy"
     },
     {
       "id": "pr",
       "kind": "user",
       "label": "Open pull request",
       "lane": "dev",
-      "icon": "generic/git_branch"
+      "icon": "tile/git_branch:navy"
     },
     {
       "id": "static",
@@ -53,7 +60,7 @@
       "label": "Static analysis",
       "sub": "Code Analyzer, PMD",
       "lane": "ci",
-      "icon": "generic/scan_line"
+      "icon": "tile/scan_line:teal"
     },
     {
       "id": "validate",
@@ -61,7 +68,7 @@
       "label": "Validate deploy",
       "sub": "Scratch org + Apex tests",
       "lane": "ci",
-      "icon": "generic/shield_check"
+      "icon": "tile/shield_check:teal"
     },
     {
       "id": "review",
@@ -75,7 +82,7 @@
       "label": "Deploy to SIT",
       "sub": "On merge to develop",
       "lane": "env",
-      "icon": "generic/server"
+      "icon": "tile/server:blue"
     },
     {
       "id": "uat",
@@ -83,7 +90,7 @@
       "label": "Deploy to UAT",
       "sub": "Release branch",
       "lane": "env",
-      "icon": "generic/flask_conical"
+      "icon": "tile/flask_conical:orange"
     },
     {
       "id": "signoff",
@@ -98,7 +105,7 @@
       "sub": "Validate, then quick deploy",
       "lane": "env",
       "color": "success",
-      "icon": "generic/rocket"
+      "icon": "tile/rocket:green"
     },
     {
       "id": "end",
@@ -162,5 +169,6 @@
       "from": "prod",
       "to": "end"
     }
-  ]
+  ],
+  "nodeWidth": 240
 }

@@ -10,7 +10,7 @@
     "data": "Staging and approval",
     "success": "Production",
     "danger": "Hotfix",
-    "external": "Release tooling"
+    "external": "Release support"
   },
   "layout": "canvas",
   "lineLabels": {
@@ -25,7 +25,7 @@
     { "id": "ver", "label": "3. Verify", "kind": "warning" },
     { "id": "stg", "label": "4. Stage", "kind": "data" },
     { "id": "run", "label": "5. Run", "kind": "success" },
-    { "id": "tool", "label": "Release tools", "kind": "external" }
+    { "id": "tool", "label": "Support", "kind": "external" }
   ],
   "cards": [
     {
@@ -153,9 +153,9 @@
       "zone": "tool",
       "col": 3,
       "row": 3,
-      "label": "Rollback plan",
-      "lines": ["Previous package version"],
-      "icon": "tile/refresh_cw:navy",
+      "label": "Fix-forward plan",
+      "lines": ["New version if one fails"],
+      "icon": "tile/wrench:navy",
       "role": "external"
     },
     {
@@ -188,7 +188,7 @@
     { "from": "ci", "to": "tests", "label": "Runs" },
     { "from": "ci", "to": "pkg", "label": "Publish" },
     { "from": "pkg", "to": "train", "label": "Install" },
-    { "from": "pkg", "to": "back", "label": "Keep last" },
+    { "from": "pkg", "to": "back", "label": "If it fails" },
     { "from": "back", "to": "cab", "label": "Attached" },
     {
       "from": "hotfix",

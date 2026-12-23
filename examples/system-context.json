@@ -41,7 +41,7 @@
       "col": 0,
       "row": 1,
       "label": "Partner marketer",
-      "lines": ["Requests campaign funds"],
+      "lines": ["Requests market funds"],
       "icon": "tile/megaphone:orange",
       "role": "channel"
     },
@@ -105,7 +105,7 @@
         "Experience Cloud",
         "Deal registration",
         "Lead distribution",
-        "Marketing funds",
+        "Development funds",
         "Training"
       ],
       "icon": "product/experience_cloud",

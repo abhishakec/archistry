@@ -8,8 +8,7 @@
     "salesforce": "Salesforce",
     "engagement": "Commerce",
     "integration": "MuleSoft",
-    "external": "Finance and fulfilment",
-    "security": "Security",
+    "external": "Other system",
     "analytics": "Monitoring"
   },
   "layout": "canvas",
@@ -25,7 +24,7 @@
     { "id": "sf", "label": "Salesforce", "kind": "salesforce" },
     { "id": "mw", "label": "Middleware", "kind": "integration" },
     { "id": "erp", "label": "Finance and fulfilment", "kind": "external" },
-    { "id": "gov", "label": "Security and operations", "kind": "security" }
+    { "id": "gov", "label": "Security and operations", "kind": "external" }
   ],
   "cards": [
     {
@@ -205,8 +204,8 @@
       "row": 6,
       "label": "Permission set",
       "lines": ["Who may call out"],
-      "icon": "tile/users:pink",
-      "kind": "security"
+      "icon": "tile/users:blue",
+      "kind": "salesforce"
     },
     {
       "id": "nc",
@@ -215,8 +214,8 @@
       "row": 6,
       "label": "Named credential",
       "lines": ["Endpoint and login"],
-      "icon": "tile/key_round:pink",
-      "kind": "security"
+      "icon": "tile/key_round:blue",
+      "kind": "salesforce"
     },
     {
       "id": "idp",
@@ -226,7 +225,7 @@
       "label": "Identity provider",
       "lines": ["OAuth 2.0 tokens"],
       "icon": "brand/okta",
-      "kind": "security"
+      "role": "external"
     },
     {
       "id": "apim",
@@ -235,8 +234,8 @@
       "row": 6,
       "label": "API Manager",
       "lines": ["Policies, rate limits"],
-      "icon": "tile/shield_check:pink",
-      "kind": "security"
+      "icon": "tile/shield_check:teal",
+      "kind": "integration"
     },
     {
       "id": "mon",
@@ -277,9 +276,9 @@
       "label": "Shipment status",
       "role": "dashed"
     },
-    { "from": "perm", "to": "nc", "label": "Grants use" },
+    { "from": "perm", "to": "nc", "label": "Grants access" },
     { "from": "nc", "to": "idp", "label": "Asks for token", "role": "api" },
-    { "from": "idp", "to": "apim", "label": "Token check", "role": "api" },
+    { "from": "apim", "to": "idp", "label": "Checks token", "role": "api" },
     { "from": "apim", "to": "mule", "label": "Policies", "role": "api" },
     { "from": "apim", "to": "mon", "label": "API metrics" }
   ]
