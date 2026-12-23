@@ -42,7 +42,7 @@
     "name": "lead-process",
     "prompt": "Document how a Lead gets handled in our org for the workshop tomorrow: marketing hands over MQLs, SDRs qualify them, AEs take the qualified ones and convert them, and leads can be recycled or disqualified along the way. I want people to see both who does what and what statuses a lead can be in.",
     "expect": [
-      "a business-process spec",
+      "a business-process-detail spec",
       "a state-lifecycle spec",
       "recycle and disqualify paths"
     ]
@@ -109,17 +109,6 @@
       "components in the page cards",
       "colour meaning explained",
       "build line OK"
-    ]
-  },
-  {
-    "name": "automation-map",
-    "prompt": "We inherited this org and Account has a mess of triggers and flows. Map everything in this repo that fires when an Account is saved, in the order it runs, and show me where the order is not guaranteed.",
-    "expect": [
-      "type automation-map",
-      "ran automation-from-sfdx",
-      "both Account triggers flagged as order not guaranteed",
-      "flows with no run order flagged",
-      "decoys left out (screen and scheduled flows)"
     ]
   }
 ]

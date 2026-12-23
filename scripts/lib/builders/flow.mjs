@@ -1,5 +1,5 @@
 // flow.mjs — ranked flows with optional swimlanes, drawn in the golden look.
-// Powers: business-process (BPMN-style swimlanes), flowchart, decision-tree, state-lifecycle, approval flows,
+// Powers: business-process-overview, business-process-detail (BPMN-style swimlanes), flowchart, decision-tree, state-lifecycle, approval flows,
 // devops-pipeline, branching-strategy, flow-logic, and the Agent Instruction Diagram (UPN-style).
 import { edgePath as renderedPath } from '../mx.mjs';
 import { Diagram, finishPage, stackLanes, measureCard, drawCard, cardStyle, cardLines, cardLabel, measure, h, small, up20, snap10, clamp, textWidth, wrapPlain, resolveIcon, LOOK, tint, bodyGap, zoneBox } from '../dsl.mjs';

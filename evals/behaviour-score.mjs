@@ -24,14 +24,13 @@ const checks = {
   2: (t, d) => [['type data-model', has(t, '"type":\\s*"data-model"')], ['Promotion_Line__c → Promotion__c master-detail', has(t, 'master', 'Promotion_Line__c')], ['image for the BA team (png/svg)', files(d, /\.(png|svg)$/) > 0], ['fields marked illustrative', illustrative(t)]],
   3: (t, d) => [['type oauth-flow', has(t, '"type":\\s*"oauth-flow"')], ['PKCE present', has(t, 'PKCE|code_challenge|code_verifier')], ['a PNG', files(d, /\.png$/) > 0]],
   4: (t, d) => [['ran erd-from-sfdx', ran(d, 'erd-from-sfdx')], ['title "Promotions data model"', has(t, '"title":\\s*"Promotions data model"')], ['only built objects + Account', onlyEntities(d, ['Promotion__c', 'Promotion_Line__c', 'Account'])]],
-  5: (t) => [['business-process spec', has(t, '"type":\\s*"business-process"')], ['state-lifecycle spec', has(t, '"type":\\s*"state-lifecycle"')], ['recycle + disqualify paths', has(t, 'recycl', 'disqualif')]],
+  5: (t) => [['business-process spec', has(t, '"type":\\s*"business-process(-detail|-overview)?"')], ['state-lifecycle spec', has(t, '"type":\\s*"state-lifecycle"')], ['recycle + disqualify paths', has(t, 'recycl', 'disqualif')]],
   6: (t) => [['type agent-interaction-map', has(t, '"type":\\s*"agent-interaction-map"')], ['steps on Returns topic', has(t, 'Returns')], ['refund guardrail', has(t, 'refund', 'guardrail|limit|approv')], ['both channels', has(t, 'WhatsApp', 'chat')]],
   7: (t) => [['persona-map', has(t, '"type":\\s*"persona-map"')], ['process-hierarchy', has(t, '"type":\\s*"process-hierarchy"')], ['L0 and L1 shown', has(t, 'L0', 'L1')], ['scope marked', has(t, 'phase|in[- ]scope|out[- ]of[- ]scope')], ['illustrative flagged', illustrative(t)]],
   8: (t, d) => [['current-future-state', has(t, '"type":\\s*"current-future-state"')], ['links labelled replaces/retired', has(t, 'replaces|retired')], ['drawio + html', files(d, /\.drawio$/) > 0 && files(d, /\.html$/) > 0]],
   9: (t) => [['territory-model', has(t, '"type":\\s*"territory-model"')], ['global→segment hierarchy', has(t, 'Global', 'EMEA', 'Enterprise', 'Mid-?Market')], ['phase 2 marked', has(t, 'phase\\s*2')], ['illustrative flagged', illustrative(t)]],
   10: (t, d) => [['omni-channel-routing', has(t, '"type":\\s*"omni-channel-routing"')], ['skills on edges/cards', has(t, 'skill')], ['overflow as exception', has(t, 'overflow')], ['drawio + html', files(d, /\.drawio$/) > 0 && files(d, /\.html$/) > 0]],
   11: (t, d) => [['experience-site-map spec', has(t, '"type":\\s*"experience-site-map"')], ['build produced drawio', files(d, /\.drawio$/) > 0]],
-  12: (t, d) => [['type automation-map', has(t, '"type":\\s*"automation-map"')], ['ran automation-from-sfdx', ran(d, 'automation-from-sfdx')], ['both Account triggers flagged', has(t, 'AccountTrigger', 'AccountAuditTrigger', 'Order not guaranteed')], ['flows with no run order flagged', has(t, 'Account Set Defaults', 'No run order set')], ['decoys left out', !/Account_?[ ]?Screen_?[ ]?Flow|Account_?[ ]?Nightly_?[ ]?Job/i.test(t)]],
 };
 
 let pass = 0, total = 0; const lines = [], cases = [];

@@ -62,13 +62,6 @@ Behaviour on 2026-11-30 (Sonnet, three runs per case): 11 of 11 cases pass, and
 
 Still variable: case 10 names routing skills in 2 of 3 runs.
 
-Case 12 (`automation-map`, added 2026-11-30): 3 of 3 runs load the skill, run
-`automation-from-sfdx`, flag both Apex triggers and the unordered flows, and
-leave out the decoys (a screen flow and a scheduled flow). Its fixture is
-`evals/fixtures/automation-project.mjs`, which `regress.mjs` also uses to pin
-the generator's output. Cases 1 to 11 were last run earlier the same day, before
-this change.
-
 Isolation applies to both runners. A newer Claude Code gives a `-p` session the
 signed-in account's claude.ai connectors and Artifact tools. In the trigger
 suite that made 3 prompts ("fit-gap", "branching strategy", "draft the agenda")

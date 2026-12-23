@@ -260,12 +260,21 @@ Which business capabilities exist and which are in scope, live or a gap?<br>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/business-process.html"><img src="docs/previews/business-process.png" alt="business-process example" width="100%"></a>
-<br><b><code>business-process</code></b><br>
-What are the steps, who performs them and where are the decisions? (as-is / to-be, BPMN-style swimlanes)<br>
-<sub><b>Ask:</b> "Diagram the to-be quote-to-order process as swimlanes with the discount approval path."</sub><br>
-<sub><a href="examples/business-process.json">spec</a> · <a href="examples/business-process.drawio">draw.io</a> · <a href="examples/business-process.html">HTML</a></sub>
+<a href="examples/business-process-overview.html"><img src="docs/previews/business-process-overview.png" alt="business-process-overview example" width="100%"></a>
+<br><b><code>business-process-overview</code></b><br>
+What are the main stages of an end-to-end process, which team owns each, and which have a detail map? (one page, 8 to 10 steps)<br>
+<sub><b>Ask:</b> "Give the steering group a one-page Lead to Cash overview: the main stages, who owns them, and a link to the Quote to Order detail."</sub><br>
+<sub><a href="examples/business-process-overview.json">spec</a> · <a href="examples/business-process-overview.drawio">draw.io</a> · <a href="examples/business-process-overview.html">HTML</a></sub>
 </td>
+<td width="50%" valign="top">
+<a href="examples/business-process-detail.html"><img src="docs/previews/business-process-detail.png" alt="business-process-detail example" width="100%"></a>
+<br><b><code>business-process-detail</code></b><br>
+What are the steps of one sub-process, who performs them and where are the decisions? (as-is / to-be, BPMN-style swimlanes)<br>
+<sub><b>Ask:</b> "Diagram the to-be quote-to-order process as swimlanes with the discount approval path."</sub><br>
+<sub><a href="examples/business-process-detail.json">spec</a> · <a href="examples/business-process-detail.drawio">draw.io</a> · <a href="examples/business-process-detail.html">HTML</a></sub>
+</td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="examples/customer-journey.html"><img src="docs/previews/customer-journey.png" alt="customer-journey example" width="100%"></a>
 <br><b><code>customer-journey</code></b><br>
@@ -273,8 +282,6 @@ What does a persona do, think and feel at each stage, and where are the pain poi
 <sub><b>Ask:</b> "Create an as-is customer journey map for a broadband fault, with pain points and opportunities."</sub><br>
 <sub><a href="examples/customer-journey.json">spec</a> · <a href="examples/customer-journey.drawio">draw.io</a> · <a href="examples/customer-journey.html">HTML</a></sub>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="examples/service-blueprint.html"><img src="docs/previews/service-blueprint.png" alt="service-blueprint example" width="100%"></a>
 <br><b><code>service-blueprint</code></b><br>
@@ -282,6 +289,8 @@ How do front-stage, back-stage and systems line up behind each customer step?<br
 <sub><b>Ask:</b> "Draw a service blueprint for appliance repair with front stage, back stage and systems."</sub><br>
 <sub><a href="examples/service-blueprint.json">spec</a> · <a href="examples/service-blueprint.drawio">draw.io</a> · <a href="examples/service-blueprint.html">HTML</a></sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="examples/user-story-map.html"><img src="docs/previews/user-story-map.png" alt="user-story-map example" width="100%"></a>
 <br><b><code>user-story-map</code></b><br>
@@ -289,8 +298,6 @@ Which stories sit under each activity and in which release slice?<br>
 <sub><b>Ask:</b> "Lay out a user story map for field technicians, sliced into MVP and Release 2."</sub><br>
 <sub><a href="examples/user-story-map.json">spec</a> · <a href="examples/user-story-map.drawio">draw.io</a> · <a href="examples/user-story-map.html">HTML</a></sub>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="examples/system-context.html"><img src="docs/previews/system-context.png" alt="system-context example" width="100%"></a>
 <br><b><code>system-context</code></b><br>
@@ -298,6 +305,8 @@ Which people and systems surround the solution and what flows between them?<br>
 <sub><b>Ask:</b> "Draw a system context diagram for the partner portal: users on the left, dependencies on the right."</sub><br>
 <sub><a href="examples/system-context.json">spec</a> · <a href="examples/system-context.drawio">draw.io</a> · <a href="examples/system-context.html">HTML</a></sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="examples/fit-gap-analysis.html"><img src="docs/previews/fit-gap-analysis.png" alt="fit-gap-analysis example" width="100%"></a>
 <br><b><code>fit-gap-analysis</code></b><br>
@@ -305,8 +314,6 @@ Which requirements are met out of the box, by configuration, by custom build, or
 <sub><b>Ask:</b> "Turn these requirements into a fit-gap analysis: standard, config, custom or gap."</sub><br>
 <sub><a href="examples/fit-gap-analysis.json">spec</a> · <a href="examples/fit-gap-analysis.drawio">draw.io</a> · <a href="examples/fit-gap-analysis.html">HTML</a></sub>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="examples/prioritization-matrix.html"><img src="docs/previews/prioritization-matrix.png" alt="prioritization-matrix example" width="100%"></a>
 <br><b><code>prioritization-matrix</code></b><br>
@@ -314,6 +321,8 @@ Which backlog items give the most value for the least effort?<br>
 <sub><b>Ask:</b> "Plot the backlog on a value vs effort matrix."</sub><br>
 <sub><a href="examples/prioritization-matrix.json">spec</a> · <a href="examples/prioritization-matrix.drawio">draw.io</a> · <a href="examples/prioritization-matrix.html">HTML</a></sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="examples/persona-map.html"><img src="docs/previews/persona-map.png" alt="persona-map example" width="100%"></a>
 <br><b><code>persona-map</code></b><br>
@@ -321,8 +330,6 @@ Who are the personas, what do they need to get done, what frustrates them and wh
 <sub><b>Ask:</b> "Give me the personas for a utilities contact centre: agent, field technician, customer and team lead, with goals and pains."</sub><br>
 <sub><a href="examples/persona-map.json">spec</a> · <a href="examples/persona-map.drawio">draw.io</a> · <a href="examples/persona-map.html">HTML</a></sub>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="examples/process-hierarchy.html"><img src="docs/previews/process-hierarchy.png" alt="process-hierarchy example" width="100%"></a>
 <br><b><code>process-hierarchy</code></b><br>
@@ -330,6 +337,8 @@ How does the value chain break down into processes and sub-processes (L0 to L2),
 <sub><b>Ask:</b> "Break customer service down into an L0 to L2 process hierarchy and mark what is in scope for phase 1."</sub><br>
 <sub><a href="examples/process-hierarchy.json">spec</a> · <a href="examples/process-hierarchy.drawio">draw.io</a> · <a href="examples/process-hierarchy.html">HTML</a></sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="examples/value-stream-map.html"><img src="docs/previews/value-stream-map.png" alt="value-stream-map example" width="100%"></a>
 <br><b><code>value-stream-map</code></b><br>
@@ -337,8 +346,6 @@ Where does time go from trigger to outcome: cycle time, wait time, hand-offs and
 <sub><b>Ask:</b> "Map the value stream for a broadband fault from report to resolution with cycle and wait times."</sub><br>
 <sub><a href="examples/value-stream-map.json">spec</a> · <a href="examples/value-stream-map.drawio">draw.io</a> · <a href="examples/value-stream-map.html">HTML</a></sub>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="examples/current-future-state.html"><img src="docs/previews/current-future-state.png" alt="current-future-state example" width="100%"></a>
 <br><b><code>current-future-state</code></b><br>
@@ -346,6 +353,8 @@ What does the current landscape look like, what does the Salesforce-based future
 <sub><b>Ask:</b> "Show current vs future state for service: legacy systems on the left, the Salesforce target on the right, with what replaces what."</sub><br>
 <sub><a href="examples/current-future-state.json">spec</a> · <a href="examples/current-future-state.drawio">draw.io</a> · <a href="examples/current-future-state.html">HTML</a></sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="examples/discovery-mind-map.html"><img src="docs/previews/discovery-mind-map.png" alt="discovery-mind-map example" width="100%"></a>
 <br><b><code>discovery-mind-map</code></b><br>
@@ -353,8 +362,6 @@ What is in the discovery scope: context, objectives, stakeholders, current state
 <sub><b>Ask:</b> "Make a discovery mind map for the field service workshop: objectives, stakeholders, pain points, constraints, open questions."</sub><br>
 <sub><a href="examples/discovery-mind-map.json">spec</a> · <a href="examples/discovery-mind-map.drawio">draw.io</a> · <a href="examples/discovery-mind-map.html">HTML</a></sub>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="examples/workshop-plan.html"><img src="docs/previews/workshop-plan.png" alt="workshop-plan example" width="100%"></a>
 <br><b><code>workshop-plan</code></b><br>
@@ -362,7 +369,6 @@ Which discovery sessions run when, on what topic, with whom and with what output
 <sub><b>Ask:</b> "Plan a three-day discovery workshop schedule with sessions, attendees and outputs."</sub><br>
 <sub><a href="examples/workshop-plan.json">spec</a> · <a href="examples/workshop-plan.drawio">draw.io</a> · <a href="examples/workshop-plan.html">HTML</a></sub>
 </td>
-<td width="50%"></td>
 </tr>
 </table>
 
@@ -594,16 +600,6 @@ What does this Salesforce Flow or Apex trigger do, element by element?<br>
 <sub><a href="examples/flow-logic.json">spec</a> · <a href="examples/flow-logic.drawio">draw.io</a> · <a href="examples/flow-logic.html">HTML</a></sub>
 </td>
 </tr>
-<tr>
-<td width="50%" valign="top">
-<a href="examples/automation-map.html"><img src="docs/previews/automation-map.png" alt="automation-map example" width="100%"></a>
-<br><b><code>automation-map</code></b><br>
-What fires when a record of this object is saved (flows, triggers, rules), in what order, and where is the order not guaranteed?<br>
-<sub><b>Ask:</b> "Map everything that fires when an Account is saved, in order of execution, and flag where the order is not guaranteed."</sub><br>
-<sub><a href="examples/automation-map.json">spec</a> · <a href="examples/automation-map.drawio">draw.io</a> · <a href="examples/automation-map.html">HTML</a></sub>
-</td>
-<td width="50%"></td>
-</tr>
 </table>
 
 ### Test
@@ -791,7 +787,6 @@ command.
 | 📦 An SFDX project             | `archistry erd-from-sfdx ./ -o erd.json --objects Account,Case`         | A `data-model` with objects, key fields and lookup / master-detail relationships                                        |
 | 📊 A mapping CSV               | `archistry mapping-from-csv mappings.csv -o mapping.json`               | A `data-cloud-mapping` with sources, DMOs and every field mapping                                                       |
 | 🔀 A Flow                      | `archistry flow-from-metadata My_Flow.flow-meta.xml -o flow.json`       | A `flow-logic` diagram with decisions, record operations, loops and fault paths                                         |
-| ⚡ An SFDX project, one object | `archistry automation-from-sfdx ./ --object Account -o automation.json` | An `automation-map`: the triggers, flows and rules that fire on save, in order of execution, with the conflicts flagged |
 
 Each writes a spec you can trim and retitle before `archistry build`.
 
@@ -881,7 +876,7 @@ alias archistry="node ~/.claude/skills/archistry/scripts/archistry.mjs"
 | `archistry convert <in> -o <out>`                                                              | Convert `.drawio` ⇄ `.html`                                                                                      |
 | `archistry export <in> -o <out>`                                                               | Save as PNG, JPG or SVG ([options](#-images-for-your-documents))                                                 |
 | `archistry icons search <text>`                                                                | Find a Salesforce icon key                                                                                       |
-| `archistry erd-from-sfdx` · `mapping-from-csv` · `flow-from-metadata` · `automation-from-sfdx` | Generate a spec from real metadata ([details](#-start-from-real-metadata))                                       |
+| `archistry erd-from-sfdx` · `mapping-from-csv` · `flow-from-metadata` | Generate a spec from real metadata ([details](#-start-from-real-metadata))                                       |
 | `archistry doctor`                                                                             | Check Node, the browser and the setup                                                                            |
 | `archistry setup [project]`                                                                    | Make Archistry the default for diagrams in a project's agent instructions (`--harness`, `--dry-run`, `--remove`) |
 

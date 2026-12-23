@@ -119,9 +119,27 @@ const ICON_ALIASES = {
   email: 'utility/email', chat: 'utility/chat', lock: 'utility/lock', key: 'utility/key', settings: 'utility/settings', event: 'utility/event', bot: 'standard/bot', prompt: 'standard/prompt_builder',
   account: 'standard/account', contact: 'standard/contact', lead: 'standard/lead', opportunity: 'standard/opportunity', case: 'standard/case', knowledge: 'standard/knowledge',
 };
+// "tile/<name>" or "tile/<name>:<colour>": a generic line icon in white on a coloured tile, the look of the Salesforce
+// object icons, for steps no object icon fits (deliver, invoice, collect).
+export const TILE_COLORS = { blue: '#0176d3', teal: '#06a59a', green: '#3ba755', orange: '#dd7a01', red: '#ea001e', pink: '#e3066a', purple: '#9050e9', indigo: '#5867e8', navy: '#032d60' };
+const TILES = new Map();
+function tileIcon(key) {
+  const m = /^tile\/([a-z0-9_]+)(?::([a-z]+))?$/.exec(String(key));
+  if (!m) return null;
+  if (TILES.has(m[0])) return TILES.get(m[0]);
+  const e = iconCatalog()['generic/' + m[1]], fill = TILE_COLORS[m[2] || 'blue'];
+  if (!e || !fill) return null;
+  const svg = Buffer.from(e.uri.split(',')[1], 'base64').toString('utf8');
+  const body = svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>')).replace(/\s*\n\s*/g, '');
+  const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="15" fill="${fill}"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+  const r = { key: m[0], entry: { label: e.label, category: 'tile', uri: 'data:image/svg+xml;base64,' + Buffer.from(out).toString('base64') } };
+  TILES.set(m[0], r);
+  return r;
+}
 export function resolveIcon(key) {
   if (!key) return null;
   const cat = iconCatalog();
+  if (/^tile\//.test(key)) return tileIcon(key);
   if (cat[key]) return { key, entry: cat[key] };
   const k = String(key).toLowerCase().replace(/\s+/g, '-');
   if (ICON_ALIASES[k] && cat[ICON_ALIASES[k]]) return { key: ICON_ALIASES[k], entry: cat[ICON_ALIASES[k]] };

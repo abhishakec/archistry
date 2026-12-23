@@ -86,6 +86,11 @@ archistry icons list product          # one category
 archistry icons show standard/flow    # raw draw.io style, for hand-written XML
 ```
 
+`tile/<name>:<colour>` draws a `generic/` line icon in white on a coloured tile, to
+match the `standard/` icons where no object icon fits: `tile/truck:teal`,
+`tile/receipt:purple`. Colours: blue (default), teal, green, orange, red, pink,
+purple, indigo, navy.
+
 Short names resolve too (`"icon": "flow"`, `"mulesoft"`, `"data-cloud"`,
 `"agentforce"`). An unknown key produces an `icon not found` note and the card
 is drawn without an icon.
@@ -104,7 +109,7 @@ Most engines draw the same card. Fields accepted wherever a card appears:
 | `badge`            | Small pill on the top-right corner (`"New"`, `"Phase 2"`)                               |
 | `status`           | `live`, `in scope`, `planned`, `future`, `gap` … colours the card and adds a status key |
 | `note` / `tooltip` | Hover text in HTML and draw.io                                                          |
-| `link`             | URL opened on click, or `data:page/id,<pageId>` for a page in the same file             |
+| `link`             | URL opened on click, `data:page/id,<pageId>` for a page in the same file, or `<name>.html` in the same folder |
 | `dashed`           | `true` for a dashed border (proposed, optional)                                         |
 
 ## Line styles (links)

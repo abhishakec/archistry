@@ -15,7 +15,6 @@ import { rasterize, findBrowser, findDrawioCli } from './lib/raster.mjs';
 import { erdFromSfdx, mappingFromCsv, flowFromMetadata } from './lib/generators.mjs';
 import { HARNESSES, detectHarnesses, setupProject } from './lib/setup.mjs';
 import './lib/fonts.mjs'; // registers the golden look's embedded fonts with the renderer
-import { automationFromSfdx, automationObjects } from './lib/automation.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = JSON.parse(fs.readFileSync(path.join(SKILL_ROOT, 'package.json'), 'utf8')).version;
@@ -148,11 +147,13 @@ const commands = {
     const vo = viewerOptions(spec, opt);
     try { built = buildSpec(spec, { cwd: specPath === '-' ? process.cwd() : path.dirname(path.resolve(specPath)), animate: vo.animate }); } catch (e) { fail(e.message, 2); }
     // A process on a record with statuses is two diagrams: remind when the lifecycle spec is missing.
-    if (built.type.name === 'business-process' && specPath !== '-' && /\b(lead|case|opportunit(y|ies)|order|quote|work ?order|status(es)?)\b/i.test(JSON.stringify(spec))) {
+    if (built.type.name === 'business-process-detail' && specPath !== '-' && /\b(lead|case|opportunit(y|ies)|order|quote|work ?order|status(es)?)\b/i.test(JSON.stringify(spec))) {
       const dir = path.dirname(path.resolve(specPath));
       const hasLifecycle = fs.readdirSync(dir).some((f) => /\.json$/i.test(f) && /"type"\s*:\s*"(state-lifecycle|lifecycle|state)"/.test((() => { try { return fs.readFileSync(path.join(dir, f), 'utf8'); } catch { return ''; } })()));
       if (!hasLifecycle) built.warnings.push('this process moves a record through statuses: also write a state-lifecycle spec beside it (statuses and what moves the record between them)');
     }
+    // An overview is read in one look: detail belongs in a linked business-process-detail.
+    if (built.type.name === 'business-process-overview' && (spec.nodes || []).length > 12) built.warnings.push(`${spec.nodes.length} steps is a lot for an overview: keep 8 to 10 and move detail into a business-process-detail`);
     let base = opt.out ? opt.out.replace(/\.(drawio|html|png|jpe?g|svg|json)$/i, '') : (specPath === '-' ? 'diagram' : specPath.replace(/\.json$/i, '').replace(/\.spec$/i, ''));
     if (opt.out && fs.existsSync(opt.out) && fs.statSync(opt.out).isDirectory()) base = path.join(opt.out, path.basename(specPath === '-' ? 'diagram' : specPath).replace(/\.json$/i, ''));
     fs.mkdirSync(path.dirname(path.resolve(base)), { recursive: true });
@@ -302,20 +303,6 @@ const commands = {
     try { spec = flowFromMetadata(fs.readFileSync(pos[0], 'utf8'), { title: opt.title }); } catch (e) { fail(e.message, 2); }
     emitSpec(spec, opt);
   },
-  'automation-from-sfdx'(pos, opt) {
-    if (!pos[0]) fail('usage: archistry automation-from-sfdx <sfdx-project-dir> --object Account -o spec.json [--include-inactive] [--title "..."]');
-    if (!opt.object) { // no object chosen: show where the automation is, never guess
-      let list;
-      try { list = automationObjects(pos[0]); } catch (e) { fail(e.message, 2); }
-      if (!list.length) fail(`no triggers, flows or rules found under ${pos[0]}`, 2);
-      console.log('Objects with automation (active / inactive). Pick one with --object <Object>:\n');
-      for (const o of list) console.log(`  ${o.api.padEnd(34)} ${String(o.active).padStart(3)} / ${o.inactive}`);
-      return;
-    }
-    let spec;
-    try { spec = automationFromSfdx(pos[0], { object: String(opt.object), includeInactive: !!opt.includeInactive, title: opt.title }); } catch (e) { fail(e.message, 2); }
-    emitSpec(spec, opt);
-  },
 
   doctor() {
     const major = +process.versions.node.split('.')[0];
@@ -363,7 +350,6 @@ const commands = {
   archistry erd-from-sfdx <project-dir> -o spec.json [--objects A,B__c] [--include-fields 8]
   archistry mapping-from-csv <mappings.csv> -o spec.json
   archistry flow-from-metadata <X.flow-meta.xml> -o spec.json
-  archistry automation-from-sfdx <project-dir> [--object Account] -o spec.json [--include-inactive]   (no --object lists objects with automation)
   archistry doctor
   archistry setup [project-dir] [--harness auto|all|claude,copilot,agents,gemini,cursor,windsurf] [--dry-run] [--remove]
                                                        add an "always use Archistry for diagrams" block to the project's agent instructions

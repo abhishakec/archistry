@@ -2354,7 +2354,8 @@
   function openLink(link) {
     var m = /^data:page\/id,(.+)$/.exec(link || '');
     if (m) { var i = file.pages.findIndex(function (p) { return p.id === m[1]; }); if (i >= 0) { gotoPage(i); return; } toast('Linked page not found'); return; }
-    if (/^https?:/i.test(link)) window.open(link, '_blank', 'noopener');
+    // a diagram in the same folder (a sub-process), by plain file name only
+    if (/^https?:/i.test(link) || /^[\w-]+\.html$/i.test(link)) window.open(link, '_blank', 'noopener');
   }
   function gotoPage(i) { S.page = i; S.sel.clear(); S.focus = null; S.query = ''; $('#search').value = ''; S.matches = []; render(); fit(); }
 

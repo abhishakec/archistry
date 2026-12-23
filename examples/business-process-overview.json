@@ -1,0 +1,155 @@
+{
+  "type": "business-process-overview",
+  "title": "Lead to Cash",
+  "subtitle": "From first campaign to payment: Salesforce runs lead to order, SAP S/4HANA runs delivery to cash",
+  "illustrative": true,
+  "direction": "LR",
+  "legendLabels": {
+    "user": "Teams",
+    "salesforce": "Runs in Salesforce",
+    "external": "Runs in SAP S/4HANA"
+  },
+  "lanes": [
+    {
+      "id": "mkt",
+      "label": "Marketing",
+      "kind": "user"
+    },
+    {
+      "id": "sales",
+      "label": "Sales",
+      "kind": "user"
+    },
+    {
+      "id": "ops",
+      "label": "Operations",
+      "kind": "user"
+    },
+    {
+      "id": "fin",
+      "label": "Finance",
+      "kind": "user"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "start",
+      "label": "Campaign launched",
+      "lane": "mkt",
+      "icon": "tile/megaphone:orange",
+      "color": "salesforce"
+    },
+    {
+      "id": "leads",
+      "kind": "system",
+      "label": "Generate leads",
+      "sub": "Campaigns, web, events",
+      "lane": "mkt",
+      "icon": "standard/campaign"
+    },
+    {
+      "id": "qualify",
+      "kind": "system",
+      "label": "Qualify lead",
+      "sub": "Need, budget, timing",
+      "lane": "sales",
+      "icon": "standard/lead"
+    },
+    {
+      "id": "opp",
+      "kind": "system",
+      "label": "Develop opportunity",
+      "sub": "Solution agreed",
+      "lane": "sales",
+      "icon": "standard/opportunity"
+    },
+    {
+      "id": "q2o",
+      "kind": "subprocess",
+      "label": "Quote to Order",
+      "sub": "Quote, approval, order",
+      "lane": "sales",
+      "icon": "standard/orders",
+      "badge": "Details",
+      "link": "business-process-detail.html",
+      "tooltip": "Sub-process: open the Quote to Order detail map"
+    },
+    {
+      "id": "deliver",
+      "kind": "task",
+      "label": "Deliver goods",
+      "sub": "Pick, pack and ship",
+      "lane": "ops",
+      "icon": "tile/truck:teal",
+      "color": "external"
+    },
+    {
+      "id": "invoice",
+      "kind": "task",
+      "label": "Invoice customer",
+      "sub": "Bill what was delivered",
+      "lane": "fin",
+      "icon": "tile/receipt:purple",
+      "color": "external"
+    },
+    {
+      "id": "collect",
+      "kind": "task",
+      "label": "Collect payment",
+      "sub": "Match to the invoice",
+      "lane": "fin",
+      "icon": "tile/wallet:green",
+      "color": "external"
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "label": "Payment received",
+      "lane": "fin",
+      "icon": "tile/banknote:green"
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "leads",
+      "main": true
+    },
+    {
+      "from": "leads",
+      "to": "qualify",
+      "main": true
+    },
+    {
+      "from": "qualify",
+      "to": "opp",
+      "main": true
+    },
+    {
+      "from": "opp",
+      "to": "q2o",
+      "main": true
+    },
+    {
+      "from": "q2o",
+      "to": "deliver",
+      "main": true
+    },
+    {
+      "from": "deliver",
+      "to": "invoice",
+      "main": true
+    },
+    {
+      "from": "invoice",
+      "to": "collect",
+      "main": true
+    },
+    {
+      "from": "collect",
+      "to": "end",
+      "main": true
+    }
+  ]
+}

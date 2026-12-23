@@ -1,7 +1,7 @@
 {
-  "type": "business-process",
-  "title": "Quote-to-Order - To-Be Process",
-  "subtitle": "From quote to invoice: discounts above 15% need approval, Salesforce holds the order, SAP S/4HANA delivers and bills it",
+  "type": "business-process-detail",
+  "title": "Quote to Order - To-Be Process",
+  "subtitle": "Sub-process of Lead to Cash, from quote to confirmed order: discounts above 15% need approval, SAP S/4HANA checks credit",
   "illustrative": true,
   "direction": "LR",
   "gap": 64,
@@ -44,7 +44,9 @@
       "label": "Opportunity at Proposal",
       "lane": "rep",
       "color": "salesforce",
-      "icon": "standard/opportunity"
+      "icon": "standard/opportunity",
+      "link": "business-process-overview.html",
+      "tooltip": "Part of Lead to Cash: open the overview map"
     },
     {
       "id": "quote",
@@ -52,7 +54,7 @@
       "label": "Build quote",
       "sub": "Products, discounts",
       "lane": "rep",
-      "icon": "generic/user"
+      "icon": "tile/calculator:purple"
     },
     {
       "id": "check",
@@ -67,14 +69,14 @@
       "label": "Submit for approval",
       "sub": "Approval process",
       "lane": "sf",
-      "icon": "generic/file_check"
+      "icon": "tile/file_check:blue"
     },
     {
       "id": "review",
       "kind": "user",
       "label": "Review discount",
       "lane": "mgr",
-      "icon": "generic/user"
+      "icon": "tile/tag:orange"
     },
     {
       "id": "ok",
@@ -88,7 +90,7 @@
       "kind": "user",
       "label": "Revise quote",
       "lane": "rep",
-      "icon": "generic/user",
+      "icon": "tile/refresh_cw:red",
       "rank": 3
     },
     {
@@ -97,7 +99,7 @@
       "label": "Send quote",
       "sub": "Emailed as PDF",
       "lane": "rep",
-      "icon": "generic/user",
+      "icon": "tile/send:teal",
       "rank": 4
     },
     {
@@ -113,7 +115,7 @@
       "label": "Close the deal",
       "sub": "Opportunity won",
       "lane": "rep",
-      "icon": "generic/user"
+      "icon": "tile/handshake:green"
     },
     {
       "id": "order",
@@ -139,7 +141,7 @@
       "label": "Save SAP order number",
       "sub": "Automation",
       "lane": "sf",
-      "icon": "standard/orders",
+      "icon": "tile/link:indigo",
       "rank": 6
     },
     {
@@ -157,7 +159,7 @@
       "sub": "Release or reject",
       "lane": "credit_team",
       "color": "user",
-      "icon": "generic/user",
+      "icon": "tile/credit_card:navy",
       "rank": 7
     },
     {
@@ -168,21 +170,13 @@
       "rank": 6
     },
     {
-      "id": "deliver",
+      "id": "confirm",
       "kind": "task",
-      "label": "Deliver goods",
-      "sub": "Pick and ship",
+      "label": "Confirm order",
+      "sub": "Delivery date set",
       "lane": "sap",
       "color": "external",
-      "icon": "generic/truck"
-    },
-    {
-      "id": "bill",
-      "kind": "task",
-      "label": "Invoice customer",
-      "lane": "sap",
-      "color": "external",
-      "icon": "generic/receipt"
+      "icon": "tile/calendar:teal"
     },
     {
       "id": "update",
@@ -190,13 +184,14 @@
       "label": "Update order status",
       "sub": "Automation",
       "lane": "sf",
-      "icon": "standard/orders"
+      "icon": "tile/badge_check:green"
     },
     {
       "id": "end",
       "kind": "end",
-      "label": "Order invoiced",
-      "lane": "rep"
+      "label": "Order confirmed",
+      "lane": "rep",
+      "icon": "tile/badge_check:green"
     }
   ],
   "edges": [
@@ -339,7 +334,7 @@
     },
     {
       "from": "credit",
-      "to": "deliver",
+      "to": "confirm",
       "label": "Yes",
       "main": true
     },
@@ -351,7 +346,7 @@
     },
     {
       "from": "block",
-      "to": "deliver",
+      "to": "confirm",
       "label": "Released",
       "fromSide": {
         "E": 0
@@ -374,14 +369,9 @@
       }
     },
     {
-      "from": "deliver",
-      "to": "bill",
-      "main": true
-    },
-    {
-      "from": "bill",
+      "from": "confirm",
       "to": "update",
-      "label": "Invoice status",
+      "label": "Order confirmed",
       "kind": "message",
       "meaning": "Sent between systems",
       "fromSide": {

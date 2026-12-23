@@ -72,7 +72,7 @@ Rules:
   (`success` in scope, `data` later phase, `muted` out of scope) and `badge`
   ("Phase 2", "Out of scope"); say what the colours mean in the subtitle. Four
   or more leaf children stack vertically. Stop at L2; detail goes in a
-  `business-process`.
+  `business-process-detail`.
 - **discovery-mind-map** (aliases `mind-map`, `workshop-map`, `scope-map`):
   draws top-down, with each branch's leaves stacked in a column under it
   (`stackAt: 2`); set `"direction": "LR"` for a left-to-right map. Root = the

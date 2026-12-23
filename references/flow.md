@@ -1,6 +1,7 @@
 # flow — processes, flowcharts, lifecycles, pipelines
 
-Types on this engine: `business-process` (BPMN-style swimlanes),
+Types on this engine: `business-process-overview` and `business-process-detail`
+(BPMN-style swimlanes; `business-process` is an alias of the detail type),
 `value-stream-map`, `devops-pipeline`, `branching-strategy`. The Agent
 Instruction Diagram uses the same engine with its own step kinds; see
 [aim.md](aim.md).
@@ -17,7 +18,7 @@ this file applies to the types that stay on the flow engine.
 
 ```json
 {
-  "type": "business-process",
+  "type": "business-process-detail",
   "title": "Quote-to-Order — To-Be",
   "direction": "LR",
   "lanes": [
@@ -87,7 +88,7 @@ without a matching node are created as plain terminals.
 | `system`, `service`, `script` | blue tinted card                                                  | Automated step; `sub` names the automation ("Record-triggered Flow", "Apex: OrderService") |
 | `ai`                          | indigo card                                                       | Step done by an agent or model                                                             |
 | `manual`                      | grey card                                                         | Offline or outside any system                                                              |
-| `subprocess`                  | card with side bars                                               | A step detailed in another diagram                                                         |
+| `subprocess`                  | card; add `badge`, `link` and an `icon`                           | A step detailed in another diagram                                                         |
 | `gateway` / `decision`        | diamond                                                           | A question. Label ≤ 2 characters (`X`, `+`) draws a small BPMN gateway                     |
 | `event`                       | double circle                                                     | Timer, message, wait                                                                       |
 | `data`                        | cylinder                                                          | Data store                                                                                 |
@@ -119,7 +120,7 @@ build warns when a styled connector is not explained by the key.
 Label every edge that leaves a gateway ("Yes", "No", "> 15%"). Keep labels to a
 few words; long labels wrap at about 150px.
 
-Process diagrams (`business-process`, `value-stream-map`, `devops-pipeline`,
+Process diagrams (`business-process-overview`, `business-process-detail`, `value-stream-map`, `devops-pipeline`,
 `branching-strategy`) should always give `lanes`: one per role, system or branch.
 Lanes touch, only the outer corners of the stack are round, and each has a bold
 title at the top left. A lane is a faint background with a 1px border; the
@@ -128,7 +129,17 @@ detail line); decisions are white diamonds.
 
 ## Notation by type
 
-**business-process** — Lanes are roles or systems, not departments' wish lists.
+**business-process-overview** — One end-to-end process on one page for sponsors and
+first-time readers: 8 to 10 steps, one lane per team, no decisions, one start and
+one end. `kind`/`color` says which system runs the step. A stage with its own map is
+a `subprocess` with `"badge": "Details"` and `"link": "<file>.html"` (a file in the
+same folder). The overview and its detail maps must not repeat steps: a stage ends
+where the next one starts (Quote to Order ends at the confirmed order; delivery and
+invoicing are later stages).
+
+**business-process-detail** — One sub-process, step by step. Link its start back to
+the overview. Give each step an icon for the action, not a person icon in every card:
+the lane already says who. Lanes are roles or systems, not departments' wish lists.
 One start, one or more ends. A step lives in the lane of who or what performs
 it. Automation goes in a `Salesforce` lane as `system` nodes. Keep the wording
 for the business: `sub` says "Automation" or "Approval process", not the Flow type,

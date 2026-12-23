@@ -2,19 +2,19 @@
 name: archistry
 description: >
   Salesforce project diagrams from a short JSON spec: editable draw.io plus
-  interactive HTML, with PNG/JPG/SVG export. Use whenever the user asks to
+  interactive HTML, with PNG/JPG/SVG export. Use whenever asked to
   create, draw, diagram, map, visualize or document anything on a Salesforce
   project, even as text/markdown: architecture and system landscape, Data Cloud
   DLO/DMO mapping, data model/ERD, OAuth or integration sequence, sharing and
-  role hierarchy, BPMN swimlane process, lead or case handling, record
-  lifecycle, customer journey, user story map, capability map, RACI, fit-gap.
-  Also discovery-workshop outputs (agenda, persona map, L0/L1 process hierarchy,
-  value stream, as-is/to-be), Experience Cloud site map, territory model,
-  omni-channel routing, Agentforce agent interaction map, Lightning wireframe,
-  Apex class diagram, automation order of execution, CI/CD and environment
-  strategy, roadmap, risk matrix. Also for ".drawio" files or HTML/image export.
-  Preferred over plain text for gantt and cutover plans. Load first, before
-  exploring or asking questions. Not for Mermaid.
+  role hierarchy, business process overview (lead to cash), BPMN swimlanes,
+  lead or case handling, record lifecycle, customer journey, user story
+  map, capability map, RACI, fit-gap. Also discovery-workshop outputs (agenda,
+  persona map, L0/L1 process hierarchy, value stream, as-is/to-be), Experience
+  Cloud site map, territory model, omni-channel routing, Agentforce agent
+  interaction map, Lightning wireframe, Apex class diagram, CI/CD and
+  environment strategy, roadmap, risk matrix. Also for ".drawio" files or
+  HTML/image export. Preferred over plain text for gantt and cutover plans. Load
+  first, before exploring or asking questions. Not for Mermaid.
 metadata:
   version: '1.3'
   requires:
@@ -88,9 +88,11 @@ and folders, writes only between `<!-- archistry:start -->` /
 
 1. **Pick the type** from the catalogue below by the question the diagram
    answers. One diagram answers one question; a request such as "document this
-   solution" becomes several specs. Two cases always need two specs:
+   solution" becomes several specs. An end-to-end process (lead to cash, case to
+   resolution) is a `business-process-overview` with a `business-process-detail`
+   for each stage that needs one. Two cases always need two specs:
    - **A process on a record with statuses** (lead, case, opportunity, order,
-     quote, work order handling): a `business-process` for who does what, and a
+     quote, work order handling): a `business-process-detail` for who does what, and a
      `state-lifecycle` for the statuses and what moves the record between them.
    - **Discovery for a group of users and their processes**: a `persona-map` and
      a `process-hierarchy`, with each process marked in scope, later phase or
@@ -108,11 +110,7 @@ and folders, writes only between `<!-- archistry:start -->` /
    the repo has `force-app/**/objects` and the user wants a data model or ERD,
    run `archistry erd-from-sfdx` first (with `--objects` to limit it) and edit
    the spec it writes; do not open the object or field XML by hand. The same
-   goes for Flow XML (`flow-from-metadata`) and mapping CSVs. When the user asks
-   what fires on an object, or for an automation audit, an order-of-execution
-   map or a trigger and flow inventory, run `archistry automation-from-sfdx`
-   (without `--object` first, to see which objects have automation) instead of
-   reading triggers and flows by hand. Ask for facts you cannot find, such as
+   goes for Flow XML (`flow-from-metadata`) and mapping CSVs. Ask for facts you cannot find, such as
    object API names, dates or owners; do not invent them. If nobody can answer
    (a non-interactive run), use plausible placeholders and set
    `"illustrative": true`.
@@ -153,7 +151,8 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Discover   | `org-chart`                 | tree      | Who reports to whom?                                                                                    |
 | Discover   | `raci`                      | matrix    | Who is responsible, accountable, consulted, informed?                                                   |
 | Discover   | `capability-map`            | blocks    | Which capabilities are live, in scope or a gap?                                                         |
-| Discover   | `business-process`          | canvas    | Who does which step, in what order? (BPMN-style swimlanes)                                              |
+| Discover   | `business-process-overview` | flow      | What are the main stages end to end, who owns each, which have a detail map? (8 to 10 steps)            |
+| Discover   | `business-process-detail`   | flow      | Who does which step of one sub-process, in what order? (BPMN-style swimlanes)                           |
 | Discover   | `customer-journey`          | journey   | What does the persona do, think and feel per stage?                                                     |
 | Discover   | `service-blueprint`         | journey   | What sits behind each customer step?                                                                    |
 | Discover   | `user-story-map`            | matrix    | Which stories sit under which activity and release?                                                     |
@@ -191,7 +190,6 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Build      | `devops-pipeline`           | flow      | Commit to production, with gates                                                                        |
 | Build      | `branching-strategy`        | flow      | Which branches, and how do they merge?                                                                  |
 | Build      | `flow-logic`                | flow      | What does this Flow or trigger do, element by element?                                                  |
-| Build      | `automation-map`            | blocks    | What fires when a record of this object is saved, in what order, and where is the order not guaranteed? |
 | Test       | `test-strategy`             | matrix    | Which test levels, owners, environments, exit criteria?                                                 |
 | Test       | `traceability-matrix`       | matrix    | Is every requirement tested, and what is the status?                                                    |
 | Test       | `defect-lifecycle`          | flow      | How does a defect move from raised to closed?                                                           |
@@ -203,18 +201,18 @@ and folders, writes only between `<!-- archistry:start -->` /
 Common mix-ups: object relationships are a `data-model`, never a flowchart. Call
 order between systems is a `sequence`, not arrows numbered on an architecture. A
 status field is a `state-lifecycle`. A process that also has statuses (lead
-handling, case handling) is two diagrams: a `business-process` for who does what
-and a `state-lifecycle` for the statuses. An agent's overall design is an
+handling, case handling) is two diagrams: a `business-process-detail` for who does
+what and a `state-lifecycle` for the statuses. An agent's overall design is an
 `agent-interaction-map`; the logic inside one topic is an
 `agent-instruction-diagram` (put `steps` on a topic and the map links to it as a
-second page). What fires on one object when a record is saved (triggers, flows,
-rules, in order of execution) is an `automation-map`; what one flow does inside
-is a `flow-logic`.
+second page). What one flow or trigger does inside is a `flow-logic`. The whole
+value chain on one page is a `business-process-overview`; the steps, decisions and
+hand-offs of one stage are a `business-process-detail`.
 
 For a discovery workshop, a usual set is: `discovery-mind-map` and
 `stakeholder-map` to frame it, `workshop-plan` for the agenda, `persona-map` and
-`customer-journey` for users, `process-hierarchy` then `business-process` (as-is
-and to-be) and `value-stream-map` for processes, `system-context` and
+`customer-journey` for users, `process-hierarchy`, `business-process-overview`, then
+`business-process-detail` (as-is and to-be) and `value-stream-map` for processes, `system-context` and
 `current-future-state` for systems, and `capability-map`, `fit-gap-analysis` and
 `prioritization-matrix` to close. Pick only what the workshop needs.
 
@@ -337,7 +335,6 @@ In short:
 | SFDX project → `data-model` spec        | `archistry erd-from-sfdx <project-dir> -o diagrams/data-model.json [--objects A,B__c] [--include-fields 8]`                                                   |
 | Mapping CSV → `data-cloud-mapping` spec | `archistry mapping-from-csv mappings.csv -o diagrams/mapping.json`                                                                                            |
 | Flow metadata → `flow-logic` spec       | `archistry flow-from-metadata force-app/.../My_Flow.flow-meta.xml -o diagrams/my-flow.json`                                                                   |
-| SFDX project → `automation-map` spec    | `archistry automation-from-sfdx <project-dir> --object Account -o diagrams/account-automation.json` (without `--object` it lists the objects with automation) |
 
 Each writes a spec you can edit (retitle, trim, regroup) before
 `archistry build`. The title comes from the folder or file name and the subtitle
