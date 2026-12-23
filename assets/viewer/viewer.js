@@ -1882,7 +1882,7 @@
     var j = M.srcs.indexOf(k); if (j >= 0) M.srcs.splice(j, 1);
   }
   function tmFitParts(M) {
-    var card = M.c; if (!M.part || page().cells.indexOf(card) < 0) return;
+    var card = M.c; if (!M.part || page().cells.indexOf(card) < 0 || (M.hdr && card.style.sfdMode !== 'plain')) return; // a header card keeps its size: its text is limited instead (hdrFits)
     var ls = labelSnap(), ks = M.srcs.filter(function (k) { return k.geo && page().cells.indexOf(k) >= 0; }).sort(function (a, b) { return a.geo.y - b.geo.y; });
     ks.forEach(function (k) {
     var need = tmNeed(k), prev = M.need0[k.id] === undefined ? need : M.need0[k.id], h0 = M.h0[k.id] === undefined ? k.geo.h : M.h0[k.id];
@@ -1892,6 +1892,36 @@
     var want = Math.max(M.card0H, M.card0H + Math.max(0, tmBottom(M) - M.bottom0)), dh = want - card.geo.h;
     if (dh) { card.geo.h = want; makeRoom(card, dh); }
     labelFix(ls);
+  }
+  // The text of a header stays inside it: a subtitle of two lines at most, no taller than the panel, and no word wider than a line.
+  function hdrState(M) {
+    var k = M.srcs[0], st = Object.assign({}, k.style, { html: '1' }), av = Math.max(8, k.geo.w - 4 - (parseFloat(st.spacingLeft) || 0) - (parseFloat(st.spacingRight) || 0)), w = 0, n = 0;
+    try { w = MX.layoutLabel(k.value, st, av).w; } catch (e) { w = 0; }
+    M.boxes.forEach(function (b) { if (b.kind === 'body' && !tmBlank(b.cur)) try { n = MX.layoutLabel(b.cur, st, av).lines.length; } catch (e) { n = 0; } });
+    return { n: Math.max(0, n - 2), h: Math.max(0, tmNeed(k) - (M.c.style.sfdMode === 'plain' ? 170 : k.geo.h - 16)), w: Math.max(0, w - av) };
+  }
+  // Writes a header box. Text that does not fit is taken out again where it was typed or pasted; anything else goes back to how it was.
+  function hdrWrite(M, bi, bx) {
+    var old = M.boxes[bi].cur, was = hdrState(M);
+    var put = function (html) { tmWrite(M, bi, html); };
+    var fits = function () { var s = hdrState(M); return s.n <= was.n && s.h <= was.h + 0.5 && s.w <= was.w + 0.5; };
+    put(cleanRich(bx.innerHTML)); if (fits()) return;
+    var tmp = document.createElement('div'); tmp.innerHTML = old;
+    var sel = window.getSelection(), all = bx.textContent, p = all.length, ins = all.length - tmp.textContent.length;
+    if (sel.rangeCount && bx.contains(sel.focusNode)) { var r = document.createRange(); r.selectNodeContents(bx); r.setEnd(sel.focusNode, sel.focusOffset); p = r.toString().length; }
+    var at = function (root, n) { var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), t, last = null; while ((t = w.nextNode())) { last = t; if (n <= t.length) return [t, n]; n -= t.length; } return last ? [last, last.length] : [root, 0]; };
+    var less = function (n) { var c = bx.cloneNode(true), q = document.createRange(), a = at(c, p - n), b = at(c, p); q.setStart(a[0], a[1]); q.setEnd(b[0], b[1]); q.deleteContents(); return c.innerHTML; };
+    var html = old, keep = Math.max(0, p - Math.max(0, ins));
+    if (ins > 1 && ins <= p) {
+      var lo = 1, hi = ins; // the least to take out
+      while (lo < hi) { var mid = (lo + hi) >> 1; put(cleanRich(less(mid))); if (fits()) hi = mid; else lo = mid + 1; }
+      var kept = all.slice(p - ins, p - lo), sp = kept.search(/\s\S*$/); if (sp > 0 && lo < ins) lo += kept.length - sp; // whole words
+      html = less(lo); put(cleanRich(html)); if (fits()) keep = p - lo; else { html = old; keep = p - ins; }
+    }
+    if (html === old) put(old);
+    bx.innerHTML = html;
+    var c = at(bx, Math.max(0, keep)), z = document.createRange(); z.setStart(c[0], c[1]); z.collapse(true); sel.removeAllRanges(); sel.addRange(z);
+    toast('The header is full: shorten the text to add more');
   }
   function tmFit(M) { if (M.part) tmFitParts(M); else { fitText(M.c); if (M.zone) zoneFit(M.c); } }
   function tmWrite(M, bi, html) {
@@ -1996,7 +2026,7 @@
     if (RT_M) { var ti0 = RT_M.boxes.map(function (b) { return b.kind; }).indexOf('title'); if (ti0 > 0) box = boxes[ti0]; }
     var saveBox = function (bx) {
       var j = +bx.getAttribute('data-rt-i'), v = cleanRich(bx.innerHTML);
-      if (RT_M && RT_M.boxes[j]) { if (v === RT_M.boxes[j].cur) return; if (!once) { pushUndo(); once = true; } tmWrite(RT_M, j, v); softRender(); return; }
+      if (RT_M && RT_M.boxes[j]) { if (v === RT_M.boxes[j].cur) return; if (!once) { pushUndo(); once = true; } if (RT_M.hdr) hdrWrite(RT_M, j, bx); else tmWrite(RT_M, j, v); softRender(); return; }
       var t = RT_TARGETS[j] || []; if (!once) { pushUndo(); once = true; } t.forEach(function (c) { c.value = v; c.style.html = '1'; fitText(c); }); softRender();
     };
     var save = function () { saveBox(box); };

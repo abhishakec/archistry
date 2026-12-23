@@ -58,7 +58,7 @@ directory you run it in.
 - **Every project diagram has a header card.** When you diagram the user's repo,
   org metadata or project (anything that is not one of this skill's own
   `examples/`), the spec must have a `title` and a `subtitle` that works as the
-  description: one or two sentences on purpose, scope and message, and
+  description: one short sentence on purpose, scope and message, and
   `"illustrative"` set to `true` or `false` (see step 4). The engine draws the
   Salesforce header card (the only header); do not set `"header": false` unless
   the user asks. A build NOTE about a missing title or description is a fix
@@ -117,12 +117,14 @@ and folders, writes only between `<!-- archistry:start -->` /
 4. **Write the spec** next to the user's work, for example
    `diagrams/order-to-cash-architecture.json` (lowercase, hyphenated). Common
    fields are in [references/spec-common.md](references/spec-common.md). Write
-   the `subtitle` last (one or two sentences on purpose, scope and message),
+   the `subtitle` last (one short sentence on purpose, scope and message),
    then set `"illustrative"`: `true` if any name, owner, number, field or step
    is not something the user or the repo stated (including "TBD" owners, example
    counts and steps you filled in), `false` only when every fact came from them.
-   With `true` the engine adds "(illustrative, confirm with the org)" to the
-   header; until you set it, the build prints a NOTE asking for it.
+   With `true` the engine adds "(illustrative)" to the header (nothing
+   more, never "confirm with the org"); until you set it, the build prints a
+   NOTE asking for it. Keep the subtitle to about 110 characters: the header
+   holds two lines and the engine cuts the rest.
 5. **Build:** `archistry build diagrams/<name>.json` writes `.drawio` and
    `.html` beside the spec. Add `--format drawio,html,png` (or `jpg`, `svg`)
    when the user wants an image for a document.
@@ -355,7 +357,7 @@ classes and write a `class-diagram` or `sequence` spec yourself.
 | `overlap`, `escapes-container`       | Only expected in hand-written draw.io XML: move or resize the cells              |
 | `too-dense`                          | Split into two diagrams                                                          |
 | `icon not found`                     | `archistry icons search <text>`, or remove the icon                              |
-| `header card has no description`     | Add `subtitle`: one or two sentences on purpose, scope and message               |
+| `header card has no description`     | Add `subtitle`: one short sentence on purpose, scope and message               |
 | `no title, so no header was drawn`   | Add `title` (and `subtitle`); project diagrams always carry a header card        |
 
 Rebuild after every change. If two rounds do not clear a warning, keep the

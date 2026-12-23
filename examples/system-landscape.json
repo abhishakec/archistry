@@ -1,7 +1,7 @@
 {
   "type": "system-landscape",
   "title": "Agentic Enterprise Architecture",
-  "subtitle": "Four layers (engagement, agency, work and context) that open to any workspace, agent, app or data lake, all running on one trust layer and your choice of AI model.",
+  "subtitle": "Four open layers, engagement, agency, work and context, on one trust layer",
   "illustrative": false,
   "layout": "layers",
   "icons": {

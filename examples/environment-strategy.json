@@ -1,7 +1,7 @@
 {
   "type": "environment-strategy",
   "title": "Path to Production",
-  "subtitle": "Orgs and sandboxes left to right along the promotion path to production, the release tooling underneath, and the gates a change passes on the way.",
+  "subtitle": "The promotion path from sandbox to production, with the release tools and gates on the way",
   "illustrative": true,
   "layout": "canvas",
   "lineLabels": { "main": "Release path", "data": "Tooling / gate", "dashed": "Hotfix" },

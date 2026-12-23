@@ -1,7 +1,7 @@
 {
   "type": "territory-model",
   "title": "Enterprise Territory Management",
-  "subtitle": "Hierarchy, owner, assignment rule and size; green is in scope for phase 1, purple is phase 2, indigo is named accounts (illustrative)",
+  "subtitle": "Owner, rule and size by territory: green is phase 1, purple is phase 2, indigo is named accounts",
   "illustrative": true,
   "nodeWidth": 200,
   "legendLabels": {

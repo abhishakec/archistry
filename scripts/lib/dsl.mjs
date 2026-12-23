@@ -586,10 +586,34 @@ function stretchX(d, x0, s) {
   }
 }
 
+// The description in a header takes at most this many lines, so it always stays inside the card.
+const DESC_LINES = 2;
+function fitDesc(d, desc, wrapW) {
+  const st = { fontSize: CARD.desc, fontFamily: d.skin.sans, whiteSpace: 'wrap', align: 'left' };
+  const m = /^([\s\S]*?)(\s*\(illustrative\))?\s*$/i.exec(desc), tail = m[2] ? ' ' + m[2].trim() : '';
+  const wide = (w) => textWidth(w, CARD.desc, false, d.skin.sans) > wrapW * 0.96;
+  let cut = false;
+  const words = m[1].trim().split(/\s+/).map((w) => { if (!wide(w)) return w; cut = true; while (w.length > 1 && wide(w + '...')) w = w.slice(0, -1); return w + '...'; });
+  const lines = (t) => measure(h(t), st, wrapW).lines;
+  const text = (ws, end) => ws.join(' ') + end + tail;
+  if (lines(text(words, '')) > DESC_LINES) {
+    cut = true;
+    // best is to stop where a sentence or clause ends; else after the last word that fits
+    const ends = words.map((w, i) => (/[.;:!?]$/.test(w) ? i + 1 : 0)).filter((n) => n && words.slice(0, n).join(' ').length >= 50 && lines(words.slice(0, n).join(' ') + tail) <= DESC_LINES);
+    if (ends.length) { words.length = ends[ends.length - 1]; words.push(words.pop().replace(/[.;:]+$/, '')); }
+    else {
+    while (words.length > 1 && lines(text(words, '...')) > DESC_LINES) words.pop();
+    words.push(words.pop().replace(/[.,;:]+$/, '') + '...');
+    }
+  }
+  const note = `the description is longer than the header holds (${DESC_LINES} lines), so it was cut: shorten "subtitle" to one sentence of about 110 characters`;
+  if (cut && !d.warnings.includes(note)) d.warnings.push(note);
+  return cut ? text(words, '') : desc;
+}
 function headerCard(d, M, width, contentH, metaLine, opts = {}) {
   setKeyScale(d);
   const spec = d.spec;
-  const desc = spec.subtitle || spec.description || '';
+  let desc = spec.subtitle || spec.description || '';
   const items = opts.noKey ? [] : legendItems(d);
   if (opts.noKey) metaLine = [];
   const metaText = opts.meta || [];
@@ -608,6 +632,7 @@ function headerCard(d, M, width, contentH, metaLine, opts = {}) {
   while (items.length && keyFit(W).rows > 6 && W < 1800) W += 40;
   const leftW = noKey ? W - 4 : leftFor(W);
   const textPadL = CARD.pad + (logo ? 56 : 0);
+  if (desc) desc = fitDesc(d, desc, leftW - textPadL - 30);
   let v = '';
   {
     const eyebrow = String(spec.eyebrow || String(spec.type || '').replace(/[-_]+/g, ' ')).trim();
@@ -617,7 +642,8 @@ function headerCard(d, M, width, contentH, metaLine, opts = {}) {
   if (desc) v += `<br><font style="font-size:4px"> </font><br>${small(h(desc), d.ink.text, CARD.desc)}`;
   if (metaLine.length && items.length) v += `<br>${small(metaLine.map((t) => h(t)).join(' · '), d.ink.sub, CARD.meta)}`;
   if (metaText.length) v += `<br>${small(metaText.map((t) => h(t)).join(' · '), d.ink.sub, CARD.meta)}`;
-  const tm = measure(v, { fontSize: CARD.desc }, leftW - textPadL - 24);
+  const tm = measure(v, { fontSize: CARD.desc }, leftW - textPadL - 30); // on one line each: the usual height
+  const full = measure(v, { fontSize: CARD.desc, fontFamily: d.skin.sans, whiteSpace: 'wrap', align: 'left' }, leftW - textPadL - 30); // with the text wrapped
   // right panel: the key, else meta (status, version, date, author), else nothing
   const keyLines = !items.length && metaLine.length ? metaLine : null;
   const keyX = leftW + bulgeGuess + 24;
@@ -625,13 +651,13 @@ function headerCard(d, M, width, contentH, metaLine, opts = {}) {
   let grid = keyGrid(items, keyInnerW);
   if (items.length && grid.w > keyInnerW) { W = keyX + grid.w + 52; keyInnerW = grid.w; }
   const keyH = items.length ? grid.h + 44 : keyLines ? keyLines.length * 18 + 40 : 0;
-  const H = up10(Math.max(CARD.minH, tm.h + 80, keyH + 40, contentH / 9));
+  const H = up10(Math.max(CARD.minH, tm.h + 80, full.h + 48, keyH + 40, contentH / 9));
   const bulge = Math.round(clamp(H * 0.2, 24, 60));
   const frame = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: Object.assign({ fillColor: '#f2f4f8', strokeColor: '#dce1ea', strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0', sfdHeader: 'top', sfdMode: opts.mode || 'card' }, { rounded: '1', arcSize: 18, absoluteArcSize: '1' }) });
   const panel = { fillColor: d.ink.canvas, strokeColor: 'none', connectable: '0' };
   if (!noKey) d.node({ id: d.uid('hdr_curve'), x: leftW - bulge, y: 2, w: bulge * 2, h: H - 4, value: '', parent: frame.id, connectable: '0', style: { ellipse: '', fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
   if (!noKey) d.node({ id: d.uid('hdr_title_sq'), x: Math.round(leftW / 2), y: 2, w: leftW - Math.round(leftW / 2), h: H - 4, value: '', parent: frame.id, connectable: '0', style: { fillColor: panel.fillColor, strokeColor: 'none', part: '1' } });
-  d.node({ id: d.uid('hdr_title'), x: 2, y: 2, w: leftW - 2, h: H - 4, value: v, parent: frame.id, connectable: '0', style: Object.assign({ fillColor: panel.fillColor, strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'middle', spacingLeft: textPadL, spacingRight: 8, part: '1' }, { rounded: '1', arcSize: 16, absoluteArcSize: '1' }) });
+  d.node({ id: d.uid('hdr_title'), x: 2, y: 2, w: leftW - 2, h: H - 4, value: v, parent: frame.id, connectable: '0', style: Object.assign({ fillColor: panel.fillColor, strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'middle', spacingLeft: textPadL, spacingRight: 20, part: '1' }, { rounded: '1', arcSize: 16, absoluteArcSize: '1' }) });
   if (logo) d.icon(logo.key, CARD.pad, Math.round((H - 40) / 2), 40, frame.id);
   if (keyH) {
     const kw = Math.min(W - (leftW + bulge + 24) - 20, items.length ? grid.w + 64 : W), kx = W - 20 - kw;
@@ -651,17 +677,18 @@ function headerCard(d, M, width, contentH, metaLine, opts = {}) {
 // "plain" header: eyebrow, title and description as text on the page, no panel behind them.
 function plainHeader(d, M, width, metaText) {
   const spec = d.spec;
-  const desc = spec.subtitle || spec.description || '';
+  let desc = spec.subtitle || spec.description || '';
   const titleNeed = Math.ceil(textWidth(String(spec.title || ''), CARD.title, false, d.skin.sans) * 1.06) + 8;
   const W = Math.max(width, titleNeed, 480);
   const TW = Math.max(titleNeed, Math.min(W, 1100));
+  if (desc) desc = fitDesc(d, desc, TW - 8);
   let v = '';
   const eyebrow = String(spec.eyebrow || String(spec.type || '').replace(/[-_]+/g, ' ')).trim();
   if (eyebrow) v += `<font style="font-family:${d.skin.mono};font-size:11px" color="${d.ink.sub}">${h(eyebrow.toUpperCase())}</font><br><font style="font-size:12px"> </font><br>`;
   v += `<font style="font-size:${CARD.title}px">${h(spec.title)}</font>`;
   if (desc) v += `<br><font style="font-size:4px"> </font><br>${small(h(desc), d.ink.text, CARD.desc)}`;
   if (metaText.length) v += `<br>${small(metaText.map((t) => h(t)).join(' · '), d.ink.sub, CARD.meta)}`;
-  const tm = measure(v, { fontSize: CARD.desc }, TW);
+  const tm = measure(v, { fontSize: CARD.desc, fontFamily: d.skin.sans, whiteSpace: 'wrap', align: 'left' }, TW - 8);
   const H = up10(tm.h + 12);
   const box = d.node({ id: d.uid('hdr'), x: M, y: M, w: W, h: H, value: '', connectable: '0', style: { fillColor: 'none', strokeColor: 'none', container: '1', collapsible: '0', recursiveResize: '0', sfdHeader: 'top', sfdMode: 'plain' } });
   d.node({ id: d.uid('hdr_title'), x: 0, y: 0, w: TW, h: H, value: v, parent: box.id, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontColor: d.ink.text, fontSize: CARD.desc, align: 'left', verticalAlign: 'top', spacingLeft: 0, spacingTop: 0, spacingRight: 0, part: '1' } });
@@ -713,9 +740,11 @@ export function finishPage(d, opts = {}) {
   // house rule: no em or en dashes in the header text; a plain hyphen instead
   for (const k of ['title', 'subtitle', 'description', 'eyebrow']) if (typeof d.spec[k] === 'string' && /[–—]/.test(d.spec[k])) d.spec = Object.assign({}, d.spec, { [k]: d.spec[k].replace(/[ \t]*[–—][ \t]*/g, ' - ') });
   // "illustrative": true flags placeholder content in the header; undefined asks the author to decide.
+  // (one word is enough: readers check the org anyway, so an older "confirm with the org" goes)
+  for (const k of ['subtitle', 'description']) if (/confirm with the org/i.test(d.spec[k] || '')) d.spec = Object.assign({}, d.spec, { [k]: d.spec[k].replace(/[,;:]?\s*(?:please\s+)?confirm with the org\b/gi, '') });
   if (d.spec.illustrative === true) {
     const base = d.spec.subtitle || d.spec.description || '';
-    if (!/illustrative/i.test(base)) d.spec = Object.assign({}, d.spec, { subtitle: (base ? base.replace(/[.\s]*$/, '') + ' ' : '') + '(illustrative, confirm with the org)' });
+    if (!/illustrative/i.test(base)) d.spec = Object.assign({}, d.spec, { subtitle: (base ? base.replace(/[.\s]*$/, '') + ' ' : '') + '(illustrative)' });
   } else if (d.spec.illustrative === undefined && d.spec.title && !/illustrative/i.test(d.spec.subtitle || '')) {
     d.warnings.push('say whether the content is illustrative: set "illustrative": true when any name, owner, number, field or step is a placeholder you filled in, or false when every fact came from the user or the org');
   }
@@ -738,7 +767,7 @@ export function finishPage(d, opts = {}) {
     if (header) d.warnings.push('no title, so no header was drawn: Salesforce diagrams need a header with a title and a description (set "title" and "subtitle")');
     header = false;
   } else if (header && !(spec.subtitle || spec.description)) {
-    d.warnings.push('header card has no description: add "subtitle" with one or two sentences on the purpose, scope and message of the diagram');
+    d.warnings.push('header card has no description: add "subtitle" with one short sentence (about 110 characters) on the purpose, scope and message of the diagram');
   }
   const metaLine = spec.meta ? [spec.meta.status, spec.meta.version && 'v' + String(spec.meta.version).replace(/^v/i, ''), spec.meta.date, spec.meta.author, spec.meta.client].filter(Boolean) : [];
   let headH = 0;

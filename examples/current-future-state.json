@@ -1,7 +1,7 @@
 {
   "type": "current-future-state",
   "title": "Customer Service Platform",
-  "subtitle": "What exists today, what the Salesforce target looks like and what replaces what. Each card carries its status: new, keep, retire or gap.",
+  "subtitle": "What exists today, what replaces it, and what is new, kept, retired or still a gap",
   "illustrative": true,
   "layout": "canvas",
   "lineLabels": { "main": "Replaced by", "api": "Integrated with", "data": "Feeds", "dashed": "Open need" },

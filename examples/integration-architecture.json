@@ -1,7 +1,7 @@
 {
   "type": "integration-architecture",
   "title": "Order-to-Cash Integration",
-  "subtitle": "How an order captured in Salesforce flows through MuleSoft to the ERP, billing, tax, payment and warehouse systems, how fulfilment and payment status flow back, and which controls govern every interface.",
+  "subtitle": "How an order flows from Salesforce through MuleSoft to the back office, and how status returns",
   "illustrative": true,
   "layout": "canvas",
   "lineLabels": { "main": "Order path", "api": "REST / SOAP call", "data": "Data feed / read", "dashed": "Event / status return" },

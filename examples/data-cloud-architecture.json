@@ -1,7 +1,7 @@
 {
   "type": "data-cloud-architecture",
   "title": "Customer 360 on Data Cloud",
-  "subtitle": "How customer data from CRM, marketing, web, storage and the warehouse is ingested or federated, unified into one profile and activated in segments, channels, flows and Agentforce, under consent and data-space controls.",
+  "subtitle": "How customer data is brought in, unified into one profile and activated, under consent controls",
   "illustrative": true,
   "layout": "canvas",
   "lineLabels": { "main": "Main data path", "data": "Data feed / read", "dashed": "Governs" },

@@ -9,7 +9,7 @@ light kind tint, panels are white. There is no key.
 {
   "type": "system-landscape",
   "title": "Agentic Enterprise Architecture",
-  "subtitle": "One or two sentences on purpose and message.",
+  "subtitle": "One short sentence on purpose and message.",
   "layout": "layers",
   "icons": { "slack": "product/slack" },
   "layers": [

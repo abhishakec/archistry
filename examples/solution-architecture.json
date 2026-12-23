@@ -1,7 +1,7 @@
 {
   "type": "solution-architecture",
   "title": "Service Cloud Implementation",
-  "subtitle": "Target solution for omnichannel customer service: customer channels, the Salesforce service platform, integration to back-office systems, and the data and analytics layer.",
+  "subtitle": "Omnichannel customer service: channels, the Salesforce platform, integration and data",
   "illustrative": true,
   "layout": "canvas",
   "lineLabels": {

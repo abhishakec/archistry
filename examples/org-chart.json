@@ -1,7 +1,7 @@
 {
   "type": "org-chart",
   "title": "Salesforce Programme - Project Organisation",
-  "subtitle": "Client and implementation partner teams for the Service Cloud and Agentforce rollout, and who pairs with whom",
+  "subtitle": "Client and partner teams for the Service Cloud and Agentforce rollout, and who pairs with whom",
   "illustrative": true,
   "roots": [
     {

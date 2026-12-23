@@ -1,7 +1,7 @@
 {
   "type": "system-context",
   "title": "Partner Portal",
-  "subtitle": "Who uses the partner portal and which systems it depends on: people on the left, the portal in scope in the middle and the platforms it exchanges data with on the right (level 1, scope agreed in discovery).",
+  "subtitle": "Who uses the partner portal and which systems it depends on",
   "illustrative": true,
   "layout": "canvas",
   "lineLabels": { "main": "Main user journey", "api": "System interface", "dashed": "Batch return", "data": "Use / read" },
