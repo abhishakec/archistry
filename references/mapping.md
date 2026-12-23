@@ -109,7 +109,9 @@ How a gap between two stages is drawn:
 
 In the HTML editor, a stage has a Title and a Subtitle, and an object has a
 Title, a Subtitle and its Fields: rename, add or remove fields there, and use
-Connect to map one field to another.
+Connect to map one field to another. An arrow pill is a shape of its own there:
+drag it, stretch it, write the rule in it, recolour it or delete it (its lines go
+with it); the lines follow.
 
 Rules:
 

@@ -122,7 +122,7 @@ export function build(spec, ctx) {
       const k = kindOf(m); seen.set(k.label, k);
       d.edge({ id: d.uid('map'), source: rowCell.get(m.from).id, target: pill.id, value: m.label && !rule ? h(m.label) : '', style: Object.assign(dot({ edgeStyle: 'entityRelationEdgeStyle', curved: '1', segment: SEG, strokeColor: lineColor(k) }), k.style), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, labelT: m.label && !rule ? 0.2 : undefined, labelOffset: m.label && !rule ? { x: 0, y: -9 } : undefined, tooltip: m.note });
     }
-    d.edge({ id: d.uid('into'), source: pill.id, target: row.id, value: '', style: Object.assign(dot({ edgeStyle: 'none', strokeColor: color }), mk.style), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 } });
+    d.edge({ id: d.uid('into'), source: pill.id, target: row.id, value: '', style: Object.assign(dot({ edgeStyle: 'orthogonalEdgeStyle', rounded: '1', arcSize: 8, strokeColor: color }), mk.style), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 } });
   }
   for (const { m, a, b, pa, pb, ltr, bend, mx, edge } of links) {
     const mk = MAP_KINDS[m.kind] || MAP_KINDS[m.label ? 'transform' : 'direct'];

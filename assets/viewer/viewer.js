@@ -95,9 +95,11 @@
     if (k.geo.w > p.geo.w - 8) return false; // a band across the whole parent (class head) belongs to it
     return true;
   }
+  // the small arrow pill on a mapping: in the editor it is a shape of its own, that moves within its table
+  function isPill(c) { return !!(c && c.vertex && c.style.sfdPill === '1'); }
   function resolveUnit(id) {
     var c = cellById(id), guard = 0;
-    while (c && c.vertex && c.style.part === '1' && !isPanelPart(c) && guard++ < 10) { var p = cellById(c.parent); if (!p || !p.vertex) break; c = p; }
+    while (c && c.vertex && c.style.part === '1' && !isPanelPart(c) && !(S.editing && isPill(c)) && guard++ < 10) { var p = cellById(c.parent); if (!p || !p.vertex) break; c = p; }
     return c;
   }
   function descendants(id, out) { out = out || []; page().cells.forEach(function (c) { if (c.parent === id) { out.push(c); descendants(c.id, out); } }); return out; }
@@ -171,7 +173,7 @@
       if (S.sel.size === 1) {
         var only = cellById(Array.from(S.sel)[0]);
         if (only && only.edge) s += edgeHandles(only);
-        if (only && only.vertex) { var bb = S.last.bounds.get(only.id), hs = 9 / S.view.k; if (bb) [['nw', bb.x, bb.y], ['n', bb.x + bb.w / 2, bb.y], ['ne', bb.x + bb.w, bb.y], ['e', bb.x + bb.w, bb.y + bb.h / 2], ['se', bb.x + bb.w, bb.y + bb.h], ['s', bb.x + bb.w / 2, bb.y + bb.h], ['sw', bb.x, bb.y + bb.h], ['w', bb.x, bb.y + bb.h / 2]].forEach(function (hd) { s += '<rect class="handle" data-handle="' + hd[0] + '" x="' + (hd[1] - hs / 2) + '" y="' + (hd[2] - hs / 2) + '" width="' + hs + '" height="' + hs + '" style="cursor:' + hd[0] + '-resize"/>'; }); }
+        if (only && only.vertex) { var bb = S.last.bounds.get(only.id), hs = 9 / S.view.k; if (bb) [['nw', bb.x, bb.y], ['n', bb.x + bb.w / 2, bb.y], ['ne', bb.x + bb.w, bb.y], ['e', bb.x + bb.w, bb.y + bb.h / 2], ['se', bb.x + bb.w, bb.y + bb.h], ['s', bb.x + bb.w / 2, bb.y + bb.h], ['sw', bb.x, bb.y + bb.h], ['w', bb.x, bb.y + bb.h / 2]].filter(function (hd) { return !isPill(only) || hd[0] === 'e' || hd[0] === 'w'; }).forEach(function (hd) { s += '<rect class="handle" data-handle="' + hd[0] + '" x="' + (hd[1] - hs / 2) + '" y="' + (hd[2] - hs / 2) + '" width="' + hs + '" height="' + hs + '" style="cursor:' + hd[0] + '-resize"/>'; }); }
       }
       if (S.connectFrom) { var cb = S.last.bounds.get(S.connectFrom); if (cb) s += '<rect class="sel-box" style="stroke-dasharray:none;stroke-width:3" x="' + (cb.x - 5) + '" y="' + (cb.y - 5) + '" width="' + (cb.w + 10) + '" height="' + (cb.h + 10) + '" rx="5"/>'; }
     }
@@ -508,7 +510,7 @@
     var ti = nb(0, tb.a).length, tn = nb(tb.a, tb.a + tb.n).length || 1;
     return { title: ps.slice(ti, ti + tn).map(function (p) { return p.text; }).join(' ') || c.id, eyebrow: eb && eb.n ? nb(eb.a, eb.a + eb.n).map(function (e) { return e.look.text; }).join(' · ') : '', rest: ps.slice(ti + tn), all: ps, ti: ti };
   }
-  function unitName(c) { var t = plain(c.value); if (!t && c.vertex) { var k = descendants(c.id).filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || c.id; }
+  function unitName(c) { if (isPill(c)) return unitName(cellById(c.parent)); var t = plain(c.value); if (!t && c.vertex) { var k = descendants(c.id).filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || c.id; }
   // light the toolbar buttons for the formatting at the cursor
   // Lists are plain line prefixes ("\u2022 " and "1. "), exactly what draw.io and every export show, so the editor
   // edits those prefixes directly instead of building HTML lists that look different from the saved text.
@@ -755,7 +757,22 @@
   }
   // a card that changed size takes its dots along
   var DOT_WH = {};
+  // the rings of a pill sit on its two ends and take its colour
+  function pillSync() {
+    page().cells.forEach(function (k) {
+      var p = k.vertex && 'ellipse' in k.style && k.style.part === '1' && cellById(k.parent); if (!isPill(p)) return;
+      k.geo.x = (k.geo.x + k.geo.w / 2 > p.geo.w / 3 ? p.geo.w : 0) - k.geo.w / 2; k.geo.y = (p.geo.h - k.geo.h) / 2; k.style.strokeColor = p.style.strokeColor;
+    });
+  }
+  // text in a pill: it widens away from its field, so the arrow into the field keeps its length
+  function fitPill(c) {
+    var t = plain(c.value), words = /[^\s\u2190-\u21ff]/.test(t);
+    if (words && c.style.fontSize === '11') c.style.fontSize = '9'; else if (!words && c.style.fontSize === '9') c.style.fontSize = '11';
+    var w = words ? Math.max(40, Math.ceil(MX.textWidth(t, parseFloat(c.style.fontSize) || 9, /<b>/i.test(c.value) || c.style.fontStyle === '1', 'Inter')) + 22) : 40;
+    c.geo.x += c.geo.w - w; c.geo.w = w;
+  }
   function dotSync() {
+    pillSync();
     var byId = {}, done = {}; page().cells.forEach(function (c) { byId[c.id] = c; });
     page().cells.forEach(function (k) {
       if (!isDot(k) || isKeyDot(k) || done[k.parent]) return; done[k.parent] = 1;
@@ -1326,9 +1343,10 @@
       var cells = Array.from(S.sel).map(cellById).filter(Boolean);
       var c = cells[0]; if (!c) { inspector.classList.remove('open'); return; }
       var st = c.style, isEdge = !!c.edge;
-      var titleTxt = cells.length > 1 ? cells.length + ' items' : (isEdge ? 'Connector' : 'Shape');
+      var titleTxt = cells.length > 1 ? cells.length + ' items' : (isEdge ? 'Connector' : isPill(c) ? 'Mapping arrow' : 'Shape');
       var subTxt = '';
       if (cells.length === 1 && isEdge) { var sc = c.source && cellById(c.source), tc = c.target && cellById(c.target); subTxt = (sc ? unitName(sc) : 'free end') + ' \u2192 ' + (tc ? unitName(tc) : 'free end'); }
+      else if (cells.length === 1 && isPill(c)) subTxt = page().cells.filter(function (e) { return e.edge && e.target === c.id && cellById(e.source); }).map(function (e) { return unitName(cellById(e.source)); }).join(', ') + ' \u2192 ' + unitName(c);
       else if (cells.length === 1) { var ct = cardTitle(c); subTxt = ct.title || unitName(c); }
       else subTxt = 'Changes apply to every selected item';
       h += '<div class="ip-head"><span class="ip-kind">' + ic(isEdge ? 'route' : 'square') + '</span><div class="ip-names"><div class="ip-title">' + esc(titleTxt) + '</div><div class="ip-sub" title="' + esc(subTxt) + '">' + esc(subTxt) + '</div></div></div>';
@@ -1389,7 +1407,7 @@
       } else {
         h += '</section>';
         if (c.geo) h += '<section class="ip-sec"><h4>Size</h4><div class="grid2"><div><span class="fl">Width</span><input type="number" id="i-w" step="10" value="' + Math.round(c.geo.w) + '"></div><div><span class="fl">Height</span><input type="number" id="i-h" step="10" value="' + Math.round(c.geo.h) + '"></div></div></section>';
-        if (cells.length === 1 && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (badgeOf(c) || !holdsShapes(c)) && (badgeOf(c) || (c.geo && c.geo.w >= 80 && c.geo.h >= 36))) {
+        if (cells.length === 1 && c.vertex && !isPill(c) && !isBadge(c) && !keyOf(c) && !inHeader(c) && (badgeOf(c) || !holdsShapes(c)) && (badgeOf(c) || (c.geo && c.geo.w >= 80 && c.geo.h >= 36))) {
           var bdg = badgeOf(c);
           if (bdg) {
             h += '<section class="ip-sec"><h4>Badge</h4><button type="button" class="h4-act danger" id="i-bdel" title="Remove the badge; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' +
@@ -1402,7 +1420,7 @@
         }
         if (canDots(cells)) h += sysSection(c);
         var lt = cells.length === 1 && linkTagOf(c);
-        if (cells.length === 1 && c.vertex && !c.link && !lt) h += '<section class="ip-sec"><h4>Link</h4><div class="stack">' + ibtn('i-ladd', 'plus', 'Add a link', 'Add a link tag to this shape; clicking the shape or the tag opens it') + '</div></section>';
+        if (isPill(c)) { /* a pill has no link tag */ } else if (cells.length === 1 && c.vertex && !c.link && !lt) h += '<section class="ip-sec"><h4>Link</h4><div class="stack">' + ibtn('i-ladd', 'plus', 'Add a link', 'Add a link tag to this shape; clicking the shape or the tag opens it') + '</div></section>';
         else if (cells.length === 1 && c.vertex) h += '<section class="ip-sec"><h4>Link</h4><button type="button" class="h4-act danger" id="i-ldel" title="Remove the link and its tag">' + ic('trash') + '<span>Remove</span></button>' +
           '<span class="fl">URL or page</span><input type="text" id="i-link" value="' + esc(c.link || (lt && lt.link) || '') + '" placeholder="https:// or data:page/id,\u2026">' +
           (lt ? '<span class="fl">Label</span><input type="text" id="i-ltext" maxlength="40" value="' + esc(plain(lt.value)) + '">' +
@@ -1843,6 +1861,7 @@
     var lsnap = labelSnap();
     var copy = function (o) { return JSON.parse(JSON.stringify(o)); };
     c.value = oc.value; ['html', 'fontSize', 'fontColor', 'fontStyle', 'fontFamily'].forEach(function (k) { if (oc.style[k] === undefined) delete c.style[k]; else c.style[k] = oc.style[k]; });
+    if (isPill(c)) c.geo = copy(oc.geo);
     if (fieldRows(c).length) resetRows(c, op, oc);
     if (RT_CARD === c) {
       var cells = page().cells, cur = kidsIn(page(), c.id), at = cells.indexOf(c) + 1;
@@ -1878,11 +1897,54 @@
   }
   // Runs a change to the rows of a table, then closes the rows up, fits the table and what lies below it, and keeps the
   // stages, which all have the height of the tallest, equal.
+  // plain lines from a field to a field (no pill), with their tables
+  function rowLines() {
+    return page().cells.map(function (e) {
+      var a = e.edge && e.geo && cellById(e.source), b = a && cellById(e.target);
+      return isRow(a) && isRow(b) ? { e: e, a: a, b: b, ta: cellById(a.parent), tb: cellById(b.parent) } : null;
+    }).filter(function (l) { return l && l.ta && l.tb && l.ta !== l.tb && l.e.style.curved !== '1'; });
+  }
+  // Tables that faced each other before a change (pairs) face each other again: the one left behind follows, or, where the
+  // table above it is in the way, the other one comes back down.
+  function faceTables(pairs, cols) {
+    var gap = 20, top = function (t, was) { var col = cols.filter(function (ts) { return ts.indexOf(t) >= 0; })[0] || [t], up = col.filter(function (o) { return o !== t && o.y0 < t.y0; }); return up.length ? Math.max.apply(null, up.map(function (o) { return was ? o.y0 + o.h0 : o.t.geo.y + o.t.geo.h; })) + gap : -Infinity; };
+    for (var n = 0; n < 4; n++) pairs.forEach(function (q) {
+      var tight = Math.max(top(q[0]), top(q[1]));
+      // a pair that sat right under the tables above it still does, so space left by a removed field is used again
+      if (q[0].y0 - Math.max(top(q[0], 1), top(q[1], 1)) < 1) { q[0].t.geo.y = q[1].t.geo.y = tight; return; }
+      if (Math.abs(q[0].t.geo.y - q[1].t.geo.y) < 1) return;
+      var led = Math.abs(q[0].t.geo.y - q[0].y0) >= Math.abs(q[1].t.geo.y - q[1].y0) ? q[0] : q[1], y = Math.max(led.t.geo.y, tight);
+      q.forEach(function (o) { var d = y - o.t.geo.y; if (!d) return; o.t.geo.y = y; if (d > 0) cols.forEach(function (ts) { if (ts.indexOf(o) >= 0) ts.forEach(function (u) { if (u.y0 > o.y0 && u.t.geo.y < o.t.geo.y + o.t.geo.h + gap) u.t.geo.y = o.t.geo.y + o.t.geo.h + gap; }); }); });
+    });
+  }
+  // Lines that still bend each get a lane of their own between the stages, so their upright parts never run together;
+  // a line whose route was set by hand keeps it.
+  function laneRows(mates) {
+    var sets = {}, mid = function (t, k) { return t.geo.y + k.geo.y + k.geo.h / 2; };
+    rowLines().forEach(function (l) {
+      var e = l.e, pts = e.geo.points || [], ys = mid(l.ta, l.a), yt = mid(l.tb, l.b), auto = !pts.length || e.style.sfdAuto === '1';
+      if (auto && Math.abs(ys - yt) < 1) { delete e.style.sfdAuto; if (pts.length) delete e.geo.points; return; }
+      if (!auto) { if (pts.length === 2 && Math.abs(pts[0].x - pts[1].x) < 1) { pts[0].y = ys; pts[1].y = yt; } return; }
+      if (e.parent !== l.ta.parent || l.ta.parent !== l.tb.parent) return;
+      var k = l.ta.geo.x + ':' + l.tb.geo.x; (sets[k] = sets[k] || []).push({ e: e, ta: l.ta, tb: l.tb, s: ys, t: yt });
+    });
+    Object.keys(sets).forEach(function (k) {
+      var ls = sets[k], ltr = ls[0].ta.geo.x < ls[0].tb.geo.x, L = ltr ? ls[0].ta : ls[0].tb, R = ltr ? ls[0].tb : ls[0].ta;
+      var box = function (t) { return mates.filter(function (z) { return z.geo.x <= t.geo.x && z.geo.x + z.geo.w >= t.geo.x + t.geo.w; })[0] || t; }, lo = box(L).geo.x + box(L).geo.w + 14, hi = box(R).geo.x - 14;
+      if (hi - lo < 20) return;
+      var down = ls.filter(function (l) { return l.t > l.s; }).sort(function (p, q) { return q.s - p.s; }), up = ls.filter(function (l) { return l.t <= l.s; }).sort(function (p, q) { return p.s - q.s; }), all = down.concat(up);
+      all.forEach(function (l, i) {
+        var f = (i + 1) / (all.length + 1), x = Math.round(ltr ? lo + f * (hi - lo) : hi - f * (hi - lo));
+        l.e.geo.points = [{ x: x, y: l.s }, { x: x, y: l.t }]; l.e.style.sfdAuto = '1';
+      });
+    });
+  }
   function fitRows(c, fn) {
     var z = page().cells.filter(function (k) { return tablesIn(k).indexOf(c) >= 0; }).sort(function (a, b) { return a.geo.w * a.geo.h - b.geo.w * b.geo.h; })[0];
     var mates = z ? page().cells.filter(function (k) { return k.vertex && k.parent === z.parent && k.geo && tablesIn(k).length && Math.abs(k.geo.y - z.geo.y) < 2 && Math.abs(k.geo.h - z.geo.h) < 2; }) : [];
     var held = mates.map(tablesIn), low = function () { return Math.max.apply(null, held.map(function (ts) { return Math.max.apply(null, ts.map(function (t) { return t.geo.y + t.geo.h; })); })); };
-    var pad = z ? z.geo.y + z.geo.h - low() : 0, last = fieldRows(c).pop(), foot = last ? c.geo.h - last.geo.y - last.geo.h : 12;
+    var pad = z ? z.geo.y + z.geo.h - low() : 0, cols = held.map(function (ts) { return ts.map(function (t) { return { t: t, y0: t.geo.y, h0: t.geo.h }; }); }), of = function (t) { return [].concat.apply([], cols).filter(function (o) { return o.t === t; })[0]; }, pairs = [], last = fieldRows(c).pop(), foot = last ? c.geo.h - last.geo.y - last.geo.h : 12;
+    rowLines().forEach(function (l) { var a = of(l.ta), b = of(l.tb); if (a && b && Math.abs(a.y0 - b.y0) < 1 && !pairs.some(function (q) { return q[0] === a && q[1] === b; })) pairs.push([a, b]); });
     fn();
     var y = parseFloat(c.style.startSize) || 23;
     fieldRows(c).forEach(function (r, i, all) {
@@ -1892,6 +1954,7 @@
       r.geo.y = y; y += hh;
     });
     var dy = y + foot - c.geo.h; c.geo.h += dy; makeRoom(c, dy);
+    faceTables(pairs, cols); laneRows(mates);
     if (z) { var hz = low() + pad - z.geo.y; mates.forEach(function (k) { k.geo.h = hz; }); }
   }
   // takes cells out with everything in them, their connectors, and any pill that no field feeds any more
@@ -2053,7 +2116,7 @@
   }
   function tmBuild(c, noBody) {
     var kids = c.vertex && !plain(c.value) ? ownTexts(c) : [];
-    var M = { c: c, srcs: kids.length ? kids : [c], hdr: c.style.sfdHeader === 'top', zone: !kids.length && isZone(c), noBody: !!noBody, h0: {}, need0: {} };
+    var M = { c: c, srcs: kids.length ? kids : [c], hdr: c.style.sfdHeader === 'top', zone: !kids.length && isZone(c), noBody: !!noBody || isPill(c), h0: {}, need0: {} };
     if (M.zone) zoneMark(c);
     M.multi = M.srcs.length > 1; M.part = M.srcs[0] !== c;
     var E = tmEntries(M);
@@ -2250,6 +2313,7 @@
   // A box whose text no longer fits (more lines, bigger text, space added) grows at the bottom and makes room below,
   // and the boxes beside it in its row grow with it; when the text gets shorter they all go back, never below where they began.
   function fitText(c) {
+    if (isPill(c)) { fitPill(c); return; }
     if (!c || !c.vertex || !c.geo || c.geo.relative || !c.value || c.style.sfdHeader !== undefined || c.style.part === '1' || isZone(c)) return; // a zone's height follows its contents (zoneFit)
     var row = rowMates(c);
     var H = 0; row.forEach(function (o) { H = Math.max(H, wantH(o)); });
@@ -2565,7 +2629,7 @@
     S.sel.clear(); render();
   }
   function duplicate() {
-    var tops = topSelected().filter(function (c) { return c.vertex || (c.edge && !c.source && !c.target); });
+    var tops = topSelected().filter(function (c) { return !isPill(c); }).filter(function (c) { return c.vertex || (c.edge && !c.source && !c.target); });
     if (!tops.length) return;
     pushUndo();
     var p = page(), fresh = [];
@@ -2660,7 +2724,7 @@
   var press = null; // the first press of a possible double-click, and the cell under it
   stage.addEventListener('pointerdown', function (e) {
     if (e.button === 2) return;
-    if (!press || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id') }; }
+    if (!press || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id'), pt: toDiagram(e) }; }
     closeMenus();
     var pt = toDiagram(e);
     var handle = e.target.getAttribute && e.target.getAttribute('data-handle');
@@ -2744,7 +2808,7 @@
     } else if (d.type === 'resize') { if (d.moved) { if (isLane(d.cell)) laneResized(d.cell, d.g0); labelFix(d.lsnap); } render(); }
     else if (d.type === 'edge') { if (d.moved) labelFix(d.lsnap); render(); }
     else if (d.type === 'marquee') {
-      if (d.rect) { var r = d.rect, idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (!c.vertex || !isUnit(c, idx.kids)) return; var b = S.last.bounds.get(c.id); if (b && b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h) S.sel.add(c.id); }); }
+      if (d.rect) { var r = d.rect, idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (!c.vertex || !(isUnit(c, idx.kids) || isPill(c))) return; var b = S.last.bounds.get(c.id); if (b && b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h) S.sel.add(c.id); }); }
       drawOverlay(); renderInspector();
     }
   }
@@ -2752,7 +2816,7 @@
   stage.addEventListener('pointercancel', endDrag);
   function isFocusable(c) { return c.vertex; }
   var raf = 0;
-  function frame() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); if (S.live) svg.classList.add('live'); applyView(); drawOverlay(); }); }
+  function frame() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; pillSync(); var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); if (S.live) svg.classList.add('live'); applyView(); drawOverlay(); }); }
   function beginMove() {
     pushUndo();
     if (drag) drag.lsnap = labelSnap();
@@ -2774,7 +2838,7 @@
       else if ((sIn || tIn) && topLevelMove) {
         // one end moves: let the line re-route itself
         var ortho = /orthogonal|elbow|entityRelation/.test(e.style.edgeStyle || '');
-        if (e.style.curved === '1') e.geo.points = []; // keeps its ends
+        if (e.style.curved === '1' || isPill(cellById(e.source)) || isPill(cellById(e.target))) { e.geo.points = []; if (e.style.edgeStyle === 'none') { e.style.edgeStyle = 'orthogonalEdgeStyle'; e.style.rounded = '1'; e.style.arcSize = '8'; } } // keeps its ends
         else if (ortho) { e.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete e.style[k]; }); delete e.geo.x; e.geo.x = 0; }
       }
     });
@@ -2784,12 +2848,12 @@
     var hit = press && press.id;
     var c = hit ? resolveUnit(hit) : null;
     if (!c) return;
-    if (S.editing && c.edge && S.sel.has(c.id) && c.style.curved !== '1') {
-      var pts = S.last.edges.get(c.id), pt = toDiagram(e);
+    if (S.editing && c.edge && c.style.curved !== '1') {
+      var pts = S.last.edges.get(c.id), pt = press.pt;
       if (pts && pts.length > 1) {
         var best = 0, bd = Infinity;
         for (var k = 0; k < pts.length - 1; k++) { var a = pts[k], b = pts[k + 1]; var t = Math.max(0, Math.min(1, ((pt.x - a.x) * (b.x - a.x) + (pt.y - a.y) * (b.y - a.y)) / (Math.pow(b.x - a.x, 2) + Math.pow(b.y - a.y, 2) || 1))); var d2 = Math.hypot(a.x + t * (b.x - a.x) - pt.x, a.y + t * (b.y - a.y) - pt.y); if (d2 < bd) { bd = d2; best = k; } }
-        pushUndo();
+        S.sel = new Set([c.id]); pushUndo();
         var P = pts.map(function (p) { return { x: p.x, y: p.y }; });
         P.splice(best + 1, 0, { x: Math.round(pt.x / 5) * 5, y: Math.round(pt.y / 5) * 5 });
         pinRoute(c, P); render(); toast('Bend added: drag the dot to shape the connector');
@@ -2801,7 +2865,7 @@
     S.sel = new Set([c.id]); drawOverlay(); renderInspector();
     var rw = rowAt(hit);
     if (rw && rw.parent === c.id) { fieldFocus(rw.id); return; } // a field: straight to its name
-    var ta = inspector.querySelector('.rt-box'); if (ta) { ta.focus(); var r = document.createRange(); r.selectNodeContents(ta); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }
+    var ta = Array.from(inspector.querySelectorAll('.rt-box')).filter(function (x) { return x.textContent.trim(); })[0] || inspector.querySelector('.rt-box'); if (ta) { ta.focus(); var r = document.createRange(); r.selectNodeContents(ta); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }
   });
   stage.addEventListener('wheel', function (e) {
     e.preventDefault();
