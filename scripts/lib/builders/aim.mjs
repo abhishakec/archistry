@@ -134,7 +134,7 @@ export function build(spec, ctx) {
     const actsH = t._acts.reduce((s, a) => s + a._s.h + AG, -AG);
     // the action stack is centred exactly on the topic: a lone or middle action's line runs straight (user's edit)
     let ay2 = Math.round(cyPort - actsH / 2);
-    const trunk2 = cx + CW + 30;
+    const trunk2 = Math.round(cx + CW + GAP_CD / 2);
     for (const a of t._acts) {
       const [, as] = tint(d, a._card.kind);
       const cell = tile(d, a._card, { x: dx, y: ay2, w: DW, h: a._s.h }, '1', '#ffffff', as);

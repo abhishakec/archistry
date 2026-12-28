@@ -113,14 +113,14 @@ export function build(spec, ctx) {
       const b = cells.get(k).geo;
       let exit, entry, points;
       if (n._grid && n._kids.indexOf(k) % 2 === 1) { // right-hand column: the bus runs over the gap above the leaf and drops onto its top edge
-        const mx = snap10(a.x + a.w + gapLevel / 2), gy = b.y - (stepOf(b._h) - b._h) / 2;
+        const mx = Math.round((a.x + a.w + Math.min(...n._kids.map((c) => cells.get(c).geo.x))) / 2), gy = b.y - (stepOf(b._h) - b._h) / 2;
         exit = { fx: 1, fy: 0.5 }; entry = { fx: 0.5, fy: 0 }; points = [{ x: mx, y: a.y + a.h / 2 }, { x: mx, y: gy }, { x: b.x + b.w / 2, y: gy }];
       } else if (n._stack && TB) { const x = a.x + 15; exit = { fx: 15 / a.w, fy: 1 }; entry = { fx: 0, fy: 0.5 }; points = [{ x, y: b.y + b.h / 2 }]; }
       // a tiny offset between parent and child centres would show as a step: the child's port slides onto the parent's line instead
       else if (TB && Math.abs((a.x + a.w / 2) - (b.x + b.w / 2)) >= 1 && Math.abs((a.x + a.w / 2) - (b.x + b.w / 2)) < 14 && Math.abs((a.x + a.w / 2) - b.x - b.w / 2) < b.w / 2 - 12) { exit = { fx: 0.5, fy: 1 }; entry = { fx: (a.x + a.w / 2 - b.x) / b.w, fy: 0 }; points = []; }
       else if (!TB && Math.abs((a.y + a.h / 2) - (b.y + b.h / 2)) >= 1 && Math.abs((a.y + a.h / 2) - (b.y + b.h / 2)) < 14 && Math.abs((a.y + a.h / 2) - b.y - b.h / 2) < b.h / 2 - 12) { exit = { fx: 1, fy: 0.5 }; entry = { fx: 0, fy: (a.y + a.h / 2 - b.y) / b.h }; points = []; }
-      else if (TB) { const my = snap10(a.y + a.h + gapLevel / 2); exit = { fx: 0.5, fy: 1 }; entry = { fx: 0.5, fy: 0 }; points = Math.abs((a.x + a.w / 2) - (b.x + b.w / 2)) < 1 ? [] : [{ x: a.x + a.w / 2, y: my }, { x: b.x + b.w / 2, y: my }]; }
-      else { const mx = snap10(a.x + a.w + gapLevel / 2); exit = { fx: 1, fy: 0.5 }; entry = { fx: 0, fy: 0.5 }; points = Math.abs((a.y + a.h / 2) - (b.y + b.h / 2)) < 1 ? [] : [{ x: mx, y: a.y + a.h / 2 }, { x: mx, y: b.y + b.h / 2 }]; }
+      else if (TB) { const my = Math.round((a.y + a.h + Math.min(...n._kids.map((c) => cells.get(c).geo.y))) / 2); exit = { fx: 0.5, fy: 1 }; entry = { fx: 0.5, fy: 0 }; points = Math.abs((a.x + a.w / 2) - (b.x + b.w / 2)) < 1 ? [] : [{ x: a.x + a.w / 2, y: my }, { x: b.x + b.w / 2, y: my }]; }
+      else { const mx = Math.round((a.x + a.w + Math.min(...n._kids.map((c) => cells.get(c).geo.x))) / 2); exit = { fx: 1, fy: 0.5 }; entry = { fx: 0, fy: 0.5 }; points = Math.abs((a.y + a.h / 2) - (b.y + b.h / 2)) < 1 ? [] : [{ x: mx, y: a.y + a.h / 2 }, { x: mx, y: b.y + b.h / 2 }]; }
       d.edge({ id: d.uid('t'), source: cells.get(n).id, target: cells.get(k).id, style: Object.assign({}, line, k.dotted ? { dashed: '1', dashPattern: '4 3' } : {}), exit, entry, points, value: k.edgeLabel ? h(k.edgeLabel) : '' });
     }
   }

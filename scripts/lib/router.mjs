@@ -39,6 +39,53 @@ function sidePoint(n, side, frac, exact) {
 }
 
 /**
+ * A bend between two boxes stands in the middle of the free gap it runs through: halfway between the boxes on its
+ * two sides, not halfway between its own ends (user, 2026-12-28). It stays put when the move would bring it onto
+ * another link, add a crossing, or take it out of a run it shares with another link.
+ */
+function centreBends(edges, out, nodes, segs) {
+  const NEAR = 6, APART = 10;
+  const lenOver = (a, b, c, d) => Math.min(Math.max(a, b), Math.max(c, d)) - Math.max(Math.min(a, b), Math.min(c, d));
+  const clash = (path, id) => {
+    let close = 0, cross = 0;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i], v = a.x === b.x;
+      for (const s of segs) {
+        if (s.id === id) continue;
+        const v2 = s.a.x === s.b.x;
+        if (v === v2) { const gap = v ? Math.abs(a.x - s.a.x) : Math.abs(a.y - s.a.y); if (gap < APART && (v ? lenOver(a.y, b.y, s.a.y, s.b.y) : lenOver(a.x, b.x, s.a.x, s.b.x)) > 1) close += APART - gap; } // the nearer, the worse
+        else { const [p, q, r, t] = v ? [a, b, s.a, s.b] : [s.a, s.b, a, b]; if ((r.x - p.x) * (t.x - p.x) < 0 && (p.y - r.y) * (q.y - r.y) < 0) cross++; }
+      }
+    }
+    return { close, cross };
+  };
+  for (const e of edges) {
+    const r = out.get(e.id);
+    if (!r || !r.path || e.from === e.to) continue;
+    for (let i = 1; i + 2 < r.path.length; i++) {
+      const p = r.path[i], q = r.path[i + 1], vert = p.x === q.x, k = vert ? 'x' : 'y', o = vert ? 'y' : 'x', w = vert ? 'w' : 'h', h = vert ? 'h' : 'w';
+      const l = r.path[i - 1][k], m = r.path[i + 2][k];
+      if (p[k] !== q[k] || (l - p[k]) * (m - p[k]) >= 0) continue; // only a step from one side to the other
+      if (segs.some((s) => s.id !== e.id && s.a[k] === s.b[k] && Math.abs(s.a[k] - p[k]) < 1 && lenOver(p[o], q[o], s.a[o], s.b[o]) > -1)) continue;
+      let lo = Math.min(l, m), hi = Math.max(l, m);
+      const c0 = Math.min(p[o], q[o]) - NEAR, c1 = Math.max(p[o], q[o]) + NEAR;
+      for (const n of nodes) {
+        if (n[o] >= c1 || n[o] + n[h] <= c0) continue;
+        if (n[k] + n[w] <= p[k] + 0.5) lo = Math.max(lo, n[k] + n[w]); else if (n[k] >= p[k] - 0.5) hi = Math.min(hi, n[k]);
+      }
+      const mid = Math.round((lo + hi) / 2);
+      if (Math.abs(mid - p[k]) < 1.5) continue;
+      const path = r.path.map((pt, j) => (j === i || j === i + 1 ? Object.assign({}, pt, { [k]: mid }) : pt));
+      const was = clash(r.path, e.id), now = clash(path, e.id);
+      if (now.close > was.close + 0.01 || now.cross > was.cross) continue;
+      r.path = path; r.points = path.slice(1, -1);
+      for (let j = segs.length - 1; j >= 0; j--) if (segs[j].id === e.id) segs.splice(j, 1);
+      for (let j = 1; j < path.length; j++) segs.push({ a: path[j - 1], b: path[j], id: e.id });
+    }
+  }
+}
+
+/**
  * route({ nodes, edges, soft, pad })
  *   nodes: [{id,x,y,w,h}]   absolute rectangles that lines must not cross
  *   edges: [{id, from, to, fromSides?, toSides?, labelW?, labelH?}]  sides: 'EWNS' subset or {E:cost,...}
@@ -347,6 +394,7 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
     out.set(e.id, { exit: Object.assign({ side: r.startPort.side }, fr(a, path[0])), entry: Object.assign({ side: r.goalPort.side }, fr(b, path[path.length - 1])), points: path.slice(1, -1), path });
     for (let s = 1; s < path.length; s++) segsAll.push({ a: path[s - 1], b: path[s], id: e.id });
   }
+  if (exact) centreBends(edges, out, nodes, segsAll);
   // label placement: midpoint of the best segment
   const placed = [];
   const hits = (r1, r2) => r1.x < r2.x + r2.w && r2.x < r1.x + r1.w && r1.y < r2.y + r2.h && r2.y < r1.y + r1.h;
