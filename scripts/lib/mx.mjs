@@ -90,17 +90,26 @@ const num = (v, d) => { const x = parseFloat(v); return Number.isFinite(x) ? x :
 
 /* ------------------------------------------------------------- mxfile IO -- */
 
+// A .drawio file carries no fonts, so draw.io falls back to a serif where Inter is not installed. The file therefore names
+// stand-ins after the font; reading takes them off again, so the rest of the code sees one plain name.
+const STANDIN = (f) => f.trim() + (/mono|courier|consol/i.test(f) ? ',Consolas,Menlo,monospace' : ',Arial,sans-serif');
+const STANDINS = /\s*,\s*(?:Arial\s*,\s*sans-serif|Consolas\s*,\s*Menlo\s*,\s*monospace)/;
+const FONT_IN = /(font-family:|\bface=["'])([^;"'<>]+)/gi;
+const fontsOut = (v) => (v && /font-family|face=/i.test(v) ? String(v).replace(FONT_IN, (m, a, f) => (f.includes(',') || !f.trim() ? m : a + STANDIN(f))) : v);
+const fontsIn = (v) => (/font-family|face=/i.test(v) ? v.replace(FONT_IN, (m, a, f) => a + f.replace(STANDINS, '')) : v);
+function styleOut(st) { return st.fontFamily && !st.fontFamily.includes(',') ? Object.assign({}, st, { fontFamily: STANDIN(st.fontFamily) }) : st; }
 function readPoint(n) { return { x: num(n.attrs.x, 0), y: num(n.attrs.y, 0) }; }
 function readCell(node, wrapper) {
   const a = node.attrs;
   const c = {
     id: wrapper ? wrapper.attrs.id : a.id,
-    value: wrapper ? (wrapper.attrs.label || '') : (a.value || ''),
+    value: fontsIn(wrapper ? (wrapper.attrs.label || '') : (a.value || '')),
     style: parseStyle(a.style),
     vertex: a.vertex === '1', edge: a.edge === '1',
     parent: a.parent, source: a.source || null, target: a.target || null,
     connectable: a.connectable, geo: null,
   };
+  if (c.style.fontFamily) c.style.fontFamily = c.style.fontFamily.replace(STANDINS, '');
   if (a.visible === '0') c.hidden = true;
   if (wrapper) {
     c.wrapper = wrapper.tag;
@@ -202,9 +211,9 @@ function cellXml(c) {
   const isEdge = !!c.edge;
   let a = '';
   const hasData = c.link || c.tooltip || (c.data && Object.keys(c.data).length);
-  const val = c.vertex ? hangHtml(c.value, c.style) : c.value;
+  const val = fontsOut(c.vertex ? hangHtml(c.value, c.style) : c.value);
   if (!hasData) { a += ` id="${escXml(c.id)}"`; if (c.value !== undefined && (c.vertex || c.edge)) a += ` value="${escXml(val || '')}"`; }
-  if (c.vertex || c.edge) a += ` style="${escXml(styleStr(c.style || {}))}"`;
+  if (c.vertex || c.edge) a += ` style="${escXml(styleStr(styleOut(c.style || {})))}"`;
   if (c.vertex) a += ' vertex="1"';
   if (c.edge) a += ' edge="1"';
   if (c.hidden) a += ' visible="0"';

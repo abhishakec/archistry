@@ -52,7 +52,7 @@ export function build(spec, ctx) {
       const iconR = t.icon ? resolveIcon(t.icon) : null;
       const strong = k.strong || k.stroke;
       const hasApi = t.api && t.api !== t.label;
-      const cell = d.node({ id: d.uid(t.id || t.label), x: zoneX + 20, y, w, h: hh, value: tileValue({ label: t.label || t.id, sub: hasApi ? t.api : '' }), style: { swimlane: '', startSize: HEAD, rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: wash(strong), sfdTint: '1', swimlaneFillColor: '#ffffff', strokeColor: strong, strokeWidth: LOOK.stroke, fontFamily: SANS, fontSize: LOOK.title, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: iconR ? 52 : 14, spacingRight: 8, collapsible: '0', container: '1', recursiveResize: '0' } });
+      const cell = d.node({ id: d.uid(t.id || t.label), x: zoneX + 20, y, w, h: hh, value: tileValue({ label: t.label || t.id, sub: hasApi ? t.api : '' }), style: { swimlane: '', fontStyle: '0', startSize: HEAD, rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: wash(strong), sfdTint: '1', swimlaneFillColor: '#ffffff', strokeColor: strong, strokeWidth: LOOK.stroke, fontFamily: SANS, fontSize: LOOK.title, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: iconR ? 52 : 14, spacingRight: 8, collapsible: '0', container: '1', recursiveResize: '0' } });
       if (iconR) d.icon(iconR.key, 10, Math.round((HEAD - ICON) / 2), ICON, cell.id);
       fields.forEach((f, i) => {
         const ref = `${t.id || t.label}.${f.name}`;
@@ -122,7 +122,7 @@ export function build(spec, ctx) {
       const k = kindOf(m); seen.set(k.label, k);
       d.edge({ id: d.uid('map'), source: rowCell.get(m.from).id, target: pill.id, value: m.label && !rule ? h(m.label) : '', style: Object.assign(dot({ edgeStyle: 'entityRelationEdgeStyle', curved: '1', segment: SEG, strokeColor: lineColor(k) }), k.style), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, labelT: m.label && !rule ? 0.2 : undefined, labelOffset: m.label && !rule ? { x: 0, y: -9 } : undefined, tooltip: m.note });
     }
-    d.edge({ id: d.uid('into'), source: pill.id, target: row.id, value: '', style: Object.assign(dot({ edgeStyle: 'entityRelationEdgeStyle', curved: '1', segment: SEG, strokeColor: color }), mk.style), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 } });
+    d.edge({ id: d.uid('into'), source: pill.id, target: row.id, value: '', style: Object.assign(dot({ edgeStyle: 'entityRelationEdgeStyle', curved: '1', segment: Math.min(SEG, Math.floor((20 + PILL_OFF) / 2)), strokeColor: color }), mk.style), exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 } });
   }
   for (const { m, a, b, pa, pb, ltr, bend, mx, edge } of links) {
     const mk = MAP_KINDS[m.kind] || MAP_KINDS[m.label ? 'transform' : 'direct'];

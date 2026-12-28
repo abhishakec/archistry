@@ -140,7 +140,7 @@ export function build(spec, ctx) {
     const col = colOf(p);
     const card = tile(d, face(p), { x: cx[i] - cardW / 2, y: 0, w: cardW, h: head }, '1', wash(col), col);
     card.style.sfdTint = '1';
-    return d.node({ id: d.uid(p.id + '_life'), x: cardW / 2 - BAR / 2, y: head, w: BAR, h: lifeH, value: '', parent: card.id, style: { shape: 'line', direction: 'south', strokeColor: mixHex(col, 0.6), strokeWidth: 1.5, dashed: '1', dashPattern: '4 4', fillColor: 'none', part: '1', sfdLife: '1' } });
+    return d.node({ id: d.uid(p.id + '_life'), x: cardW / 2 - BAR / 2, y: head, w: BAR, h: lifeH, value: '', parent: card.id, style: { shape: 'line', direction: 'south', anchorPointDirection: '0', strokeColor: mixHex(col, 0.6), strokeWidth: 1.5, dashed: '1', dashPattern: '4 4', fillColor: 'none', part: '1', sfdLife: '1' } });
   });
 
   // ---- activations: from a call to its answer. After an event the receiver is busy for as long as it takes part.

@@ -70,6 +70,12 @@ Common keys: `fillColor`, `strokeColor`, `strokeWidth`, `dashed`, `dashPattern`,
 `verticalAlign`, `spacing*`, `whiteSpace=wrap`, `html=1`, `opacity`, `shadow`,
 `rotation`, `container=1;collapsible=0`.
 
+Traps in draw.io itself: name a stand-in after any font that may not be installed
+(`fontFamily=Inter,Arial,sans-serif;`), or the text turns into a serif font. A shape
+with `direction=south` turns its connection points too, so give it
+`anchorPointDirection=0` when connectors use `exitX` / `entryY`. A `swimlane` is bold
+by default: set `fontStyle=0` when the label has its own `<b>`.
+
 A card:
 
 ```xml

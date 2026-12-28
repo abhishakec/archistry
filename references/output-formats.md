@@ -133,8 +133,11 @@ round.
   simple elbow that does not avoid other boxes; nudge the box, or select the
   connector and use "Straighten / re-route". Rebuilding from the spec restores
   full routing but discards manual moves.
-- Fonts: text is laid out with Helvetica / Arial metrics. A machine without
-  either substitutes a similar font and wrapping can shift slightly.
+- Fonts: the HTML and the images carry Inter and JetBrains Mono inside them. A
+  `.drawio` file cannot, so it names stand-ins (`Inter,Arial,sans-serif` and
+  `JetBrains Mono,Consolas,Menlo,monospace`): without Inter installed, draw.io
+  shows Arial and a line may wrap a little differently. Archistry takes the
+  stand-ins off again when it reads the file.
 - Compressed `.drawio` files are read and re-saved uncompressed by `convert`.
 - Automated checks cover structure and geometry (overlaps, lines through boxes,
   clipped labels, contrast, crossings). They do not judge whether the diagram
