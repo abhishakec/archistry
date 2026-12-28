@@ -266,7 +266,13 @@ export function build(spec, ctx) {
   // ---- grid lines, under the bars; a milestone or today line right beside a column line takes its place
   const groups = new Set(headerRows.slice(0, -1).flatMap((r) => r.map((c) => Math.round(c.x))));
   headerRows.forEach((row, ri) => row.forEach((c) => { if (c.x > 1 && ri < headerRows.length - 1) line(hair, LW + c.x, top + 2 + ri * HROW, LW + c.x, top + 2 + (ri + 1) * HROW, GRID2); }));
-  for (const c of headerRows[headerRows.length - 1] || []) line(hair, LW + c.x, c.x < 1 ? top : top + 2 + (headerRows.length - 1) * HROW, LW + c.x, c.x > 1 && guardX.some((g) => Math.abs(g - c.x) < 14) ? gridTop : bottom, c.x < 1 || groups.has(Math.round(c.x)) ? GRID2 : GRID);
+  // so the column line runs down to where that line starts: the marker in its lane (user, 2026-12-28), or the top of the lanes
+  const colEnd = (x) => {
+    if (x <= 1 || !guardX.some((g) => Math.abs(g - x) < 14)) return bottom;
+    const from = feet.filter((f) => Math.abs(f.x - x) < 14).map((f) => f.from), whole = (spec.milestones || []).map((m) => X.point(m.date !== undefined ? m.date : m.at)).concat(spec.today ? [X.point(spec.today)] : []);
+    return from.length && !whole.some((g) => Math.abs(g - x) < 14) ? Math.min(...from) : gridTop;
+  };
+  for (const c of headerRows[headerRows.length - 1] || []) line(hair, LW + c.x, c.x < 1 ? top : top + 2 + (headerRows.length - 1) * HROW, LW + c.x, colEnd(c.x), c.x < 1 || groups.has(Math.round(c.x)) ? GRID2 : GRID);
   for (const l of hair) l.style.sfdOf = strip.id; // the column lines are part of the calendar, not connectors
 
   // ---- lines through all lanes: programme milestones, decisions and today, their tags under the chart
