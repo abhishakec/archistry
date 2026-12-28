@@ -395,7 +395,7 @@ export function tile(d, c, box, parent, fill, stroke) {
 }
 export const tint = (d, kind) => { const k = d.kind(kind, false); return [k.fill, k.strong || k.stroke]; };
 
-// ---- systems: the product or system that delivers a card, as coloured dots on its bottom border, explained in the key
+// ---- systems: the products and systems that deliver a card, as a row of icons under a divider; the key names them
 const SYSTEM_COLORS = {
   'sales cloud': '#0176d3', 'service cloud': '#e3066a', 'marketing cloud': '#dd7a01', 'revenue cloud': '#032d60', 'experience cloud': '#9050e9', 'field service': '#06a59a',
   'commerce cloud': '#3ba755', 'data 360': '#00b3e6', 'data cloud': '#00b3e6', agentforce: '#5867e8', mulesoft: '#0b827c', tableau: '#8a033e', slack: '#4a154b',
@@ -404,29 +404,57 @@ const SYSTEM_COLORS = {
 export const productColor = (label) => SYSTEM_COLORS[String(label || '').trim().toLowerCase()];
 const SYSTEM_SPARE = ['#8b5e3c', '#ca8501', '#396547', '#7f2b82', '#00857d', '#b0adab'];
 const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-export const DOT = { size: 16, gap: 6, inset: 16 };
-const dotStyle = (s) => ({ ellipse: '', fillColor: s.color, strokeColor: s.color, strokeWidth: 1, whiteSpace: undefined, sfdDot: s.id, part: '1' });
+// Every system has an icon: its own logo, else a generic one that says what the system does, else a tile in its colour.
+const SYSTEM_ICONS = {
+  'sales cloud': 'product/sales_cloud', 'service cloud': 'product/service_cloud', 'marketing cloud': 'product/marketing_cloud', 'revenue cloud': 'product/revenue_mgmt', 'experience cloud': 'product/experience_cloud',
+  'field service': 'cloud/field_service', 'commerce cloud': 'product/commerce_cloud', 'data 360': 'product/data_360', 'data cloud': 'product/data_360', agentforce: 'product/agentforce', mulesoft: 'product/mulesoft', tableau: 'product/tableau', slack: 'product/slack',
+  'salesforce platform': 'product/platform', platform: 'product/platform', heroku: 'cloud/heroku', workday: 'brand/workday', 'microsoft teams': 'brand/microsoft_teams', 'microsoft dynamics': 'brand/dynamics',
+};
+const SYSTEM_WORDS = [[/^sap\b/, 'brand/sap_logo'], [/bill|invoic/, 'receipt'], [/pay|card|bank|treasur/, 'credit_card'], [/tax|pric|account|ledger|financ/, 'calculator'], [/telephon|contact cent|call/, 'headset'], [/warehouse|logistic|ship|inventor/, 'truck'], [/data|lake|\bdb\b/, 'database'], [/mail/, 'mail'], [/document|contract|sign/, 'file_text'], [/identit|sso|security/, 'shield_check'], [/web|site|portal/, 'globe']];
+function systemIcon(label, color) {
+  const n = String(label).trim().toLowerCase();
+  if (SYSTEM_ICONS[n]) return SYSTEM_ICONS[n];
+  const c = rgb(color), near = Object.entries(TILE_COLORS).map(([k, v]) => [k, rgb(v).reduce((s, x, i) => s + (x - c[i]) ** 2, 0)]).sort((a, b) => a[1] - b[1])[0][0];
+  for (const [re, ic] of SYSTEM_WORDS) if (re.test(n)) { const key = ic.includes('/') ? ic : `tile/${ic}:${near}`; if (resolveIcon(key)) return key; }
+  return `tile/server:${near}`;
+}
+// width to height of an icon's own picture
+function iconRatio(uri) {
+  const b = Buffer.from(uri.slice(uri.indexOf(',') + 1), 'base64');
+  if (/^data:image\/png/.test(uri)) return b.readUInt32BE(16) / b.readUInt32BE(20);
+  const m = /viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"/.exec(b.toString('utf8')); return m ? m[1] / m[2] : 1;
+}
+// The band under a card's text: a divider, then the icons from the left, level with the card's own icon.
+export const SYS = { band: 38, size: 20, gap: 10, inset: 12, key: 22, row: 22 };
+const sysStyle = (s) => ({ shape: 'image', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(resolveIcon(s.icon).entry.uri), sfdDot: s.id, part: '1' });
 /** The systems of a spec: `systems` is { "SAP": "#706e6b" } or [{ id, label, color }]; names used only on cards are added. */
 export function systemList(d, spec, cards) {
   const raw = spec.systems || [], out = new Map();
-  const add = (id, label, color) => {
+  const add = (id, label, color, icon) => {
     const key = slug(id), known = SYSTEM_COLORS[String(label).toLowerCase()];
     if (!out.has(key)) out.set(key, { id: key, label: String(label), color: String(color || known || SYSTEM_SPARE[[...out.values()].filter((s) => s.spare).length % SYSTEM_SPARE.length]).toLowerCase(), spare: !color && !known });
+    const s = out.get(key);
+    if (s.icon) return;
+    if (icon && !resolveIcon(icon)) d.warnings.push(`icon not found: ${icon}`);
+    s.icon = icon && resolveIcon(icon) ? icon : systemIcon(label, s.color);
+    s.w = Math.round(SYS.size * clamp(iconRatio(resolveIcon(s.icon).entry.uri), 1, 1.6));
   };
-  if (Array.isArray(raw)) for (const s of raw) typeof s === 'string' ? add(s, s) : add(s.id || s.label, s.label || s.id, s.color);
-  else for (const [k, v] of Object.entries(raw)) typeof v === 'string' || !v ? add(k, k, v) : add(k, v.label || k, v.color);
+  if (Array.isArray(raw)) for (const s of raw) typeof s === 'string' ? add(s, s) : add(s.id || s.label, s.label || s.id, s.color, s.icon);
+  else for (const [k, v] of Object.entries(raw)) typeof v === 'string' || !v ? add(k, k, v) : add(k, v.label || k, v.color, v.icon);
   const given = out.size > 0, used = new Set();
   const of = (c) => [].concat(c.systems || c.system || []).map((s) => {
     let hit = out.get(slug(s)) || [...out.values()].find((o) => slug(o.label) === slug(s));
-    if (!hit) { if (given) d.warnings.push(`"${s}" is not in "systems": add it there so its name and colour are the ones you want`); add(s, s); hit = out.get(slug(s)); }
+    if (!hit) { if (given) d.warnings.push(`"${s}" is not in "systems": add it there so its name and icon are the ones you want`); add(s, s); hit = out.get(slug(s)); }
     used.add(hit.id); return hit;
   }).filter((s, i, a) => a.indexOf(s) === i);
   const byCard = new Map(cards.map((c) => [c, of(c)]));
   return { all: [...out.values()].filter((s) => used.has(s.id)), of: (c) => byCard.get(c) || [] };
 }
-export function drawDots(d, cell, box, list, all) {
-  const row = all.filter((s) => list.includes(s)), step = DOT.size + DOT.gap;
-  row.forEach((s, i) => d.node({ id: d.uid(cell.id + '_dot'), x: box.w - DOT.inset - DOT.size - (row.length - 1 - i) * step, y: box.h - DOT.size / 2, w: DOT.size, h: DOT.size, value: '', parent: cell.id, connectable: '0', tooltip: s.label, style: dotStyle(s) }));
+export function drawSystems(d, cell, box, list, all) {
+  const row = all.filter((s) => list.includes(s)); if (!row.length) return;
+  const top = box.h - SYS.band; let x = SYS.inset;
+  d.node({ id: d.uid(cell.id + '_rule'), x: SYS.inset, y: top, w: box.w - 2 * SYS.inset, h: 1, value: '', parent: cell.id, connectable: '0', style: { shape: 'line', strokeColor: mixHex(isHex(cell.style.strokeColor) ? cell.style.strokeColor : LOOK.greyline, 0.4), strokeWidth: 1, whiteSpace: undefined, sfdSysRule: '1', part: '1' } });
+  for (const s of row) { d.node({ id: d.uid(cell.id + '_sys'), x, y: top + Math.round((SYS.band - SYS.size) / 2), w: s.w, h: SYS.size, value: '', parent: cell.id, connectable: '0', tooltip: s.label, style: sysStyle(s) }); x += s.w + SYS.gap; }
 }
 export function drawCard(d, c, box, parent = '1', o = {}) {
   const st = cardStyle(d, c, o);
@@ -540,24 +568,26 @@ function unkeyedLooks(d) {
 }
 let KS = { row: 18, sw: 11, line: 26, fs: 9 };
 const setKeyScale = () => { KS = { row: 18, sw: 11, line: 26, fs: 9 }; };
-const keyItemW = (it) => (it.line ? KS.line : KS.sw) + 6 + up10(textWidth(it.label, KS.fs) + 12);
+const keyMark = (it, wide) => (it.line ? KS.line : it.dot || wide ? SYS.key : KS.sw); // with systems in the key, all its labels start at one place
+const keyItemW = (it, wide) => keyMark(it, wide) + 6 + up10(textWidth(it.label, KS.fs) + 12);
 // Even-row grid (Salesforce kit of parts: "the key should be grouped into even rows when possible").
 // Each column is as wide as its widest item; the most columns that fit in maxW win.
-// Place of each key item in a grid of c columns: round dots (the systems) start on a row of their own, after the swatches.
+// Place of each key item in a grid of c columns: the systems start on a row of their own, after the swatches.
 function keySlots(items, c) {
   const n0 = items.filter((i) => !i.dot).length, from = Math.ceil(n0 / c) * c;
   let a = 0, b = 0;
   return items.map((i) => (i.dot ? from + b++ : a++));
 }
+const keyRow = (items) => (items.some((i) => i.dot) ? SYS.row : KS.row); // rows with system icons are taller
 function keyGrid(items, maxW) {
   if (!items.length) return { cols: 0, rows: 0, colWs: [], colW: 0, w: 0, h: 0 };
-  const widths = items.map(keyItemW);
+  const wide = items.some((i) => i.dot), widths = items.map((i) => keyItemW(i, wide));
   if (items.some((i) => i.dot) && items.some((i) => !i.dot)) {
     for (let c = Math.min(items.length, 6); c >= 1; c--) {
       const at = keySlots(items, c), rows = Math.floor(Math.max(...at) / c) + 1;
       const colWs = Array.from({ length: c }, (_, ci) => Math.max(0, ...widths.filter((_w, i) => at[i] % c === ci)) + 18).filter((w) => w > 18);
       const w = colWs.reduce((a, b) => a + b, 0) - 18;
-      if (w <= maxW || c === 1) return { cols: c, rows, colWs, colW: Math.max(...colWs), w, h: rows * KS.row };
+      if (w <= maxW || c === 1) return { cols: c, rows, colWs, colW: Math.max(...colWs), w, h: rows * keyRow(items) };
     }
   }
   for (let cols = Math.min(items.length, 6); cols >= 1; cols--) {
@@ -565,33 +595,33 @@ function keyGrid(items, maxW) {
     const c = Math.ceil(items.length / rows); // balance: same number of items per row
     const colWs = Array.from({ length: c }, (_, ci) => Math.max(...widths.filter((_, i) => i % c === ci)) + 18);
     const w = colWs.reduce((a, b) => a + b, 0) - 18;
-    if (w <= maxW || cols === 1) return { cols: c, rows, colWs, colW: Math.max(...colWs), w, h: rows * KS.row };
+    if (w <= maxW || cols === 1) return { cols: c, rows, colWs, colW: Math.max(...colWs), w, h: rows * keyRow(items) };
   }
 }
 // Draws key items in a grid. Coordinates are relative to `parent` (or absolute when parent is '1').
 function drawKeyItems(d, items, grid, x, y, parent = '1') {
   const colX = grid.colWs.map((_, i) => grid.colWs.slice(0, i).reduce((a, b) => a + b, 0));
-  const at = keySlots(items, grid.cols || 1);
+  const at = keySlots(items, grid.cols || 1), wide = items.some((i) => i.dot), rh = keyRow(items);
   items.forEach((it, n) => {
     const i = at[n];
     const ci = i % grid.cols;
-    const cx = x + colX[ci], cy = y + Math.floor(i / grid.cols) * KS.row;
-    const iw = it.line ? KS.line : KS.sw, ko = Math.round((KS.row - KS.sw) / 2);
+    const cx = x + colX[ci], cy = y + Math.floor(i / grid.cols) * rh;
+    const iw = keyMark(it, wide), ko = Math.round((rh - KS.sw) / 2), sx = cx + Math.round((iw - KS.sw) / 2);
     const tw = Math.max(40, grid.colWs[ci] - 18 - iw - 6);
     if (it.dot) {
-      d.node({ id: d.uid('key_sw'), x: cx, y: cy + ko, w: KS.sw, h: KS.sw, value: '', parent, connectable: '0', style: dotStyle(it.dot) });
+      d.node({ id: d.uid('key_sw'), x: cx, y: cy + 3, w: SYS.key, h: SYS.row - 6, value: '', parent, connectable: '0', tooltip: it.label, style: sysStyle(it.dot) });
     } else if (it.line) {
       const st = Object.assign({ endArrow: 'block', endFill: '1', endSize: 5 }, LINE_STYLES[it.line] ? LINE_STYLES[it.line].style : (it.style || {}));
-      d.edge({ id: d.uid('key_line'), style: st, sourcePoint: { x: cx, y: cy + KS.row / 2 }, targetPoint: { x: cx + iw, y: cy + KS.row / 2 }, parent });
+      d.edge({ id: d.uid('key_line'), style: st, sourcePoint: { x: cx, y: cy + rh / 2 }, targetPoint: { x: cx + iw, y: cy + rh / 2 }, parent });
     } else if (it.swatch) {
-      d.node({ id: d.uid('key_sw'), x: cx, y: cy + ko, w: KS.sw, h: KS.sw, value: it.swatch.text || '', parent, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fontSize: 9, fontStyle: 1, whiteSpace: undefined }, it.swatch.style) });
+      d.node({ id: d.uid('key_sw'), x: sx, y: cy + ko, w: KS.sw, h: KS.sw, value: it.swatch.text || '', parent, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fontSize: 9, fontStyle: 1, whiteSpace: undefined }, it.swatch.style) });
     } else {
       const k = d.kind(it.kind, false);
-      d.node({ id: d.uid('key_sw'), x: cx, y: cy + ko, w: KS.sw, h: KS.sw, value: '', parent, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: d.skin ? 1.2 : 1.5 } });
+      d.node({ id: d.uid('key_sw'), x: sx, y: cy + ko, w: KS.sw, h: KS.sw, value: '', parent, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: d.skin ? 1.2 : 1.5 } });
     }
     const sw = d.cells[d.cells.length - 1], tone = d.tinted && sw.vertex && !it.dot && isHex(sw.style.fillColor) && lum(sw.style.fillColor) > 0.6 && d.tinted.get(sw.style.strokeColor); // the swatch wears the fill its boxes wear
     if (tone) Object.assign(sw.style, { fillColor: tone }, tone === '#ffffff' ? {} : { sfdTint: '1' });
-    d.text(cx + iw + 6, cy + Math.round((KS.row - 18) / 2), tw, 18, h(it.label), { fontSize: KS.fs, fontColor: d.ink.sub, whiteSpace: undefined }, parent);
+    d.text(cx + iw + 6, cy + Math.round((rh - 18) / 2), tw, 18, h(it.label), { fontSize: KS.fs, fontColor: d.ink.sub, whiteSpace: undefined }, parent);
   });
 }
 // Classic key under the diagram (used by the "title" and "banner" headers).
@@ -634,7 +664,7 @@ function stretchX(d, x0, s) {
     const p = byId.get(c.parent), top = !p, g = c.geo;
     if (c.edge) { for (const pt of [...(g.points || []), g.sourcePoint, g.targetPoint]) if (pt) pt.x = at(pt.x, top); continue; }
     if (g.relative) continue;
-    if (c.style.sfdDot && p && !/^key_/.test(c.id)) { g.x += p.geo.w - old.get(p.id); continue; } // system dots stay together at the card's right end
+    if (c.style.sfdDot && p && !/^key_/.test(c.id)) continue; // system icons stay together at the card's left end
     if (+c.style.spacingRight > g.w / 2) c.style.spacingRight = Math.round(c.style.spacingRight * s); // a lane's title column grows with the lane
     if (!fixed(c)) { const l = at(g.x, top); g.w = at(g.x + g.w, top) - l; g.x = l; }
     else if (top) g.x = Math.round(x0 + (g.x + g.w / 2 - x0) * s - g.w / 2);

@@ -369,6 +369,10 @@ body.editing #inspector.open { padding: 0; }
 #inspector .kline { width: 20px; height: 0; border-top: 2px solid; }
 #inspector .krow .ktext { height: 32px; }
 #inspector .kchip.dot { border-radius: 50%; }
+#inspector .ksw img, #inspector .sysl img { width: 20px; height: 20px; object-fit: contain; display: block; }
+#inspector button.ksw { background: var(--panel); padding: 0; }
+#inspector button.ksw.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+#inspector .syspick { grid-column: 1 / -1; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
 #inspector .srow { grid-template-columns: 32px 1fr 32px; }
 #inspector .sdot { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--sub); cursor: pointer; }
 #inspector .sdot .ic { width: 16px; height: 16px; }

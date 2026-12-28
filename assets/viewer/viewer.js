@@ -5,11 +5,15 @@
   'use strict';
   var MX = window.SFDMX;
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var modelEl = $('#sfd-model');
+  var modelEl = $('#sfd-model'), PICS = [];
+  // pictures used more than once are stored once (sfd-images); the model names them @img<n>@
+  try { var pel = document.getElementById('sfd-images'); if (pel) PICS = JSON.parse(pel.textContent); } catch (e) { PICS = []; }
+  function picsIn(t) { return PICS.length ? t.replace(/@img(\d+)@/g, function (m, i) { return PICS[+i] || m; }) : t; }
+  function picsOut(t) { PICS.forEach(function (u, i) { t = t.split(u).join('@img' + i + '@'); }); return t; }
   var app = $('#app');
   var file;
-  try { file = MX.parseMxfile(modelEl.textContent); } catch (e) { app.textContent = 'Could not read the embedded diagram: ' + e.message; return; }
-  var ORIG = null; try { ORIG = MX.parseMxfile(modelEl.textContent); } catch (e) { ORIG = null; }
+  try { file = MX.parseMxfile(picsIn(modelEl.textContent)); } catch (e) { app.textContent = 'Could not read the embedded diagram: ' + e.message; return; }
+  var ORIG = null; try { ORIG = MX.parseMxfile(picsIn(modelEl.textContent)); } catch (e) { ORIG = null; }
   // the build-time animate default is skipped for people who asked their system for reduced motion; the button still works
   function reducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
   var S = { page: 0, sel: new Set(), editing: false, tool: 'select', view: { x: 0, y: 0, k: 1 }, theme: document.documentElement.getAttribute('data-theme') || 'light', live: document.documentElement.getAttribute('data-animate') === 'on' && !reducedMotion(), highlight: document.documentElement.getAttribute('data-highlight') === 'on', dirty: false, undo: [], redo: [], last: null, focus: null, hover: null, query: '', matches: [], matchAt: 0, connectFrom: null };
@@ -486,7 +490,7 @@
   function ownTexts(c) { return page().cells.filter(function (k) { return k.parent === c.id && isTextPart(k) && !isLinkTag(k) && plain(k.value) && !keyOf(k) && !insideKey(k, c); }); }
   function holdsShapes(c) { return page().cells.some(function (k) { return k.parent === c.id && k.vertex && !isTextPart(k) && !(k.style.shape === 'image' && k.style.image) && !isBadge(k) && !isDot(k) && !k.style.sfdLabelOf; }); }
   function vGroup(card) {
-    var kids = page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k.geo && !k.geo.relative && !isBadge(k) && ((plain(k.value) && isTextPart(k)) || (k.style.shape === 'image' && k.style.image && k.style.opacity !== '0')); });
+    var kids = page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k.geo && !k.geo.relative && !isBadge(k) && !isDot(k) && ((plain(k.value) && isTextPart(k)) || (k.style.shape === 'image' && k.style.image && k.style.opacity !== '0')); });
     if (!kids.length) return null;
     var y0 = Math.min.apply(null, kids.map(function (k) { return k.geo.y; })), y1 = Math.max.apply(null, kids.map(function (k) { return k.geo.y + k.geo.h; }));
     return { kids: kids, y0: y0, y1: y1 };
@@ -511,7 +515,7 @@
       else if (ico && (p === 'default' || p === 'left' || p === 'right')) {
         var st = c.style; if (!st.sfdIcoBase) st.sfdIcoBase = [ico.geo.x, ico.geo.y, st.spacingLeft === undefined ? '' : st.spacingLeft, st.spacingRight === undefined ? '' : st.spacingRight, st.spacingTop === undefined ? '' : st.spacingTop, st.spacingBottom === undefined ? '' : st.spacingBottom, ico.geo.w].join(',');
         var pt = 2 + (parseFloat(st.spacingTop) || 0), pb = 2 + (parseFloat(st.spacingBottom) || 0), sh = ico.geo.h, H = c.geo.h;
-        ico.geo.y = Math.round(v === 'top' ? Math.max(6, pt) : v === 'bottom' ? H - sh - Math.max(6, pb) : (H - sh) / 2);
+        ico.geo.y = Math.round(v === 'top' ? Math.max(6, pt) : v === 'bottom' ? H - sh - Math.max(6, pb) : (H - bandOf(c) - sh) / 2);
       }
     });
   }
@@ -670,7 +674,7 @@
   function addLinkTag(card) {
     var t = { id: newId(card.id + '_link'), vertex: true, parent: card.id, connectable: '0', value: '', link: card.link || 'https://', style: { html: '1', rounded: '1', arcSize: '18', absoluteArcSize: '1', fillColor: '#0176d3', strokeColor: 'none', fontFamily: 'Inter', fontColor: '#ffffff', fontSize: '9', fontStyle: '1', part: '1' }, geo: { x: 0, y: Math.max(4, card.geo.h - 26), w: 80, h: 18, relative: false } };
     if (!card.link) card.link = t.link;
-    card.geo.h += 24; card.style.sfdLinkGrow = '24'; makeRoom(card, 24); t.geo.y = card.geo.h - 26; // room for the tag under the text
+    card.geo.h += 24; card.style.sfdLinkGrow = '24'; makeRoom(card, 24); t.geo.y = card.geo.h - 26 - bandOf(card); // room for the tag under the text
     var cs = page().cells, at = cs.indexOf(card); cs.forEach(function (k, i) { if (k.parent === card.id) at = Math.max(at, i); }); cs.splice(at + 1, 0, t);
     t.geo.x = card.geo.w; setLinkText(card, t, 'Open link \u25b8'); placeLink(card, t, 'r');
     return t;
@@ -747,9 +751,16 @@
     return b;
   }
   /* ----------------------------------------------------------- systems -- */
-  // Coloured dots on a card: the products or systems that deliver it. Every dot and its round key item carry the same
-  // sfdDot id, so a system has one colour and one name everywhere.
+  // The products or systems that deliver a card: a row of icons under a divider, named in the key. Every icon and its key
+  // item carry the same sfdDot id, so a system has one icon and one name everywhere. (Files saved earlier have round coloured
+  // dots in place of the icons; they keep their own controls.)
   function isDot(k) { return !!(k && k.vertex && k.style.sfdDot); }
+  function isSysIcon(k) { return isDot(k) && k.style.shape === 'image'; }
+  function iconMode() { return page().cells.some(isSysIcon); }
+  function bandOf(card) { return +card.style.sfdBand || 0; }
+  function ruleOf(card) { return page().cells.filter(function (k) { return k.parent === card.id && k.style.sfdSysRule; })[0] || null; }
+  function imgSrc(u) { return /^data:image\/[a-z+.-]+,/.test(u) ? u.replace(',', ';base64,') : u; }
+  function sysThumb(s) { return s.img ? '<img src="' + esc(imgSrc(s.img)) + '" alt="">' : '<span class="kchip dot" style="background:' + s.col + ';border-color:' + s.col + '"></span>'; }
   function isKeyDot(k) { return isDot(k) && /^key_/.test(k.id); }
   function dotsOf(card) { return page().cells.filter(function (k) { return k.parent === card.id && isDot(k) && !isKeyDot(k); }); }
   function pageKey() { return page().cells.filter(keyOf)[0] || null; }
@@ -759,29 +770,44 @@
     for (i = L.length - 1; i >= 0; i--) if (isDot(L[i].mark)) {
       var s = sys.filter(function (x) { return x.id === L[i].mark.style.sfdDot; })[0], cs = page().cells;
       if (!s) { cs.splice(cs.indexOf(L[i].mark), 1); if (L[i].text) cs.splice(cs.indexOf(L[i].text), 1); continue; }
-      has[s.id] = 1; L[i].mark.style.fillColor = L[i].mark.style.strokeColor = s.col; if (L[i].text) L[i].text.value = esc(s.label);
+      has[s.id] = 1; if (s.img) L[i].mark.style.image = s.img; else L[i].mark.style.fillColor = L[i].mark.style.strokeColor = s.col; if (L[i].text) L[i].text.value = esc(s.label);
     }
-    sys.forEach(function (s) { if (!has[s.id]) addKeyItem(key, null, s.label, dotStyle(s.id, s.col)); });
+    sys.forEach(function (s) { if (!has[s.id]) addKeyItem(key, null, s.label, dotStyle(s.id, s.col, s.img)); });
     relayoutKey(key);
   }
   function sysList() {
-    var out = [], seen = {}, key = pageKey();
-    if (key) keyParts(key).items.forEach(function (it) { if (isDot(it.mark)) { seen[it.mark.style.sfdDot] = 1; out.push({ id: it.mark.style.sfdDot, label: it.text ? plain(it.text.value) : '', col: keyColourOf(it), item: it }); } });
-    page().cells.forEach(function (k) { if (isDot(k) && !isKeyDot(k) && !seen[k.style.sfdDot]) { seen[k.style.sfdDot] = 1; out.push({ id: k.style.sfdDot, label: k.tooltip || k.style.sfdDot, col: MX.normColor(k.style.fillColor) || '#0176d3', item: null }); } });
+    var out = [], seen = {}, key = pageKey(), wide = {};
+    page().cells.forEach(function (k) { if (isSysIcon(k) && !isKeyDot(k)) wide[k.style.sfdDot] = k.geo.w; });
+    if (key) keyParts(key).items.forEach(function (it) { if (isDot(it.mark)) { seen[it.mark.style.sfdDot] = 1; out.push({ id: it.mark.style.sfdDot, label: it.text ? plain(it.text.value) : '', col: keyColourOf(it), img: it.mark.style.image, w: wide[it.mark.style.sfdDot] || 20, item: it }); } });
+    page().cells.forEach(function (k) { if (isDot(k) && !isKeyDot(k) && !seen[k.style.sfdDot]) { seen[k.style.sfdDot] = 1; out.push({ id: k.style.sfdDot, label: k.tooltip || k.style.sfdDot, col: MX.normColor(k.style.fillColor) || '#0176d3', img: k.style.image, w: k.geo.w, item: null }); } });
     return out;
   }
-  function dotStyle(id, col) { return { html: '1', ellipse: '', fillColor: col, strokeColor: col, strokeWidth: '1', sfdDot: id, part: '1' }; }
+  function dotStyle(id, col, img) { return img ? { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: img, sfdDot: id, part: '1' } : { html: '1', ellipse: '', fillColor: col, strokeColor: col, strokeWidth: '1', sfdDot: id, part: '1' }; }
   function dotPos(card) { return card.style.sfdDotPos || 'br'; }
   function dotInside(card) { return card.style.sfdDotIn === '1'; }
   // in the order of the key, side by side, on the border line or just inside it
   function placeDots(card) {
-    var ds = dotsOf(card); if (!ds.length) return;
-    var order = sysList().map(function (s) { return s.id; }), g = card.geo, z = 16, step = 22, pos = dotPos(card), inn = dotInside(card);
+    var ds = dotsOf(card), order = sysList().map(function (s) { return s.id; });
+    if (ds.length ? isSysIcon(ds[0]) : ruleOf(card)) { placeSys(card, ds, order); return; }
+    if (!ds.length) return;
+    var g = card.geo, z = 16, step = 22, pos = dotPos(card), inn = dotInside(card);
     ds.sort(function (a, b) { return order.indexOf(a.style.sfdDot) - order.indexOf(b.style.sfdDot); });
     var w = z + (ds.length - 1) * step, x0 = pos.charAt(1) === 'l' ? 16 : pos.charAt(1) === 'c' ? (g.w - w) / 2 : g.w - 16 - w;
     var y = pos.charAt(0) === 't' ? (inn ? 5 : -z / 2) : g.h - (inn ? z + 5 : z / 2);
     ds.forEach(function (k, i) { k.geo.x = x0 + i * step; k.geo.y = y; k.geo.w = z; k.geo.h = z; });
   }
+  // the divider and the icons under it, from the left; the divider goes with the last icon and comes back with the first
+  function placeSys(card, ds, order) {
+    var r = ruleOf(card), cs = page().cells, g = card.geo, x = 12;
+    if (!ds.length) { if (r) cs.splice(cs.indexOf(r), 1); return; }
+    if (!bandOf(card)) { card.style.sfdBand = '38'; card.style.spacingBottom = String((parseFloat(card.style.spacingBottom) || 0) + 38); g.h += 38; makeRoom(card, 38); }
+    var top = g.h - bandOf(card), c = MX.normColor(card.style.strokeColor) || '#969492';
+    if (!r) { r = { id: newId(card.id + '_rule'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'line', strokeColor: lighter(c, 0.4), strokeWidth: '1', sfdSysRule: '1', part: '1' }, geo: { x: 0, y: 0, w: 0, h: 1, relative: false } }; cs.splice(cs.indexOf(ds[0]), 0, r); }
+    r.geo.x = 12; r.geo.y = top; r.geo.w = g.w - 24; r.geo.h = 1;
+    ds.sort(function (a, b) { return order.indexOf(a.style.sfdDot) - order.indexOf(b.style.sfdDot); });
+    ds.forEach(function (k) { k.geo.x = x; k.geo.h = 20; k.geo.y = top + (bandOf(card) - 20) / 2; x += k.geo.w + 10; });
+  }
+  function lighter(hex, t) { var n = parseInt(hex.slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(function (v) { return ('0' + Math.round(255 - (255 - v) * t).toString(16)).slice(-2); }).join(''); }
   // a card that changed size takes its dots along
   var DOT_WH = {};
   // the rings of a pill sit on its two ends and take its colour
@@ -853,23 +879,54 @@
     if (have) cs.splice(cs.indexOf(have), 1);
     else {
       var at = cs.indexOf(card); cs.forEach(function (k, i) { if (k.parent === card.id) at = Math.max(at, i); });
-      cs.splice(at + 1, 0, { id: newId(card.id + '_dot'), vertex: true, parent: card.id, connectable: '0', value: '', tooltip: sys.label, style: dotStyle(sys.id, sys.col), geo: { x: 0, y: 0, w: 16, h: 16, relative: false } });
+      cs.splice(at + 1, 0, { id: newId(card.id + '_dot'), vertex: true, parent: card.id, connectable: '0', value: '', tooltip: sys.label, style: dotStyle(sys.id, sys.col, sys.img), geo: { x: 0, y: 0, w: sys.img ? sys.w || 20 : 16, h: sys.img ? 20 : 16, relative: false } });
     }
     placeDots(card);
   }
   function setSysColour(id, col) { page().cells.forEach(function (k) { if (isDot(k) && k.style.sfdDot === id) { k.style.fillColor = col; k.style.strokeColor = col; } }); }
+  // one icon for the system everywhere; a wide logo gets a wider place
+  function setSysImg(id, uri) {
+    var put = function (w) {
+      page().cells.forEach(function (k) { if (isDot(k) && k.style.sfdDot === id) { k.style.image = uri; if (w && !isKeyDot(k)) k.geo.w = w; } });
+      page().cells.filter(function (c) { return c.vertex && !keyOf(c) && dotsOf(c).some(function (k) { return k.style.sfdDot === id; }); }).forEach(placeDots);
+    };
+    put(20);
+    var im = new Image(); im.onload = function () { var w = Math.round(20 * Math.max(1, Math.min(1.6, im.naturalWidth / (im.naturalHeight || 1)))); if (w !== 20) { put(w); render(); } }; im.src = imgSrc(uri);
+  }
   function setSysName(id, name) { page().cells.forEach(function (k) { if (isDot(k) && !isKeyDot(k) && k.style.sfdDot === id) k.tooltip = name; }); }
   function dropSys(id) { var p = page(); p.cells = p.cells.filter(function (k) { return !(isDot(k) && !isKeyDot(k) && k.style.sfdDot === id); }); }
   function addSys(name) {
     var used = sysList(), cols = ['#8b5e3c', '#3ba755', '#5867e8', '#ca8501', '#0b827c', '#7f2b82', '#b0adab'], n = 1, key = pageKey();
     while (used.some(function (s) { return s.id === 'system_' + n; })) n++;
     var col = cols.filter(function (c) { return !used.some(function (s) { return s.col === c; }); })[0] || cols[n % cols.length];
-    if (key) addKeyItem(key, null, name, dotStyle('system_' + n, col));
-    return { id: 'system_' + n, label: name, col: col };
+    // a new system starts with a plain server tile in a colour of its own
+    var img = iconMode() ? 'data:image/svg+xml,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="15" fill="' + cols[(n - 1) % cols.length] + '"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/></g></svg>') : undefined;
+    if (key) addKeyItem(key, null, name, dotStyle('system_' + n, col, img));
+    return { id: 'system_' + n, label: name, col: col, img: img, w: 20 };
   }
   function canDots(cells) { var c = cells[0]; return cells.length === 1 && c.vertex && !isBadge(c) && !isDot(c) && !keyOf(c) && !inHeader(c) && !isZone(c) && c.geo && c.geo.w >= 80 && c.geo.h >= 36 && sysList().length > 0; }
+  // the choice of icons for one system, open under its row
+  var SYS_PICK = null;
+  function sysPicker(id) {
+    if (SYS_PICK !== id) return '';
+    return '<div class="syspick"><div class="ipicks">' + iconUris().slice(0, 60).map(function (u, i) { return '<button type="button" class="ipick" data-sysico="' + i + '" title="Use this icon"><img src="' + esc(imgSrc(u)) + '" alt=""></button>'; }).join('') + '</div>' +
+      '<label class="ibtn" title="Use your own SVG, PNG or JPG">' + ic('plus') + '<span>Upload an icon</span><input type="file" id="s-icoup" accept="image/svg+xml,image/png,image/jpeg" hidden></label></div>';
+  }
+  function sysIcoBtn(s) { return '<button type="button" class="ksw' + (SYS_PICK === s.id ? ' on' : '') + '" data-sico="' + esc(s.id) + '" aria-expanded="' + (SYS_PICK === s.id) + '" title="Change the icon of this system, on every card and in the key" aria-label="Icon of ' + esc(s.label) + '">' + sysThumb(s) + '</button>'; }
+  function bindSysPicker() {
+    inspector.querySelectorAll('[data-sico]').forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-sico'); SYS_PICK = SYS_PICK === id ? null : id; renderInspector(); }; });
+    var use = function (u) { if (!u || !SYS_PICK) return; pushUndo(); setSysImg(SYS_PICK, u); SYS_PICK = null; render(); };
+    inspector.querySelectorAll('[data-sysico]').forEach(function (b) { b.onclick = function () { use(iconUris()[+b.getAttribute('data-sysico')]); }; });
+    var up = $('#s-icoup');
+    if (up) up.addEventListener('change', function () { var fl = up.files && up.files[0]; if (!fl) return; if (fl.size > 400 * 1024) { toast('That file is over 400 KB: use a smaller one'); return; } var rd = new FileReader(); rd.onload = function () { use(String(rd.result).replace(/^(data:image\/[a-z+.-]+);base64,/, '$1,')); }; rd.readAsDataURL(fl); });
+  }
   function sysSection(card) {
     var on = {}; dotsOf(card).forEach(function (k) { on[k.style.sfdDot] = 1; });
+    if (iconMode()) return '<section class="ip-sec"><h4>Systems</h4><span class="fl">Icons on this card</span><div class="klist">' + sysList().map(function (s, i) {
+      return '<div class="krow srow">' + sysIcoBtn(s) + '<input type="text" class="ktext" data-stext="' + i + '" value="' + esc(s.label) + '" aria-label="Name of system ' + (i + 1) + '">' +
+        '<button type="button" class="sdot' + (on[s.id] ? ' on' : '') + '" data-stog="' + i + '" role="switch" aria-checked="' + (on[s.id] ? 'true' : 'false') + '" title="' + (on[s.id] ? 'Take this icon off the card' : 'Put this icon on the card') + '" aria-label="' + esc(s.label) + ' on this card">' + ic(on[s.id] ? 'check' : 'plus') + '</button>' + sysPicker(s.id) + '</div>';
+    }).join('') + '</div>' + (pageKey() ? '<div class="stack">' + ibtn('s-add', 'plus', 'Add a system', 'Add a new system to the key and put its icon on this card') + '</div>' : '') +
+      '<p class="ip-hint ip-info">' + ic('info') + '<span>Click an icon to change it. An icon or name changes on every card and in the key.</span></p></section>';
     var rows = sysList().map(function (s, i) {
       return '<div class="krow srow"><label class="ksw" title="Colour of this system, on every card and in the key"><span class="kchip dot" style="background:' + s.col + ';border-color:' + s.col + '"></span><input type="color" data-scol="' + i + '" value="' + s.col + '" aria-label="Colour of ' + esc(s.label) + '"></label>' +
         '<input type="text" class="ktext" data-stext="' + i + '" value="' + esc(s.label) + '" aria-label="Name of system ' + (i + 1) + '">' +
@@ -883,6 +940,7 @@
       '<p class="ip-hint ip-info">' + ic('info') + '<span>A colour or name changes on every card and in the key.</span></p></section>';
   }
   function bindSystems(card) {
+    bindSysPicker();
     var once = false, undo = function () { if (!once) { pushUndo(); once = true; } }, L = sysList();
     var each = function (a, fn) { inspector.querySelectorAll('[' + a + ']').forEach(function (x) { fn(x, x.getAttribute(a)); }); };
     each('data-scol', function (x, i) {
@@ -916,10 +974,10 @@
   function inHeader(c) { var g = 0; while (c && g++ < 8) { if (c.style && c.style.sfdHeader !== undefined) return true; c = cellById(c.parent); } return false; }
   function keyOf(c) { if (!c || !c.vertex) return null; return page().cells.some(function (k) { return k.parent === c.id && /^key_(sw|line)/.test(k.id); }) ? c : null; }
   function keyParts(key) {
-    var kids = page().cells.filter(function (k) { return k.parent === key.id; });
+    var kids = page().cells.filter(function (k) { return k.parent === key.id; }), tall = kids.some(isSysIcon) ? 2 : 0;
     var marks = kids.filter(function (k) { return /^key_(sw|line)/.test(k.id); }).map(function (k) {
       var line = !!k.edge, sp = line ? (k.geo.sourcePoint || { x: 0, y: 0 }) : null;
-      return { mark: k, line: line, x: line ? sp.x : k.geo.x, y: line ? sp.y - 9 : k.geo.y - 4 };
+      return { mark: k, line: line, x: line ? sp.x : k.geo.x, y: line ? sp.y - 9 - tall : k.geo.y - (isSysIcon(k) ? 3 : 4 + tall) };
     });
     var texts = kids.filter(function (k) { return k.vertex && !/^key_/.test(k.id) && k.geo && plain(k.value) !== undefined; });
     var used = {};
@@ -938,7 +996,7 @@
   // lay the items out again in even rows: as many columns as fit, every column as wide as its widest item
   function relayoutKey(key) {
     var P = keyParts(key), items = P.items; if (!items.length) return;
-    var SW = 11, LN = 26, ROW = 18, padX = P.title ? P.title.geo.x : 16, y0 = P.top;
+    var img = items.some(function (it) { return isSysIcon(it.mark); }), SW = img ? 22 : 11, LN = 26, ROW = img ? 22 : 18, padX = P.title ? P.title.geo.x : 16, y0 = P.top;
     var up10 = function (v) { return Math.ceil(v / 10) * 10; };
     var widths = items.map(function (it) { var m = { w: 60 }; try { m = MX.measureLabel(it.text ? it.text.value : '', it.text ? it.text.style : { fontSize: '9' }, 0); } catch (e) { /* keep */ } return (it.line ? LN : SW) + 6 + up10(m.w + 12); });
     var avail = key.geo.w - 2 * padX, cols = 1, colWs = [], dot = items.map(function (it) { return isDot(it.mark); }), mixed = dot.indexOf(true) >= 0 && dot.indexOf(false) >= 0;
@@ -951,10 +1009,11 @@
     }
     var colX = colWs.map(function (_, i) { return colWs.slice(0, i).reduce(function (a, b) { return a + b; }, 0); });
     items.forEach(function (it, n) {
-      var i = slot(n, cols), ci = i % cols, cx = padX + colX[ci], cy = y0 + Math.floor(i / cols) * ROW, iw = it.line ? LN : SW;
+      var i = slot(n, cols), ci = i % cols, cx = padX + colX[ci], cy = y0 + Math.floor(i / cols) * ROW, iw = it.line ? LN : SW, sys = isSysIcon(it.mark);
       if (it.line) { it.mark.geo.sourcePoint = { x: cx, y: cy + ROW / 2 }; it.mark.geo.targetPoint = { x: cx + iw, y: cy + ROW / 2 }; it.mark.geo.points = []; }
-      else { it.mark.geo.x = cx; it.mark.geo.y = cy + Math.round((ROW - SW) / 2); }
-      if (it.text) { it.text.geo.x = cx + iw + 6; it.text.geo.y = cy; it.text.geo.w = Math.max(40, colWs[ci] - 18 - iw - 6); it.text.geo.h = ROW; }
+      else if (sys) { it.mark.geo.x = cx; it.mark.geo.y = cy + 3; it.mark.geo.w = 22; it.mark.geo.h = 16; }
+      else { it.mark.geo.x = cx + Math.round((SW - 11) / 2); it.mark.geo.y = cy + Math.round((ROW - 11) / 2); }
+      if (it.text) { it.text.geo.x = cx + iw + 6; it.text.geo.y = cy + (ROW - 18) / 2; it.text.geo.w = Math.max(40, colWs[ci] - 18 - iw - 6); it.text.geo.h = 18; }
     });
     // the key grows or shrinks to its rows (never below where it began); its header box follows
     var rowsN = Math.floor(slot(items.length - 1, cols) / cols) + 1, need = y0 + rowsN * ROW + 12;
@@ -1027,7 +1086,7 @@
   function removeKeyItem(key, i) {
     var it = keyParts(key).items[i]; if (!it) return;
     var cs = page().cells;
-    if (isDot(it.mark)) dropSys(it.mark.style.sfdDot); // a system taken out of the key leaves the cards too
+    if (isDot(it.mark)) { var was = page().cells.filter(function (c) { return c.vertex && c !== key && dotsOf(c).some(function (k) { return k.style.sfdDot === it.mark.style.sfdDot; }); }); dropSys(it.mark.style.sfdDot); was.forEach(placeDots); } // a system taken out of the key leaves the cards too
     cs = page().cells;
     [it.mark, it.text].forEach(function (k) { if (!k) return; var j = cs.indexOf(k); if (j >= 0) cs.splice(j, 1); });
     relayoutKey(key);
@@ -1037,17 +1096,18 @@
     var rows = P.items.map(function (it, i) {
       var col = keyColourOf(it), fill = MX.normColor(it.mark.style.fillColor) || '#ffffff';
       var chip = it.line ? '<span class="kline" style="border-top-color:' + col + (it.mark.style.dashed === '1' ? ';border-top-style:dashed' : '') + '"></span>' : '<span class="kchip' + (isDot(it.mark) ? ' dot' : '') + '" style="background:' + fill + ';border-color:' + col + '"></span>';
-      return '<div class="krow"><label class="ksw" title="Colour of this item">' + chip + '<input type="color" data-kcol="' + i + '" value="' + col + '" aria-label="Colour of item ' + (i + 1) + '"></label>' +
+      var sid = isSysIcon(it.mark) ? it.mark.style.sfdDot : null;
+      return '<div class="krow">' + (sid ? sysIcoBtn({ id: sid, label: it.text ? plain(it.text.value) : '', img: it.mark.style.image }) : '<label class="ksw" title="Colour of this item">' + chip + '<input type="color" data-kcol="' + i + '" value="' + col + '" aria-label="Colour of item ' + (i + 1) + '"></label>') +
         '<input type="text" class="ktext" data-ktext="' + i + '" value="' + esc(it.text ? plain(it.text.value) : '') + '" aria-label="Label of item ' + (i + 1) + '">' +
-        '<button type="button" class="rt-x" data-kdel="' + i + '" title="Remove this item" aria-label="Remove item ' + (i + 1) + '">' + ic('x') + '</button></div>';
+        '<button type="button" class="rt-x" data-kdel="' + i + '" title="Remove this item" aria-label="Remove item ' + (i + 1) + '">' + ic('x') + '</button>' + (sid ? sysPicker(sid) : '') + '</div>';
     }).join('');
     return '<section class="ip-sec"><h4>Key items</h4>' +
       (P.title ? '<span class="fl">Title</span><input type="text" id="k-title" value="' + esc(plain(P.title.value)) + '">' : '') +
       '<span class="fl">Items <span class="fl-n">' + P.items.length + '</span></span><div class="klist">' + rows + '</div>' +
       '<div class="stack">' + ibtn('k-add', 'plus', 'Add item', 'Add an item to the key') + '</div>' +
-      '<p class="ip-hint ip-info">' + ic('info') + '<span>Click a swatch to change its colour. The key lays itself out again as you edit.</span></p></section>';
+      '<p class="ip-hint ip-info">' + ic('info') + '<span>Click a swatch to change its colour' + (iconMode() ? ', or an icon to change it' : '') + '. The key lays itself out again as you edit.</span></p></section>';
   }
-  function iconOf(c) { if (!c || !c.vertex) return null; return page().cells.filter(function (k) { return k.vertex && k.parent === c.id && k.style.shape === 'image' && k.style.image && k.geo && !k.geo.relative; })[0] || null; }
+  function iconOf(c) { if (!c || !c.vertex) return null; return page().cells.filter(function (k) { return k.vertex && k.parent === c.id && k.style.shape === 'image' && k.style.image && !isDot(k) && k.geo && !k.geo.relative; })[0] || null; }
   var REMOVED_ICONS = [];
   function iconUris() {
     var seen = []; REMOVED_ICONS.forEach(function (u) { u = tileShape(u, false); if (seen.indexOf(u) < 0) seen.push(u); });
@@ -1099,7 +1159,7 @@
       st.spacingLeft = '66'; zoneFit(card);
       return zi;
     }
-    var ico = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 8, y: Math.round((card.geo.h - sz) / 2), w: sz, h: sz, relative: false } };
+    var ico = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 8, y: Math.round((card.geo.h - bandOf(card) - sz) / 2), w: sz, h: sz, relative: false } };
     var cs = page().cells, at = cs.indexOf(card), after = at; cs.forEach(function (k, i) { if (k.parent === card.id) after = Math.max(after, i); });
     cs.splice(after + 1, 0, ico);
     if (st.sfdIcoBase) { placeIcon(card, 'default'); pillGap(card); return ico; }
@@ -1189,7 +1249,7 @@
     var need = s + 16 - spv, vg = 10 + s - spv;
     setSp('spacingLeft', pos === 'left' ? Math.max(F || 0, need) : F); setSp('spacingRight', pos === 'right' ? Math.max(F || 0, need) : F);
     if (pos === 'above') setSp('spacingTop', Math.max(T || 0, vg));
-    if (pos === 'below') setSp('spacingBottom', Math.max(B || 0, vg));
+    if (pos === 'below') setSp('spacingBottom', bandOf(card) + Math.max((B || 0) - bandOf(card), vg));
     rect = frame && tb.n ? tmTitleRect(M, tmEntries(M), tb, frame) : null;
     if (!rect) rect = { x: pos === 'left' ? 16 + s : pos === 'right' ? g.w - s - 16 : g.w / 2, y: iy + sh / 2, w: 0, h: 0, top: 10 + s, bottom: g.h - s - 10 };
     } else {
@@ -1556,7 +1616,7 @@
             return '<div class="' + cls + '">' + p.html + '</div>';
           }).join('') + '</div></section>';
         }
-        var fd = dotsOf(f); if (fd.length) h += '<section class="ip-sec"><h4>Systems</h4><ul class="nb sysl">' + fd.map(function (k) { return '<li><span class="kchip dot" style="background:' + (MX.normColor(k.style.fillColor) || '#706e6b') + '"></span><span class="nb-n">' + esc(k.tooltip || k.style.sfdDot) + '</span></li>'; }).join('') + '</ul></section>';
+        var fd = dotsOf(f); if (fd.length) h += '<section class="ip-sec"><h4>Systems</h4><ul class="nb sysl">' + fd.map(function (k) { return '<li>' + sysThumb({ img: k.style.image, col: MX.normColor(k.style.fillColor) || '#706e6b' }) + '<span class="nb-n">' + esc(k.tooltip || k.style.sfdDot) + '</span></li>'; }).join('') + '</ul></section>';
         if (f.tooltip || f.link) h += '<section class="ip-sec">' + (f.tooltip ? '<p class="info">' + esc(f.tooltip) + '</p>' : '') + (f.link ? '<button class="ibtn" id="i-open">' + ic('route') + '<span>' + (/^data:page/.test(f.link) ? 'Open drill-down page' : 'Open link') + '</span></button>' : '') + '</section>';
         if (ins.length) h += '<section class="ip-sec"><h4>Comes from</h4><ul class="nb">' + ins.map(item).join('') + '</ul></section>';
         if (outs.length) h += '<section class="ip-sec"><h4>Goes to</h4><ul class="nb">' + outs.map(item).join('') + '</ul></section>';
@@ -1683,6 +1743,7 @@
         });
         inp.addEventListener('change', function () { kOnce = false; });
       });
+      bindSysPicker();
       inspector.querySelectorAll('[data-kdel]').forEach(function (b) { b.onclick = function () { pushUndo(); removeKeyItem(kb, +b.getAttribute('data-kdel')); render(); }; });
       on('k-add', 'click', function () { pushUndo(); addKeyItem(kb); render(); var ins = inspector.querySelectorAll('[data-ktext]'); var l = ins[ins.length - 1]; if (l) { l.focus(); l.select(); } });
     }
@@ -3158,7 +3219,7 @@
   function currentXml() { return MX.serializeMxfile(file); }
   function selfHtml() {
     var doc = document.documentElement.cloneNode(true);
-    doc.querySelector('#sfd-model').textContent = currentXml();
+    doc.querySelector('#sfd-model').textContent = picsOut(currentXml());
     doc.querySelector('#app').innerHTML = '';
     doc.querySelector('body').removeAttribute('class');
     doc.setAttribute('data-theme', S.theme);
@@ -3182,7 +3243,7 @@
   // The build embeds the header cells for each style (card + key, title band + key below, plain title + key below).
   // Switching swaps only the header and key; the diagram body moves up or down but keeps every edit.
   var HV = null;
-  try { var hvEl = document.getElementById('sfd-headers'); if (hvEl) HV = JSON.parse(hvEl.textContent); } catch (e) { HV = null; }
+  try { var hvEl = document.getElementById('sfd-headers'); if (hvEl) HV = JSON.parse(picsIn(hvEl.textContent)); } catch (e) { HV = null; }
   function hdrIds(pg) {
     var ids = {}, n = 0;
     pg.cells.forEach(function (c) { if (c.style && c.style.sfdHeader) { ids[c.id] = 1; n++; } });

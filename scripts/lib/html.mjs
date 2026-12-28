@@ -39,10 +39,21 @@ import { goldenFontCss, usesGoldenFonts } from './fonts.mjs';
 const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const noScriptEnd = (s) => s.replace(/<\/(script)/gi, '<\\/$1');
 
+// A picture that stands in the model more than once (a logo on many cards) is stored once, in sfd-images, and the model
+// holds @img<n>@ in its place. The viewer and extractModel put the pictures back.
+const PICTURE = /data:image\/[a-z+.-]+(?:;base64)?,[A-Za-z0-9+/=]{200,}/g;
+function sharePictures(...texts) {
+  const n = new Map();
+  for (const t of texts) for (const m of t.match(PICTURE) || []) n.set(m, (n.get(m) || 0) + 1);
+  const list = [...n].filter(([, c]) => c > 1).map(([u]) => u), at = new Map(list.map((u, i) => [u, `@img${i}@`]));
+  return { list, texts: texts.map((t) => t.replace(PICTURE, (m) => at.get(m) || m)) };
+}
+
 /** xml: uncompressed mxfile string. Returns the complete HTML document. */
 export function buildHtml(xml, { title = 'Diagram', theme = 'light', description = '', highlight = false, animate = false, headers = null } = {}) {
   const a = assets();
   if (/<\/script/i.test(xml)) throw new Error('diagram XML contains a literal </script> sequence and cannot be embedded safely');
+  const pics = sharePictures(xml.trim(), headers ? JSON.stringify(headers).replace(/</g, '\\u003c') : '');
   return `<!doctype html>
 <html lang="en" data-theme="${theme === 'dark' ? 'dark' : 'light'}"${highlight ? ' data-highlight="on"' : ''}${animate ? ' data-animate="on"' : ''}>
 <head>
@@ -59,9 +70,9 @@ ${usesGoldenFonts(xml) ? `<style>${goldenFontCss(xml)}</style>\n` : ''}
 <div id="app"></div>
 <noscript>This diagram needs JavaScript to render. The draw.io source is embedded in this file and can be extracted with: node scripts/archistry.mjs convert this-file.html -o diagram.drawio</noscript>
 <script type="application/xml" id="sfd-model">
-${xml.trim()}
+${pics.texts[0]}
 </script>
-${headers ? `<script type="application/json" id="sfd-headers">${JSON.stringify(headers).replace(/</g, '\\u003c')}</script>\n` : ''}<script>
+${headers ? `<script type="application/json" id="sfd-headers">${pics.texts[1]}</script>\n` : ''}${pics.list.length ? `<script type="application/json" id="sfd-images">${JSON.stringify(pics.list)}</script>\n` : ''}<script>
 ${noScriptEnd(a.core)}
 </script>
 <script>
@@ -76,5 +87,6 @@ ${noScriptEnd(a.js)}
 export function extractModel(html) {
   const m = html.match(/<script[^>]*id=["']sfd-model["'][^>]*>([\s\S]*?)<\/script>/i);
   if (!m) throw new Error('no embedded diagram found — this HTML file was not produced by archistry');
-  return m[1].trim() + '\n';
+  const p = html.match(/<script[^>]*id=["']sfd-images["'][^>]*>([\s\S]*?)<\/script>/i), list = p ? JSON.parse(p[1]) : [];
+  return m[1].trim().replace(/@img(\d+)@/g, (t, i) => list[+i] || t) + '\n';
 }

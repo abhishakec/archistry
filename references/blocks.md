@@ -72,13 +72,13 @@ map: a sub-capability does not repeat another card. The zone border is thin and
 light in this type, so the cards stand out.
 
 **Which system delivers it.** List the products and systems in `systems` on the
-spec, and name one or more on each card. Every system gets one colour: a dot on
-the bottom right of the card and a round entry in the key (the square entries
-are the statuses). Works on any card of a `blocks` diagram.
+spec, and name one or more on each card. The card shows their icons under a
+divider, below its lines, and the key shows each icon with its name. Works on any
+card of a `blocks` diagram.
 
 ```json
 {
-  "systems": ["Sales Cloud", { "id": "erp", "label": "SAP S/4HANA", "color": "#706e6b" }],
+  "systems": ["Sales Cloud", { "id": "erp", "label": "SAP S/4HANA" }, { "label": "Billing system", "icon": "tile/receipt:red" }],
   "children": [
     {
       "zone": "Sell",
@@ -91,12 +91,12 @@ are the statuses). Works on any card of a `blocks` diagram.
 }
 ```
 
-The order in `systems` is the order in the key. Common products have their own
-colour, others take the next free one; `color` sets it. A name that is not in the
+The order in `systems` is the order in the key. Salesforce products and known
+brands get their own logo; another system gets a tile that fits its name (billing,
+warehouse, payment and so on). `icon` sets it by hand. A name that is not in the
 list prints a NOTE. Up to about nine systems stay easy to tell apart. In the HTML
-editor, select a card and use **Content > Systems** to add or remove its dots,
-rename or recolour a system everywhere, add a system, and move the dots to
-another corner, on or inside the border, for one card or for all.
+editor, select a card and use **Content > Systems** to add or remove its icons,
+change the icon or name of a system everywhere, and add a system.
 
 ## sharing-model
 
