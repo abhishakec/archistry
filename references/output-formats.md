@@ -81,7 +81,9 @@ With Highlight off, clicking a box still shows its details in the side panel,
 and search still highlights matches.
 
 **Animate** is a toolbar toggle (key `L`), off by default. It moves dashes along
-each connector from source to target, like draw.io flow animation.
+each connector from source to target, like draw.io flow animation. Only connectors
+move (a line attached to a box, or one with an arrowhead): column dividers, table
+rules, the roll-back line and the samples in the Key stay still.
 Reduced-motion settings are respected: a build-time default of "on" is skipped
 for those users, who can still press the button.
 

@@ -401,6 +401,7 @@
     renderInspector();
   }
   function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function toggleLive() { S.live = !S.live; render(); if (S.live && !page().cells.some(MX.isConnector)) toast('No connectors to animate on this page'); }
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2400); }
 
   /* -------------------------------------------------------- inspector -- */
@@ -4178,7 +4179,7 @@
       case 'zout': zoomAt(0.8); break;
       case 'zlabel': zoomAt(1 / S.view.k); break;
       case 'fit': fit(); break;
-      case 'live': S.live = !S.live; render(); break;
+      case 'live': toggleLive(); break;
       case 'hl': setHighlight(!S.highlight); break;
       case 'theme': setTheme(S.theme === 'dark' ? 'light' : 'dark'); break;
       case 'present': present(); break;
@@ -4225,7 +4226,7 @@
       case '/': e.preventDefault(); $('#search').focus(); break;
       case '?': $('#help').classList.toggle('open'); break;
       case 'e': case 'E': setEditing(!S.editing); break;
-      case 'l': case 'L': S.live = !S.live; render(); break;
+      case 'l': case 'L': toggleLive(); break;
       case 'h': case 'H': setHighlight(!S.highlight); break;
       case 't': case 'T': setTheme(S.theme === 'dark' ? 'light' : 'dark'); break;
       case 'p': case 'P': present(); break;

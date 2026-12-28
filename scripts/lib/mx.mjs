@@ -771,6 +771,13 @@ export function orthoRoute(p0, s0, p1, s1, stub = 20) {
 }
 function fixedPoint(b, fx, fy, dx, dy) { return { x: b.x + b.w * fx + (dx || 0), y: b.y + b.h * fy + (dy || 0) }; }
 
+// A connector joins something: it holds on to a box or has an arrowhead. Column dividers, table rules, roll-back lines and
+// other lines drawn as part of a shape (sfdOf), and the samples in the Key, are not connectors, so Animate leaves them still.
+export function isConnector(c) {
+  if (!c.edge || /^key_/.test(c.id)) return false;
+  const st = typeof c.style === 'string' ? parseStyle(c.style) : c.style || {};
+  return !st.sfdOf && !!(c.source || c.target || st.endArrow !== 'none' || (st.startArrow || 'none') !== 'none');
+}
 // Resolve the drawn polyline of an edge. Returns { pts, curved } or null.
 export function edgePath(c, idx, bounds) {
   const st = c.style, g = c.geo || {};
@@ -1230,7 +1237,7 @@ export function renderSvg(page, opts = {}) {
     if (st.opacity !== undefined) a += ` opacity="${num(st.opacity, 100) / 100}"`;
     edgeGeom.set(c.id, ep.pts);
     let s = `<path class="sfd-hit" d="${d}" stroke="transparent" stroke-width="${f1(Math.max(12, sw + 10))}" fill="none"/>`;
-    s += `<path class="sfd-edge${dashed ? ' sfd-dashed' : ''}${st.flowAnimation === '1' ? ' sfd-flow' : ''}" d="${d}"${a}/>` + sm.svg + em.svg;
+    s += `<path class="sfd-edge${dashed ? ' sfd-dashed' : ''}${st.flowAnimation === '1' ? ' sfd-flow' : ''}${isConnector(c) ? '' : ' sfd-still'}" d="${d}"${a}/>` + sm.svg + em.svg;
     if (c.value) {
       const t = (num(c.geo && c.geo.relative ? c.geo.x : 0, 0) + 1) / 2;
       const p = pointAlong(ep.pts, t);

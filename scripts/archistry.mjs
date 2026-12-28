@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { treeDir, parseMxfile, serializeMxfile, renderSvg, parseStyle } from './lib/mx.mjs';
+import { isConnector, treeDir, parseMxfile, serializeMxfile, renderSvg, parseStyle } from './lib/mx.mjs';
 import { makePalette, loadBrand, iconCatalog, resolveIcon, styleImage, SKILL_ROOT } from './lib/dsl.mjs';
 import { TYPES, STAGES, resolveType, suggestTypes } from './lib/types.mjs';
 import { validateFile } from './lib/validate.mjs';
@@ -58,7 +58,7 @@ export function viewerOptions(spec, opt = {}) {
 }
 /** Adds draw.io flow animation to every connector (only used when animate is on). */
 function addFlowAnimation(pages) {
-  for (const p of pages) for (const c of p.cells) if (c.edge) c.style = typeof c.style === 'string' ? c.style.replace(/;?$/, ';') + 'flowAnimation=1;' : Object.assign({}, c.style, { flowAnimation: '1' });
+  for (const p of pages) for (const c of p.cells) if (isConnector(c)) c.style = typeof c.style === 'string' ? c.style.replace(/;?$/, ';') + 'flowAnimation=1;' : Object.assign({}, c.style, { flowAnimation: '1' });
 }
 
 /** spec object -> { model, pages, type, warnings, brand } */
