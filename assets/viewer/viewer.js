@@ -988,18 +988,20 @@
     });
     marks.sort(function (a, b) { return Math.abs(a.y - b.y) > 4 ? a.y - b.y : a.x - b.x; });
     var top = marks.length ? Math.min.apply(null, marks.map(function (m) { return m.y; })) : 34;
-    var title = texts.filter(function (t) { return !used[t.id] && t.geo.y < top - 2; }).sort(function (a, b) { return a.geo.y - b.geo.y; })[0] || null;
-    return { items: marks, title: title, top: top };
+    var title = texts.filter(function (t) { return !used[t.id] && plain(t.value) && t.geo.y < top - 2; }).sort(function (a, b) { return a.geo.y - b.geo.y; })[0] || null;
+    // under the diagram the title stands on the first row, and the items start to the right of it
+    var left = Math.min.apply(null, marks.map(function (m) { return m.x - (tall && !m.line && !isSysIcon(m.mark) ? 6 : 0); })), inline = !title && texts.filter(function (t) { return !used[t.id] && plain(t.value) && Math.abs(t.geo.y - top) < 6 && t.geo.x < left; })[0];
+    return { items: marks, title: title || inline || null, left: inline ? left : null, top: top };
   }
   function keyColourOf(it) { var st = it.mark.style; return MX.normColor(st.strokeColor) || '#0176d3'; }
   function tint(hex) { var n = parseInt(hex.slice(1), 16), mix = function (v) { return Math.round(v + (255 - v) * 0.94); }; return '#' + [n >> 16, n >> 8 & 255, n & 255].map(function (v) { return ('0' + mix(v).toString(16)).slice(-2); }).join(''); }
   // lay the items out again in even rows: as many columns as fit, every column as wide as its widest item
   function relayoutKey(key) {
     var P = keyParts(key), items = P.items; if (!items.length) return;
-    var img = items.some(function (it) { return isSysIcon(it.mark); }), SW = img ? 22 : 11, LN = 26, ROW = img ? 22 : 18, padX = P.title ? P.title.geo.x : 16, y0 = P.top;
+    var img = items.some(function (it) { return isSysIcon(it.mark); }), SW = img ? 22 : 11, LN = 26, ROW = img ? 22 : 18, padX = P.left !== null ? P.left : P.title ? P.title.geo.x : 16, y0 = P.top;
     var up10 = function (v) { return Math.ceil(v / 10) * 10; };
     var widths = items.map(function (it) { var m = { w: 60 }; try { m = MX.measureLabel(it.text ? it.text.value : '', it.text ? it.text.style : { fontSize: '9' }, 0); } catch (e) { /* keep */ } return (it.line ? LN : SW) + 6 + up10(m.w + 12); });
-    var avail = key.geo.w - 2 * padX, cols = 1, colWs = [], dot = items.map(function (it) { return isDot(it.mark); }), mixed = dot.indexOf(true) >= 0 && dot.indexOf(false) >= 0;
+    var avail = key.geo.w - padX - Math.min(padX, 16), cols = 1, colWs = [], dot = items.map(function (it) { return isDot(it.mark); }), mixed = dot.indexOf(true) >= 0 && dot.indexOf(false) >= 0;
     if (mixed) { items = items.filter(function (_, i) { return !dot[i]; }).concat(items.filter(function (_, i) { return dot[i]; })); widths = widths.filter(function (_, i) { return !dot[i]; }).concat(widths.filter(function (_, i) { return dot[i]; })); }
     var n0 = dot.filter(function (d) { return !d; }).length, slot = function (i, c) { return mixed && i >= n0 ? Math.ceil(n0 / c) * c + i - n0 : i; };
     for (var c = Math.min(items.length, 6); c >= 1; c--) {
