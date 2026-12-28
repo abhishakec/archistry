@@ -124,6 +124,8 @@ export function build(spec, ctx) {
     return m;
   };
   const arrive = (b, o, n, y) => { if (Math.abs(o.at.x) > 0.5) o.pts.push({ x: o.at.x, y: y - 22 }, { x: 0, y: y - 22 }); o.end = { x: 0, y }; o.to = n.id; b.lines.push(o); };
+  // paths that leave for a later meeting point while the run goes on below them: "Go to", so no line passes behind a card
+  const settle = (b) => { for (const o of b.outs.splice(0)) { const g = nodes.get(pseudo({ go: o.want })); placed.add(g.id); b.els.push({ n: g, x: o.at.x, y: o.at.y + GAP }); o.end = { x: o.at.x, y: o.at.y + GAP }; o.to = g.id; b.lines.push(o); b.bottom = Math.max(b.bottom, o.at.y + GAP + 30); } };
   const take = (b, c) => { b.els.push(...c.els); b.lines.push(...c.lines); b.bottom = Math.max(b.bottom, c.bottom); };
 
   function run(first, stop) {
@@ -143,7 +145,7 @@ export function build(spec, ctx) {
       if (faultOf(n.id)) own.push({ n, y: top });
       const each = n.el === 'loop' && outs.length > 1 ? outs.find((e) => /each/i.test(e.label)) || outs[0] : null;
       if (each) {
-        const after = outs.find((e) => e !== each), body = each.to === n.id ? null : run(each.to, new Set([...stop, n.id])), mid = top + portOf(n);
+        const after = outs.find((e) => e !== each), body = each.to === n.id ? null : run(stop.has(each.to) || placed.has(each.to) ? pseudo({ go: each.to }) : each.to, new Set([...stop, n.id])), mid = top + portOf(n);
         let low = yb + 66, L = W / 2, R = W / 2;
         if (body) {
           shift(body, 0, yb + BRANCH); L = side(body, -1); R = side(body, 1); low = body.bottom;
@@ -155,13 +157,14 @@ export function build(spec, ctx) {
           take(b, body);
         }
         const xr = R + 28 + (after.label ? pillW(after.label) / 2 : 0);
-        ins = [{ from: n.id, side: true, pts: [{ x: xr, y: mid }], at: { x: xr, y: mid }, label: after.label, pill: after.label && { x: xr, y: yb + 46 } }];
+        ins = [{ from: n.id, side: true, pts: [{ x: xr, y: mid }], at: { x: xr, y: Math.max(low, yb + 66) }, label: after.label, pill: after.label && { x: xr, y: yb + 46 } }];
+        settle(b);
         b.bottom = Math.max(b.bottom, low + 22); y = b.bottom + 56; cur = after.to;
         continue;
       }
       if (outs.length > 1) {
         const tos = outs.map((e) => e.to), m = meet(tos, stop), halt = new Set(m ? [...stop, m] : stop);
-        const parts = outs.map((e) => { const c = halt.has(e.to) ? null : run(e.to, halt), pw = e.label ? pillW(e.label) / 2 + 8 : 20; return { e, c, l: c ? Math.max(pw, side(c, -1)) : pw, r: c ? Math.max(pw, side(c, 1)) : pw }; });
+        const parts = outs.map((e) => { const c = halt.has(e.to) ? null : run(e.to, halt), pw = Math.max(e.label ? pillW(e.label) / 2 + 8 : 20, !c && e.to !== m ? goW({ go: e.to }) / 2 : 0); return { e, c, l: c ? Math.max(pw, side(c, -1)) : pw, r: c ? Math.max(pw, side(c, 1)) : pw }; });
         let x = 0; parts.forEach((p, i) => { x += i ? parts[i - 1].r + SIDE + p.l : 0; p.x = x; });
         const mid = (parts[0].x + x) / 2;
         for (const p of parts) {
@@ -174,6 +177,7 @@ export function build(spec, ctx) {
         }
         ins = m ? b.outs.filter((o) => o.want === m) : [];
         b.outs = b.outs.filter((o) => !ins.includes(o));
+        if (ins.length) settle(b);
         y = b.bottom + 48; cur = ins.length ? m : null;
         continue;
       }
@@ -185,7 +189,7 @@ export function build(spec, ctx) {
     for (const { n, y: fy } of own.reverse()) {
       const e = faultOf(n.id), mid = fy + portOf(n);
       const c = main.has(e.to) || placed.has(e.to) || (owner.has(e.to) && owner.get(e.to) !== n.id) ? run(pseudo({ go: e.to }), new Set()) : run(e.to, main);
-      for (const o of c.outs.splice(0)) { const g = nodes.get(pseudo({ go: o.want })); c.els.push({ n: g, x: o.at.x, y: c.bottom + GAP }); o.end = { x: o.at.x, y: c.bottom + GAP }; o.to = g.id; c.lines.push(o); c.bottom += GAP + 30; }
+      settle(c);
       const x = side(b, 1, fy) + SIDE + side(c, -1);
       shift(c, x, mid + 68);
       b.lines.push({ from: n.id, to: c.els[0].n.id, side: true, pts: [{ x, y: mid }], end: { x, y: mid + 68 }, label: e.label || 'Fault', pill: { x, y: mid + 34 }, fault: true });
