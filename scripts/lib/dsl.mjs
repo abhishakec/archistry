@@ -604,6 +604,7 @@ function keyGrid(items, maxW) {
     if (w <= maxW || cols === 1) return { cols: c, rows, colWs, colW: Math.max(...colWs), w, h: rows * keyRow(items) };
   }
 }
+// Every mark (swatch, line, icon) and its label stand on the middle of their row (user, 2026-12-28); relayoutKey in viewer.js does the same.
 // Draws key items in a grid. Coordinates are relative to `parent` (or absolute when parent is '1').
 function drawKeyItems(d, items, grid, x, y, parent = '1') {
   const colX = grid.colWs.map((_, i) => grid.colWs.slice(0, i).reduce((a, b) => a + b, 0));
@@ -612,7 +613,7 @@ function drawKeyItems(d, items, grid, x, y, parent = '1') {
     const i = at[n];
     const ci = i % grid.cols;
     const cx = x + colX[ci], cy = y + Math.floor(i / grid.cols) * rh;
-    const iw = keyMark(it, wide), ko = Math.round((rh - KS.sw) / 2), sx = cx + Math.round((iw - KS.sw) / 2);
+    const iw = keyMark(it, wide), ko = (rh - KS.sw) / 2, sx = cx + Math.round((iw - KS.sw) / 2);
     const tw = Math.max(40, grid.colWs[ci] - 18 - iw - 6);
     if (it.dot) {
       d.node({ id: d.uid('key_sw'), x: cx, y: cy + 3, w: SYS.key, h: SYS.row - 6, value: '', parent, connectable: '0', tooltip: it.label, style: sysStyle(it.dot) });
@@ -627,7 +628,7 @@ function drawKeyItems(d, items, grid, x, y, parent = '1') {
     }
     const sw = d.cells[d.cells.length - 1], tone = d.tinted && sw.vertex && !it.dot && isHex(sw.style.fillColor) && lum(sw.style.fillColor) > 0.6 && d.tinted.get(sw.style.strokeColor); // the swatch wears the fill its boxes wear
     if (tone) Object.assign(sw.style, { fillColor: tone }, tone === '#ffffff' ? {} : { sfdTint: '1' });
-    d.text(cx + iw + 6, cy + Math.round((rh - 18) / 2), tw, 18, h(it.label), { fontSize: KS.fs, fontColor: d.ink.sub, whiteSpace: undefined }, parent);
+    d.text(cx + iw + 6, cy + Math.round((rh - 18) / 2), tw, 18, h(it.label), { fontSize: KS.fs, fontColor: d.ink.sub, whiteSpace: undefined, verticalAlign: 'middle' }, parent);
   });
 }
 // Classic key under the diagram (used by the "title" and "banner" headers).
@@ -635,7 +636,7 @@ function legendCells(d, x, y, maxW) {
   setKeyScale(d);
   const items = legendItems(d);
   if (!items.length) return 0;
-  d.text(x, y + 3, 44, 18, '<b>Key</b>', { fontSize: 11, fontColor: d.ink.sub });
+  d.text(x, y + (keyRow(items) - 18) / 2, 44, 18, '<b>Key</b>', { fontSize: 11, fontColor: d.ink.sub, verticalAlign: 'middle', spacingLeft: -2 });
   const grid = keyGrid(items, maxW - 46);
   drawKeyItems(d, items, grid, x + 46, y);
   return grid.h;
@@ -757,7 +758,7 @@ function headerCard(d, M, width, contentH, metaLine, opts = {}) {
     const py = 20, ph = H - 2 * py; // always the full height of the header, however few entries
     const kp = d.node({ id: d.uid('hdr_key'), x: kx, y: py, w: kw, h: ph, value: '', parent: frame.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: panel.fillColor, strokeColor: 'none', container: '1', collapsible: '0', recursiveResize: '0' } });
     const top = 16; // the title and the first row stand at the same height in every diagram
-    d.text(16, top, 60, 18, '<b>Key</b>', { fontSize: 9, fontColor: d.ink.sub }, kp.id);
+    d.text(16, top, 60, 18, '<b>Key</b>', { fontSize: 9, fontColor: d.ink.sub, spacingLeft: -2 }, kp.id);
     if (items.length) drawKeyItems(d, items, grid, 16, top + 22, kp.id);
     else d.text(16, top + 22, kw - 32, keyLines.length * 18, keyLines.map((t) => h(t)).join('<br>'), { fontSize: CARD.meta, fontColor: d.ink.sub }, kp.id);
   }
@@ -798,7 +799,7 @@ function bottomKey(d, M, y, width) {
   const H = 16 + grid.h + 4;
   const box = d.node({ id: d.uid('hdrkey'), x: M, y, w: width, h: H, value: '', connectable: '0', style: { fillColor: 'none', strokeColor: 'none', container: '1', collapsible: '0', recursiveResize: '0', sfdHeader: 'key' } });
   d.node({ id: d.uid('hdrkey_rule'), x: 0, y: 0, w: width, h: 1, value: '', parent: box.id, connectable: '0', style: { fillColor: '#dce1ea', strokeColor: 'none', part: '1' } });
-  d.text(0, 16, 44, 18, '<b>Key</b>', { fontSize: 9, fontColor: d.ink.sub }, box.id);
+  d.text(0, 16 + (keyRow(items) - 18) / 2, 44, 18, '<b>Key</b>', { fontSize: 9, fontColor: d.ink.sub, verticalAlign: 'middle', spacingLeft: -2 }, box.id);
   drawKeyItems(d, items, grid, 46, 16, box.id);
   return H;
 }

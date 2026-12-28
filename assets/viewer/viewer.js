@@ -978,7 +978,7 @@
     var kids = page().cells.filter(function (k) { return k.parent === key.id; }), tall = kids.some(isSysIcon) ? 2 : 0;
     var marks = kids.filter(function (k) { return /^key_(sw|line)/.test(k.id); }).map(function (k) {
       var line = !!k.edge, sp = line ? (k.geo.sourcePoint || { x: 0, y: 0 }) : null;
-      return { mark: k, line: line, x: line ? sp.x : k.geo.x, y: line ? sp.y - 9 - tall : k.geo.y - (isSysIcon(k) ? 3 : 4 + tall) };
+      return { mark: k, line: line, x: line ? sp.x : k.geo.x, y: line ? sp.y - 9 - tall : isSysIcon(k) ? k.geo.y - 3 : Math.floor(k.geo.y - 3.5 - tall) };
     });
     var texts = kids.filter(function (k) { return k.vertex && !/^key_/.test(k.id) && k.geo && plain(k.value) !== undefined; });
     var used = {};
@@ -1015,8 +1015,8 @@
       var i = slot(n, cols), ci = i % cols, cx = padX + colX[ci], cy = y0 + Math.floor(i / cols) * ROW, iw = it.line ? LN : SW, sys = isSysIcon(it.mark);
       if (it.line) { it.mark.geo.sourcePoint = { x: cx, y: cy + ROW / 2 }; it.mark.geo.targetPoint = { x: cx + iw, y: cy + ROW / 2 }; it.mark.geo.points = []; }
       else if (sys) { it.mark.geo.x = cx; it.mark.geo.y = cy + 3; it.mark.geo.w = 22; it.mark.geo.h = 16; }
-      else { it.mark.geo.x = cx + Math.round((SW - 11) / 2); it.mark.geo.y = cy + Math.round((ROW - 11) / 2); }
-      if (it.text) { it.text.geo.x = cx + iw + 6; it.text.geo.y = cy + (ROW - 18) / 2; it.text.geo.w = Math.max(40, colWs[ci] - 18 - iw - 6); it.text.geo.h = 18; }
+      else { it.mark.geo.x = cx + Math.round((SW - 11) / 2); it.mark.geo.y = cy + (ROW - 11) / 2; }
+      if (it.text) { it.text.geo.x = cx + iw + 6; it.text.geo.y = cy + (ROW - 18) / 2; it.text.geo.w = Math.max(40, colWs[ci] - 18 - iw - 6); it.text.geo.h = 18; it.text.style.verticalAlign = 'middle'; }
     });
     // the key grows or shrinks to its rows (never below where it began); its header box follows
     var rowsN = Math.floor(slot(items.length - 1, cols) / cols) + 1, need = y0 + rowsN * ROW + 12;
@@ -1041,7 +1041,7 @@
       sw = { id: newId('key_line'), edge: true, parent: key.id, value: '', style: ls, geo: { x: 0, y: 0, w: 0, h: 0, relative: true, points: [] } };
     } else sw = { id: newId('key_sw'), vertex: true, parent: key.id, connectable: '0', value: '', style: { html: '1', whiteSpace: 'wrap', fontFamily: 'Inter', rounded: '1', arcSize: '6', absoluteArcSize: '1', fillColor: tint(col), strokeColor: col, strokeWidth: '1.2' }, geo: { x: 0, y: 0, w: 11, h: 11, relative: false } };
     if (dotSt) sw.style = dotSt;
-    var ref = P.items.filter(function (it) { return it.text; })[0], tst = ref ? JSON.parse(JSON.stringify(ref.text.style)) : { html: '1', fontFamily: 'Inter', text: '', strokeColor: 'none', fillColor: 'none', align: 'left', verticalAlign: 'top', fontColor: '#5c5c5c', fontSize: '9' };
+    var ref = P.items.filter(function (it) { return it.text; })[0], tst = ref ? JSON.parse(JSON.stringify(ref.text.style)) : { html: '1', fontFamily: 'Inter', text: '', strokeColor: 'none', fillColor: 'none', align: 'left', verticalAlign: 'middle', fontColor: '#5c5c5c', fontSize: '9' };
     var tx = { id: newId('keyt'), vertex: true, parent: key.id, value: esc(label || 'New item'), style: tst, geo: { x: 0, y: 0, w: 80, h: 18, relative: false } };
     // start it one row under the last item, so it sorts last and pairs with its own label
     var lastY = P.items.length ? Math.max.apply(null, P.items.map(function (it) { return it.y; })) : P.top - 18;
