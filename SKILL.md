@@ -111,7 +111,9 @@ and folders, writes only between `<!-- archistry:start -->` /
    the repo has `force-app/**/objects` and the user wants a data model or ERD,
    run `archistry erd-from-sfdx` first (with `--objects` to limit it) and edit
    the spec it writes; do not open the object or field XML by hand. The same
-   goes for Flow XML (`flow-from-metadata`) and mapping CSVs. Ask for facts you
+   goes for Flow XML (`flow-from-metadata`) and mapping CSVs. A flow can also
+   come from an org or from a text description or requirements, and an uncommon
+   kind needs a look in Salesforce Help: see `references/flow.md`. Ask for facts you
    cannot find, such as object API names, dates or owners; do not invent them.
    If nobody can answer (a non-interactive run), use plausible placeholders and
    set `"illustrative": true`.

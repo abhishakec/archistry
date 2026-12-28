@@ -2251,7 +2251,7 @@
     var lsnap = labelSnap();
     var copy = function (o) { return JSON.parse(JSON.stringify(o)); };
     c.value = oc.value; ['html', 'fontSize', 'fontColor', 'fontStyle', 'fontFamily'].forEach(function (k) { if (oc.style[k] === undefined) delete c.style[k]; else c.style[k] = oc.style[k]; });
-    if (isPill(c)) c.geo = copy(oc.geo); else if (isMock(c) && RT_CARD !== c) fitText(c);
+    if (isPill(c)) c.geo = copy(oc.geo); else if ((isMock(c) || c.style.sfdHug) && RT_CARD !== c) fitText(c);
     if (fieldRows(c).length) resetRows(c, op, oc);
     axisCells(c).forEach(function (k) { var o = op.cells.filter(function (x) { return x.id === k.id; })[0]; if (o) { k.value = o.value; k.style = copy(o.style); } });
     if (isTbl(c)) tblReset(c, op, oc);
@@ -3283,10 +3283,17 @@
     todo.forEach(function (f) { f(); });
     return true;
   }
+  // The End of a flow is as wide as its text, up to the width of a step (sfdHug), and stays centred under its connector.
+  function fitHug(c) {
+    var g = c.geo, st = c.style, t = 0; wantH(c);
+    try { t = MX.measureLabel(c.value, st, 4000).w; } catch (e) { return; }
+    var w = Math.min(+st.sfdHug, Math.ceil((t + (parseFloat(st.spacingLeft) || 0) + 16) / 20) * 20);
+    g.x += (g.w - w) / 2; g.w = w;
+  }
   function fitText(c) {
     if (isPill(c)) { fitPill(c); return; }
     if (!c || !c.vertex || !c.geo || c.geo.relative || !c.value || c.style.sfdHeader !== undefined || c.style.part === '1' || isZone(c)) return; // a zone's height follows its contents (zoneFit)
-    if (isMock(c)) fitWide(c);
+    if (isMock(c)) fitWide(c); else if (+c.style.sfdHug) fitHug(c);
     var near = isMock(c) ? [c] : rowMates(c), row = near.concat(farMates(c, near)), H, open = false, ls = null, moved = {}, high = function (o) { H = Math.max(H, wantH(o)); };
     var even = function () { return row.every(function (o) { return Math.abs(H - o.geo.h) < 1; }); };
     H = 0; row.forEach(high); if (even()) return;

@@ -305,7 +305,7 @@ const commands = {
   'flow-from-metadata'(pos, opt) {
     if (!pos[0]) fail('usage: archistry flow-from-metadata <My_Flow.flow-meta.xml> -o spec.json [--title "..."]');
     let spec;
-    try { spec = flowFromMetadata(fs.readFileSync(pos[0], 'utf8'), { title: opt.title }); } catch (e) { fail(e.message, 2); }
+    try { spec = flowFromMetadata(fs.readFileSync(pos[0], 'utf8'), { title: opt.title, note: (m) => console.error('  NOTE  ' + m) }); } catch (e) { fail(e.message, 2); }
     emitSpec(spec, opt);
   },
 

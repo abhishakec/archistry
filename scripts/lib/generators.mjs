@@ -107,12 +107,23 @@ const FLOW_ELEMENTS = {
   transforms: { kind: 'task', element: 'transform', sub: 'Transform' }, orchestratedStages: { kind: 'subprocess', element: 'stage', sub: 'Stage' }, apexPluginCalls: { kind: 'system', element: 'apex', sub: 'Apex Plugin' }, recordRollbacks: { kind: 'system', element: 'rollback', sub: 'Roll Back Records' },
 };
 // the words Flow Builder shows for the settings of a flow
-const FLOW_TYPES = { AutoLaunchedFlow: 'Autolaunched Flow', Flow: 'Screen Flow', Orchestrator: 'Orchestration', InvocableProcess: 'Process', Workflow: 'Process', CustomEvent: 'Process' };
+const FLOW_TYPES = { AutoLaunchedFlow: 'Autolaunched Flow (No Trigger)', Flow: 'Screen Flow', Orchestrator: 'Autolaunched Orchestration (No Trigger)', ApprovalWorkflow: 'Autolaunched Flow Approval Process (No Trigger)', InvocableProcess: 'Process', Workflow: 'Process', CustomEvent: 'Process' };
+// what starts a flow (triggerType) -> the first word of its kind
+const FLOW_BY = { Scheduled: 'Schedule', PlatformEvent: 'Platform Event', DataCloudDataChange: 'Data Cloud', DataGraphDataChange: 'Data Graph', Capability: 'Template', IndivRelatedRecord: 'Record', Segment: 'Segment', Activation: 'Activation', AutomationEvent: 'Automation Event', ExternalSystemChange: 'External System Change', FormSubmissionEvent: 'Form', RecordBeforeSave: 'Record', RecordAfterSave: 'Record', RecordBeforeDelete: 'Record' };
+// elementSubtype -> the name of the element in Flow Builder
+const FLOW_SUBTYPES = { WaitDuration: 'Wait for Amount of Time', WaitDate: 'Wait Until Date', WaitUntilEvent: 'Wait Until Event', SplitPathByDate: 'Split Path by Date', SplitPathByField: 'Split Path by Field', SendToFlow: 'Send to Flow', AddPromptInstructions: 'Add Prompt Instructions' };
+const FLOW_ACTIONS = { emailSimple: 'Send Email', emailAlert: 'Email Alert', customNotificationAction: 'Send Custom Notification', chatterPost: 'Post to Chatter', submit: 'Submit for Approval', generatePromptResponse: 'Prompt Template', externalService: 'External Service', apex: 'Apex' };
+// "Status equals Closed": the conditions of a decision, an entry or a search, in words
+const FLOW_OPS = { EqualTo: 'equals', NotEqualTo: 'is not', GreaterThan: 'is greater than', GreaterThanOrEqualTo: 'is at least', LessThan: 'is less than', LessThanOrEqualTo: 'is at most', StartsWith: 'starts with', EndsWith: 'ends with', In: 'is in', NotIn: 'is not in' };
+const flowTests = (list, logic, left, right) => list.map((c) => { const v = child(c, right), op = txt(c, 'operator'), val = v && v.children[0] ? (v.children[0].text || '').trim() : ''; if (/^Is(Null|Blank|Empty|Changed)$/.test(op) && /^(true|false|)$/i.test(val)) return `${flowWords(txt(c, left))} ${op === 'IsChanged' ? (/false/i.test(val) ? 'has not changed' : 'has changed') : /false/i.test(val) ? 'has a value' : 'is empty'}`; return `${flowWords(txt(c, left))} ${FLOW_OPS[op] || op.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()} ${flowWords(val)}`.trim(); }).join(/^or$/i.test(logic) ? ' or ' : /^(and|)$/i.test(logic) ? ' and ' : ', ') + (logic && !/^(and|or)$/i.test(logic) && list.length ? ` (logic: ${logic})` : '');
 const FLOW_ON = { Create: 'A record is created', Update: 'A record is updated', CreateAndUpdate: 'A record is created or updated', Delete: 'A record is deleted' };
 const FLOW_WHEN = { RecordBeforeSave: 'Fast Field Updates', RecordAfterSave: 'Actions and Related Records' };
 // One short line on what an element does: its own description when the admin wrote one, else read from its settings.
 const flowWords = (s) => String(s || '').replace(/^\$Record\./, '').replace(/^\$/, '').replace(/\{!|\}/g, '');
 const flowSome = (list, n = 3) => { const l = [...new Set(list.map(flowWords).filter(Boolean))]; if (l.length > n) return `${l.slice(0, n).join(', ')} and ${l.length - n} more`; return l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l.join(''); };
+const node0 = (el, name) => txt(el, 'label') || name;
+const flowAction = (el) => { const t = txt(el, 'actionType'), n = txt(el, 'actionName'), w = FLOW_ACTIONS[t]; return !w ? `Action: ${n || t}` : n && n !== t && t !== 'customNotificationAction' ? `${w}: ${n}` : w; };
+const flowPrompt = (el) => txt(el, 'elementSubtype') === 'AddPromptInstructions' || kids(el, 'assignmentItems').some((a) => /^\$Output\.Prompt/.test(txt(a, 'assignToReference')));
 function flowDoes(tag, el) {
   const own = txt(el, 'description').replace(/\s+/g, ' ').trim();
   if (own) { if (own.length <= 100) return own; const first = (/^.{12,99}?[.!?](?=\s)/.exec(own) || [])[0]; return first || own.slice(0, 97).replace(/\s+\S*$/, '') + '...'; }
@@ -122,15 +133,17 @@ function flowDoes(tag, el) {
   if (tag === 'recordUpdates') return sets ? `Sets ${sets}${by ? ` where ${by} match${/,| and /.test(by) ? '' : 'es'}` : ''}.` : ref ? `Saves the changes in ${ref}.` : '';
   if (tag === 'recordDeletes') return ref ? `Deletes the records in ${ref}.` : by ? `Deletes the records found by ${by}.` : '';
   if (tag === 'decisions') { const on = flowSome(kids(el, 'rules').flatMap((r) => kids(r, 'conditions').map((c) => txt(c, 'leftValueReference')))); return on ? `Checks ${on}.` : `Chooses between ${flowSome(of('rules', 'label'), 4)}.`; }
+  if (tag === 'assignments' && flowPrompt(el)) { const v = kids(el, 'assignmentItems').map((a) => { const k = child(a, 'value'); return k && k.children[0] ? (k.children[0].text || '').trim() : ''; }).filter(Boolean).join(' ').replace(/\{!([^}]*)\}/g, '[$1]').replace(/\s+/g, ' '); return v ? `Adds to the prompt: ${v.length > 78 ? v.slice(0, 75).replace(/\s+\S*$/, '') + '...' : v}` : 'Adds text to the prompt.'; }
   if (tag === 'assignments') { const on = flowSome(of('assignmentItems', 'assignToReference')); return on ? `Sets the value of ${on}.` : ''; }
   if (tag === 'loops') return txt(el, 'collectionReference') ? `Goes through each record in ${flowWords(txt(el, 'collectionReference'))}.` : '';
-  if (tag === 'screens') { const on = flowSome(kids(el, 'fields').filter((f) => txt(f, 'fieldType') !== 'DisplayText').map((f) => txt(f, 'fieldText').replace(/<[^>]*>/g, '') || txt(f, 'name'))); return on ? `Asks for ${on}.` : ''; }
+  if (tag === 'screens') { const on = flowSome(kids(el, 'fields').filter((f) => txt(f, 'fieldType') !== 'DisplayText').map((f) => txt(f, 'fieldText').replace(/<[^>]*>/g, '') || txt(f, 'name'))); const says = kids(el, 'fields').map((f) => txt(f, 'fieldText')).join(' ').replace(/<[^>]*>|&[a-z]+;/g, ' ').replace(/\s+/g, ' ').replace(/\{!([^}]*)\}/g, '[$1]').trim(); return on ? `Asks for ${on}.` : says ? `Shows: ${says.length > 85 ? says.slice(0, 82).replace(/\s+\S*$/, '') + '...' : says}` : ''; }
   if (tag === 'actionCalls' || tag === 'subflows') { const on = flowSome(of(tag === 'subflows' ? 'inputAssignments' : 'inputParameters', 'name')); return on ? `Runs with ${on}.` : tag === 'subflows' ? 'Runs another flow, then continues here.' : 'Runs the action, then continues here.'; }
   if (tag === 'customErrors') { const m = txt(kids(el, 'customErrorMessages')[0] || el, 'errorMessage'); return m && m.length <= 90 ? `Shows "${flowWords(m)}"` : ''; }
+  if (tag === 'orchestratedStages') { const on = flowSome(of('stageSteps', 'label')); return on ? `Steps: ${on}.` : ''; }
   if (tag === 'collectionProcessors') return txt(el, 'collectionReference') ? `Works on ${flowWords(txt(el, 'collectionReference'))}.` : '';
   return '';
 }
-export function flowFromMetadata(xmlText, { title = null } = {}) {
+export function flowFromMetadata(xmlText, { title = null, note = () => {} } = {}) {
   const doc = parseXml(xmlText);
   const flow = doc.children.find((c) => c.tag === 'Flow');
   if (!flow) throw new Error('not a Flow metadata file: no <Flow> root element');
@@ -142,8 +155,14 @@ export function flowFromMetadata(xmlText, { title = null } = {}) {
       if (!name) continue;
       const label = txt(el, 'label') || name;
       const node = { id: name, kind: def.kind, element: def.element, label };
-      if (def.sub && def.kind !== 'gateway') node.sub = tag === 'actionCalls' ? `Action: ${txt(el, 'actionName') || txt(el, 'actionType')}` : tag === 'subflows' ? `Subflow: ${txt(el, 'flowName')}` : /^record/.test(tag) && txt(el, 'object') ? `${def.sub}: ${txt(el, 'object')}` : def.sub;
+      if (def.sub && def.kind !== 'gateway') node.sub = tag === 'actionCalls' ? flowAction(el) : tag === 'subflows' ? `Subflow: ${txt(el, 'flowName')}` : /^record/.test(tag) && txt(el, 'object') ? `${def.sub}: ${txt(el, 'object')}` : def.sub;
       const detail = flowDoes(tag, el); if (detail) node.detail = detail;
+      const subtype = FLOW_SUBTYPES[txt(el, 'elementSubtype')] || (tag === 'waits' ? 'Wait for Conditions' : '');
+      if (subtype) node.sub = subtype;
+      if (tag === 'assignments' && flowPrompt(el)) Object.assign(node, { element: 'prompt', sub: 'Add Prompt Instructions' });
+      if (tag === 'actionCalls' && txt(el, 'actionType') === 'apex') node.element = 'apex';
+      if (tag === 'decisions') { const says = kids(el, 'rules').map((r) => { const t = flowTests(kids(r, 'conditions'), txt(r, 'conditionLogic'), 'leftValueReference', 'rightValue'); return t && `${txt(r, 'label') || txt(r, 'name')}: ${t}`; }).filter(Boolean); if (says.length) node.note = says.join('. ') + '.'; }
+      if (/^record(Lookups|Updates|Deletes)$/.test(tag) && kids(el, 'filters').length) node.note = `Where ${flowTests(kids(el, 'filters'), txt(el, 'filterLogic'), 'field', 'value')}.`;
       if (tag === 'collectionProcessors' && /sort/i.test(txt(el, 'collectionProcessorType'))) Object.assign(node, { element: 'sort', sub: 'Collection Sort' });
       nodes.push(node);
       if (tag === 'decisions') {
@@ -159,33 +178,51 @@ export function flowFromMetadata(xmlText, { title = null } = {}) {
       const ft = target(el, 'faultConnector'); if (ft) edges.push({ from: name, to: ft, label: 'Fault', kind: 'exception' });
     }
   }
+  // an element this version does not know yet is still drawn, under its own name, with every path that leaves it
+  for (const el of flow.children) {
+    const name = txt(el, 'name');
+    if (FLOW_ELEMENTS[el.tag] || !name || !child(el, 'locationX')) continue;
+    const kind = el.tag.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/s$/, '').replace(/^./, (c) => c.toUpperCase());
+    nodes.push(Object.assign({ id: name, kind: 'system', element: 'action', label: txt(el, 'label') || name, sub: kind }, txt(el, 'description') ? { detail: flowDoes(el.tag, el) } : {}));
+    const seen = (n, says) => { for (const c of n.children) if (/connector$/i.test(c.tag)) { const t = txt(c, 'targetReference'), bad = /^fault/i.test(c.tag); if (t) edges.push({ from: name, to: t, label: bad ? 'Fault' : says, ...(bad ? { kind: 'exception' } : {}) }); } else if (c.children.length) seen(c, txt(c, 'label') || says); };
+    seen(el, '');
+    note(`"${node0(el, name)}" is a ${kind} element, which has no picture of its own yet: check what it does in Salesforce Help and write its "sub" and "detail"`);
+  }
   // the Start element: the kind of flow and what starts it, in the words of Flow Builder
   const start = child(flow, 'start'), pt = txt(flow, 'processType');
   let name = FLOW_TYPES[pt] || (pt ? pt.replace(/([a-z])([A-Z])/g, '$1 $2') : 'Flow'), trigger = name;
   const settings = {};
   if (start) {
-    const obj = txt(start, 'object'), tt = txt(start, 'triggerType'), rt = txt(start, 'recordTriggerType'), sch = child(start, 'schedule'), record = /^Record/.test(tt), conditions = kids(start, 'filters').length;
-    if (record) name = 'Record-Triggered Flow'; else if (tt === 'Scheduled' || sch) name = 'Schedule-Triggered Flow'; else if (tt === 'PlatformEvent') name = 'Platform Event-Triggered Flow';
+    const obj = txt(start, 'object'), tt = txt(start, 'triggerType'), rt = txt(start, 'recordTriggerType'), sch = child(start, 'schedule'), record = /^Record/.test(tt), conditions = kids(start, 'filters').length,
+    by = FLOW_BY[tt] || (tt ? tt.replace(/([a-z])([A-Z])/g, '$1 $2') : sch && 'Schedule');
+    if (by) name = `${by}-Triggered ${pt === 'Orchestrator' ? 'Orchestration' : pt === 'ApprovalWorkflow' ? 'Flow Approval Process' : pt === 'PromptFlow' ? 'Prompt Flow' : 'Flow'}`;
+    if (tt && !FLOW_BY[tt]) note(`trigger type ${tt} is not known here: check its name and start settings in Salesforce Help`);
+    const cap = kids(start, 'capabilityTypes')[0];
+    if (cap) { settings['Prompt Template Type'] = txt(cap, 'capabilityName').replace(/^.*:\/\//, '').replace(/([a-z])([A-Z])/g, '$1 $2'); const ins = kids(cap, 'inputs').map((i) => txt(i, 'name')).filter(Boolean); if (ins.length) settings.Inputs = flowSome(ins); }
     if (obj) settings[tt === 'PlatformEvent' ? 'Platform Event' : 'Object'] = obj;
-    if (record) settings.Trigger = FLOW_ON[tt === 'RecordBeforeDelete' ? 'Delete' : rt] || rt || tt;
+    if (txt(start, 'segment')) settings.Segment = txt(start, 'segment');
+    if (record || (tt === 'DataCloudDataChange' && FLOW_ON[rt])) settings.Trigger = FLOW_ON[tt === 'RecordBeforeDelete' ? 'Delete' : rt] || rt || tt;
     if (sch) { settings['Start Date'] = txt(sch, 'startDate'); settings['Start Time'] = txt(sch, 'startTime').replace(/^(\d\d:\d\d).*$/, '$1'); }
     if (txt(sch || start, 'frequency')) settings.Frequency = txt(sch || start, 'frequency');
     if (obj && (conditions || txt(start, 'filterFormula'))) settings.Conditions = conditions ? String(conditions) : 'Formula';
-    if (FLOW_WHEN[tt]) settings['Optimize for'] = FLOW_WHEN[tt];
+    if (FLOW_WHEN[tt] && pt === 'AutoLaunchedFlow') settings['Optimize for'] = FLOW_WHEN[tt];
     for (const [k, v] of Object.entries(settings)) if (!v) delete settings[k];
     trigger = [obj && `${name} on ${obj}`, settings.Trigger && settings.Trigger.toLowerCase()].filter(Boolean).join(', ') || name;
-    const t = target(start, 'connector'); if (t) edges.push(Object.assign({ from: '__start', to: t }, record ? { label: 'Run Immediately' } : {}));
+    const t = target(start, 'connector'); if (t) edges.push(Object.assign({ from: '__start', to: t }, record && !/^(Orchestrator|ApprovalWorkflow)$/.test(pt) ? { label: 'Run Immediately' } : {}));
     for (const sp of kids(start, 'scheduledPaths')) { const st = target(sp, 'connector'); if (st) edges.push({ from: '__start', to: st, label: txt(sp, 'label') || (txt(sp, 'pathType') === 'AsyncAfterCommit' ? 'Run Asynchronously' : 'Scheduled Path') }); }
   } else {
     const se = txt(flow, 'startElementReference');
     if (se) edges.push({ from: '__start', to: se });
   }
-  nodes.unshift(Object.assign({ id: '__start', kind: 'start', element: 'start', label: name, sub: 'Start' }, Object.keys(settings).length ? { settings } : {}));
+  // what the caller passes in and gets back, for a flow that something else runs
+  if (!start || !txt(start, 'triggerType')) for (const [k, flag] of [['Inputs', 'isInput'], ['Outputs', 'isOutput']]) { const v = kids(flow, 'variables').filter((x) => txt(x, flag) === 'true').map((x) => txt(x, 'name')); if (v.length) settings[k] = flowSome(v, 2); }
+  const entry = start && kids(start, 'filters').length ? `Runs when ${flowTests(kids(start, 'filters'), txt(start, 'filterLogic'), 'field', 'value')}${txt(start, 'doesRequireRecordChangedToMeetCriteria') === 'true' ? ', only when a change makes the record meet this' : ''}.` : '';
+  nodes.unshift(Object.assign({ id: '__start', kind: 'start', element: 'start', label: name, sub: 'Start' }, Object.keys(settings).length ? { settings } : {}, entry ? { note: entry } : {}));
   const ids = new Set(nodes.map((n) => n.id));
   const clean = edges.filter((e) => ids.has(e.from) && ids.has(e.to));
   const hasOut = new Set(clean.map((e) => e.from));
   let ends = 0;
   for (const n of [...nodes]) if (!hasOut.has(n.id) && n.kind !== 'start') { if (ends++ === 0) nodes.push({ id: '__end', kind: 'end', element: 'end', label: 'End' }); clean.push({ from: n.id, to: '__end' }); }
-  const label = txt(flow, 'label') || 'Flow';
-  return { type: 'flow-logic', illustrative: false, title: title || label, subtitle: `${trigger}: ${nodes.length - 1 - (ends ? 1 : 0)} elements, generated from Flow metadata`, direction: 'TB', nodes, edges: clean };
+  const label = txt(flow, 'label') || 'Flow', count = nodes.length - 1 - (ends ? 1 : 0);
+  return { type: 'flow-logic', illustrative: false, title: title || label, subtitle: `${trigger}: ${count} element${count === 1 ? '' : 's'}, generated from Flow metadata`, direction: 'TB', nodes, edges: clean };
 }

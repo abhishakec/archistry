@@ -5,17 +5,18 @@
 import { Diagram, finishPage, drawCard, tileValue, capWrap, h, up10, textWidth, solid, LOOK } from '../dsl.mjs';
 import { build as buildCanvas } from './canvas.mjs';
 
-const ORANGE = '#dd7a01', PINK = '#ff538a', NAVY = '#032d60', RED = '#ea001e', LINE = '#5c5c5c';
+const PROMPT = '#2f2cb7', ORANGE = '#dd7a01', PINK = '#ff538a', NAVY = '#032d60', RED = '#ea001e', LINE = '#5c5c5c';
 // element -> its name in Flow Builder, its icon, the group of the "Add Element" menu
 const EL = {
   start: ['Start', 'standard/flow_start'], end: ['', 'standard/flow_end'],
   screen: ['Screen', 'standard/screen', 'screen'], action: ['Action', 'standard/lightning_component', 'interaction'], subflow: ['Subflow', 'standard/flow', 'interaction'], apex: ['Apex', 'standard/apex', 'interaction'],
-  error: ['Custom Error Message', 'tile/triangle_alert:red'], stage: ['Stage', 'standard/orchestrator', 'interaction'],
+  error: ['Custom Error Message', 'tile/triangle_alert:red'], stage: ['Stage', 'standard/orchestrator', 'stage'],
+  prompt: ['Add Prompt Instructions', 'standard/prompt_builder', 'prompt'],
   assignment: ['Assignment', 'standard/assignment', 'logic'], decision: ['Decision', 'standard/decision', 'logic'], loop: ['Loop', 'standard/loop', 'logic'], wait: ['Wait', 'tile/clock:orange', 'logic'],
   filter: ['Collection Filter', 'standard/filter', 'logic'], sort: ['Collection Sort', 'standard/sort', 'logic'], transform: ['Transform', 'standard/data_mapping', 'logic'],
   get: ['Get Records', 'standard/record_lookup', 'data'], create: ['Create Records', 'standard/record_create', 'data'], update: ['Update Records', 'standard/record_update', 'data'], delete: ['Delete Records', 'standard/record_delete', 'data'], rollback: ['Roll Back Records', 'tile/refresh_cw:pink', 'data'],
 };
-const GROUPS = [['screen', 'Screen', '#1b96ff'], ['interaction', 'Action or subflow', NAVY], ['logic', 'Logic', ORANGE], ['data', 'Data', PINK]];
+const GROUPS = [['screen', 'Screen', '#1b96ff'], ['interaction', 'Action or subflow', NAVY], ['stage', 'Stage', '#107cad'], ['prompt', 'Prompt instructions', PROMPT], ['logic', 'Logic', ORANGE], ['data', 'Data', PINK]];
 // specs written before "element" existed say it in the kind, the sub line or a "Loop:" name
 const BY_SUB = [[/^get record/i, 'get'], [/^create record/i, 'create'], [/^update record/i, 'update'], [/^delete record/i, 'delete'], [/^roll ?back/i, 'rollback'], [/^assign/i, 'assignment'], [/^screen/i, 'screen'], [/^subflow/i, 'subflow'], [/^custom error/i, 'error'], [/^transform/i, 'transform'], [/sort/i, 'sort'], [/^collection|filter/i, 'filter'], [/^apex/i, 'apex'], [/^stage/i, 'stage'], [/^action/i, 'action']];
 const BY_KIND = { start: 'start', end: 'end', gateway: 'decision', decision: 'decision', event: 'wait', user: 'screen', subprocess: 'subflow' };
@@ -77,6 +78,8 @@ export function build(spec, ctx) {
     outsOf.get(e.from).push(e);
   }
   for (const n of [...nodes.values()]) if (n.el !== 'end' && !outsOf.get(n.id).some((e) => !e.fault)) outsOf.get(n.id).push({ from: n.id, to: pseudo({ el: 'end', label: 'End' }), label: '' });
+  // a loop with nothing after it still has its After Last path
+  for (const n of [...nodes.values()]) if (n.el === 'loop') { const o = outsOf.get(n.id).filter((e) => !e.fault); if (o.length === 1 && nodes.get(o[0].to).el !== 'end' && !/last/i.test(o[0].label)) { o[0].label = o[0].label || 'For Each'; outsOf.get(n.id).push({ from: n.id, to: pseudo({ el: 'end', label: 'End' }), label: 'After Last' }); } }
   const flow = (id) => outsOf.get(id).filter((e) => !e.fault), faultOf = (id) => outsOf.get(id).find((e) => e.fault);
   { const on = new Set(), done = new Set();
     const walk = (id) => { on.add(id); for (const e of outsOf.get(id)) { if (on.has(e.to) && nodes.get(e.to).el !== 'loop') e.to = pseudo({ go: e.to }); else if (!done.has(e.to) && !on.has(e.to)) walk(e.to); } on.delete(id); done.add(id); };
@@ -93,7 +96,7 @@ export function build(spec, ctx) {
     return good.find((c) => !good.some((o) => o !== c && reach(o, stop).has(c)));
   };
 
-  // ---- sizes: every card the same
+  // ---- sizes: every card the same, but for an End
   const subOf = (n) => (n.sub !== undefined ? String(n.sub) : EL[n.el][0]);
   const nameOf = (n) => String(n.label || (n.el === 'end' ? 'End' : n.el === 'start' ? 'Start' : n.id)).replace(/^loop:\s*/i, '');
   const cards = [...nodes.values()].filter((n) => !n.go);
@@ -107,10 +110,12 @@ export function build(spec, ctx) {
   W = Math.min(320, up10(W / 2) * 2);
   const does = new Map(cards.filter(doesOf).map((n) => [n.id, capWrap(d, doesOf(n), W - 26)]));
   const two = cards.some((n) => textWidth(nameOf(n), LOOK.title, true, sans) * 1.03 + 66 > W), HEAD = two ? 74 : 56, H = told ? HEAD + 30 + 14 * (Math.max(...[...does.values()].map((l) => l.length)) - 1) : two ? 74 : H0;
-  const startH = settings.length ? HEAD + 12 + settings.length * 18 : H, hOf = (n) => (n.el === 'start' ? startH : n.go ? 30 : n.el === 'end' ? H0 : H);
+  // an End is only as wide as its icon and text (52 before the text, 16 after it), and lower than a step
+  const endW = (n) => Math.min(W, up10((52 + 16 + Math.max(textWidth(nameOf(n), LOOK.title, true, sans), textWidth(subOf(n), LOOK.detail, false, sans)) * 1.03) / 2) * 2), endH = (n) => (subOf(n) || endW(n) === W ? H0 : 44);
+  const startH = settings.length ? HEAD + 12 + settings.length * 18 : H, hOf = (n) => (n.el === 'start' ? startH : n.go ? 30 : n.el === 'end' ? endH(n) : H);
   const portOf = (n) => (does.has(n.id) || (n.el === 'start' && settings.length) ? HEAD / 2 : hOf(n) / 2); // side paths leave beside the title
   const goW = (n) => up10(textWidth('Go to ' + nameOf(nodes.get(n.go)), 11, true, sans) * 1.03 + 44);
-  const wOf = (n) => (n.go ? goW(n) : W);
+  const wOf = (n) => (n.go ? goW(n) : n.el === 'end' ? endW(n) : W);
 
   // ---- layout: a block is a run of elements around x = 0 that starts at y = 0
   const placed = new Set();
@@ -216,7 +221,7 @@ export function build(spec, ctx) {
       if (group) used.add(group);
       const o = { id: String(n.id).startsWith('~') ? 'end' : n.id, label: nameOf(n), sub: subOf(n), icon: n.icon && !/^(tile|utility|standard|generic)\//.test(n.icon) ? n.icon : icon, link: n.link, tooltip: n.note || n.tooltip, kind: 'neutral' };
       c = n.el === 'start' && settings.length ? drawFlowCard(d, o, box, settings, null, HEAD) : does.has(n.id) ? drawFlowCard(d, o, box, [], does.get(n.id), HEAD) : drawCard(d, o, box);
-      Object.assign(c.style, { fillColor: '#ffffff', strokeColor: '#b3c0cf', strokeWidth: 1.2 });
+      Object.assign(c.style, { fillColor: '#ffffff', strokeColor: '#b3c0cf', strokeWidth: 1.2 }, n.el === 'end' ? { sfdHug: W } : {});
       delete c.style.sfdTint;
     }
     cell.set(n.id, c); boxes.push(c);
