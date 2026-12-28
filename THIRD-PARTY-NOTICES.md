@@ -68,7 +68,7 @@ library. If you are the owner and want them removed or credited differently,
 please open an issue and it will be done promptly.
 
 If your organisation needs a strictly licence-clean distribution, remove the
-`product/`, `platform/`, `industry/` and `doctype/` entries from
+`product/`, `cloud/`, `platform/`, `industry/` and `doctype/` entries from
 `assets/icons/catalog.json`. Diagrams still build; affected boxes render as
 plain cards.
 
