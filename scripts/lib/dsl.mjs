@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { measureLabel, textWidth } from './mx.mjs';
+import { isConnector, measureLabel, textWidth } from './mx.mjs';
 import { route } from './router.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -1007,8 +1007,18 @@ function liftBoxes(d) {
 }
 
 /** Adds header + legend, normalises coordinates, returns an mx page object. */
+// One corner for every connector that bends, in every type (user, 2026-12-28). draw.io halves arcSize, so this is a radius of 8px.
+// Lines that share a trunk all bend with the same corner, so they stay on top of each other. viewer.js draws new ones the same way.
+export const CORNER = 16;
+function roundConnectors(d) {
+  for (const c of d.cells) {
+    if (!isConnector(c) || c.style.curved === '1') continue;
+    if (/orthogonal|elbow|segment/.test(c.style.edgeStyle || '') || String(c.style.rounded) === '1') Object.assign(c.style, { rounded: '1', arcSize: CORNER });
+  }
+}
 export function finishPage(d, opts = {}) {
   liftBoxes(d);
+  roundConnectors(d);
   // a coloured label reads on a tinted container too: at least 4.5:1, the line keeps its own colour
   for (const c of d.cells) if ((c.edge || c.style.fillColor === 'none') && isHex(c.style.fontColor) && lum(c.style.fontColor) < 0.4) c.style.fontColor = readable(c.style.fontColor);
   // house rule: no em or en dashes in the header text; a plain hyphen instead

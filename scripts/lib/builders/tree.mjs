@@ -105,7 +105,7 @@ export function build(spec, ctx) {
     cells.set(n, cell);
     if (n.id) cells.set(n.id, cell);
   }
-  const line = { edgeStyle: 'orthogonalEdgeStyle', endArrow: spec.arrows ? 'block' : 'none', strokeColor: d.ink.line, strokeWidth: 1.2, rounded: '0', labelBackgroundColor: 'none' }; // square corners: branches that share a trunk meet in a clean T, with no notch
+  const line = { edgeStyle: 'orthogonalEdgeStyle', endArrow: spec.arrows ? 'block' : 'none', strokeColor: d.ink.line, strokeWidth: 1.2, labelBackgroundColor: 'none' };
   for (const n of all) {
     if (n._virtual) continue;
     const a = cells.get(n).geo;

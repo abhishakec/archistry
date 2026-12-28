@@ -108,7 +108,7 @@
             {
               "label": "Agentforce Specialist",
               "sub": "Agents and prompts",
-              "icon": "product/agentforce"
+              "icon": "tile/bot:teal"
             },
             {
               "label": "Data Architect",

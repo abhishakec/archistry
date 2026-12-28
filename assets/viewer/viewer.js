@@ -2394,7 +2394,7 @@
         if (into) line(plainLook(into), pill.id, b.id);
       }
       e = line(plainLook(curve), a.id, pill.id);
-    } else { e = line({ html: '1', edgeStyle: 'orthogonalEdgeStyle', rounded: '1', arcSize: '8', strokeColor: '#514f4d', strokeWidth: '1.2', endArrow: 'block', endFill: '1', endSize: '5', fontSize: '9' }, a.id, b.id); if (!ltr) { e.style.exitX = '0'; e.style.entryX = '1'; } }
+    } else { e = line({ html: '1', edgeStyle: 'orthogonalEdgeStyle', rounded: '1', arcSize: '16', strokeColor: '#514f4d', strokeWidth: '1.2', endArrow: 'block', endFill: '1', endSize: '5', fontSize: '9' }, a.id, b.id); if (!ltr) { e.style.exitX = '0'; e.style.entryX = '1'; } }
     S.sel = new Set([e.id]); render();
   }
   function fieldsHtml(c) {
@@ -3670,7 +3670,7 @@
     if (a === b) return;
     var ra = cellById(a), rb = cellById(b); if (isRow(ra) && isRow(rb)) { if (ra.parent !== rb.parent) connectRows(ra, rb); return; }
     pushUndo();
-    var c = { id: newId('edge'), value: '', style: { html: '1', edgeStyle: 'orthogonalEdgeStyle', rounded: '1', strokeColor: '#514f4d', strokeWidth: '1.5', endArrow: 'block', endFill: '1', endSize: '6', fontSize: '11', fontColor: '#032d60', labelBackgroundColor: '#ffffff' }, edge: true, parent: '1', source: a, target: b, geo: { x: 0, y: 0, w: 0, h: 0, relative: true } };
+    var c = { id: newId('edge'), value: '', style: { html: '1', edgeStyle: 'orthogonalEdgeStyle', rounded: '1', arcSize: '16', strokeColor: '#514f4d', strokeWidth: '1.5', endArrow: 'block', endFill: '1', endSize: '6', fontSize: '11', fontColor: '#032d60', labelBackgroundColor: '#ffffff' }, edge: true, parent: '1', source: a, target: b, geo: { x: 0, y: 0, w: 0, h: 0, relative: true } };
     page().cells.push(c);
     S.sel = new Set([c.id]); render();
   }

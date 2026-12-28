@@ -178,7 +178,7 @@ the hub, then the connected systems and the gaps.
   more stacked cards that are not held level with a partner.
 - Crossing connectors hop over each other (line jumps), so a crossing never
   reads as a junction.
-- Every bend is a right angle with rounded corners. Links never cross a zone
+- Every bend is a right angle with rounded corners (8px, the same in every type). Links never cross a zone
   they do not start or end in unless there is no alternative.
 - Cards that face each other and sit nearly level are nudged onto one centre
   line.

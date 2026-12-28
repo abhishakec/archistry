@@ -63,7 +63,9 @@ Rules:
   manager to project manager). `examples/org-chart.json` is the pattern.
   Give every box the icon of what it does, not a person: `tile/shield_check` for
   security, `tile/code` for developers, `tile/graduation_cap` for training, in
-  one tile colour per group.
+  one tile colour per group. Keep one icon style in the chart: a role that works
+  with a product gets a tile too (`tile/bot` for an Agentforce specialist), not
+  the product logo.
 - About 30 nodes per page. Past that, cut the tree at a level and draw each
   branch on its own page.
 

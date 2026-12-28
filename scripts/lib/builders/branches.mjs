@@ -69,7 +69,7 @@ export function build(spec, ctx) {
       d.node({ id: d.uid(a.cell.id + '_badge'), x: c.w - w - 8, y: look.low ? c.h - 24 : 8, w, h: 16, value: `<b>${h(String(a.n.badge))}</b>`, parent: a.cell.id, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: fill, strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 10, fontColor: look.low ? '#5c5c5c' : '#ffffff', whiteSpace: undefined, part: '1' }, look.low ? { sfdBadgePos: 'br', sfdTint: '1' } : {}) });
     }
   }
-  for (const a of all) if (a.up && !a.up.box) d.edge({ id: d.uid('t'), source: a.up.cell.id, target: a.cell.id, value: a.n.edgeLabel ? h(a.n.edgeLabel) : '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', endArrow: spec.arrows ? 'block' : 'none', strokeColor: d.ink.line, strokeWidth: 1.2, rounded: '0', labelBackgroundColor: 'none', sfdTl: '1' }, a.n.dotted ? { dashed: '1', dashPattern: '4 3' } : {}) });
+  for (const a of all) if (a.up && !a.up.box) d.edge({ id: d.uid('t'), source: a.up.cell.id, target: a.cell.id, value: a.n.edgeLabel ? h(a.n.edgeLabel) : '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', endArrow: spec.arrows ? 'block' : 'none', strokeColor: d.ink.line, strokeWidth: 1.2, labelBackgroundColor: 'none', sfdTl: '1' }, a.n.dotted ? { dashed: '1', dashPattern: '4 3' } : {}) });
   for (const l of spec.links || []) {
     const a = d.cells.find((c) => c.id === l.from), b = d.cells.find((c) => c.id === l.to);
     if (!a || !b) { d.warnings.push(`link skipped — unknown id: ${l.from} -> ${l.to}`); continue; }
