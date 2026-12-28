@@ -2444,6 +2444,10 @@
   function isFlow(c) { return !!(c && c.style.sfdTbl === 'flow'); } // the Start card of a flow: a setting and its value in each row (flowbuilder.mjs)
   function isStep(c) { return !!(c && c.style.sfdTbl === 'step'); } // an element of a flow: one or more short lines on what happens there
   function isTbl(c) { return !!(c && c.vertex && c.style.sfdTbl && tblPart(c, 'title')); }
+  // Boxes built since 2026-12-28 carry their row height (sfdRh 24, as in a mapping table) and have a thin divider after every
+  // field but the last (sfdFld line); older ones keep their rows of 15 without dividers.
+  function tblRh(c) { return +c.style.sfdRh || (isFlow(c) ? CAP_ROW : TBL_ROW); }
+  function tblLines(c, n) { return c.style.sfdRh ? tblRh(c) + 13 * (n - 1) : tblRh(c) * n; }
   function tblPart(c, tp) { return page().cells.filter(function (k) { return k.parent === c.id && k.style.sfdTp === tp; })[0] || null; }
   function tblK(c) { var hd = tblPart(c, 'head'); return hd && hd.geo.x > 0.5 && hd.geo.x < 3 ? hd.geo.x : 1; } // a diagram stretched to the width of its header has its parts spread by this factor
   function tblText(k) { return k ? plain(String(k.value || '').replace(/<br\s*\/?>/gi, '')) : ''; }
@@ -2478,7 +2482,7 @@
   function tblSet(c, r, v) {
     var cs = page().cells, data = isCap(c) || c.style.sfdTbl === 'data', mark = v.mark.replace('*', '') || (data ? '\u2022' : ''), key = data && mark === '#', req = data && /\*/.test(v.mark);
     var make = function (fld, st) {
-      var k = { id: newId(c.id + '_' + fld), vertex: true, connectable: '0', parent: c.id, value: '', geo: { x: 0, y: 0, w: 11, h: TBL_ROW, relative: false }, style: Object.assign({ html: '1', fontFamily: 'JetBrains Mono', fillColor: 'none', strokeColor: 'none', part: '1', spacingLeft: '0', spacingRight: '0', align: 'left', verticalAlign: 'middle' }, st, { sfdRow: r.id, sfdFld: fld }) };
+      var k = { id: newId(c.id + '_' + fld), vertex: true, connectable: '0', parent: c.id, value: '', geo: { x: 0, y: 0, w: 11, h: tblRh(c), relative: false }, style: Object.assign({ html: '1', fontFamily: 'JetBrains Mono', fillColor: 'none', strokeColor: 'none', part: '1', spacingLeft: '0', spacingRight: '0', align: 'left', verticalAlign: 'middle' }, st, { sfdRow: r.id, sfdFld: fld }) };
       if (isCap(c) || isFlow(c) || isStep(c)) { k.geo.h = CAP_ROW; k.style.fontFamily = 'Inter'; k.style.fontSize = '11'; }
       var at = cs.indexOf(c); cs.forEach(function (o, i) { if (o.parent === c.id) at = Math.max(at, i); });
       cs.splice(at + 1, 0, k); return r[fld] = k;
@@ -2490,24 +2494,25 @@
       if (mark) { make('mark', Object.assign({}, isCap(c) ? { align: 'center' } : chip, key ? { rounded: '1', arcSize: '2', absoluteArcSize: '1', fillColor: (tblPart(c, 'head') || c).style.fillColor, sfdTint: '1', strokeColor: c.style.strokeColor, strokeWidth: '0.8', fontColor: '#032d60' } : { fontColor: '#5c5c5c' })); r.mark.value = key ? '<b>#</b>' : esc(mark); }
     }
     if (!!r.req !== req) { drop('req'); if (req) { make('req', Object.assign({}, chip, { rounded: '1', arcSize: '2', absoluteArcSize: '1', fillColor: '#fef1ee', strokeColor: '#ba0517', strokeWidth: '0.8', fontColor: '#ba0517' })); r.req.value = '<b>*</b>'; } }
-    var flow = isFlow(c), rh = flow ? CAP_ROW : TBL_ROW;
-    if (!r.name) make('name', { fontSize: isCap(c) || flow || isStep(c) ? '11' : '9.5', fontColor: flow ? '#5c5c5c' : '#032d60' });
+    var flow = isFlow(c), big = !!c.style.sfdRh;
+    if (!r.name) make('name', { fontSize: isCap(c) || flow || isStep(c) ? '11' : big ? '10' : '9.5', fontColor: flow ? '#5c5c5c' : '#032d60' });
     if (isCap(c) || isStep(c)) {
       var S0 = tblK(c), x0 = isStep(c) ? 14 : 26, full = c.geo.w - (x0 + (isStep(c) ? 12 : 10)) * S0, parts = capCut(v.name, full); r.name.value = parts.map(esc).join('<br>');
       Object.assign(r.name.geo, { x: x0 * S0, w: full, h: CAP_ROW + 14 * (parts.length - 1) }); return;
     }
-    if (v.type && !r.type) make('type', flow ? { fontColor: '#032d60' } : { fontSize: '9', fontColor: '#5c5c5c' });
+    if (v.type && !r.type) make('type', flow ? { fontColor: '#032d60' } : big ? { fontFamily: 'Inter', fontSize: '10', fontColor: '#5c5c5c' } : { fontSize: '9', fontColor: '#5c5c5c' });
     if (!v.type && r.type) drop('type');
     // the name, then the type beside it, or under it where the two do not fit on one line
     var K = tblK(c), x = (r.mark ? 26 : flow ? 14 : 12) * K, room = c.geo.w - x - (r.req ? 24 : 10) * K, wrap = function (a, pre, post) { return a.map(function (t) { return pre + esc(t) + post; }).join('<br>'); };
-    var B = key ? ['<b>', '</b>'] : ['', ''], T = flow ? ['<b>', '</b>'] : ['<font style="font-size:9px" color="#5c5c5c">', '</font>'];
+    var B = key ? ['<b>', '</b>'] : ['', ''], T = flow ? ['<b>', '</b>'] : ['<font style="font-size:' + (big ? 10 : 9) + 'px" color="#5c5c5c">', '</font>'];
     r.name.value = wrap([v.name], B[0], B[1]); var nw = tblWide(r.name) * K, cut = [v.name];
-    if (nw > room) { cut = tblCut(v.name, room, key || flow ? 10 : 9.5); r.name.value = wrap(cut, B[0], B[1]); nw = room; }
-    r.name.geo.x = x; r.name.geo.w = Math.max(20, nw); r.name.geo.h = rh * cut.length;
+    if (nw > room) { cut = tblCut(v.name, room, key || flow || big ? 10 : 9.5); r.name.value = wrap(cut, B[0], B[1]); nw = room; }
+    r.name.geo.x = x; r.name.geo.w = Math.max(20, nw); r.name.geo.h = tblLines(c, cut.length);
     if (r.type) {
       var one = [v.type]; r.type.value = wrap(one, T[0], T[1]); var tw = tblWide(r.type), under = cut.length > 1 || nw + 6 * K + tw > room;
-      if (under && tw > room) { one = tblCut(v.type, room, flow ? 11 : 9); r.type.value = wrap(one, T[0], T[1]); }
-      r.type.geo.x = under ? x : x + nw + 6 * K; r.type.geo.w = under ? room : Math.max(20, room - nw - 6 * K); r.type.geo.h = rh * one.length; r.type.style.sfdUnder = under ? '1' : undefined; if (!under) delete r.type.style.sfdUnder;
+      if (under && tw > room) { one = tblCut(v.type, room, flow ? 11 : big ? 10 : 9); r.type.value = wrap(one, T[0], T[1]); }
+      r.type.geo.x = under ? x : x + nw + 6 * K; r.type.geo.w = under ? room : Math.max(20, room - nw - 6 * K); r.type.geo.h = tblLines(c, one.length); if (under && big) { r.name.geo.h -= 5; r.type.geo.h -= 5; } // the two stand close together
+      r.type.style.sfdUnder = under ? '1' : undefined; if (!under) delete r.type.style.sfdUnder;
     }
   }
   function tblRowH(r) { return Math.max(TBL_ROW, (r.name || r.more).geo.h + (r.type && r.type.style.sfdUnder ? r.type.geo.h : 0)); }
@@ -2516,7 +2521,7 @@
     c.style.strokeColor = line;
     page().cells.forEach(function (k) {
       if (k.parent !== c.id) return; var t = k.style.sfdTp;
-      if (t === 'head' || t === 'square') k.style.fillColor = fill; else if (t === 'rule' || t === 'sep') k.style.fillColor = lighter(line, 0.4);
+      if (t === 'head' || t === 'square') k.style.fillColor = fill; else if (t === 'sep' && k.style.shape) k.style.strokeColor = lighter(line, 0.4); else if (t === 'rule' || t === 'sep') k.style.fillColor = lighter(line, 0.4);
       else if (k.style.sfdSysRule) k.style.strokeColor = lighter(line, 0.4); else if (k.style.sfdFld === 'mark' && k.style.rounded === '1') { k.style.strokeColor = line; k.style.fillColor = fill; }
     });
   }
@@ -2531,27 +2536,39 @@
     set(t, { h: hh }); set(tblPart(c, 'head'), { w: W - 2 * K, h: hh - 1 }); set(tblPart(c, 'square'), { y: Math.round(hh / 2), w: W - 2 * K, h: hh - Math.round(hh / 2) }); set(tblPart(c, 'rule'), { y: hh, w: W - 2 * K });
     set(ico, { x: side === 'right' ? W - 10 - (ico && ico.geo.w) : 10, y: Math.round((hh - (ico ? ico.geo.h : 0)) / 2) });
     var rows = tblRows(c), y = hh, sep = tblPart(c, 'sep'), F = rows.filter(function (r) { return r.sec === 'f'; }), M = rows.filter(function (r) { return r.sec === 'm'; });
+    var big = +c.style.sfdRh || 0;
     [F, M].forEach(function (list) {
-      if (!list.length) return; y += 6;
-      list.forEach(function (r) {
-        var n = r.name || r.more; set(n, { y: y });
-        if (r.mark) set(r.mark, { x: 10, y: y + (r.mark.style.rounded === '1' ? 2 : 0) });
+      if (!list.length) return; if (!big) y += 6;
+      list.forEach(function (r, i) {
+        var n = r.name || r.more; set(n, { y: y }); if (big && !dry) tblLine(c, r, i < list.length - 1, y, K);
+        if (r.mark) set(r.mark, { x: 10, y: y + (r.mark.style.rounded === '1' ? big ? (big - 11) / 2 : 2 : 0) - (big && r.type && r.type.style.sfdUnder ? 2.5 : 0) });
         if (r.mark && r.mark.style.rounded === '1') set(r.mark, { h: 11 });
-        if (r.req) set(r.req, { x: W - 22 * K, y: y + 3, w: 12, h: 10 });
+        if (r.req) set(r.req, { x: W - 22 * K, y: y + (big ? (big - 10) / 2 : 3), w: 12, h: 10 });
         if (r.type) set(r.type, { y: y + (r.type.style.sfdUnder ? n.geo.h : 0) });
         y += tblRowH(r);
       });
-      if (list === M || !M.length) y += 6; // the gap between fields and methods is 6 in all, as the engine draws it
+      if (big) { if (list === M || !M.length) y += 12; }
+      else if (list === M || !M.length) y += 6; // the gap between fields and methods is 6 in all, as the engine draws it
     });
     if (!dry) {
       var cs = page().cells;
       if (F.length && M.length) {
-        if (!sep) { sep = copyOf(tblPart(c, 'rule')); sep.id = newId(c.id + '_sep'); sep.style.sfdTp = 'sep'; cs.splice(cs.indexOf(tblPart(c, 'rule')) + 1, 0, sep); }
-        set(sep, { y: Math.min.apply(null, M.map(function (r) { return (r.name || r.more).geo.y; })) - 3, w: W - 2 * K });
+        if (!sep) { sep = copyOf(tblPart(c, 'rule')); sep.id = newId(c.id + '_sep'); sep.style.sfdTp = 'sep'; if (big) Object.assign(sep.style, { shape: 'partialRectangle', top: '1', left: '0', right: '0', bottom: '0', strokeColor: sep.style.fillColor, strokeWidth: '1', fillColor: 'none' }); cs.splice(cs.indexOf(tblPart(c, 'rule')) + 1, 0, sep); }
+        set(sep, { y: Math.min.apply(null, M.map(function (r) { return (r.name || r.more).geo.y; })) - (big ? 0 : 3), w: W - 2 * K });
       } else if (sep) cs.splice(cs.indexOf(sep), 1);
     }
     if (isCap(c)) return (rows.length ? y : bandOf(c) ? hh : hh + 16) + bandOf(c);
-    return !rows.length ? hh + 6 : F.length && M.length ? y + 6 : y;
+    return !rows.length ? hh + 6 : F.length && M.length && !big ? y + 6 : y;
+  }
+  // the divider under a row, as wide as the box; the last row of a list has none
+  function tblLine(c, r, on, y, K) {
+    var cs = page().cells, k = r.line;
+    if (!on) { if (k) { cs.splice(cs.indexOf(k), 1); r.line = null; } return; }
+    if (!k) {
+      k = r.line = { id: newId(c.id + '_line'), vertex: true, connectable: '0', parent: c.id, value: '', geo: { x: 0, y: 0, w: 0, h: 0, relative: false }, style: { html: '1', shape: 'partialRectangle', top: '0', left: '0', right: '0', bottom: '1', fillColor: 'none', strokeColor: '#e6e4e1', strokeWidth: '0.8', part: '1', sfdRow: r.id, sfdFld: 'line' } };
+      cs.splice(cs.indexOf(r.name || r.more), 0, k);
+    }
+    Object.assign(k.geo, { x: K, y: y, w: c.geo.w - 2 * K, h: tblRowH(r) });
   }
   // The connectors on the left and the right side of a box, each with its distance from the top.
   function tblPorts(c, cells) {

@@ -1,7 +1,7 @@
 {
   "type": "data-model",
   "title": "Promotions",
-  "subtitle": "Custom promotion objects and how they attach to the standard Sales Cloud model",
+  "subtitle": "Custom promotion objects and how they attach to the Sales Cloud model",
   "illustrative": true,
   "entities": [
     {

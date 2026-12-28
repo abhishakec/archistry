@@ -113,6 +113,9 @@ From the Salesforce Architects Data Model Notation guide:
   deletion, roll-up summaries): draw what is built, not what looks tidy.
 - Up to about 12 entities per page.
 
+Fields and methods are drawn like the tables of `data-cloud-mapping`: one row each,
+with a thin divider after every row but the last.
+
 In the HTML editor, an object has a Title, a Subtitle (the API name) and its
 Fields: rename a field, change its type, switch its mark (field, key, required),
 add or remove fields there. A class has a Title, a Subtitle (the stereotype),
