@@ -1118,13 +1118,13 @@
       return '<div class="vw-p' + (p.mono ? ' mono' : '') + (p.bold ? ' bold' : '') + (p.size >= 12.5 ? ' big' : '') + (p.size <= 9 ? ' small' : '') + '">' + p.html + '</div>';
     }).join('') + '</div>';
     var list = function (t, rows, marks) {
-      if (rows.length) h += lab(t) + '<div class="vw-f' + (marks ? ' m' : '') + (isCap(c) ? ' words' : '') + '">' + rows.map(function (v) {
+      if (rows.length) h += lab(t) + '<div class="vw-f' + (marks ? ' m' : '') + (isCap(c) || isFlow(c) ? ' words' : isStep(c) ? ' words one' : '') + '">' + rows.map(function (v) {
         var m = marks && marks.filter(function (x) { return x[0] === v.mark; })[0];
         return v.more ? '<span class="more">' + esc(v.more) + '</span>' : (marks ? '<i' + (m && m[0] ? ' title="' + m[1] + '"' : '') + '>' + esc(v.mark) + '</i>' : '') + '<b>' + esc(v.name) + '</b><span>' + esc(v.type) + '</span>';
       }).join('') + '</div>';
     };
-    if (isTbl(c)) [['f', isCap(c) ? 'Capabilities' : 'Fields'], ['m', 'Methods']].forEach(function (x) {
-      list(x[1], tblRows(c).filter(function (r) { return r.sec === x[0]; }).map(function (r) { return r.more ? { more: tblText(r.more) } : tblData(c, r); }), TBL_MARKS[c.style.sfdTbl] || TBL_MARKS.data);
+    if (isTbl(c)) [['f', isCap(c) ? 'Capabilities' : isStep(c) ? 'What happens' : isFlow(c) ? 'Settings' : 'Fields'], ['m', 'Methods']].forEach(function (x) {
+      list(x[1], tblRows(c).filter(function (r) { return r.sec === x[0]; }).map(function (r) { return r.more ? { more: tblText(r.more) } : tblData(c, r); }), isFlow(c) || isStep(c) ? null : TBL_MARKS[c.style.sfdTbl] || TBL_MARKS.data);
     });
     else list('Fields', fieldRows(c).map(function (r) { return rowParts(r.value); }));
     var num = numOf(c), pg = !c.edge && progOf(c), one = function (t, v) { h += lab(t) + '<div class="vw-body"><div class="vw-p">' + esc(v) + '</div></div>'; };
@@ -2260,8 +2260,10 @@
   // A box of a class diagram or a data model (sfdTbl) draws each field as loose parts: a mark, a name, a type and a required
   // star that share one sfdRow (f1, f2 ... for fields, m1, m2 ... for methods). Everything is laid out again after a change.
   // The numbers are those of scripts/lib/builders/tables.mjs.
-  var CAP_ROW = 18, TBL_ROW = 15, TBL_MARKS = { 'class': [['+', 'Public'], ['-', 'Private'], ['#', 'Protected'], ['~', 'Package'], ['', 'No mark']], data: [['\u2022', 'Field'], ['#', 'Key field'], ['\u2022*', 'Required field'], ['#*', 'Required key field']], cap: [['\u2022', '']] };
+  var CAP_ROW = 18, TBL_ROW = 15, TBL_MARKS = { 'class': [['+', 'Public'], ['-', 'Private'], ['#', 'Protected'], ['~', 'Package'], ['', 'No mark']], data: [['\u2022', 'Field'], ['#', 'Key field'], ['\u2022*', 'Required field'], ['#*', 'Required key field']], cap: [['\u2022', '']], flow: [['', '']], step: [['', '']] };
   function isCap(c) { return !!(c && c.style.sfdTbl === 'cap'); } // a card of a capability map: a bullet and a name in each row, then the systems
+  function isFlow(c) { return !!(c && c.style.sfdTbl === 'flow'); } // the Start card of a flow: a setting and its value in each row (flowbuilder.mjs)
+  function isStep(c) { return !!(c && c.style.sfdTbl === 'step'); } // an element of a flow: one or more short lines on what happens there
   function isTbl(c) { return !!(c && c.vertex && c.style.sfdTbl && tblPart(c, 'title')); }
   function tblPart(c, tp) { return page().cells.filter(function (k) { return k.parent === c.id && k.style.sfdTp === tp; })[0] || null; }
   function tblK(c) { var hd = tblPart(c, 'head'); return hd && hd.geo.x > 0.5 && hd.geo.x < 3 ? hd.geo.x : 1; } // a diagram stretched to the width of its header has its parts spread by this factor
@@ -2298,7 +2300,7 @@
     var cs = page().cells, data = isCap(c) || c.style.sfdTbl === 'data', mark = v.mark.replace('*', '') || (data ? '\u2022' : ''), key = data && mark === '#', req = data && /\*/.test(v.mark);
     var make = function (fld, st) {
       var k = { id: newId(c.id + '_' + fld), vertex: true, connectable: '0', parent: c.id, value: '', geo: { x: 0, y: 0, w: 11, h: TBL_ROW, relative: false }, style: Object.assign({ html: '1', fontFamily: 'JetBrains Mono', fillColor: 'none', strokeColor: 'none', part: '1', spacingLeft: '0', spacingRight: '0', align: 'left', verticalAlign: 'middle' }, st, { sfdRow: r.id, sfdFld: fld }) };
-      if (isCap(c)) { k.geo.h = CAP_ROW; k.style.fontFamily = 'Inter'; k.style.fontSize = '11'; }
+      if (isCap(c) || isFlow(c) || isStep(c)) { k.geo.h = CAP_ROW; k.style.fontFamily = 'Inter'; k.style.fontSize = '11'; }
       var at = cs.indexOf(c); cs.forEach(function (o, i) { if (o.parent === c.id) at = Math.max(at, i); });
       cs.splice(at + 1, 0, k); return r[fld] = k;
     };
@@ -2309,23 +2311,24 @@
       if (mark) { make('mark', Object.assign({}, isCap(c) ? { align: 'center' } : chip, key ? { rounded: '1', arcSize: '2', absoluteArcSize: '1', fillColor: (tblPart(c, 'head') || c).style.fillColor, sfdTint: '1', strokeColor: c.style.strokeColor, strokeWidth: '0.8', fontColor: '#032d60' } : { fontColor: '#5c5c5c' })); r.mark.value = key ? '<b>#</b>' : esc(mark); }
     }
     if (!!r.req !== req) { drop('req'); if (req) { make('req', Object.assign({}, chip, { rounded: '1', arcSize: '2', absoluteArcSize: '1', fillColor: '#fef1ee', strokeColor: '#ba0517', strokeWidth: '0.8', fontColor: '#ba0517' })); r.req.value = '<b>*</b>'; } }
-    if (!r.name) make('name', { fontSize: isCap(c) ? '11' : '9.5', fontColor: '#032d60' });
-    if (isCap(c)) {
-      var S0 = tblK(c), full = c.geo.w - 36 * S0, parts = capCut(v.name, full); r.name.value = parts.map(esc).join('<br>');
-      Object.assign(r.name.geo, { x: 26 * S0, w: full, h: CAP_ROW + 14 * (parts.length - 1) }); return;
+    var flow = isFlow(c), rh = flow ? CAP_ROW : TBL_ROW;
+    if (!r.name) make('name', { fontSize: isCap(c) || flow || isStep(c) ? '11' : '9.5', fontColor: flow ? '#5c5c5c' : '#032d60' });
+    if (isCap(c) || isStep(c)) {
+      var S0 = tblK(c), x0 = isStep(c) ? 14 : 26, full = c.geo.w - (x0 + (isStep(c) ? 12 : 10)) * S0, parts = capCut(v.name, full); r.name.value = parts.map(esc).join('<br>');
+      Object.assign(r.name.geo, { x: x0 * S0, w: full, h: CAP_ROW + 14 * (parts.length - 1) }); return;
     }
-    if (v.type && !r.type) make('type', { fontSize: '9', fontColor: '#5c5c5c' });
+    if (v.type && !r.type) make('type', flow ? { fontColor: '#032d60' } : { fontSize: '9', fontColor: '#5c5c5c' });
     if (!v.type && r.type) drop('type');
     // the name, then the type beside it, or under it where the two do not fit on one line
-    var K = tblK(c), x = (r.mark ? 26 : 12) * K, room = c.geo.w - x - (r.req ? 24 : 10) * K, wrap = function (a, pre, post) { return a.map(function (t) { return pre + esc(t) + post; }).join('<br>'); };
-    var B = key ? ['<b>', '</b>'] : ['', ''], T = ['<font style="font-size:9px" color="#5c5c5c">', '</font>'];
+    var K = tblK(c), x = (r.mark ? 26 : flow ? 14 : 12) * K, room = c.geo.w - x - (r.req ? 24 : 10) * K, wrap = function (a, pre, post) { return a.map(function (t) { return pre + esc(t) + post; }).join('<br>'); };
+    var B = key ? ['<b>', '</b>'] : ['', ''], T = flow ? ['<b>', '</b>'] : ['<font style="font-size:9px" color="#5c5c5c">', '</font>'];
     r.name.value = wrap([v.name], B[0], B[1]); var nw = tblWide(r.name) * K, cut = [v.name];
-    if (nw > room) { cut = tblCut(v.name, room, key ? 10 : 9.5); r.name.value = wrap(cut, B[0], B[1]); nw = room; }
-    r.name.geo.x = x; r.name.geo.w = Math.max(20, nw); r.name.geo.h = TBL_ROW * cut.length;
+    if (nw > room) { cut = tblCut(v.name, room, key || flow ? 10 : 9.5); r.name.value = wrap(cut, B[0], B[1]); nw = room; }
+    r.name.geo.x = x; r.name.geo.w = Math.max(20, nw); r.name.geo.h = rh * cut.length;
     if (r.type) {
       var one = [v.type]; r.type.value = wrap(one, T[0], T[1]); var tw = tblWide(r.type), under = cut.length > 1 || nw + 6 * K + tw > room;
-      if (under && tw > room) { one = tblCut(v.type, room, 9); r.type.value = wrap(one, T[0], T[1]); }
-      r.type.geo.x = under ? x : x + nw + 6 * K; r.type.geo.w = under ? room : Math.max(20, room - nw - 6 * K); r.type.geo.h = TBL_ROW * one.length; r.type.style.sfdUnder = under ? '1' : undefined; if (!under) delete r.type.style.sfdUnder;
+      if (under && tw > room) { one = tblCut(v.type, room, flow ? 11 : 9); r.type.value = wrap(one, T[0], T[1]); }
+      r.type.geo.x = under ? x : x + nw + 6 * K; r.type.geo.w = under ? room : Math.max(20, room - nw - 6 * K); r.type.geo.h = rh * one.length; r.type.style.sfdUnder = under ? '1' : undefined; if (!under) delete r.type.style.sfdUnder;
     }
   }
   function tblRowH(r) { return Math.max(TBL_ROW, (r.name || r.more).geo.h + (r.type && r.type.style.sfdUnder ? r.type.geo.h : 0)); }
@@ -2345,7 +2348,7 @@
       var bd = badgeOf(c), end = bd && bd.geo.y < 20 && bd.geo.x > W / 2 ? bd.geo.x - 4 : 0, one = tmSplit(t.value).segs.filter(function (s) { return !tmBlank(s); })[0]; // a title that would run under the badge wraps before it
       if (end && one && t.geo.x + MX.measureLabel(one, Object.assign({}, t.style, { whiteSpace: '' }), 0).w > end) { t.geo.w = Math.max(40, end - t.geo.x); t.style.whiteSpace = 'wrap'; }
       else if (tblWide(t) - 4 > t.geo.w) t.style.whiteSpace = 'wrap'; }
-    var lines = tmSplit(t.value).segs.filter(function (s) { return !tmBlank(s); }).length, hh = Math.max(lines > 1 || isCap(c) ? 56 : 48, Math.ceil(tmNeed(t)) + (t.style.whiteSpace === 'wrap' ? 16 : 0));
+    var lines = tmSplit(t.value).segs.filter(function (s) { return !tmBlank(s); }).length, hh = Math.max(lines > 1 || isCap(c) || isFlow(c) || isStep(c) ? 56 : 48, Math.ceil(tmNeed(t)) + (t.style.whiteSpace === 'wrap' ? 16 : 0));
     set(t, { h: hh }); set(tblPart(c, 'head'), { w: W - 2 * K, h: hh - 1 }); set(tblPart(c, 'square'), { y: Math.round(hh / 2), w: W - 2 * K, h: hh - Math.round(hh / 2) }); set(tblPart(c, 'rule'), { y: hh, w: W - 2 * K });
     set(ico, { x: side === 'right' ? W - 10 - (ico && ico.geo.w) : 10, y: Math.round((hh - (ico ? ico.geo.h : 0)) / 2) });
     var rows = tblRows(c), y = hh, sep = tblPart(c, 'sep'), F = rows.filter(function (r) { return r.sec === 'f'; }), M = rows.filter(function (r) { return r.sec === 'm'; });
@@ -2466,8 +2469,8 @@
   function tblAdd(c, sec) {
     var rows = tblRows(c), same = rows.filter(function (r) { return r.sec === sec && !r.more; }), last = same[same.length - 1], n = 1, data = c.style.sfdTbl === 'data';
     rows.forEach(function (r) { n = Math.max(n, 1 + (+r.id.slice(1) || 0)); });
-    var r = { id: sec + n, sec: sec }, mark = data ? '\u2022' : last && !last.mark ? '' : '+';
-    fitTbl(c, function () { tblSet(c, r, { mark: isCap(c) ? '\u2022' : mark, name: isCap(c) ? 'New capability' : data ? 'New_Field__c' : sec === 'm' ? 'newMethod()' : 'newField', type: isCap(c) ? '' : data ? 'Text' : sec === 'm' ? 'void' : 'String' }); r.name.geo.y = last ? last.y + 1 : 0; });
+    var r = { id: sec + n, sec: sec }, mark = data ? '\u2022' : isFlow(c) || isStep(c) || last && !last.mark ? '' : '+';
+    fitTbl(c, function () { tblSet(c, r, { mark: isCap(c) ? '\u2022' : mark, name: isStep(c) ? 'What happens here' : isFlow(c) ? 'Setting:' : isCap(c) ? 'New capability' : data ? 'New_Field__c' : sec === 'm' ? 'newMethod()' : 'newField', type: isFlow(c) ? 'Value' : isCap(c) || isStep(c) ? '' : data ? 'Text' : sec === 'm' ? 'void' : 'String' }); r.name.geo.y = last ? last.y + 1 : 0; });
     return r.id;
   }
   function tblReset(c, op, oc) {
@@ -2490,24 +2493,27 @@
     var list = function (sec, head, one) {
       return '<div class="rt-lab">' + head + '</div><div class="fx">' + rows.filter(function (r) { return r.sec === sec && !r.more; }).map(function (r) {
         var v = tblData(c, r), opt = marks.some(function (m) { return m[0] === v.mark; }) ? marks : marks.concat([[v.mark, v.mark]]);
-        return '<div class="fx-r fx-c" data-fx="' + esc(c.id + '|' + r.id) + '" data-row="' + esc(r.id) + '"><label class="fx-m" title="' + (kind === 'data' ? 'Kind of field' : 'Visibility') + '"><span>' + esc(v.mark || '\u2013') + '</span><select aria-label="' + (kind === 'data' ? 'Kind of field' : 'Visibility') + '">' + opt.map(function (m) { return '<option value="' + esc(m[0]) + '"' + (m[0] === v.mark ? ' selected' : '') + '>' + esc((m[0] ? m[0] + '  ' : '') + (m[1] === m[0] ? '' : m[1])) + '</option>'; }).join('') + '</select></label>' +
-          '<input type="text" value="' + esc(v.name) + '" title="' + esc(v.name) + '" placeholder="' + one + ' name" aria-label="' + one + ' name" spellcheck="false"><input type="text" class="fx-t" value="' + esc(v.type) + '" title="' + esc(v.type) + '" placeholder="' + (sec === 'm' ? 'Returns' : 'Type') + '" aria-label="' + (sec === 'm' ? 'Return type' : 'Field type') + '" spellcheck="false"><button type="button" class="rt-x" title="Remove this ' + one.toLowerCase() + '" aria-label="Remove ' + esc(v.name) + '">' + ic('trash') + '</button></div>';
+        return '<div class="fx-r fx-c' + (kind === 'flow' ? ' fx-2' : '') + '" data-fx="' + esc(c.id + '|' + r.id) + '" data-row="' + esc(r.id) + '">' + (kind === 'flow' ? '' : '<label class="fx-m" title="' + (kind === 'data' ? 'Kind of field' : 'Visibility') + '"><span>' + esc(v.mark || '\u2013') + '</span><select aria-label="' + (kind === 'data' ? 'Kind of field' : 'Visibility') + '">' + opt.map(function (m) { return '<option value="' + esc(m[0]) + '"' + (m[0] === v.mark ? ' selected' : '') + '>' + esc((m[0] ? m[0] + '  ' : '') + (m[1] === m[0] ? '' : m[1])) + '</option>'; }).join('') + '</select></label>') +
+          '<input type="text" value="' + esc(v.name) + '" title="' + esc(v.name) + '" placeholder="' + one + ' name" aria-label="' + one + ' name" spellcheck="false"><input type="text" class="fx-t" value="' + esc(v.type) + '" title="' + esc(v.type) + '" placeholder="' + (kind === 'flow' ? 'Value' : sec === 'm' ? 'Returns' : 'Type') + '" aria-label="' + (kind === 'flow' ? 'Value' : sec === 'm' ? 'Return type' : 'Field type') + '" spellcheck="false"><button type="button" class="rt-x" title="Remove this ' + one.toLowerCase() + '" aria-label="Remove ' + esc(v.name) + '">' + ic('trash') + '</button></div>';
       }).join('') + '</div><div class="stack">' + ibtn('fx-add-' + sec, 'plus', 'Add a ' + one.toLowerCase(), 'Add a ' + one.toLowerCase() + ' at the end of this list') + '</div>';
     };
     if (kind === 'cap') return '<div class="rt-lab">Capabilities</div><div class="fx">' + rows.map(function (r) {
       var v = tblText(r.name); return '<div class="fx-r fx-c fx-1" data-fx="' + esc(c.id + '|' + r.id) + '" data-row="' + esc(r.id) + '"><span class="fx-b" aria-hidden="true">\u2022</span><input type="text" value="' + esc(v) + '" title="' + esc(v) + '" placeholder="Capability" aria-label="Capability" spellcheck="true"><button type="button" class="rt-x" title="Remove this capability" aria-label="Remove ' + esc(v) + '">' + ic('trash') + '</button></div>';
     }).join('') + '</div><div class="stack">' + ibtn('fx-add-f', 'plus', 'Add a capability', 'Add a capability at the end of this list') + '</div>';
-    return list('f', 'Fields', 'Field') + (kind === 'class' ? list('m', 'Methods', 'Method') : '');
+    if (kind === 'step') return '<div class="rt-lab">What happens</div><div class="fx">' + rows.map(function (r) {
+      var v = tblText(r.name); return '<div class="fx-r fx-c fx-s" data-fx="' + esc(c.id + '|' + r.id) + '" data-row="' + esc(r.id) + '"><textarea rows="3" placeholder="What happens here, in a few words" aria-label="What happens" spellcheck="true">' + esc(v) + '</textarea><button type="button" class="rt-x" title="Remove this text" aria-label="Remove this text">' + ic('trash') + '</button></div>';
+    }).join('') + '</div><div class="stack">' + ibtn('fx-add-f', 'plus', 'Add a line', 'Add a line of text to this block') + '</div>';
+    return (kind === 'flow' ? list('f', 'Settings', 'Setting') : list('f', 'Fields', 'Field')) + (kind === 'class' ? list('m', 'Methods', 'Method') : '');
   }
   function bindTbl(c) {
     var once = false, begin = function () { if (!once) { pushUndo(); once = true; } };
     var more = function (sec) { pushUndo(); var id = tblAdd(c, sec); render(); fieldFocus(c.id + '|' + id); };
     ['f', 'm'].forEach(function (sec) { var b = $('#fx-add-' + sec); if (b) b.onclick = function () { more(sec); }; });
     inspector.querySelectorAll('.fx-c').forEach(function (el) {
-      var id = el.getAttribute('data-row'), ins = el.querySelectorAll('input'), sel = el.querySelector('select');
+      var id = el.getAttribute('data-row'), ins = el.querySelectorAll('input,textarea'), sel = el.querySelector('select');
       var save = function () {
         var r = tblRows(c).filter(function (x) { return x.id === id; })[0]; if (!r) return;
-        begin(); fitTbl(c, function () { tblSet(c, r, { mark: sel ? sel.value : '\u2022', name: ins[0].value.trim(), type: ins[1] ? ins[1].value.trim() : '' }); });
+        begin(); fitTbl(c, function () { tblSet(c, r, { mark: sel ? sel.value : isCap(c) ? '\u2022' : '', name: ins[0].value.trim(), type: ins[1] ? ins[1].value.trim() : '' }); });
         if (sel) el.querySelector('.fx-m span').textContent = sel.value || '\u2013'; ins.forEach(function (i) { i.title = i.value; }); softRender();
       };
       ins.forEach(function (i) { i.addEventListener('input', save); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); more(id.charAt(0)); } }); });
@@ -3628,6 +3634,7 @@
         // one end moves: let the line re-route itself
         var ortho = /orthogonal|elbow|entityRelation/.test(e.style.edgeStyle || '');
         if (e.style.curved === '1' || isPill(cellById(e.source)) || isPill(cellById(e.target))) { e.geo.points = []; asCurve(e); } // keeps its ends and stays a curve
+        else if (ortho && e.style.sfdKeep === '1') e.geo.points = []; // a path of a flow leaves and enters where Flow Builder draws it
         else if (ortho) { e.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete e.style[k]; }); delete e.geo.x; e.geo.x = 0; }
       }
     });

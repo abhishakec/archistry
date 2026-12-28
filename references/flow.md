@@ -6,8 +6,11 @@ Types on this engine: `business-process-overview` and `business-process-detail`
 Instruction Diagram uses the same engine with its own step kinds; see
 [aim.md](aim.md).
 
+**flow-logic** has its own layout, a vertical drawing like Flow Builder; see
+"flow-logic" below.
+
 **Moved to the grid engine:** `state-lifecycle`, `defect-lifecycle`,
-`flowchart`, `flow-logic` and `omni-channel-routing` are now drawn by the grid
+`flowchart` and `omni-channel-routing` are now drawn by the grid
 (canvas) engine, like the architecture diagrams: zones, cards with `col` /
 `row`, terminals, decisions and labelled links. Write them as grid specs; see
 [canvas.md](canvas.md) ("Flows, lifecycles and routing"). A `nodes` / `edges`
@@ -64,7 +67,7 @@ follow the lane or status colour.
 
 | Field       | Meaning                                                                                                |
 | ----------- | ------------------------------------------------------------------------------------------------------ |
-| `direction` | `LR` (default for processes, lifecycles, pipelines) or `TB` (default for `flowchart` and `flow-logic`) |
+| `direction` | `LR` (default for processes, lifecycles, pipelines) or `TB` (default for `flowchart`)                  |
 | `lanes`     | Swimlanes: `{ id, label, kind }`. With lanes, every node needs `lane`. Give process diagrams lanes     |
 | `nodes`     | `{ id, kind, label, sub, lane, icon, color, note, link }`                                              |
 | `edges`     | `{ from, to, label, kind, main }`                                                                      |
@@ -164,10 +167,39 @@ Colour terminal and exception states (`success`, `danger`, `external`). Keep to
 the statuses that exist in the picklist.
 
 **flow-logic** — Generate from metadata when you can:
-`archistry flow-from-metadata X.flow-meta.xml -o spec.json`. Decisions become
-gateways, Get / Create / Update / Delete Records and actions become `system`
-nodes, screens become `user` nodes, fault connectors become `exception` edges.
-Then retitle and trim.
+`archistry flow-from-metadata X.flow-meta.xml -o spec.json`, then retitle and
+trim. The diagram looks like the auto-layout canvas of Flow Builder: top to
+bottom, white cards with the icon, name and type of each element.
+
+```json
+{ "type": "flow-logic", "title": "Case Escalation", "subtitle": "One short sentence.",
+  "nodes": [
+    { "id": "start", "element": "start", "label": "Record-Triggered Flow", "sub": "Start",
+      "settings": { "Object": "Case", "Trigger": "A record is updated", "Conditions": "2" } },
+    { "id": "get", "element": "get", "label": "Get Entitlement", "sub": "Get Records: Entitlement",
+      "detail": "Finds the active entitlement of the account on the case." },
+    { "id": "log", "element": "create", "label": "Log Fault", "sub": "Create Records: Log__c" } ],
+  "edges": [
+    { "from": "start", "to": "get", "label": "Run Immediately" },
+    { "from": "get", "to": "log", "label": "Fault", "kind": "fault" } ] }
+```
+
+- `element`: `start`, `screen`, `action`, `subflow`, `apex`, `error`, `stage`,
+  `assignment`, `decision`, `loop`, `wait`, `filter`, `sort`, `transform`, `get`,
+  `create`, `update`, `delete`, `rollback`, `end`. It sets the icon, the type line
+  and the colour group in the Key. `sub` replaces the type line.
+- `detail`: one short sentence (up to about 90 characters) on what happens in that block,
+  in plain words. Give every element one: readers want the idea, not the configuration.
+  The generator takes the description of the element, or reads its settings.
+- `settings` on the start: the lines of the Start card, in the words of Flow Builder.
+- `edges[].label` becomes the pill on the path: outcome names, "Default Outcome",
+  "For Each" and "After Last" on a loop. List the default outcome last.
+- `kind: "fault"` draws the dashed red path to the right. A fault path that several
+  elements share is drawn beside the first; the others get "Go to <element>", as do
+  paths that jump back. Every path that stops gets its own End.
+- An element that nothing leads to is left out, with a NOTE.
+- `legendLabels` keys: `screen`, `interaction`, `logic`, `data`.
+- A spec with `cards`, `lanes` or `"direction": "LR"` still uses the grid engine.
 
 **devops-pipeline** — Lanes: Developer, CI, Salesforce orgs, Approvals. Quality
 gates are gateways.

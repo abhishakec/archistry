@@ -117,8 +117,7 @@ log. Three items fit in one cell.
   "rows": [
     {
       "label": "MVP",
-      "sub": "Release 1",
-      "kind": "success",
+      "sub": "Paperless visits in one region",
       "cells": [
         [{ "label": "See today's appointments", "badge": "3" }],
         ["Capture work steps"]
@@ -126,23 +125,35 @@ log. Three items fit in one cell.
     },
     {
       "label": "Later",
-      "kind": "muted",
+      "sub": "AI help on every visit",
       "cells": [[], [{ "label": "Agentforce troubleshooting", "kind": "ai" }]]
     }
   ]
 }
 ```
 
-| Field                      | Meaning                                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `columns`                  | `{ label, sub, kind, cards }`. Without `rows`, put `cards` on each column (MoSCoW, kanban)                         |
-| `rows`                     | `{ label, sub, kind, cells }` where `cells[i]` is the list of cards under column `i` (story map slices, SWOT rows) |
-| card                       | A string or `{ label, sub, badge, kind, note }`. `badge` suits story points or ids                                 |
-| `cardWidth`, `cardsPerRow` | Card size and how many sit side by side in a cell                                                                  |
+| Field                      | Meaning                                                                                                                            |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`                  | `{ label, sub, kind, icon, note, cards }`. Without `rows`, put `cards` on each column (MoSCoW, kanban)                             |
+| `rows`                     | `{ label, sub, kind, icon, note, cells }` where `cells[i]` is the list of cards under column `i` (story map slices, SWOT rows)     |
+| card                       | A string or `{ label, sub, badge, kind, icon, note }`. `badge` is a solid chip: a number reads as story points, text stays as it is |
+| `cardWidth`, `cardsPerRow` | Card width (default 200, wider when few columns would leave the page narrow) and how many cards sit side by side in a cell                       |
+| `backbone`                 | `true` or `false`: draw the columns as arrows. Default: arrows when the rows have labels, plain heads for SWOT and MoSCoW           |
+| `phaseLabel`               | The words left of the arrows, "Activity" by default                                                                                |
+| `totals`                   | `false` hides the sum of points under a row; it shows when every card of the row has points                                        |
 
-Story map: columns are the user's activities in order (the backbone); rows are
-release slices. MoSCoW: four columns, no rows. SWOT: two columns (helpful,
-harmful) and two rows (internal, external).
+Every card has the same size, set by the longest one: keep titles to two lines
+(about 40 characters). A card of kind `ai` keeps the colour of its column and
+wears the Agentforce mark, which the key explains (`legendLabels.ai` words it).
+Usual column and row names get an icon by themselves when all of them have one;
+name an `icon` to choose (`"calendar"`, `"product/field_service"`), or `false`
+for none.
+
+Story map: columns are the user's activities in order (the backbone), `sub` is
+who does them; rows are release slices with their goal in `sub`. Give each
+activity its own `kind` and leave the kind off the rows. MoSCoW: four columns,
+no rows. SWOT: two columns (helpful, harmful) and two rows (internal,
+external).
 
 ## Discovery tables: persona-map and workshop-plan
 

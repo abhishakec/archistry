@@ -3,7 +3,7 @@
 Use this for `solution-architecture`, `integration-architecture`, `data-flow`,
 `data-cloud-architecture` (older form), `system-context`,
 `environment-strategy`, `current-future-state`, and the flow-like types
-`state-lifecycle`, `defect-lifecycle`, `flowchart`, `flow-logic` and
+`state-lifecycle`, `defect-lifecycle`, `flowchart` and
 `omni-channel-routing` (see "Flows, lifecycles and routing" below). Set
 `"layout": "canvas"`. You place cards on a coarse grid; the engine sizes
 everything, routes every connector and checks the result. Start from
@@ -130,7 +130,7 @@ the hub, then the connected systems and the gaps.
 
 ## Flows, lifecycles and routing
 
-`state-lifecycle`, `defect-lifecycle`, `flowchart`, `flow-logic` and
+`state-lifecycle`, `defect-lifecycle`, `flowchart` and
 `omni-channel-routing` use the same grid; only the vocabulary differs.
 
 - **Terminal** (`"role": "terminal"`): the start or end of a flow, a small
@@ -158,8 +158,8 @@ the hub, then the connected systems and the gaps.
   zones that should share top and bottom.
 - When a diagram has a terminal or a decision, a card with `rows` also covers
   the extra gap opened between linked cards in its span.
-- Flow-style specs (`nodes` / `edges` / `lanes`, as written by
-  `flow-from-metadata`) are converted automatically (start/end to terminals,
+- Flow-style specs (`nodes` / `edges` / `lanes`, for example a
+  `flowchart`) are converted automatically (start/end to terminals,
   gateways to decisions, lanes to zones, `kind: exception` edges to dashed
   links) and placed by the engine; hand-place `col`/`row` in a grid spec when
   the result needs tidying.

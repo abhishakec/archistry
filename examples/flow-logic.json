@@ -1,109 +1,36 @@
 {
   "type": "flow-logic",
-  "layout": "canvas",
-  "title": "Case Escalation: Record-Triggered Flow",
-  "subtitle": "Case · after save · runs when Priority or Status changes",
+  "title": "Case Escalation",
+  "subtitle": "Premium cases go to Tier 2, others get a follow-up task, and faults are logged.",
   "illustrative": true,
-  "legendLabels": {
-    "warning": "Decision",
-    "salesforce": "Flow element",
-    "danger": "Fault handling"
-  },
-  "lineLabels": {
-    "main": "Premium path",
-    "data": "Standard path",
-    "dashed": "Default or fault"
-  },
-  "zones": [
-    { "id": "entry", "label": "Entry criteria", "kind": "neutral" },
-    { "id": "sla", "label": "Entitlement and SLA", "kind": "salesforce" },
-    { "id": "act", "label": "Actions", "kind": "success" },
-    { "id": "fault", "label": "Fault path", "kind": "danger" }
+  "nodes": [
+    {
+      "id": "start", "element": "start", "label": "Record-Triggered Flow", "sub": "Start",
+      "settings": { "Object": "Case", "Trigger": "A record is updated", "Conditions": "2", "Optimize for": "Actions and Related Records" },
+      "note": "Entry conditions: Priority equals High and Status is not Closed. Runs only when a case is updated to meet them."
+    },
+    { "id": "getEnt", "element": "get", "label": "Get Active Entitlement", "sub": "Get Records: Entitlement", "detail": "Looks up the active entitlement of the account to see which support level it has." },
+    { "id": "premium", "element": "decision", "label": "Premium Support?", "detail": "Is the entitlement type Premium? If not, or if none was found, take the default path." },
+    { "id": "assign", "element": "update", "label": "Assign to Tier 2 Queue", "sub": "Update Records: Case", "detail": "Makes the Tier 2 queue the new case owner and marks the case as escalated." },
+    { "id": "notify", "element": "action", "label": "Notify Duty Manager", "sub": "Send Custom Notification", "detail": "Sends the duty manager a bell and mobile alert with a link to the case." },
+    { "id": "task", "element": "create", "label": "Create Follow-Up Task", "sub": "Create Records: Task", "detail": "Gives the case owner a high priority task to call the customer the same day." },
+    { "id": "comment", "element": "create", "label": "Add Case Comment", "sub": "Create Records: Case Comment", "detail": "Adds an internal comment, so the team can see what the flow did and when." },
+    { "id": "log", "element": "create", "label": "Log Fault", "sub": "Create Records: Integration_Log__c", "detail": "Saves the error message, the flow name and the case for later analysis." },
+    { "id": "mail", "element": "action", "label": "Email Flow Admin", "sub": "Send Email", "detail": "Emails the error details to the admin team, so that it can be fixed quickly." },
+    { "id": "end", "element": "end" }
   ],
-  "cards": [
-    {
-      "id": "start",
-      "zone": "entry",
-      "col": 0,
-      "row": 0,
-      "label": "Case updated",
-      "role": "terminal"
-    },
-    {
-      "id": "isHigh",
-      "zone": "entry",
-      "col": 1,
-      "row": 0,
-      "label": "High priority, still open?",
-      "role": "decision"
-    },
-    {
-      "id": "getEnt",
-      "zone": "sla",
-      "col": 2,
-      "row": 0,
-      "label": "Get Entitlement",
-      "lines": ["Get Records: Entitlement"],
-      "icon": "tile/search:blue"
-    },
-    {
-      "id": "hasSla",
-      "zone": "sla",
-      "col": 3,
-      "row": 0,
-      "label": "Premium SLA?",
-      "role": "decision"
-    },
-    {
-      "id": "assign",
-      "zone": "act",
-      "col": 4,
-      "row": 0,
-      "label": "Assign to Tier 2 queue",
-      "lines": ["Update Records: Case"],
-      "icon": "tile/inbox:blue"
-    },
-    {
-      "id": "notify",
-      "zone": "act",
-      "col": 5,
-      "row": 0,
-      "label": "Notify duty manager",
-      "lines": ["Action: Send Email"],
-      "icon": "tile/mail:blue"
-    },
-    {
-      "id": "task",
-      "zone": "act",
-      "col": 4,
-      "row": 1,
-      "label": "Create follow-up task",
-      "lines": ["Create Records: Task"],
-      "icon": "tile/clipboard_list:blue"
-    },
-    {
-      "id": "log",
-      "zone": "fault",
-      "col": 2,
-      "row": 2,
-      "label": "Log fault",
-      "lines": ["Create Records: Integration_Log__c"],
-      "icon": "tile/bug:red",
-      "kind": "danger"
-    },
-    { "id": "end", "col": 6, "row": 0, "label": "End", "role": "terminal" }
-  ],
-  "links": [
-    { "from": "start", "to": "isHigh", "role": "main" },
-    { "from": "isHigh", "to": "getEnt", "label": "Yes", "role": "main" },
-    { "from": "isHigh", "to": "end", "label": "Default", "role": "dashed" },
-    { "from": "getEnt", "to": "hasSla", "role": "main" },
-    { "from": "getEnt", "to": "log", "label": "Fault", "role": "dashed" },
-    { "from": "hasSla", "to": "assign", "label": "Premium", "role": "main" },
-    { "from": "hasSla", "to": "task", "label": "Standard" },
-    { "from": "assign", "to": "notify", "role": "main" },
-    { "from": "notify", "to": "end", "role": "main" },
-    { "from": "task", "to": "end" },
-    { "from": "log", "to": "end", "role": "dashed" }
+  "edges": [
+    { "from": "start", "to": "getEnt", "label": "Run Immediately" },
+    { "from": "getEnt", "to": "premium" },
+    { "from": "premium", "to": "assign", "label": "Premium" },
+    { "from": "premium", "to": "task", "label": "Default Outcome" },
+    { "from": "assign", "to": "notify" },
+    { "from": "notify", "to": "comment" },
+    { "from": "task", "to": "comment" },
+    { "from": "comment", "to": "end" },
+    { "from": "getEnt", "to": "log", "label": "Fault", "kind": "fault" },
+    { "from": "log", "to": "mail" },
+    { "from": "mail", "to": "end" },
+    { "from": "assign", "to": "log", "label": "Fault", "kind": "fault" }
   ]
 }

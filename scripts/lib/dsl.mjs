@@ -478,7 +478,7 @@ export function measureCap(d, c, o = {}) {
   const titleW = W(c.label || c.id, LOOK.title, true) * 1.04 + l + 12 + (c.badge ? cardBadgeW(d, c) + 6 : 0), full = Math.max(titleW, W(c.sub, LOOK.detail) + l + 14, ...capRows(c).map((t) => W(t, LOOK.detail) + CAP.text + 14));
   return up10(clamp(full, o.minW || 160, Math.max(o.maxW || 320, titleW, W(c.sub, LOOK.detail) + l + 14))); // title and subtitle stay on one line each; a long capability wraps
 }
-function capWrap(d, text, room) {
+export function capWrap(d, text, room) {
   const wide = (t) => textWidth(t, LOOK.detail, false, d.skin.sans) > room, out = [];
   let cur = '';
   for (const w of text.split(/\s+/)) {

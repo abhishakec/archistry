@@ -87,7 +87,7 @@ A kind may also be an object:
 
 ## Icons
 
-`"icon": "<category>/<name>"`. Around 420 icons ship with the skill and are
+`"icon": "<category>/<name>"`. About 430 icons ship with the skill and are
 embedded in the output, so they render anywhere with nothing to install.
 
 | Category    | Contents                                         | Examples                                                                                                                                                                                |

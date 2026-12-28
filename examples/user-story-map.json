@@ -1,62 +1,67 @@
 {
   "type": "user-story-map",
   "title": "Field Service",
-  "subtitle": "Technician journey as the backbone, stories sliced by release",
+  "subtitle": "The working day of a field technician, with the stories of each release",
   "illustrative": true,
   "legend": true,
-  "legendLabels": { "salesforce":false, "integration":false, "data":false, "analytics":false, "engagement":false, "ai": "Agentforce or AI story" },
+  "legendLabels": { "ai": "Agentforce or AI story" },
   "columns": [
-    { "label": "Plan the day", "sub": "Dispatcher", "kind": "salesforce" },
-    { "label": "Travel to site", "sub": "Technician", "kind": "integration" },
-    { "label": "Do the job", "sub": "Technician", "kind": "data" },
-    { "label": "Close out", "sub": "Technician", "kind": "analytics" },
-    { "label": "Follow up", "sub": "Service manager", "kind": "engagement" }
+    { "label": "Plan the day", "sub": "Dispatcher", "kind": "salesforce", "icon": "calendar" },
+    { "label": "Travel to site", "sub": "Technician", "kind": "integration", "icon": "truck" },
+    { "label": "Do the job", "sub": "Technician", "kind": "data", "icon": "wrench" },
+    { "label": "Close out", "sub": "Technician", "kind": "engagement", "icon": "file_check" },
+    { "label": "Follow up", "sub": "Service manager", "kind": "success", "icon": "smile" }
   ],
   "rows": [
     {
       "label": "MVP",
-      "sub": "Release 1",
-      "kind": "success",
+      "sub": "Paperless visits in one region first",
+      "icon": "rocket",
       "cells": [
         [
-          { "label": "See today's appointments", "badge": "3" },
+          { "label": "See all appointments on the Gantt", "badge": "5" },
           { "label": "Assign work orders by skill", "badge": "8" }
         ],
-        [{ "label": "Navigate to the customer", "badge": "2" }],
         [
-          { "label": "View asset history", "badge": "5" },
-          { "label": "Capture work steps", "badge": "5" }
+          { "label": "See my schedule on the mobile app", "badge": "3" },
+          { "label": "Navigate to the customer", "badge": "2" }
         ],
-        [{ "label": "Collect customer signature", "badge": "3" }],
-        [{ "label": "Send service report", "badge": "5" }]
+        [
+          { "label": "View the asset and its service history", "badge": "5" },
+          { "label": "Complete work steps offline", "badge": "8" }
+        ],
+        [
+          { "label": "Add job photos and notes", "badge": "3" },
+          { "label": "Collect the customer signature", "badge": "3" }
+        ],
+        [
+          { "label": "Email the service report", "badge": "5" },
+          { "label": "Book a return visit", "badge": "3" }
+        ]
       ]
     },
     {
       "label": "Release 2",
-      "kind": "warning",
+      "sub": "Fewer trips and faster payment",
+      "icon": "trending_up",
       "cells": [
-        [{ "label": "Optimise schedule automatically", "badge": "13" }],
-        [{ "label": "Notify customer of ETA", "badge": "5" }],
+        [{ "label": "Optimise the schedule overnight", "badge": "13" }],
+        [{ "label": "Text the customer a live arrival time", "badge": "5" }],
         [{ "label": "Use parts from van stock", "badge": "8" }],
         [{ "label": "Take payment on site", "badge": "8" }],
-        [{ "label": "Trigger satisfaction survey", "badge": "3" }]
+        [{ "label": "Send a satisfaction survey", "badge": "3" }]
       ]
     },
     {
       "label": "Later",
-      "kind": "muted",
+      "sub": "AI help on every visit",
+      "icon": "lightbulb",
       "cells": [
-        [],
-        [],
-        [
-          {
-            "label": "Agentforce troubleshooting guide",
-            "kind": "ai",
-            "badge": "13"
-          }
-        ],
-        [],
-        [{ "label": "Predict next maintenance", "kind": "ai", "badge": "13" }]
+        [{ "label": "Fill schedule gaps with Agentforce", "kind": "ai", "badge": "13" }],
+        [{ "label": "Get a brief before the visit", "kind": "ai", "badge": "8" }],
+        [{ "label": "Ask for repair steps in plain words", "kind": "ai", "badge": "13" }],
+        [{ "label": "Draft the work summary", "kind": "ai", "badge": "5" }],
+        [{ "label": "Predict the next maintenance visit", "kind": "ai", "badge": "13" }]
       ]
     }
   ]

@@ -4,6 +4,7 @@ import { build as blocks } from './builders/blocks.mjs';
 import { build as canvas } from './builders/canvas.mjs';
 import { build as tiers } from './builders/tiers.mjs';
 import { build as flow, buildAid } from './builders/flow.mjs';
+import { build as flowbuilder } from './builders/flowbuilder.mjs';
 import { build as sequence } from './builders/sequence.mjs';
 import { build as tables } from './builders/tables.mjs';
 import { build as mapping } from './builders/mapping.mjs';
@@ -66,7 +67,7 @@ export const TYPES = [
   T('environment-strategy', 'Build', 'canvas', canvas, 'Which orgs and sandboxes exist and how do changes move between them?', {}, ['sandbox-strategy', 'org-strategy-environments']),
   T('devops-pipeline', 'Build', 'flow', flow, 'What happens from commit to production, with which gates and checks?', { direction: 'LR' }, ['ci-cd', 'release-pipeline']),
   T('branching-strategy', 'Build', 'flow', flow, 'Which branches exist and how do changes merge between them?', { direction: 'LR' }, ['git-flow']),
-  T('flow-logic', 'Build', 'canvas', canvas, 'What does this Salesforce Flow or Apex trigger do, element by element?', {}, ['salesforce-flow', 'automation-logic']),
+  T('flow-logic', 'Build', 'flowbuilder', flowbuilder, 'What does this Salesforce Flow or Apex trigger do, element by element?', {}, ['salesforce-flow', 'automation-logic']),
   // ---- Test
   T('test-strategy', 'Test', 'matrix', matrix, 'Which test levels run where, by whom, with what tools and exit criteria?', { mode: 'table' }, ['test-plan']),
   T('traceability-matrix', 'Test', 'matrix', matrix, 'Is every requirement covered by a test, and what is its status?', { mode: 'table' }, ['rtm', 'test-coverage']),

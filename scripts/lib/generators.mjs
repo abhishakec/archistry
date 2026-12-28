@@ -99,13 +99,37 @@ export function mappingFromCsv(csvText, { title = null } = {}) {
 
 /* ------------------------------------------------ Flow metadata -> flowchart */
 const FLOW_ELEMENTS = {
-  decisions: { kind: 'gateway' }, screens: { kind: 'user', sub: 'Screen', icon: 'tile/monitor:blue' }, assignments: { kind: 'task', sub: 'Assignment', icon: 'tile/calculator:blue' },
-  recordLookups: { kind: 'system', sub: 'Get Records', icon: 'tile/search:blue' }, recordCreates: { kind: 'system', sub: 'Create Records', icon: 'tile/clipboard_list:blue' },
-  recordUpdates: { kind: 'system', sub: 'Update Records', icon: 'tile/refresh_cw:blue' }, recordDeletes: { kind: 'system', sub: 'Delete Records', icon: 'tile/archive:blue' },
-  actionCalls: { kind: 'system', sub: 'Action', icon: 'standard/apex' }, subflows: { kind: 'subprocess', sub: 'Subflow', icon: 'standard/flow' }, loops: { kind: 'gateway' },
-  waits: { kind: 'event' }, collectionProcessors: { kind: 'task', sub: 'Collection', icon: 'tile/list_checks:blue' }, customErrors: { kind: 'task', sub: 'Custom Error', icon: 'tile/triangle_alert:red', color: 'danger' },
-  transforms: { kind: 'task', sub: 'Transform', icon: 'tile/arrow_left_right:blue' }, orchestratedStages: { kind: 'subprocess', sub: 'Stage', icon: 'tile/layers:blue' }, apexPluginCalls: { kind: 'system', sub: 'Apex Plugin', icon: 'standard/apex' }, recordRollbacks: { kind: 'system', sub: 'Roll Back', icon: 'tile/repeat:blue' },
+  decisions: { kind: 'gateway', element: 'decision' }, screens: { kind: 'user', element: 'screen', sub: 'Screen' }, assignments: { kind: 'task', element: 'assignment', sub: 'Assignment' },
+  recordLookups: { kind: 'system', element: 'get', sub: 'Get Records' }, recordCreates: { kind: 'system', element: 'create', sub: 'Create Records' },
+  recordUpdates: { kind: 'system', element: 'update', sub: 'Update Records' }, recordDeletes: { kind: 'system', element: 'delete', sub: 'Delete Records' },
+  actionCalls: { kind: 'system', element: 'action', sub: 'Action' }, subflows: { kind: 'subprocess', element: 'subflow', sub: 'Subflow' }, loops: { kind: 'gateway', element: 'loop' },
+  waits: { kind: 'event', element: 'wait' }, collectionProcessors: { kind: 'task', element: 'filter', sub: 'Collection Filter' }, customErrors: { kind: 'task', element: 'error', sub: 'Custom Error Message' },
+  transforms: { kind: 'task', element: 'transform', sub: 'Transform' }, orchestratedStages: { kind: 'subprocess', element: 'stage', sub: 'Stage' }, apexPluginCalls: { kind: 'system', element: 'apex', sub: 'Apex Plugin' }, recordRollbacks: { kind: 'system', element: 'rollback', sub: 'Roll Back Records' },
 };
+// the words Flow Builder shows for the settings of a flow
+const FLOW_TYPES = { AutoLaunchedFlow: 'Autolaunched Flow', Flow: 'Screen Flow', Orchestrator: 'Orchestration', InvocableProcess: 'Process', Workflow: 'Process', CustomEvent: 'Process' };
+const FLOW_ON = { Create: 'A record is created', Update: 'A record is updated', CreateAndUpdate: 'A record is created or updated', Delete: 'A record is deleted' };
+const FLOW_WHEN = { RecordBeforeSave: 'Fast Field Updates', RecordAfterSave: 'Actions and Related Records' };
+// One short line on what an element does: its own description when the admin wrote one, else read from its settings.
+const flowWords = (s) => String(s || '').replace(/^\$Record\./, '').replace(/^\$/, '').replace(/\{!|\}/g, '');
+const flowSome = (list, n = 3) => { const l = [...new Set(list.map(flowWords).filter(Boolean))]; if (l.length > n) return `${l.slice(0, n).join(', ')} and ${l.length - n} more`; return l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l.join(''); };
+function flowDoes(tag, el) {
+  const own = txt(el, 'description').replace(/\s+/g, ' ').trim();
+  if (own) { if (own.length <= 100) return own; const first = (/^.{12,99}?[.!?](?=\s)/.exec(own) || [])[0]; return first || own.slice(0, 97).replace(/\s+\S*$/, '') + '...'; }
+  const of = (list, field) => kids(el, list).map((k) => txt(k, field)), obj = txt(el, 'object'), by = flowSome(of('filters', 'field')), sets = flowSome(of('inputAssignments', 'field')), ref = flowWords(txt(el, 'inputReference'));
+  if (tag === 'recordLookups') return `Finds ${txt(el, 'getFirstRecordOnly') === 'false' ? 'all' : 'the first'} ${obj} record${txt(el, 'getFirstRecordOnly') === 'false' ? 's' : ''}${by ? ` by ${by}` : ''}.`;
+  if (tag === 'recordCreates') return sets ? `Fills in ${sets}.` : ref ? `Saves the records in ${ref}.` : 'Creates the record.';
+  if (tag === 'recordUpdates') return sets ? `Sets ${sets}${by ? ` where ${by} match${/,| and /.test(by) ? '' : 'es'}` : ''}.` : ref ? `Saves the changes in ${ref}.` : '';
+  if (tag === 'recordDeletes') return ref ? `Deletes the records in ${ref}.` : by ? `Deletes the records found by ${by}.` : '';
+  if (tag === 'decisions') { const on = flowSome(kids(el, 'rules').flatMap((r) => kids(r, 'conditions').map((c) => txt(c, 'leftValueReference')))); return on ? `Checks ${on}.` : `Chooses between ${flowSome(of('rules', 'label'), 4)}.`; }
+  if (tag === 'assignments') { const on = flowSome(of('assignmentItems', 'assignToReference')); return on ? `Sets the value of ${on}.` : ''; }
+  if (tag === 'loops') return txt(el, 'collectionReference') ? `Goes through each record in ${flowWords(txt(el, 'collectionReference'))}.` : '';
+  if (tag === 'screens') { const on = flowSome(kids(el, 'fields').filter((f) => txt(f, 'fieldType') !== 'DisplayText').map((f) => txt(f, 'fieldText').replace(/<[^>]*>/g, '') || txt(f, 'name'))); return on ? `Asks for ${on}.` : ''; }
+  if (tag === 'actionCalls' || tag === 'subflows') { const on = flowSome(of(tag === 'subflows' ? 'inputAssignments' : 'inputParameters', 'name')); return on ? `Runs with ${on}.` : tag === 'subflows' ? 'Runs another flow, then continues here.' : 'Runs the action, then continues here.'; }
+  if (tag === 'customErrors') { const m = txt(kids(el, 'customErrorMessages')[0] || el, 'errorMessage'); return m && m.length <= 90 ? `Shows "${flowWords(m)}"` : ''; }
+  if (tag === 'collectionProcessors') return txt(el, 'collectionReference') ? `Works on ${flowWords(txt(el, 'collectionReference'))}.` : '';
+  return '';
+}
 export function flowFromMetadata(xmlText, { title = null } = {}) {
   const doc = parseXml(xmlText);
   const flow = doc.children.find((c) => c.tag === 'Flow');
@@ -117,43 +141,51 @@ export function flowFromMetadata(xmlText, { title = null } = {}) {
       const name = txt(el, 'name');
       if (!name) continue;
       const label = txt(el, 'label') || name;
-      const node = { id: name, kind: def.kind, label: tag === 'loops' ? `Loop: ${label}` : label };
+      const node = { id: name, kind: def.kind, element: def.element, label };
       if (def.sub && def.kind !== 'gateway') node.sub = tag === 'actionCalls' ? `Action: ${txt(el, 'actionName') || txt(el, 'actionType')}` : tag === 'subflows' ? `Subflow: ${txt(el, 'flowName')}` : /^record/.test(tag) && txt(el, 'object') ? `${def.sub}: ${txt(el, 'object')}` : def.sub;
-      if (def.icon) node.icon = def.icon;
-      if (def.color) node.color = def.color;
+      const detail = flowDoes(tag, el); if (detail) node.detail = detail;
+      if (tag === 'collectionProcessors' && /sort/i.test(txt(el, 'collectionProcessorType'))) Object.assign(node, { element: 'sort', sub: 'Collection Sort' });
       nodes.push(node);
       if (tag === 'decisions') {
         for (const rule of kids(el, 'rules')) { const t = target(rule, 'connector'); if (t) edges.push({ from: name, to: t, label: txt(rule, 'label') || txt(rule, 'name') }); }
-        const dt = target(el, 'defaultConnector'); if (dt) edges.push({ from: name, to: dt, label: txt(el, 'defaultConnectorLabel') || 'Default' });
+        const dt = target(el, 'defaultConnector'); if (dt) edges.push({ from: name, to: dt, label: txt(el, 'defaultConnectorLabel') || 'Default Outcome' });
       } else if (tag === 'loops') {
-        const nx = target(el, 'nextValueConnector'); if (nx) edges.push({ from: name, to: nx, label: 'For each' });
-        const dn = target(el, 'noMoreValuesConnector'); if (dn) edges.push({ from: name, to: dn, label: 'After last' });
+        const nx = target(el, 'nextValueConnector'); if (nx) edges.push({ from: name, to: nx, label: 'For Each' });
+        const dn = target(el, 'noMoreValuesConnector'); if (dn) edges.push({ from: name, to: dn, label: 'After Last' });
       } else if (tag === 'waits') {
         for (const ev of kids(el, 'waitEvents')) { const t = target(ev, 'connector'); if (t) edges.push({ from: name, to: t, label: txt(ev, 'label') }); }
-        const dt = target(el, 'defaultConnector'); if (dt) edges.push({ from: name, to: dt, label: 'Default' });
+        const dt = target(el, 'defaultConnector'); if (dt) edges.push({ from: name, to: dt, label: txt(el, 'defaultConnectorLabel') || 'Default Path' });
       } else { const t = target(el, 'connector'); if (t) edges.push({ from: name, to: t }); }
       const ft = target(el, 'faultConnector'); if (ft) edges.push({ from: name, to: ft, label: 'Fault', kind: 'exception' });
     }
   }
-  const start = child(flow, 'start');
-  let trigger = txt(flow, 'processType') || 'Flow';
+  // the Start element: the kind of flow and what starts it, in the words of Flow Builder
+  const start = child(flow, 'start'), pt = txt(flow, 'processType');
+  let name = FLOW_TYPES[pt] || (pt ? pt.replace(/([a-z])([A-Z])/g, '$1 $2') : 'Flow'), trigger = name;
+  const settings = {};
   if (start) {
-    const obj = txt(start, 'object'), tt = txt(start, 'triggerType'), rt = txt(start, 'recordTriggerType');
-    if (obj) trigger = `${obj} · ${[rt, tt].filter(Boolean).join(' · ') || 'record-triggered'}`;
-    else if (txt(start, 'schedule') || child(start, 'schedule')) trigger = 'Scheduled';
-    nodes.unshift({ id: '__start', kind: 'start', label: trigger.length > 28 ? 'Start' : trigger });
-    const t = target(start, 'connector'); if (t) edges.push({ from: '__start', to: t });
-    for (const sp of kids(start, 'scheduledPaths')) { const st = target(sp, 'connector'); if (st) edges.push({ from: '__start', to: st, label: txt(sp, 'label') || 'Scheduled path' }); }
+    const obj = txt(start, 'object'), tt = txt(start, 'triggerType'), rt = txt(start, 'recordTriggerType'), sch = child(start, 'schedule'), record = /^Record/.test(tt), conditions = kids(start, 'filters').length;
+    if (record) name = 'Record-Triggered Flow'; else if (tt === 'Scheduled' || sch) name = 'Schedule-Triggered Flow'; else if (tt === 'PlatformEvent') name = 'Platform Event-Triggered Flow';
+    if (obj) settings[tt === 'PlatformEvent' ? 'Platform Event' : 'Object'] = obj;
+    if (record) settings.Trigger = FLOW_ON[tt === 'RecordBeforeDelete' ? 'Delete' : rt] || rt || tt;
+    if (sch) { settings['Start Date'] = txt(sch, 'startDate'); settings['Start Time'] = txt(sch, 'startTime').replace(/^(\d\d:\d\d).*$/, '$1'); }
+    if (txt(sch || start, 'frequency')) settings.Frequency = txt(sch || start, 'frequency');
+    if (obj && (conditions || txt(start, 'filterFormula'))) settings.Conditions = conditions ? String(conditions) : 'Formula';
+    if (FLOW_WHEN[tt]) settings['Optimize for'] = FLOW_WHEN[tt];
+    for (const [k, v] of Object.entries(settings)) if (!v) delete settings[k];
+    trigger = [obj && `${name} on ${obj}`, settings.Trigger && settings.Trigger.toLowerCase()].filter(Boolean).join(', ') || name;
+    const t = target(start, 'connector'); if (t) edges.push(Object.assign({ from: '__start', to: t }, record ? { label: 'Run Immediately' } : {}));
+    for (const sp of kids(start, 'scheduledPaths')) { const st = target(sp, 'connector'); if (st) edges.push({ from: '__start', to: st, label: txt(sp, 'label') || (txt(sp, 'pathType') === 'AsyncAfterCommit' ? 'Run Asynchronously' : 'Scheduled Path') }); }
   } else {
     const se = txt(flow, 'startElementReference');
-    nodes.unshift({ id: '__start', kind: 'start', label: 'Start' });
     if (se) edges.push({ from: '__start', to: se });
   }
+  nodes.unshift(Object.assign({ id: '__start', kind: 'start', element: 'start', label: name, sub: 'Start' }, Object.keys(settings).length ? { settings } : {}));
   const ids = new Set(nodes.map((n) => n.id));
   const clean = edges.filter((e) => ids.has(e.from) && ids.has(e.to));
   const hasOut = new Set(clean.map((e) => e.from));
   let ends = 0;
-  for (const n of [...nodes]) if (!hasOut.has(n.id) && n.kind !== 'start') { if (ends++ === 0) nodes.push({ id: '__end', kind: 'end', label: 'End' }); clean.push({ from: n.id, to: '__end' }); }
+  for (const n of [...nodes]) if (!hasOut.has(n.id) && n.kind !== 'start') { if (ends++ === 0) nodes.push({ id: '__end', kind: 'end', element: 'end', label: 'End' }); clean.push({ from: n.id, to: '__end' }); }
   const label = txt(flow, 'label') || 'Flow';
-  return { type: 'flow-logic', illustrative: false, title: title || `${label} — Flow Logic`, subtitle: `${trigger} · ${nodes.length - 1 - (ends ? 1 : 0)} elements · generated from Flow metadata`, direction: 'TB', nodes, edges: clean };
+  return { type: 'flow-logic', illustrative: false, title: title || label, subtitle: `${trigger}: ${nodes.length - 1 - (ends ? 1 : 0)} elements, generated from Flow metadata`, direction: 'TB', nodes, edges: clean };
 }

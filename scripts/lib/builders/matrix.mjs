@@ -173,53 +173,128 @@ function buildQuadrant(d, spec, targetW = 0) {
   return AX + W - ZG; // the right edge of the board
 }
 
+// ---- board: a story map after Jeff Patton (the backbone of activities as solid arrows, release slices as lanes of one panel),
+// and with the same cards a board of columns (MoSCoW, kanban) or a grid with row labels (SWOT). One gap everywhere: BD.gap is
+// the clear space around the cards on all four sides and between them; every card has the same width and height.
+import { resolveIcon as bdResolve, solid as bdSolid, stackLanes as bdStack, styleImage as bdImage } from '../dsl.mjs';
+const BD = { gap: 12, notch: 14, detail: '#36425c', navy: '#032d60', slate: '#5a7299', grid: '#dfe5ee', grid2: '#c3cddb', chip: 20, foot: 18, minW: 1200, ownW: 960 };
+const BD_STAGE = ['#0176d3', '#0b827c', '#5a1ba9', '#dd5a1b', '#8a2f7b', '#2e844a']; // activities without a kind; indigo stays free for AI
+// icons for the usual columns and rows; each can name its own
+const BD_ICON = [[/^must\b/i, 'badge_check'], [/^should\b/i, 'trending_up'], [/^could\b|^opportunit(y|ies)$|\bideas?\b/i, 'lightbulb'], [/^won.?t\b|\bbacklog|\barchive/i, 'archive'], [/\bblocked|^weakness|^harmful/i, 'triangle_alert'], [/^threat/i, 'siren'], [/^strength/i, 'zap'], [/^helpful/i, 'trending_up'], [/\bto.?do\b|\bready\b|^new$/i, 'clipboard_list'], [/\bprogress\b|^doing\b/i, 'timer'], [/\breview|\btest|\bqa\b/i, 'file_search'], [/\bdone\b/i, 'badge_check'], [/^internal\b/i, 'building_2'], [/^external\b/i, 'globe'],
+  [/\bmvp\b|\bpilot\b|\brelease 1\b|^first\b/i, 'rocket'], [/\blater\b|\bfuture\b|^next\b/i, 'hourglass'], [/\brelease|\bphase|\bwave|\bsprint/i, 'layers'], [/\bplan|\bschedul|\bbook/i, 'calendar'], [/\btravel|\bdeliver|\bship/i, 'truck'], [/\bclose|\bcomplete|\bsign\b/i, 'file_check'], [/\bfollow|\bfeedback|\bcare\b/i, 'smile'], [/\brepair|\bfix|\bjob\b|\binstall|\bbuild/i, 'wrench'], [/\bsearch|\bfind|\bdiscover/i, 'search'], [/\bbuy|\border\b|\bcart\b/i, 'shopping_cart'], [/\bpay|\binvoice|\bbill/i, 'credit_card'], [/\bcontact|\bcall/i, 'phone'], [/\breport|\banaly|\binsight/i, 'gauge']];
+const bdIconKey = (o) => { if (o.icon === false) return null; if (o.icon) return bdResolve('generic/' + o.icon) ? 'generic/' + o.icon : o.icon; const m = BD_ICON.find(([re]) => re.test(o.label || '')); return m ? 'generic/' + m[1] : null; };
+// a line icon on a tile of its own colours (white on the solid arrows, solid on the lanes); a picture icon stays as it is
+const bdTile = (key, bg, fg) => {
+  const r = bdResolve(key); if (!r) return null;
+  if (!/^generic\//.test(r.key)) return bdImage(r.entry.uri);
+  const s = Buffer.from(String(r.entry.uri).split(',')[1] || '', 'base64').toString('utf8'), body = s.slice(s.indexOf('>', s.indexOf('<svg')) + 1, s.lastIndexOf('</svg>')).replace(/\s*\n\s*/g, '');
+  return bdImage('data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="${bg}"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="${fg}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`).toString('base64'));
+};
+
 function buildBoard(d, spec) {
-  const cols = (spec.columns || []).map((c) => (typeof c === 'string' ? { label: c } : c));
-  if (!cols.length) throw new Error('a board needs "columns"');
-  const rows = spec.rows && spec.rows.length ? spec.rows : [{ label: '', cells: cols.map((c) => c.cards || []) }];
-  const hasRowLabels = rows.some((r) => r.label);
-  const CW = spec.cardWidth || 200, PAD = 14, GP = 12;
-  const perRow = spec.cardsPerRow || 1;
-  const colW = PAD * 2 + CW * perRow + GP * (perRow - 1);
-  const CG = 8; // gap between columns / rows
-  const LW = hasRowLabels ? Math.max(120, up10(Math.max(0, ...rows.map((r) => Math.max(boldW(d, r.label || ''), r.sub ? textWidth(r.sub, 11, false, d.skin.sans) + 4 : 0)))) + 36) : 0;
-  const colHead = (c) => titled(c.label || '', c.sub);
-  const HEADH = up10(Math.max(40, ...cols.map((c) => measure(colHead(c), { fontFamily: d.skin.sans, fontSize: 13, align: 'left' }, colW - CG - 28).h + 20)));
-  const norm = (c) => (typeof c === 'string' ? { label: c } : c);
-  // a badge (story points, status) is a detail line inside the card, so it never sits on the card border
-  const badgeLine = (c) => (c.badge === undefined || c.badge === null || c.badge === '' ? [] : [/^\d+$/.test(String(c.badge)) ? `${c.badge} pts` : String(c.badge)]);
-  const cardOf = (c, colKind) => ({ id: undefined, label: c.label || '', lines: [...(c.sub ? String(c.sub).split('\n') : c.lines || []), ...badgeLine(c)], items: c.items, icon: c.icon, kind: c.kind || colKind, tooltip: c.note || c.tooltip, link: c.link });
-  cols.forEach((c, i) => {
-    const k = d.kind(c.kind || 'salesforce', false);
-    d.node({ id: d.uid('bh'), x: LW + i * colW, y: 0, w: colW - CG, h: HEADH, value: colHead(c), connectable: '0', style: boxStyle(d, { fillColor: '#ffffff', strokeColor: strongOf(k), fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: 14, spacingRight: 8 }) });
+  const cols = (spec.columns || []).map((c) => (typeof c === 'string' ? { label: c } : c)), n = cols.length;
+  if (!n) throw new Error('a board needs "columns"');
+  d.ownLook = true; // colours are set here, liftBoxes leaves them
+  const sans = d.skin.sans, INK = d.ink.text, G = BD.gap;
+  const hasRows = !!(spec.rows && spec.rows.length), rows = hasRows ? spec.rows : [{ label: '', cells: cols.map((c) => c.cards || []) }];
+  const named = rows.some((r) => r.label);
+  // activities in order are arrows; the sides of a SWOT, priorities, or columns without rows are plain heads
+  const plain = cols.every((c) => /^(helpful|harmful|strengths?|weakness(es)?|opportunit(y|ies)|threats?|positives?|negatives?|(must|should|could|won.?t)\b.*)$/i.test(String(c.label || '').trim()));
+  const arrows = hasRows && (spec.backbone === undefined ? named && !plain : !!spec.backbone);
+  const colorOf = (kind, other) => { if (!kind) return other; const c = strongOf(d.kind(kind, false)), v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v) < 20 ? BD.slate : c; };
+  const colCol = cols.map((c, i) => colorOf(c.kind, arrows ? BD_STAGE[i % BD_STAGE.length] : '#0176d3'));
+  // icons on all heads or on none, so the row stays even; a named icon always shows
+  const iconsOf = (list) => { const keys = list.map(bdIconKey), all = keys.every((k) => k && bdResolve(k)); return keys.map((k, i) => (all || list[i].icon ? k : null)); };
+  const colIcon = iconsOf(cols), rowIcon = named ? iconsOf(rows) : [];
+  const css = (size, extra) => Object.assign({ fontFamily: sans, fontSize: size, align: 'left', whiteSpace: 'wrap' }, extra);
+  const high = (v, size, w) => (v ? Math.ceil(measure(v, css(size), w).h) : 0);
+  const named2 = (t, sub, color, size = 11) => `<b>${h(t)}</b>` + (sub ? `<br><font style="font-size:${size}px" color="${color}">${h(sub)}</font>` : '');
+  const image = (img, x, y, s, parent) => img && d.node({ id: d.uid('ico'), x, y, w: s, h: s, value: '', parent, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: img, part: '1', pointerEvents: '0' } });
+  const chipW = (t) => up10(textWidth(t, 10, true) + 18);
+  const chip = (id, x, y, t, fill, hh, parent) => d.node({ id: d.uid(id), x, y, w: chipW(t), h: hh, value: `<b>${h(t)}</b>`, parent, connectable: '0', style: { rounded: '1', arcSize: hh, absoluteArcSize: '1', fillColor: fill, strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+
+  // ---- one size for all cards
+  const perRow = Math.max(1, spec.cardsPerRow || 1), CG = hasRows ? 0 : G; // columns without rows stand apart
+  const LW = named ? 200 : 0, blockW = (cw) => G * 2 + cw * perRow + G * (perRow - 1);
+  const fit = Math.floor((((spec.cardWidth ? BD.ownW : BD.minW) - LW - CG * (n - 1)) / n - G * (perRow + 1)) / perRow); // few columns: wider cards, so the board is as wide as its header and nothing is stretched
+  const CW = Math.max(spec.cardWidth || 200, fit), colW = blockW(CW), pitch = colW + CG, W = LW + pitch * n - CG;
+  const isAi = (c, i) => d.palette.kindKey(c.kind) === 'ai' && d.palette.kindKey(cols[i].kind) !== 'ai';
+  const PADX = 12, PADY = 11;
+  const cells = rows.map((r) => cols.map((_, i) => ((r.cells || [])[i] || []).map((o) => {
+    const c = typeof o === 'string' ? { label: o } : o, badge = c.badge === undefined || c.badge === null ? '' : String(c.badge);
+    const lines = [...(c.sub ? String(c.sub).split('\n') : [].concat(c.lines || [])), ...(c.items || []).map((t) => '· ' + t)];
+    const ai = isAi(c, i), points = /^\d+$/.test(badge), long = !points && chipW(badge) > CW - PADX * 2 - (ai ? 28 : 0); // a long status is a line of its own
+    if (long) lines.push(badge);
+    const icon = c.icon && bdResolve(c.icon) ? c.icon : null, value = `<b>${h(c.label || '')}</b>` + (lines.length ? `<br><div style="margin-top:3px"><font style="font-size:11px" color="${BD.detail}">${lines.map(h).join('<br>')}</font></div>` : '');
+    if (c.icon && !icon) d.warnings.push(`icon not found: ${c.icon}`);
+    const left = icon ? 48 : PADX, chipText = points ? badge + (badge === '1' ? ' pt' : ' pts') : long ? '' : badge, foot = !!(chipText || ai);
+    return { c, value, icon, left, ai, chipText, foot, points: points ? +badge : null, hh: high(value, 13, CW - left - PADX) + PADY * 2 + (foot ? BD.foot + 8 : 0) };
+  })));
+  const CH = Math.max(48, ...cells.flat(2).map((c) => Math.ceil(c.hh / 2) * 2));
+  const ownKeys = new Map(); // cards in a colour of their own, for the key
+  const drawCards = (list, i, x0, y0, parent) => list.forEach((s, k) => {
+    const own = s.c.kind && !s.ai ? colorOf(s.c.kind, colCol[i]) : colCol[i];
+    if (own !== colCol[i]) ownKeys.set(d.palette.kindKey(s.c.kind), own);
+    const card = d.node({ id: d.uid('card'), x: x0 + G + (k % perRow) * (CW + G), y: y0 + Math.floor(k / perRow) * (CH + G), w: CW, h: CH, value: s.value, parent, link: s.c.link, tooltip: s.c.note || s.c.tooltip, style: Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: own, strokeWidth: LOOK.stroke, fontColor: INK, verticalAlign: s.foot ? 'top' : 'middle', spacingLeft: s.left - 2, spacingRight: PADX - 4, spacingTop: s.foot ? PADY - 2 : 0, container: '1', collapsible: '0', recursiveResize: '0' }, css(13), s.c.dashed ? { dashed: '1' } : {}) });
+    if (s.icon) d.icon(s.icon, PADX, s.foot ? PADY : (CH - 28) / 2, 28, card.id);
+    // points or status in the lower left corner, the Agentforce mark in the lower right one
+    if (s.chipText) chip('badge', PADX, CH - PADY - BD.foot, s.chipText, bdSolid(own, 4.5), BD.foot, card.id);
+    if (s.ai) d.icon('product/agentforce', CW - PADX - 22, CH - PADY - 20, 22, card.id);
   });
-  let y = HEADH + CG;
-  for (const r of rows) {
-    const cells = (r.cells || []).map((list) => (list || []).map(norm));
-    let rh = 56;
-    cells.forEach((list, ci) => {
-      const ck = cols[ci] && cols[ci].kind || 'salesforce';
-      let colH = PAD, lineH = 0;
-      list.forEach((c, i) => { const cd = cardOf(c, ck); c._h = measureCard(d, cd, { minW: CW, maxW: CW, minH: 44 }).h; lineH = Math.max(lineH, c._h); if (i % perRow === perRow - 1 || i === list.length - 1) { colH += lineH + GP; lineH = 0; } });
-      rh = Math.max(rh, colH + PAD - GP);
-    });
-    if (hasRowLabels) rh = Math.max(rh, measure(titled(r.label || '', r.sub), { fontFamily: d.skin.sans, fontSize: 13, align: 'left' }, LW - CG - 24).h + 20);
-    rh = up10(rh);
-    if (hasRowLabels) { const rk = d.kind(r.kind || 'external', false); d.node({ id: d.uid('br'), x: 0, y, w: LW - CG, h: rh, value: titled(r.label || '', r.sub), connectable: '0', style: boxStyle(d, { arcSize: LOOK.zoneArc, fillColor: rk.fill, strokeColor: strongOf(rk), fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: 14, spacingRight: 8 }) }); }
+
+  // ---- heads: solid arrows for a journey, solid boxes otherwise
+  const lead = (key) => (key ? 40 : 0), inset = arrows ? BD.notch + 10 : 14;
+  const headW = arrows ? colW - inset - BD.notch : colW - inset * 2, headV = cols.map((c) => named2(c.label || '', c.sub, '#ffffff'));
+  const HH = up10(Math.max(cols.some((c) => c.sub) || colIcon.some(Boolean) ? 56 : 44, ...cols.map((c, i) => high(headV[i], 14, headW - lead(colIcon[i])) + 18)));
+  if (arrows && named) d.text(0, 0, LW - 10, HH, `<b>${h(String(spec.phaseLabel || 'Activity').toUpperCase())}</b>`, { fontFamily: sans, fontSize: 10, fontColor: LOOK.sub, verticalAlign: 'middle', spacingLeft: 14 });
+  const head = (i, x, w) => {
+    const fill = bdSolid(colCol[i], 4.5), shape = arrows ? { shape: 'step', perimeter: 'stepPerimeter', size: BD.notch, fixedSize: '1' } : { rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1' };
+    const c = d.node({ id: d.uid('head_' + (cols[i].label || i)), x, y: 0, w, h: HH, value: headV[i], connectable: '0', tooltip: cols[i].note, style: Object.assign(shape, { fillColor: fill, strokeColor: 'none', fontColor: '#ffffff', verticalAlign: 'middle', spacingLeft: inset + lead(colIcon[i]), spacingRight: arrows ? BD.notch : 10, container: '1', collapsible: '0' }, css(14)) });
+    if (colIcon[i]) image(bdTile(colIcon[i], '#ffffff', fill), inset, (HH - 30) / 2, 30, c.id);
+  };
+  const ai = cells.flat(2).some((s) => s.ai), aiLabel = (spec.legendLabels || {}).ai;
+  if (ai && aiLabel !== false) d.legendExtra.push({ swatch: { style: { shape: 'image', html: '1', aspect: 'fixed', imageAspect: '1', image: bdImage(bdResolve('product/agentforce').entry.uri), strokeColor: 'none' } }, label: aiLabel || 'Agentforce or AI' });
+  const keyOwn = () => { for (const [k, c] of ownKeys) { const l = (spec.legendLabels || {})[k]; if (l !== false) d.legendExtra.push({ swatch: { style: { fillColor: '#ffffff', strokeColor: c, strokeWidth: LOOK.stroke } }, label: l || d.palette.kinds[k].label }); } };
+
+  // ---- columns without rows: a tinted column under each head
+  if (!hasRows) {
+    const most = Math.max(1, ...cells[0].map((l) => Math.ceil(l.length / perRow))), bodyH = G + most * (CH + G);
     cols.forEach((c, i) => {
-      const k = d.kind(c.kind || 'salesforce', false);
-      const zone = d.node({ id: d.uid('bz'), x: LW + i * colW, y, w: colW - CG, h: rh, value: '', connectable: '0', style: { rounded: '1', arcSize: LOOK.zoneArc, absoluteArcSize: '1', fillColor: mixHex(strongOf(k), 0.04), strokeColor: strongOf(k), strokeWidth: LOOK.stroke, container: '1', collapsible: '0' } });
-      let cy = PAD, lineH = 0;
-      (cells[i] || []).forEach((card, ci) => {
-        const col = ci % perRow;
-        const bx = { x: PAD + col * (CW + GP), y: cy, w: CW, h: card._h };
-        drawCard(d, cardOf(card, c.kind || 'salesforce'), bx, zone.id);
-        lineH = Math.max(lineH, card._h);
-        if (col === perRow - 1) { cy += lineH + GP; lineH = 0; }
-      });
+      const x = i * pitch;
+      head(i, x, colW);
+      const z = d.node({ id: d.uid('column'), x, y: HH + 8, w: colW, h: bodyH, value: '', connectable: '0', style: { rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: mixHex(colCol[i], 0.07), sfdTint: '2', strokeColor: mixHex(colCol[i], 0.3), strokeWidth: 1, container: '1', collapsible: '0', recursiveResize: '0' } });
+      drawCards(cells[0][i], i, 0, G, z.id);
     });
-    y += rh + CG;
+    keyOwn();
+    return;
   }
+
+  // ---- rows: lanes of one rounded panel, a clear slice line between them
+  cols.forEach((c, i) => (arrows ? head(i, LW + i * colW, i === n - 1 ? colW : colW - 8 + BD.notch) : head(i, LW + i * colW + G, colW - G * 2)));
+  const lanes = [], lines = [], top = HH + 12;
+  const line = (of, x1, y1, x2, y2, color, w = 1, extra = {}) => { d.edge({ id: d.uid('rule'), style: Object.assign({ endArrow: 'none', strokeColor: color, strokeWidth: w, rounded: '0', jumpStyle: 'none', sfdOf: of.id }, extra), sourcePoint: { x: x1, y: y1 }, targetPoint: { x: x2, y: y2 } }); lines.push(d.cells.pop()); };
+  const cuts = [];
+  let y = top;
+  rows.forEach((r, ri) => {
+    const list = cells[ri], key = rowIcon[ri], left = key ? 58 : 14, color = bdSolid(colorOf(r.kind, BD.navy), 4.5), value = r.label ? named2(r.label, r.sub, BD.detail) : '';
+    // the size of the release, when every story in it has points
+    const all = list.flat(), sum = spec.totals !== false && named && all.length && all.every((s) => s.points !== null) ? all.reduce((a, s) => a + s.points, 0) : null;
+    const deep = Math.max(1, ...list.map((l) => Math.ceil(l.length / perRow))), body = deep * CH + (deep - 1) * G;
+    const th = high(value, 14, LW - left - 16), foot = sum === null ? 0 : BD.chip + 8, rh = Math.max(body, Math.ceil((th + foot) / 2) * 2) + G * 2, off = (rh - body) / 2;
+    const ln = d.node({ id: d.uid('lane_' + (r.label || ri)), x: 0, y, w: W, h: rh, value, connectable: '0', tooltip: r.note, style: Object.assign({ strokeColor: LOOK.greyline, fontColor: INK, verticalAlign: 'middle', spacingLeft: left - 2, spacingRight: W - LW + 12, spacingBottom: foot || undefined }, css(14)) });
+    lanes.push(ln);
+    if (key) image(bdTile(key, color, '#ffffff'), 14, y + (rh - 32) / 2, 32);
+    if (sum !== null) chip('total', left, y + (rh + th + foot) / 2 - BD.chip, `${sum} pts`, color, BD.chip);
+    list.forEach((l, i) => drawCards(l, i, LW + i * colW, y + off));
+    if (ri && arrows) cuts.push([ln, y]);
+    y += rh;
+  });
+  for (let i = named ? 0 : 1; i < n; i++) line(lanes[0], LW + i * colW, top, LW + i * colW, y, i ? BD.grid : BD.grid2);
+  for (const [ln, cy] of cuts) line(ln, 0, cy, W, cy, BD.slate, 1.5);
+  keyOwn();
+  bdStack(lanes);
+  for (const l of lanes) l.style.fillColor = '#f7f9fc';
+  d.cells = [...lanes, ...lines, ...d.cells.filter((c) => !lanes.includes(c))]; // lanes at the back, then the lines, then what stands on them
 }
 
 // Calendar (workshop plan), after the Salesforce Architects roadmap grid: a bordered column per day, every other one
