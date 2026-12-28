@@ -3,7 +3,7 @@
 Use this for `solution-architecture`, `integration-architecture`, `data-flow`,
 `data-cloud-architecture` (older form), `system-context`,
 `environment-strategy`, `current-future-state`, and the flow-like types
-`state-lifecycle`, `defect-lifecycle`, `flowchart` and
+`state-lifecycle`, `defect-lifecycle` and
 `omni-channel-routing` (see "Flows, lifecycles and routing" below). Set
 `"layout": "canvas"`. You place cards on a coarse grid; the engine sizes
 everything, routes every connector and checks the result. Start from
@@ -130,8 +130,7 @@ the hub, then the connected systems and the gaps.
 
 ## Flows, lifecycles and routing
 
-`state-lifecycle`, `defect-lifecycle`, `flowchart` and
-`omni-channel-routing` use the same grid; only the vocabulary differs.
+`state-lifecycle`, `defect-lifecycle` and `omni-channel-routing` use the same grid; only the vocabulary differs.
 
 - **Terminal** (`"role": "terminal"`): the start or end of a flow, a small
   rounded pill (height 32, width from the label, no icon needed). Label it
@@ -152,15 +151,14 @@ the hub, then the connected systems and the gaps.
   Routing and queues, Agents) as columns, so every queue sits on the row of its
   channel and its agent group and the links run straight. Overflow goes in a
   later column of the routing zone on a free row.
-- **Vertical decision chains** (`flowchart`): decisions in one column, the
+- **Vertical decision chains**: decisions in one column, the
   outcome of each on its own row to the right, a hub card (`rows`) collecting
   them. Terminal pills may sit outside any zone. Use `rows: [first, last]` on
   zones that should share top and bottom.
 - When a diagram has a terminal or a decision, a card with `rows` also covers
   the extra gap opened between linked cards in its span.
-- Flow-style specs (`nodes` / `edges` / `lanes`, for example a
-  `flowchart`) are converted automatically (start/end to terminals,
-  gateways to decisions, lanes to zones, `kind: exception` edges to dashed
+- Flow-style specs (`nodes` / `edges` / `lanes`) are converted
+  automatically (start/end to terminals, gateways to decisions, lanes to zones, `kind: exception` edges to dashed
   links) and placed by the engine; hand-place `col`/`row` in a grid spec when
   the result needs tidying.
 

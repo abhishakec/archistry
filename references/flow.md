@@ -1,4 +1,4 @@
-# flow — processes, flowcharts, lifecycles, pipelines
+# flow — processes, Salesforce Flows, pipelines
 
 Types on this engine: `business-process-overview` and `business-process-detail`
 (BPMN-style swimlanes; `business-process` is an alias of the detail type),
@@ -9,8 +9,8 @@ Instruction Diagram uses the same engine with its own step kinds; see
 **flow-logic** has its own layout, a vertical drawing like Flow Builder; see
 "flow-logic" below.
 
-**Moved to the grid engine:** `state-lifecycle`, `defect-lifecycle`,
-`flowchart` and `omni-channel-routing` are now drawn by the grid
+**Moved to the grid engine:** `state-lifecycle`, `defect-lifecycle` and
+`omni-channel-routing` are now drawn by the grid
 (canvas) engine, like the architecture diagrams: zones, cards with `col` /
 `row`, terminals, decisions and labelled links. Write them as grid specs; see
 [canvas.md](canvas.md) ("Flows, lifecycles and routing"). A `nodes` / `edges`
@@ -67,7 +67,7 @@ follow the lane or status colour.
 
 | Field       | Meaning                                                                                                |
 | ----------- | ------------------------------------------------------------------------------------------------------ |
-| `direction` | `LR` (default for processes, lifecycles, pipelines) or `TB` (default for `flowchart`)                  |
+| `direction` | `LR` (default for processes, lifecycles, pipelines) or `TB`                                            |
 | `lanes`     | Swimlanes: `{ id, label, kind }`. With lanes, every node needs `lane`. Give process diagrams lanes     |
 | `nodes`     | `{ id, kind, label, sub, lane, icon, color, note, link }`                                              |
 | `edges`     | `{ from, to, label, kind, main }`                                                                      |
@@ -157,9 +157,6 @@ One start, one or more ends. A step lives in the lane of who or what performs
 it. Automation goes in a `Salesforce` lane as `system` nodes. Keep the wording
 for the business: `sub` says "Automation" or "Approval process", not the Flow type,
 API or middleware. Show only decisions that change the path. As-is and to-be are two files.
-
-**flowchart** — `TB`, no lanes. One question per diamond, phrased so the answers
-are the edge labels.
 
 **state-lifecycle / defect-lifecycle** — Nodes are `state`; edges are
 transitions labelled with the trigger ("Agent accepts", "5 days, no reply").
@@ -258,7 +255,7 @@ specialists" or "the VIP desk" is a skill requirement (`Skill: Billing`,
 `Skill: VIP`) on the edge into that agent group. Draw overflow and fallback as
 `kind: "exception"` edges to a `manual` node coloured `warning` and then an
 `end` node ("Callback or Case"). Keep to one queue per work type; this is
-routing, not decision logic (use a `flowchart`) and not systems (use a
+routing, not decision logic (use a `flow-logic`) and not systems (use a
 `solution-architecture`).
 
 ```json

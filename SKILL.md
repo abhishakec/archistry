@@ -183,7 +183,6 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Architect  | `permission-matrix`         | matrix   | Which persona gets which object access?                                                                               |
 | Architect  | `territory-model`           | tree     | Which territories, owners and assignment rules, and how do they roll up?                                              |
 | Design     | `state-lifecycle`           | canvas   | Which statuses, and what triggers each transition?                                                                    |
-| Design     | `flowchart`                 | canvas   | What is the logic, decision by decision?                                                                              |
 | Design     | `lightning-page-mockup`     | mockup   | What will the page look like, and how will it work? (clickable, Salesforce look)                                      |
 | Design     | `omni-channel-routing`      | canvas   | How does work get from each channel through queues and skills to an agent?                                            |
 | Design     | `experience-site-map`       | tree     | Which Experience Cloud pages, for which audience, with which components?                                              |
@@ -202,14 +201,16 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Release    | `cutover-plan`              | timeline | Hour-by-hour go-live steps and owners                                                                                 |
 | Release    | `risk-matrix`               | matrix   | Which risks are most likely and most damaging?                                                                        |
 
-Common mix-ups: object relationships are a `data-model`, never a flowchart. Call
+Common mix-ups: object relationships are a `data-model`, never boxes with arrows. Call
 order between systems is a `sequence`, not arrows numbered on an architecture. A
 status field is a `state-lifecycle`. A process that also has statuses (lead
 handling, case handling) is two diagrams: a `business-process-detail` for who
 does what and a `state-lifecycle` for the statuses. An agent's overall design is
 an `agent-interaction-map`; the logic inside one subagent is an
 `agent-instruction-diagram` (put `steps` on a `topics` entry and the map links
-to it as a second page). What one flow or trigger does inside is a `flow-logic`.
+to it as a second page). What one flow or trigger does inside is a `flow-logic`;
+a general decision tree ("which tool do we use?") is one too, with `nodes` and
+`edges` (the old `flowchart` type now builds this way).
 The whole value chain on one page is a `business-process-overview`; the steps,
 decisions and hand-offs of one stage are a `business-process-detail`.
 
@@ -496,7 +497,7 @@ found while PNG/JPG export still fails on that machine; see step 6.
   line styles, legend
 - [blocks.md](references/blocks.md) — zones, cards and links (architecture
   family, capability map)
-- [flow.md](references/flow.md) — swimlanes, flowcharts, lifecycles, pipelines
+- [flow.md](references/flow.md) — swimlanes, Salesforce Flows, pipelines
 - [sequence.md](references/sequence.md) — sequence diagrams and OAuth flows
 - [tables.md](references/tables.md) — data models and class diagrams
 - [mapping.md](references/mapping.md) — field mapping

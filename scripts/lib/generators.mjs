@@ -97,7 +97,7 @@ export function mappingFromCsv(csvText, { title = null } = {}) {
   return { type: 'data-cloud-mapping', illustrative: false, title: title || 'Data Cloud Field Mapping', subtitle: `${maps.length} field mappings · ${src.size} source objects · ${tgt.size} data model objects`, stages: [{ label: 'Source / Data Lake Objects', kind: 'salesforce', tables: [...src.values()] }, { label: 'Data Model Objects', kind: 'data', tables: [...tgt.values()] }], maps };
 }
 
-/* ------------------------------------------------ Flow metadata -> flowchart */
+/* ------------------------------------------------ Flow metadata -> flow-logic */
 const FLOW_ELEMENTS = {
   decisions: { kind: 'gateway', element: 'decision' }, screens: { kind: 'user', element: 'screen', sub: 'Screen' }, assignments: { kind: 'task', element: 'assignment', sub: 'Assignment' },
   recordLookups: { kind: 'system', element: 'get', sub: 'Get Records' }, recordCreates: { kind: 'system', element: 'create', sub: 'Create Records' },

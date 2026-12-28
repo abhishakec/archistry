@@ -28,7 +28,7 @@ const STATUS0 = {
   gap: { kind: 'warning', badge: 'GAP', label: 'Gap' },
 };
 // The grid family: every box one size, zones level with their neighbours, equal gaps, straight lines (user, 2026-12-23)
-const LEVEL = new Set(['current-future-state', 'data-flow', 'solution-architecture', 'integration-architecture', 'environment-strategy', 'omni-channel-routing', 'system-context', 'flow-logic', 'flowchart', 'state-lifecycle', 'defect-lifecycle']);
+const LEVEL = new Set(['current-future-state', 'data-flow', 'solution-architecture', 'integration-architecture', 'environment-strategy', 'omni-channel-routing', 'system-context', 'flow-logic', 'state-lifecycle', 'defect-lifecycle']);
 const LINK_ALIAS = { sync: 'api', flow: 'data', read: 'data', feed: 'data', async: 'dashed', event: 'dashed', batch: 'dashed', writeback: 'dashed', reference: 'dashed' };
 
 // A flow-style spec ({ nodes, edges, lanes }: from `flow-from-metadata` or written for the old flow engine) is turned into a grid spec:

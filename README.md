@@ -209,7 +209,7 @@ asked for.
 | ---------------------------- | :---: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 🔎 [Discover](#discover)     |  17   | Discovery workshops: stakeholders, personas, RACI, capability maps, L0–L2 process hierarchy, as-is and to-be swimlanes, value streams, current vs future state, journeys, mind maps, workshop plans, story maps, fit-gap |
 | 🏛️ [Architect](#architect)   |  13   | Landscape, solution and integration architecture, sequences, OAuth, ERD, Data Cloud, sharing, permissions, territory models                                                                                              |
-| 🎨 [Design](#design)         |   6   | Record lifecycles, decision flows, clickable Lightning page mockups, Apex class diagrams, Omni-Channel routing, Experience Cloud site maps                                                                                      |
+| 🎨 [Design](#design)         |   6   | Record lifecycles, clickable Lightning page mockups, Apex class diagrams, Omni-Channel routing, Experience Cloud site maps                                                                                      |
 | 🤖 [Agentforce](#agentforce) |   2   | Agent Interaction Map and Agent Instruction Diagram                                                                                                                                                                      |
 | 🛠️ [Build](#build)           |   4   | Environment strategy, CI/CD pipeline, branching, Flow logic                                                                                                                                                              |
 | 🧪 [Test](#test)             |   3   | Test strategy, traceability matrix, defect lifecycle                                                                                                                                                                     |
@@ -254,7 +254,7 @@ Who is Responsible, Accountable, Consulted and Informed for each activity?<br>
 <a href="examples/capability-map.html"><img src="docs/previews/capability-map.png" alt="capability-map example" width="100%"></a>
 <br><b><code>capability-map</code></b><br>
 Which business capabilities exist, which are in scope, live or a gap, and which system delivers each?<br>
-<sub><b>Ask:</b> "Build a Lead to Cash capability map: colour it by live, in scope and gap, and show the icons of the systems that deliver each capability."</sub><br>
+<sub><b>Ask:</b> "Build a Lead to Cash capability map: colour it by live, in scope and gap, and show with icons which system delivers each capability."</sub><br>
 <sub><a href="examples/capability-map.json">spec</a> · <a href="examples/capability-map.drawio">draw.io</a> · <a href="examples/capability-map.html">HTML</a></sub>
 </td>
 </tr>
@@ -487,7 +487,7 @@ Which territories exist, how do they roll up, who owns each and which rules put 
 
 ### Design
 
-Behaviour and experience: how records move, how logic branches, what users see.
+Behaviour and experience: how records move, how work is routed, what users see.
 
 <table>
 <tr>
@@ -499,21 +499,14 @@ Which statuses can a record move through, and what triggers each transition?<br>
 <sub><a href="examples/state-lifecycle.json">spec</a> · <a href="examples/state-lifecycle.drawio">draw.io</a> · <a href="examples/state-lifecycle.html">HTML</a></sub>
 </td>
 <td width="50%" valign="top">
-<a href="examples/flowchart.html"><img src="docs/previews/flowchart.png" alt="flowchart example" width="100%"></a>
-<br><b><code>flowchart</code></b><br>
-What is the logic, decision by decision?<br>
-<sub><b>Ask:</b> "Make a decision flow for choosing between Screen Flow, record-triggered Flow and Apex."</sub><br>
-<sub><a href="examples/flowchart.json">spec</a> · <a href="examples/flowchart.drawio">draw.io</a> · <a href="examples/flowchart.html">HTML</a></sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
 <a href="examples/lightning-page-mockup.html"><img src="docs/previews/lightning-page-mockup.png" alt="lightning-page-mockup example" width="100%"></a>
 <br><b><code>lightning-page-mockup</code></b><br>
 What will this Lightning page look like, and how will it work?<br>
 <sub><b>Ask:</b> "Mock up the Case record page in the Service Console so business users can click through it."</sub><br>
 <sub><a href="examples/lightning-page-mockup.json">spec</a> · <a href="examples/lightning-page-mockup.drawio">draw.io</a> · <a href="examples/lightning-page-mockup.html">HTML</a></sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="examples/omni-channel-routing.html"><img src="docs/previews/omni-channel-routing.png" alt="omni-channel-routing example" width="100%"></a>
 <br><b><code>omni-channel-routing</code></b><br>
@@ -521,8 +514,6 @@ How does work get from each channel through routing and queues to the right agen
 <sub><b>Ask:</b> "Show how chat, WhatsApp, email and phone route through Omni-Channel queues and skills to agents, with overflow."</sub><br>
 <sub><a href="examples/omni-channel-routing.json">spec</a> · <a href="examples/omni-channel-routing.drawio">draw.io</a> · <a href="examples/omni-channel-routing.html">HTML</a></sub>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="examples/experience-site-map.html"><img src="docs/previews/experience-site-map.png" alt="experience-site-map example" width="100%"></a>
 <br><b><code>experience-site-map</code></b><br>
@@ -530,6 +521,8 @@ Which Experience Cloud pages exist, how are they nested, who sees each and what 
 <sub><b>Ask:</b> "Map the pages of our customer and partner portal by audience, with the components on each page."</sub><br>
 <sub><a href="examples/experience-site-map.json">spec</a> · <a href="examples/experience-site-map.drawio">draw.io</a> · <a href="examples/experience-site-map.html">HTML</a></sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="examples/class-diagram.html"><img src="docs/previews/class-diagram.png" alt="class-diagram example" width="100%"></a>
 <br><b><code>class-diagram</code></b><br>
@@ -537,6 +530,7 @@ Which Apex classes and interfaces exist and how do they depend on each other?<br
 <sub><b>Ask:</b> "Draw a class diagram of our Apex trigger framework and service layer."</sub><br>
 <sub><a href="examples/class-diagram.json">spec</a> · <a href="examples/class-diagram.drawio">draw.io</a> · <a href="examples/class-diagram.html">HTML</a></sub>
 </td>
+<td width="50%"></td>
 </tr>
 </table>
 

@@ -55,7 +55,6 @@ export const TYPES = [
   T('territory-model', 'Architect', 'tree', tree, 'Which territories exist, how do they roll up, who owns each and which rules put an account in it?', {}, ['territory-management', 'ett', 'sales-territories']),
   // ---- Design: behaviour and experience
   T('state-lifecycle', 'Design', 'canvas', canvas, 'Which statuses can a record move through, and what triggers each transition?', {}, ['state-diagram', 'record-lifecycle', 'lifecycle']),
-  T('flowchart', 'Design', 'canvas', canvas, 'What is the logic, decision by decision?', {}, ['decision-tree', 'logic-flow']),
   T('lightning-page-mockup', 'Design', 'mockup', mockup, 'What will this Lightning page look like, and how will it work?', {}, ['lightning-page-wireframe', 'wireframe', 'mockup', 'page-mockup', 'service-console', 'page-layout', 'screen-wireframe']),
   T('omni-channel-routing', 'Design', 'canvas', canvas, 'How does work get from each channel through routing and queues to the right agent, and what happens on overflow?', {}, ['omni-channel', 'routing-model', 'queue-routing']),
   T('experience-site-map', 'Design', 'tree', tree, 'Which Experience Cloud pages exist, how are they nested, who sees each and what sits on it?', { stackAt: 3 }, ['site-map', 'portal-map', 'community-site-map']),
@@ -67,7 +66,7 @@ export const TYPES = [
   T('environment-strategy', 'Build', 'canvas', canvas, 'Which orgs and sandboxes exist and how do changes move between them?', {}, ['sandbox-strategy', 'org-strategy-environments']),
   T('devops-pipeline', 'Build', 'flow', flow, 'What happens from commit to production, with which gates and checks?', { direction: 'LR' }, ['ci-cd', 'release-pipeline']),
   T('branching-strategy', 'Build', 'flow', flow, 'Which branches exist and how do changes merge between them?', { direction: 'LR' }, ['git-flow']),
-  T('flow-logic', 'Build', 'flowbuilder', flowbuilder, 'What does this Salesforce Flow or Apex trigger do, element by element?', {}, ['salesforce-flow', 'automation-logic']),
+  T('flow-logic', 'Build', 'flowbuilder', flowbuilder, 'What does this Salesforce Flow or Apex trigger do, element by element?', {}, ['salesforce-flow', 'automation-logic', 'flowchart', 'decision-tree', 'logic-flow']),
   // ---- Test
   T('test-strategy', 'Test', 'matrix', matrix, 'Which test levels run where, by whom, with what tools and exit criteria?', { mode: 'table' }, ['test-plan']),
   T('traceability-matrix', 'Test', 'matrix', matrix, 'Is every requirement covered by a test, and what is its status?', { mode: 'table' }, ['rtm', 'test-coverage']),
@@ -126,7 +125,6 @@ export const ASKS = {
   'permission-matrix': 'Create an object permission matrix by persona for the permission set groups.',
   'territory-model': 'Draw our sales territory model: regions, countries and segments, with owner, assignment rule and account counts.',
   'state-lifecycle': 'Diagram the Case status lifecycle with what triggers each transition.',
-  'flowchart': 'Make a decision flow for choosing between Screen Flow, record-triggered Flow and Apex.',
   'lightning-page-mockup': 'Mock up the Case record page in the Service Console so business users can click through it.',
   'omni-channel-routing': 'Show how chat, WhatsApp, email and phone route through Omni-Channel queues and skills to agents, with overflow.',
   'experience-site-map': 'Map the pages of our customer and partner portal by audience, with the components on each page.',
