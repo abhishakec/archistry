@@ -76,7 +76,7 @@ load less often, so check before and after.
 
 A type is a name, a stage, a layout engine and a question it answers. Prefer an
 existing engine (`blocks`, `flow`, `tree`, `matrix`, `timeline`, `journey`,
-`sequence`, `tables`, `mapping`, `aim`, `mockup`) with different defaults
+`sequence`, `tables`, `mapping`, `aim`, `wireframe`, `mockup`) with different defaults
 over a new one.
 
 1. **Register it** in `scripts/lib/types.mjs`: add a `T(...)` line to `TYPES`

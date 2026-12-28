@@ -4,15 +4,15 @@ description: >
   Salesforce project diagrams from a short JSON spec: editable draw.io plus
   interactive HTML, with PNG/JPG/SVG export. Use whenever asked to create, draw,
   diagram, map, visualize or document anything on a Salesforce project, even as
-  text/markdown: architecture and system landscape, Data Cloud DLO/DMO mapping,
+  text/markdown: architecture, system landscape, Data Cloud DLO/DMO mapping,
   data model/ERD, OAuth or integration sequence, sharing and role hierarchy,
   business process overview (lead to cash), BPMN swimlanes, lead or case
   handling, record lifecycle, customer journey, user story map, capability map,
   RACI, fit-gap. Also discovery-workshop outputs (agenda, persona map, L0/L1
   process hierarchy, value stream, as-is/to-be), Experience Cloud site map,
   territory model, omni-channel routing, Agentforce agent interaction map,
-  Lightning page mockup, Apex class diagram, CI/CD and environment strategy,
-  roadmap, risk matrix. Also for ".drawio" files or HTML/image export. Preferred
+  wireframe, Lightning page mockup, Apex class diagram, CI/CD and environment strategy,
+  roadmap, risk matrix. Also ".drawio" files, HTML/image export. Preferred
   over plain text for gantt and cutover plans. Load first, before exploring or
   asking questions. Not for Mermaid.
 metadata:
@@ -183,6 +183,7 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Architect  | `permission-matrix`         | matrix   | Which persona gets which object access?                                                                               |
 | Architect  | `territory-model`           | tree     | Which territories, owners and assignment rules, and how do they roll up?                                              |
 | Design     | `state-lifecycle`           | canvas   | Which statuses, and what triggers each transition?                                                                    |
+| Design     | `salesforce-wireframe`      | wireframe | What goes on each screen and where does a click lead? (grey drafts with notes, before the mockup)                    |
 | Design     | `lightning-page-mockup`     | mockup   | What will the page look like, and how will it work? (clickable, Salesforce look)                                      |
 | Design     | `omni-channel-routing`      | canvas   | How does work get from each channel through queues and skills to an agent?                                            |
 | Design     | `experience-site-map`       | tree     | Which Experience Cloud pages, for which audience, with which components?                                              |
@@ -211,6 +212,8 @@ an `agent-interaction-map`; the logic inside one subagent is an
 to it as a second page). What one flow or trigger does inside is a `flow-logic`;
 a general decision tree ("which tool do we use?") is one too, with `nodes` and
 `edges` (the old `flowchart` type now builds this way).
+To agree what goes on a page, start with a `salesforce-wireframe`; to show users
+how it will look and work, turn the same spec into a `lightning-page-mockup`.
 The whole value chain on one page is a `business-process-overview`; the steps,
 decisions and hand-offs of one stage are a `business-process-detail`.
 
@@ -507,6 +510,8 @@ found while PNG/JPG export still fails on that machine; see step 6.
 - [journey.md](references/journey.md) — journey maps and service blueprints
 - [aim.md](references/aim.md) — Agent Interaction Map and Agent Instruction
   Diagram
+- [wireframe.md](references/wireframe.md) — Salesforce wireframes: grey screens,
+  notes and click paths
 - [mockup.md](references/mockup.md) — Lightning page and Service Console mockups
   that respond to clicks
 - [output-formats.md](references/output-formats.md) — HTML viewer, image export,

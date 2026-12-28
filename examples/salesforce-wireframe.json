@@ -1,0 +1,188 @@
+{
+  "type": "salesforce-wireframe",
+  "title": "Escalate a Case: Three Screens",
+  "subtitle": "What a tier 1 rep sees and clicks to hand a case to tier 2, agreed before design and build.",
+  "illustrative": true,
+  "app": "Service Console",
+  "object": "Cases",
+  "tabs": ["Home", "Cases", "Accounts", "Knowledge", "Reports"],
+  "activeTab": 1,
+  "screens": [
+    {
+      "id": "list",
+      "label": "My Open Cases",
+      "template": "List view",
+      "heading": "My Open Cases",
+      "rows": [
+        {
+          "components": [
+            {
+              "type": "kpi",
+              "label": "My Day",
+              "items": ["Open Cases", "Due Today", "Milestones at Risk"],
+              "note": {
+                "title": "My Day",
+                "text": "Three counts for the signed-in rep. A click filters the list below.",
+                "type": "custom",
+                "data": "Case, Entitlement"
+              }
+            },
+            {
+              "type": "list",
+              "label": "Cases",
+              "columns": ["Case Number", "Subject", "Priority", "Status", "Next Milestone"],
+              "rows": [["00012345"], ["00012338"], ["00012331"], ["00012327"], ["00012319"], ["00012304"], ["00012298"], ["00012290"], ["00012283"]],
+              "note": {
+                "title": "Case List View",
+                "text": "Sorted by next milestone, so the most urgent case is on top.",
+                "type": "config",
+                "rule": "Owner is me, Status is not Closed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "label": "Case Record Page",
+      "template": "Header and Three Regions",
+      "rows": [
+        {
+          "components": [
+            {
+              "type": "highlights",
+              "object": "Case",
+              "label": "Broadband down since this morning",
+              "fields": ["Priority", "Status", "Case Number", "Entitlement", "Case Owner"],
+              "actions": [
+                { "label": "Edit", "primary": false },
+                { "label": "Escalate Case", "primary": false }
+              ],
+              "note": {
+                "title": "Highlights Panel",
+                "text": "The five fields a rep checks first. Escalate Case is a quick action.",
+                "type": "standard",
+                "audience": "Escalate Case: tier 1 only"
+              }
+            },
+            {
+              "type": "path",
+              "steps": ["New", "Working", "Escalated", "Resolved", "Closed"],
+              "current": 1
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "components": [
+                {
+                  "type": "record-detail",
+                  "label": "Contact Details",
+                  "columns": 1,
+                  "fields": ["Name", "Account Name", "Phone", "Email"]
+                },
+                {
+                  "type": "milestones",
+                  "label": "Milestones",
+                  "items": [
+                    { "label": "First Response", "percent": 100 },
+                    { "label": "Resolution", "percent": 44 }
+                  ]
+                }
+              ]
+            },
+            {
+              "components": [
+                {
+                  "type": "tabs",
+                  "tabs": [
+                    {
+                      "label": "Feed",
+                      "components": [{ "type": "feed", "rows": 4 }]
+                    },
+                    { "label": "Details" },
+                    { "label": "Related" }
+                  ]
+                }
+              ]
+            },
+            {
+              "components": [
+                {
+                  "type": "knowledge",
+                  "label": "Knowledge",
+                  "articles": [
+                    { "title": "Red light on the router" },
+                    { "title": "Payments while offline" },
+                    { "title": "Report a line fault" }
+                  ],
+                  "note": {
+                    "title": "Suggested Articles",
+                    "text": "Articles that match the case subject, best match first.",
+                    "type": "standard",
+                    "data": "Knowledge, Case Subject"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "utility": [
+        { "label": "Omni-Channel", "icon": "headset" },
+        { "label": "Phone", "icon": "phone" },
+        { "label": "History", "icon": "clock" }
+      ]
+    },
+    {
+      "id": "escalate",
+      "label": "Escalate Case",
+      "device": "modal",
+      "template": "Screen Flow",
+      "rows": [
+        {
+          "components": [
+            {
+              "type": "form",
+              "columns": 1,
+              "fields": [
+                { "label": "Escalation Reason", "select": true },
+                { "label": "Send to Queue", "select": true }
+              ],
+              "note": {
+                "title": "Reason and Queue",
+                "text": "The reason sets the queue. The rep can still change it.",
+                "type": "config",
+                "rule": "Both fields are required"
+              }
+            },
+            {
+              "type": "form",
+              "columns": 1,
+              "fields": ["What have you tried?", "Best time to call"]
+            },
+            {
+              "type": "lwc",
+              "label": "Attach Line Test",
+              "actions": [{ "label": "Run Line Test", "primary": false }],
+              "note": {
+                "title": "Attach Line Test",
+                "text": "Runs the network test and adds the result to the case.",
+                "type": "custom",
+                "data": "Network system"
+              }
+            }
+          ]
+        }
+      ],
+      "actions": ["Cancel", "Escalate"]
+    }
+  ],
+  "links": [
+    { "from": "list", "on": "00012345", "to": "case", "label": "Open case" },
+    { "from": "case", "on": "Escalate Case", "to": "escalate", "label": "Escalate" },
+    { "from": "escalate", "on": "Escalate", "to": "case", "label": "Status is now Escalated" }
+  ]
+}

@@ -14,6 +14,7 @@ import { build as timeline } from './builders/timeline.mjs';
 import { build as journey } from './builders/journey.mjs';
 import { build as aim } from './builders/aim.mjs';
 import { build as mockup } from './builders/mockup.mjs';
+import { build as wireframe } from './builders/wireframe.mjs';
 import { build as layers } from './builders/layers.mjs';
 
 export const STAGES = ['Discover', 'Architect', 'Design', 'Agentforce', 'Build', 'Test', 'Release'];
@@ -55,7 +56,8 @@ export const TYPES = [
   T('territory-model', 'Architect', 'tree', tree, 'Which territories exist, how do they roll up, who owns each and which rules put an account in it?', {}, ['territory-management', 'ett', 'sales-territories']),
   // ---- Design: behaviour and experience
   T('state-lifecycle', 'Design', 'canvas', canvas, 'Which statuses can a record move through, and what triggers each transition?', {}, ['state-diagram', 'record-lifecycle', 'lifecycle']),
-  T('lightning-page-mockup', 'Design', 'mockup', mockup, 'What will this Lightning page look like, and how will it work?', {}, ['lightning-page-wireframe', 'wireframe', 'mockup', 'page-mockup', 'service-console', 'page-layout', 'screen-wireframe']),
+  T('salesforce-wireframe', 'Design', 'wireframe', wireframe, 'What goes on each screen and where does a click lead, before anyone designs or builds it?', {}, ['wireframe', 'lightning-page-wireframe', 'screen-wireframe', 'wireflow', 'page-layout', 'low-fidelity-wireframe']),
+  T('lightning-page-mockup', 'Design', 'mockup', mockup, 'What will this Lightning page look like, and how will it work?', {}, ['mockup', 'page-mockup', 'service-console', 'high-fidelity-mockup', 'prototype']),
   T('omni-channel-routing', 'Design', 'canvas', canvas, 'How does work get from each channel through routing and queues to the right agent, and what happens on overflow?', {}, ['omni-channel', 'routing-model', 'queue-routing']),
   T('experience-site-map', 'Design', 'tree', tree, 'Which Experience Cloud pages exist, how are they nested, who sees each and what sits on it?', { stackAt: 3 }, ['site-map', 'portal-map', 'community-site-map']),
   T('class-diagram', 'Design', 'tables', tables, 'Which Apex classes and interfaces exist and how do they depend on each other?', { mode: 'class' }, ['uml-class', 'apex-class-diagram']),
@@ -125,6 +127,7 @@ export const ASKS = {
   'permission-matrix': 'Create an object permission matrix by persona for the permission set groups.',
   'territory-model': 'Draw our sales territory model: regions, countries and segments, with owner, assignment rule and account counts.',
   'state-lifecycle': 'Diagram the Case status lifecycle with what triggers each transition.',
+  'salesforce-wireframe': 'Wireframe the screens for escalating a case: the list, the case page and the escalation window, with notes on what is standard and what we build.',
   'lightning-page-mockup': 'Mock up the Case record page in the Service Console so business users can click through it.',
   'omni-channel-routing': 'Show how chat, WhatsApp, email and phone route through Omni-Channel queues and skills to agents, with overflow.',
   'experience-site-map': 'Map the pages of our customer and partner portal by audience, with the components on each page.',

@@ -12,7 +12,8 @@ const TONE = { success: [C.done, C.doneInk], warning: [C.warn, C.warnInk], error
 const TYPE_ICON = { 'record-detail': 'standard/record', fields: 'standard/record', form: 'standard/record', 'related-list': 'generic/list_checks', 'related-lists': 'generic/list_checks', list: 'generic/list_checks', chart: 'standard/report', kpi: 'standard/report', feed: 'standard/question_feed', activity: 'standard/event', milestones: 'standard/entity', flow: 'standard/flow', lwc: 'standard/custom', custom: 'standard/custom', agent: 'standard/agent_astro', knowledge: 'standard/knowledge', search: 'generic/search' };
 const TYPE_TAG = { highlights: 'Record', 'record-detail': 'Details', fields: 'Details', 'related-list': 'Related List', 'related-lists': 'Related Lists', chart: 'Report Chart', feed: 'Feed', activity: 'Activity', milestones: 'Milestones', flow: 'Screen Flow', lwc: 'Custom Component', custom: 'Custom Component', agent: 'Agentforce', knowledge: 'Knowledge', list: 'List View', text: 'Rich Text', kpi: 'Metrics', form: 'Form', image: 'Image', map: 'Map', search: 'Search' };
 // Small line glyphs (24 x 24), a few hundred bytes each: the full icons are kept for objects.
-const GLYPH = {
+export const GLYPH = {
+  bars: '<path d="M5 20V11M12 20V4M19 20v-6"/>', list: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   case: '<path d="M3 8h18v12H3zM9 8V4h6v4M3 13h18"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>', down: '<path d="M6 9l6 6 6-6"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21h4"/>', star: '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>', help: '<path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.5"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>', sparkle: '<path d="M10 4l1.8 5.2L17 11l-5.2 1.8L10 18l-1.8-5.2L3 11l5.2-1.8zM18.5 3v4M16.5 5h4M18.5 16v4M16.5 18h4"/>',
@@ -20,20 +21,34 @@ const GLYPH = {
   note: '<path d="M5 3h14v12l-6 6H5zM13 21v-6h6M8 8h8M8 12h5"/>', bolt: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>', refresh: '<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>', mail: '<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>', pencil: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', check: '<path d="M5 13l4.5 4.5L19 7"/>',
 };
 const GREY = '#747474'; // readable on white and in dark mode
-const glyph = (name, color = GREY, sw = 2) => 'data:image/svg+xml,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round">${(GLYPH[name] || GLYPH.info)}</svg>`).toString('base64');
+export const glyph = (name, color = GREY, sw = 2) => 'data:image/svg+xml,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round">${(GLYPH[name] || GLYPH.info)}</svg>`).toString('base64');
 const font = (t, size, color, bold) => `<font style="font-size:${size}px" color="${color}">${bold ? '<b>' + t + '</b>' : t}</font>`;
 const label = (v) => (v && typeof v === 'object' ? v.label : v);
 const isStatus = (f) => /^status$/i.test(String(label(f) || ''));
 const initials = (s) => String(s || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
-function ell(text, w, size, bold) {
+export function ell(text, w, size, bold) {
   let t = String(text === undefined || text === null ? '' : text);
   if (textWidth(t, size, !!bold, SANS) <= w) return t;
   while (t.length > 1 && textWidth(t + '…', size, !!bold, SANS) > w) t = t.slice(0, -1);
   return t.trimEnd() + '…';
 }
 
+// A wireframe spec with "screens" draws one of them here: the one named by "screen", else the first full page.
+// Columns without a width take the regions of the standard templates: 25 / 50 / 25, or two thirds and a sidebar.
+export function regions(cols, template) {
+  if (cols.length < 2 || cols.some((c) => c.width)) return;
+  const std = cols.length === 3 ? [1, 2, 1] : cols.length === 2 && !/equal/i.test(template || '') ? (/left/i.test(template || '') ? [1, 2] : [2, 1]) : null;
+  if (std) cols.forEach((c, i) => { c.width = std[i]; });
+}
+export function pickScreen(spec) {
+  const all = Array.isArray(spec.screens) ? spec.screens : [];
+  const one = !spec.rows && all.length ? all.find((s) => String(s.id) === String(spec.screen)) || all.find((s) => s.device !== 'modal') || all[0] : null;
+  if (one) for (const r of one.rows || []) regions(r.columns || [], one.template);
+  return one ? Object.assign({}, spec, one, { id: undefined, label: undefined, title: spec.title, type: spec.type, width: undefined }) : spec;
+}
+
 export function build(spec, ctx) {
-  if (/wireframe|layout/.test(spec.type || '') && !spec.eyebrow) spec = Object.assign({}, spec, { eyebrow: 'Lightning page mockup' }); // older names
+  spec = pickScreen(spec);
   const d = new Diagram(spec, ctx);
   d.ownLook = true; // the page keeps the colours of the Salesforce app
   const mobile = (spec.device || 'desktop') === 'mobile';
@@ -471,7 +486,7 @@ export function build(spec, ctx) {
     card.geo.h = Math.max(c.height || 0, cy + (flat ? 0 : 10));
     return card.geo.h;
   }
-  function marker(p, x, yy, c) { if (!c.note) return; notes.push(c.note); pill(p, x, yy, 24, 24, `<b>${notes.length}</b>`, { strokeColor: GOLDEN.accent, strokeWidth: 1.2, fontColor: GOLDEN.accent, fontSize: 10 }); }
+  function marker(p, x, yy, c) { if (!c.note) return; notes.push(typeof c.note === 'object' ? c.note.text || c.note.title : c.note); pill(p, x, yy, 24, 24, `<b>${notes.length}</b>`, { strokeColor: GOLDEN.accent, strokeWidth: 1.2, fontColor: GOLDEN.accent, fontSize: 10 }); }
 
   /* ---- the open record(s) ---- */
   const cx0 = listW, cw0 = W - listW;

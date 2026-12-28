@@ -40,6 +40,10 @@
     "should_trigger": true
   },
   {
+    "query": "wireframe the opportunity record page and the discount approval popup before we hand it to the designer, with notes on what is standard and what is custom",
+    "should_trigger": true
+  },
+  {
     "query": "write me a mermaid sequence diagram of the login flow for our node app",
     "should_trigger": false
   },

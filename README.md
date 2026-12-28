@@ -209,7 +209,7 @@ asked for.
 | ---------------------------- | :---: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 🔎 [Discover](#discover)     |  17   | Discovery workshops: stakeholders, personas, RACI, capability maps, L0–L2 process hierarchy, as-is and to-be swimlanes, value streams, current vs future state, journeys, mind maps, workshop plans, story maps, fit-gap |
 | 🏛️ [Architect](#architect)   |  13   | Landscape, solution and integration architecture, sequences, OAuth, ERD, Data Cloud, sharing, permissions, territory models                                                                                              |
-| 🎨 [Design](#design)         |   6   | Record lifecycles, clickable Lightning page mockups, Apex class diagrams, Omni-Channel routing, Experience Cloud site maps                                                                                      |
+| 🎨 [Design](#design)         |   6   | Record lifecycles, Salesforce wireframes, clickable Lightning page mockups, Apex class diagrams, Omni-Channel routing, Experience Cloud site maps                                                                                      |
 | 🤖 [Agentforce](#agentforce) |   2   | Agent Interaction Map and Agent Instruction Diagram                                                                                                                                                                      |
 | 🛠️ [Build](#build)           |   4   | Environment strategy, CI/CD pipeline, branching, Flow logic                                                                                                                                                              |
 | 🧪 [Test](#test)             |   3   | Test strategy, traceability matrix, defect lifecycle                                                                                                                                                                     |
@@ -499,14 +499,21 @@ Which statuses can a record move through, and what triggers each transition?<br>
 <sub><a href="examples/state-lifecycle.json">spec</a> · <a href="examples/state-lifecycle.drawio">draw.io</a> · <a href="examples/state-lifecycle.html">HTML</a></sub>
 </td>
 <td width="50%" valign="top">
+<a href="examples/salesforce-wireframe.html"><img src="docs/previews/salesforce-wireframe.png" alt="salesforce-wireframe example" width="100%"></a>
+<br><b><code>salesforce-wireframe</code></b><br>
+What goes on each screen and where does a click lead, before anyone designs or builds it?<br>
+<sub><b>Ask:</b> "Wireframe the screens for escalating a case: the list, the case page and the escalation window, with notes on what is standard and what we build."</sub><br>
+<sub><a href="examples/salesforce-wireframe.json">spec</a> · <a href="examples/salesforce-wireframe.drawio">draw.io</a> · <a href="examples/salesforce-wireframe.html">HTML</a></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 <a href="examples/lightning-page-mockup.html"><img src="docs/previews/lightning-page-mockup.png" alt="lightning-page-mockup example" width="100%"></a>
 <br><b><code>lightning-page-mockup</code></b><br>
 What will this Lightning page look like, and how will it work?<br>
 <sub><b>Ask:</b> "Mock up the Case record page in the Service Console so business users can click through it."</sub><br>
 <sub><a href="examples/lightning-page-mockup.json">spec</a> · <a href="examples/lightning-page-mockup.drawio">draw.io</a> · <a href="examples/lightning-page-mockup.html">HTML</a></sub>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="examples/omni-channel-routing.html"><img src="docs/previews/omni-channel-routing.png" alt="omni-channel-routing example" width="100%"></a>
 <br><b><code>omni-channel-routing</code></b><br>
@@ -514,6 +521,8 @@ How does work get from each channel through routing and queues to the right agen
 <sub><b>Ask:</b> "Show how chat, WhatsApp, email and phone route through Omni-Channel queues and skills to agents, with overflow."</sub><br>
 <sub><a href="examples/omni-channel-routing.json">spec</a> · <a href="examples/omni-channel-routing.drawio">draw.io</a> · <a href="examples/omni-channel-routing.html">HTML</a></sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="examples/experience-site-map.html"><img src="docs/previews/experience-site-map.png" alt="experience-site-map example" width="100%"></a>
 <br><b><code>experience-site-map</code></b><br>
@@ -521,8 +530,6 @@ Which Experience Cloud pages exist, how are they nested, who sees each and what 
 <sub><b>Ask:</b> "Map the pages of our customer and partner portal by audience, with the components on each page."</sub><br>
 <sub><a href="examples/experience-site-map.json">spec</a> · <a href="examples/experience-site-map.drawio">draw.io</a> · <a href="examples/experience-site-map.html">HTML</a></sub>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="examples/class-diagram.html"><img src="docs/previews/class-diagram.png" alt="class-diagram example" width="100%"></a>
 <br><b><code>class-diagram</code></b><br>
@@ -530,7 +537,6 @@ Which Apex classes and interfaces exist and how do they depend on each other?<br
 <sub><b>Ask:</b> "Draw a class diagram of our Apex trigger framework and service layer."</sub><br>
 <sub><a href="examples/class-diagram.json">spec</a> · <a href="examples/class-diagram.drawio">draw.io</a> · <a href="examples/class-diagram.html">HTML</a></sub>
 </td>
-<td width="50%"></td>
 </tr>
 </table>
 
