@@ -165,7 +165,7 @@ and folders, writes only between `<!-- archistry:start -->` /
 | Discover   | `prioritization-matrix`     | matrix   | What gives most value for least effort?                                                                               |
 | Discover   | `persona-map`               | matrix   | Who are the users: goals, pains, tasks, channels, what Salesforce must do?                                            |
 | Discover   | `process-hierarchy`         | tree     | Which L0 / L1 / L2 processes exist and which are in scope?                                                            |
-| Discover   | `value-stream-map`          | canvas   | Where does time go end to end: cycle, wait, hand-offs, bottlenecks?                                                   |
+| Discover   | `value-stream-map`          | valuestream | Where does the time go: work, waiting, rework, bottleneck, and what improves it?                                    |
 | Discover   | `current-future-state`      | blocks   | What exists today, what replaces it and what is new? (as-is vs to-be)                                                 |
 | Discover   | `discovery-mind-map`        | tree     | What is the workshop context: objectives, stakeholders, pains, scope, open questions?                                 |
 | Discover   | `workshop-plan`             | matrix   | Which sessions, attendees and outputs, day by day?                                                                    |
@@ -253,6 +253,10 @@ only what the workshop needs.
 - **Icons.** `"icon": "product/sales_cloud"`. Find keys with
   `archistry icons search <text>`. If nothing fits, omit the icon; a wrong icon
   is worse than none.
+- **Not too many icons.** They belong on the items that matter, not on the box
+  around them: no icon on a main container (a quadrant such as "Quick wins", a
+  branch box) when the cards inside have icons, and none on the people in a
+  stakeholder map. Too many icons take the spotlight from the important items.
 - **Short labels.** Card titles of 1 to 4 words, a `sub` line for detail, link
   labels of 1 to 4 words. Long text belongs in `sub`, `items`, `note` or the
   surrounding document.
@@ -504,7 +508,10 @@ found while PNG/JPG export still fails on that machine; see step 6.
 - [sequence.md](references/sequence.md) — sequence diagrams and OAuth flows
 - [tables.md](references/tables.md) — data models and class diagrams
 - [mapping.md](references/mapping.md) — field mapping
-- [tree.md](references/tree.md) — org charts and hierarchies
+- [tree.md](references/tree.md) — org charts, hierarchies, mind maps (vertical or
+  horizontal)
+- [valuestream.md](references/valuestream.md) — value stream map with computed
+  times
 - [matrix.md](references/matrix.md) — tables, quadrants, heat grids, boards
 - [timeline.md](references/timeline.md) — roadmaps, gantt, cutover
 - [journey.md](references/journey.md) — journey maps and service blueprints

@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { parseMxfile, serializeMxfile, renderSvg, parseStyle } from './lib/mx.mjs';
+import { treeDir, parseMxfile, serializeMxfile, renderSvg, parseStyle } from './lib/mx.mjs';
 import { makePalette, loadBrand, iconCatalog, resolveIcon, styleImage, SKILL_ROOT } from './lib/dsl.mjs';
 import { TYPES, STAGES, resolveType, suggestTypes } from './lib/types.mjs';
 import { validateFile } from './lib/validate.mjs';
@@ -110,7 +110,11 @@ export function headerVariants(spec, opts = {}) {
       (out.pages[i] = out.pages[i] || {})[mode] = { xml, bodyTop: t, keyGap: key ? key.geo.y - b : null, pageW: page.attrs && page.attrs.pageWidth };
     });
   }
-  return out.pages.length ? out : null;
+  if (!out.pages.length) return null;
+  // a tree that can be flipped has another width the other way round, so it carries the headers for both
+  const first = opts.flipped ? null : treeDir(buildSpec(spec, opts).model.pages[0].cells);
+  if (first) { const other = first === 'TB' ? 'LR' : 'TB', v = headerVariants(Object.assign({}, spec, { direction: other }), Object.assign({}, opts, { flipped: true })); out.dir = first; if (v) out.other = v.pages; }
+  return out;
 }
 
 function renderPages(model, { theme, scale, transparent, pages }) {

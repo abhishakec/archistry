@@ -1,4 +1,4 @@
-﻿// Golden layout check: the grid spec in examples/solution-architecture.json must lay out exactly like the approved
+﻿// Golden layout check: the approved grid spec in evals/golden/service-cloud-spec.json must lay out exactly like the approved
 // Service Cloud reference (card and zone rectangles within 4px). Run: node evals/golden-check.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { layoutGrid, autoPlace } from '../scripts/lib/builders/grid.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const spec = JSON.parse(fs.readFileSync(path.join(root, 'examples', 'solution-architecture.json'), 'utf8'));
+const spec = JSON.parse(fs.readFileSync(path.join(root, 'evals', 'golden', 'service-cloud-spec.json'), 'utf8'));
 const gold = JSON.parse(fs.readFileSync(path.join(root, 'evals', 'golden', 'service-cloud-layout.json'), 'utf8'));
 const L = layoutGrid({ zones: spec.zones, cards: autoPlace({ zones: spec.zones, cards: spec.cards, links: spec.links }), links: spec.links, T: { sans: 'Inter', mono: 'JetBrains Mono' }, columnGaps: spec.columnGaps });
 const cards = new Map(L.cards.map((c) => [c.id, c])), zones = new Map(L.zones.map((z) => [z.id, z]));

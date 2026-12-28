@@ -71,6 +71,7 @@ A page gets one of two looks:
 | `ai`          | Agentforce, Einstein, AI            | `agentforce`, `agent`, `einstein` |
 | `integration` | MuleSoft, middleware, APIs          | `mulesoft`, `middleware`, `api`   |
 | `engagement`  | Marketing, commerce, engagement     | `marketing`, `commerce`           |
+| `service`     | Service teams (pink, Service Cloud) |                                   |
 | `analytics`   | Analytics, reporting                |                                   |
 | `security`    | Identity, security, trust           | `identity`                        |
 | `external`    | Non-Salesforce and legacy systems   | `ext`, `legacy`, `third-party`    |

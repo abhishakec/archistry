@@ -164,6 +164,7 @@ body.present #app { grid-template-rows: 1fr; }
 .rt-bar select { width: auto !important; padding: 3px 6px !important; }
 #inspector .rt-bar input[type=color] { width: 34px; flex: none; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 .rt-box { min-height: 84px; max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: var(--panel); color: var(--ink); font-family: Inter, "Segoe UI", sans-serif; font-size: 13px; line-height: 1.35; outline: none; white-space: normal; word-break: break-word; }
+.rt-box.ink *, .vw-body.ink * { color: inherit !important; }
 .rt-box:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
 .ehandle { fill: #fff; }
 .ehandle.eend { fill: var(--accent); }
@@ -480,6 +481,13 @@ body.editing #inspector.open { padding: 0; }
 /* icon picker */
 #inspector .ipicks { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; max-height: 142px; overflow-y: auto; padding: 2px; margin: 0 -2px 10px; scrollbar-width: thin; }
 #inspector .ipick { min-width: 0; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; padding: 0; overflow: hidden; transition: border-color .15s, background .15s; }
+#inspector .ico-now { display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+#inspector .ico-pic { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+#inspector .ico-pic img { max-width: 32px; max-height: 32px; display: block; }
+#inspector .ico-txt { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--sub); }
+#inspector .ico-txt b { display: block; font-size: 13px; color: var(--ink); }
+#inspector .ico-now .ibtn { width: auto; flex: none; margin: 0; padding: 0 10px; }
+#inspector .ipick.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
 #inspector .ipick:hover, #inspector .ipick:focus-visible { border-color: var(--accent); background: var(--hover); outline: none; }
 #inspector .ipick img { width: 22px; height: 22px; object-fit: contain; display: block; }
 #inspector label.ibtn { cursor: pointer; margin: 0; }

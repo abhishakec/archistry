@@ -1,130 +1,178 @@
 {
   "type": "process-hierarchy",
   "title": "Customer Service",
-  "subtitle": "L0 value chain to L2 sub-processes; green is in scope for phase 1",
+  "subtitle": "What the service team does, from the value chain down, and what the first release covers",
   "illustrative": true,
-  "legendLabels": { "salesforce": "Value chain", "success": "In scope: phase 1", "data": "Phase 2", "muted": "Out of scope" },
-  "direction": "LR",
-  "nodeWidth": 170,
+  "legendLabels": {
+    "salesforce": false,
+    "success": "In scope: release 1",
+    "data": "Release 2",
+    "muted": "Out of scope"
+  },
   "root": {
     "label": "Serve the Customer",
-    "sub": "L0 value chain",
+    "sub": "Value chain",
+    "icon": "generic/handshake",
     "children": [
       {
         "label": "Handle Enquiries",
-        "sub": "L1",
+        "sub": "Contact Centre Manager",
         "kind": "success",
         "children": [
           {
             "label": "Identify customer",
-            "sub": "L2",
-            "kind": "success",
-            "icon": "generic/user"
+            "sub": "Phone, email, chat",
+            "icon": "generic/fingerprint",
+            "kind": "success"
           },
           {
             "label": "Log and classify case",
-            "sub": "L2",
-            "kind": "success",
-            "icon": "standard/case"
+            "sub": "Type and priority",
+            "icon": "generic/clipboard_list",
+            "kind": "success"
           },
           {
             "label": "Answer from Knowledge",
-            "sub": "L2",
-            "kind": "success",
-            "icon": "standard/knowledge"
+            "sub": "Suggested articles",
+            "icon": "generic/search",
+            "kind": "success"
           },
           {
             "label": "Escalate to tier 2",
-            "sub": "L2",
-            "kind": "success",
-            "icon": "generic/trending_up"
+            "sub": "When not solved",
+            "icon": "generic/trending_up",
+            "kind": "success"
           }
-        ],
-        "icon": "utility/chat"
+        ]
       },
       {
         "label": "Resolve Faults",
-        "sub": "L1",
+        "sub": "Technical Support Lead",
         "kind": "success",
         "children": [
           {
             "label": "Diagnose remotely",
-            "sub": "L2",
-            "kind": "success",
-            "icon": "generic/code"
+            "sub": "Before a visit",
+            "icon": "generic/activity",
+            "kind": "success"
           },
           {
             "label": "Book field visit",
-            "sub": "L2",
+            "sub": "Date and slot",
+            "icon": "generic/calendar",
             "kind": "data",
-            "badge": "Phase 2",
-            "icon": "standard/event"
+            "badge": "Release 2"
           },
           {
             "label": "Dispatch technician",
-            "sub": "L2",
+            "sub": "Skill and area",
+            "icon": "generic/truck",
             "kind": "data",
-            "badge": "Phase 2",
-            "icon": "generic/truck"
+            "badge": "Release 2"
           },
           {
-            "label": "Close and confirm",
-            "sub": "L2",
-            "kind": "success",
-            "icon": "generic/shield_check"
+            "label": "Confirm the fix",
+            "sub": "With the customer",
+            "icon": "generic/badge_check",
+            "kind": "success"
           }
-        ],
-        "icon": "generic/wrench"
+        ]
       },
       {
         "label": "Manage Complaints",
-        "sub": "L1",
+        "sub": "Customer Relations Lead",
         "kind": "data",
-        "badge": "Phase 2",
         "children": [
           {
             "label": "Register complaint",
-            "sub": "L2",
+            "sub": "Any channel",
+            "icon": "generic/file_text",
             "kind": "data",
-            "icon": "generic/file_check"
+            "badge": "Release 2"
           },
           {
-            "label": "Investigate",
-            "sub": "L2",
+            "label": "Investigate cause",
+            "sub": "With evidence",
+            "icon": "generic/search",
             "kind": "data",
-            "icon": "generic/search"
+            "badge": "Release 2"
           },
           {
-            "label": "Compensate",
-            "sub": "L2",
+            "label": "Agree compensation",
+            "sub": "Within limits",
+            "icon": "generic/banknote",
             "kind": "data",
-            "icon": "generic/credit_card"
+            "badge": "Release 2"
+          },
+          {
+            "label": "Report to regulator",
+            "sub": "On time",
+            "icon": "generic/landmark",
+            "kind": "data",
+            "badge": "Release 2"
           }
-        ],
-        "icon": "generic/clipboard_list"
+        ]
+      },
+      {
+        "label": "Improve Service",
+        "sub": "Service Quality Lead",
+        "kind": "success",
+        "children": [
+          {
+            "label": "Measure satisfaction",
+            "sub": "Short survey",
+            "icon": "generic/smile",
+            "kind": "success"
+          },
+          {
+            "label": "Review SLA results",
+            "sub": "Every week",
+            "icon": "generic/timer",
+            "kind": "success"
+          },
+          {
+            "label": "Update Knowledge",
+            "sub": "From solved cases",
+            "icon": "generic/file_check",
+            "kind": "success"
+          },
+          {
+            "label": "Coach service reps",
+            "sub": "From reviews",
+            "icon": "generic/graduation_cap",
+            "kind": "data",
+            "badge": "Release 2"
+          }
+        ]
       },
       {
         "label": "Bill and Collect",
-        "sub": "L1",
+        "sub": "Finance Operations",
         "kind": "muted",
-        "badge": "Out of scope",
         "children": [
           {
             "label": "Issue invoice",
-            "sub": "L2",
+            "sub": "Monthly",
+            "icon": "generic/receipt",
             "kind": "muted",
-            "icon": "standard/contract"
+            "badge": "Out of scope"
           },
           {
             "label": "Collect payment",
-            "sub": "L2",
+            "sub": "By due date",
+            "icon": "generic/credit_card",
             "kind": "muted",
-            "icon": "generic/credit_card"
+            "badge": "Out of scope"
+          },
+          {
+            "label": "Handle disputes",
+            "sub": "With Finance",
+            "icon": "generic/scale",
+            "kind": "muted",
+            "badge": "Out of scope"
           }
-        ],
-        "icon": "generic/credit_card"
+        ]
       }
-    ],
-    "icon": "generic/workflow"
+    ]
   }
 }

@@ -233,7 +233,7 @@ function buildTable(d, spec, targetW = 0) {
 // ---- quadrants and the risk map. The three must not look alike (user, 2026-12-28), after how Salesforce draws them on Trailhead:
 // solid navy axis arrows that carry the axis name and Low / High; one colour per quadrant; white cards on it.
 //   prioritization - a head per quadrant, cards with their scores and their priority
-//   stakeholder    - a solid strategy rail per quadrant, cards with the department icon and the current stance
+//   stakeholder    - a solid strategy rail per quadrant, cards with the current stance
 //   risk           - a strong heat grid with the score, the risks in their cells, the risk register beside it
 const Q_NAVY = '#032d60', Q_DETAIL = '#36425c', Q_SLATE = '#4f6a9c', Q_MARK = '#6b7c98', Q_BAR = 36, Q_HEAD = 56, Q_AX = 66, Q_GAP = 14;
 const qSmall = (t, color = Q_DETAIL, size = 11) => `<font style="font-size:${size}px" color="${color}">${h(t)}</font>`;
@@ -248,8 +248,7 @@ function qIcon(d, key, x, y, size, parent, fill, ink = '#ffffff') {
   const s = Buffer.from(String(r.entry.uri).split(',')[1] || '', 'base64').toString('utf8'), body = s.slice(s.indexOf('>', s.indexOf('<svg')) + 1, s.lastIndexOf('</svg>')).replace(/\s*\n\s*/g, '');
   qImage(d, qSvg('0 0 100 100', `<rect width="100" height="100" rx="18" fill="${fill}"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g>`), x, y, size, size, parent);
 }
-// an icon for the usual quadrants, backlog items and stakeholders; "icon" names another one, false leaves it out
-const Q_ICONS = [[/quick|\bwins?\b/i, 'zap'], [/strateg|big bet|major/i, 'rocket'], [/fill.?in|low.?hanging/i, 'puzzle'], [/reconsider|avoid|drop|money pit|thankless/i, 'scale'], [/satisf|garner/i, 'smile'], [/manage|engage|co.?create/i, 'handshake'], [/monitor|onlook/i, 'activity'], [/inform|enable/i, 'megaphone']];
+// an icon for the usual backlog items; "icon" names another one, false leaves it out. Quadrants and stakeholders have one only when the spec names it
 const Q_ITEM_ICONS = [[/agentforce|\bagent (for|that)/i, 'product/agentforce'], [/data (360|cloud)/i, 'product/data_360'], [/mulesoft/i, 'product/mulesoft'], [/portal|self.?service|web ?site/i, 'globe'], [/secur|ciso|\bsso\b|privacy|consent/i, 'shield_check'], [/works council|union|\bhr\b|people/i, 'scale'], [/legal|compliance|regulat/i, 'gavel'], [/\bcfo\b|financ|invoice|payment|pric/i, 'calculator'], [/architect|\bit\b|\bcio\b|\bcto\b|infrastr/i, 'network'], [/market|campaign|\bcmo\b/i, 'megaphone'], [/service|support|contact cent|call/i, 'headset'], [/customer/i, 'smile'], [/sales|revenue|opportunit|forecast/i, 'trending_up'], [/rout|automat|approv/i, 'workflow'], [/search|knowledge/i, 'book_open'], [/\berp\b|sync|integrat|\bapi\b|interface/i, 'plug'], [/mail|template/i, 'mail'], [/mobile|\bapp\b/i, 'smartphone'], [/report|dashboard|analytic/i, 'gauge'], [/data|migrat/i, 'database'], [/train|learn/i, 'graduation_cap'], [/partner|vendor|supplier/i, 'handshake'], [/lead(er)?s?\b|manager/i, 'clipboard_list']];
 const qPick = (list, text, other) => (list.find(([re]) => re.test(text)) || [])[1] || other;
 // the two arrows meet in the corner under the board: a bar with a head, the axis name, Low and High and thin lines between
@@ -297,7 +296,7 @@ function buildQuadrant(d, spec, targetW = 0) {
   if (n > 2 || spec.heat) return buildRiskMap(d, spec, n, targetW);
   const sans = d.skin.sans, INK = d.ink.text, people = spec.type === 'stakeholder-map', ranked = spec.type === 'prioritization-matrix';
   const xa = spec.xAxis || {}, ya = spec.yAxis || {}, axis = (a) => ({ label: a.label, low: a.low || (a.labels || [])[0], high: a.high || (a.labels || [])[1] });
-  const zones = [0, 1, 2, 3].map((i) => { const q = (spec.quadrants || [])[i], o = typeof q === 'string' ? { label: q } : Object.assign({}, q); o.col = qColor(d, o.kind || ['warning', 'success', 'muted', 'salesforce'][i]); o.items = []; if (o.icon === undefined && o.label) o.icon = qPick(Q_ICONS, o.label); return o; });
+  const zones = [0, 1, 2, 3].map((i) => { const q = (spec.quadrants || [])[i], o = typeof q === 'string' ? { label: q } : Object.assign({}, q); o.col = qColor(d, o.kind || ['warning', 'success', 'muted', 'salesforce'][i]); o.items = []; return o; }); // no icon on a quadrant by itself: the cards are what counts (user, 2026-12-28)
   const CWID = spec.cellWidth ? Math.max(people ? 480 : 240, spec.cellWidth - Q_GAP) : Math.floor((Math.max(QUAD_MIN_W, targetW) - Q_AX - Q_GAP) / 2);
   const PAD = 14, RAIL = people ? 180 : 0, inner = CWID - PAD * 2 - (RAIL ? RAIL + PAD : 0), cols = clamp(Math.floor((inner + Q_GAP) / (190 + Q_GAP)), 1, people ? 2 : 3), BW = Math.floor((inner - Q_GAP * (cols - 1)) / cols);
 
@@ -307,7 +306,7 @@ function buildQuadrant(d, spec, targetW = 0) {
   const all = (spec.items || []).map((it) => {
     const fx = clamp(it.x === undefined ? 0.5 : it.x, 0, 1), fy = clamp(it.y === undefined ? 0.5 : it.y, 0, 1), qi = (fy >= 0.5 ? 0 : 2) + (fx >= 0.5 ? 1 : 0), label = String(it.label || it.id || '');
     const o = { it, label, fx, fy, qi, u: fx >= 0.5 ? (fx - 0.5) * 2 : fx * 2, v: fy >= 0.5 ? (1 - fy) * 2 : 1 - fy * 2 };
-    o.icon = it.icon === false ? null : it.icon || qPick(Q_ITEM_ICONS, label, people ? 'building_2' : 'lightbulb');
+    o.icon = it.icon === false ? null : it.icon || (people ? null : qPick(Q_ITEM_ICONS, label, 'lightbulb'));
     o.sub = it.sub !== undefined ? String(it.sub) : ranked && xa.label && ya.label ? `${last(ya.label)} ${score(fy)} · ${last(xa.label)} ${score(fx)}` : '';
     zones[qi].items.push(o);
     return o;
@@ -318,13 +317,13 @@ function buildQuadrant(d, spec, targetW = 0) {
   const TILE = 32, TX = 54, hasRank = all.some((o) => o.rank);
   const valueOf = (o) => `<b>${h(o.label)}</b>` + (o.sub ? `<br>${qSmall(o.sub)}` : '');
   for (const o of all) { o.tx = o.icon ? TX : 14; o.right = hasRank ? 38 : 8; o.th = Math.ceil(measure(valueOf(o), wrapAt(13), BW - o.tx - o.right).h); }
-  const foot = all.some((o) => o.it.stance || o.it.owner), TH = Math.max(TILE, 0, ...all.map((o) => o.th)), CH = up10(TH + 22) + (foot ? 26 : 0);
+  const foot = all.some((o) => o.it.stance || o.it.owner), TH = Math.max(all.some((o) => o.icon) ? TILE : 0, ...all.map((o) => o.th)), CH = up10(TH + 22) + (foot ? 26 : 0);
 
   // ---- the panels: a tint of their colour, with a head (or, for people, a solid rail that says how to engage)
   const lead = (z) => `<b>${h(z.label || '')}</b>`;
   const HEAD = RAIL || !zones.some((z) => z.label) ? 0 : 64, rows = Math.max(2, ...zones.map((z) => Math.ceil(z.items.length / cols)));
   const railText = (z) => [z.group && `<b>${qSmall(z.group, '#ffffff', 12)}</b>`, z.sub && qSmall(z.sub, '#ffffff', 12)].filter(Boolean).join('<br>');
-  const railH = RAIL ? Math.max(...zones.map((z) => 20 + 36 + 12 + measure(lead(z), wrapAt(17), RAIL - 32).h + 6 + measure(railText(z), wrapAt(12), RAIL - 32).h + 16)) : 0;
+  const railH = RAIL ? Math.max(...zones.map((z) => (z.icon ? 68 : 16) + measure(lead(z), wrapAt(17), RAIL - 32).h + 6 + measure(railText(z), wrapAt(12), RAIL - 32).h + 16)) : 0;
   const PH = Math.max(spec.cellHeight || 0, HEAD + (HEAD ? 0 : PAD) + rows * CH + (rows - 1) * Q_GAP + PAD, railH + PAD * 2, Math.ceil(textWidth(String(ya.label || ''), 14, true, sans) / 2 + textWidth(String(axis(ya).low || 'Low'), 12, true, sans)) + 66); // the upright arrow has room for its words
   zones.forEach((z, qi) => {
     const x = Q_AX + (qi % 2) * (CWID + Q_GAP), y = qi < 2 ? 0 : PH + Q_GAP, fill = solid(z.col, 4.6);
@@ -340,7 +339,7 @@ function buildQuadrant(d, spec, targetW = 0) {
       if (z.icon) qIcon(d, z.icon, PAD, 14, 36, panel.id, fill);
       const tag = z.badge ? up10(textWidth(String(z.badge), 12, true, sans) + 26) : 0, tx = z.icon ? PAD + 48 : PAD + 2;
       if (z.label) d.text(tx, 10, CWID - tx - tag - PAD - 8, 44, lead(z) + (z.sub ? `<br>${qSmall(z.sub, Q_DETAIL, 12)}` : ''), { ...plain, fontSize: 18, fontColor: INK, verticalAlign: 'middle' }, panel.id);
-      if (tag) d.node({ id: d.uid('badge'), x: CWID - PAD - tag, y: 20, w: tag, h: 24, value: `<b>${h(z.badge)}</b>`, parent: panel.id, connectable: '0', style: { rounded: '1', arcSize: 24, absoluteArcSize: '1', fillColor: fill, strokeColor: 'none', fontFamily: sans, fontSize: 12, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+      if (tag) d.node({ id: d.uid('badge'), x: CWID - PAD - tag, y: 20, w: tag, h: 24, value: `<b>${h(z.badge)}</b>`, parent: panel.id, connectable: '0', style: { rounded: '1', arcSize: 24, absoluteArcSize: '1', fillColor: fill, strokeColor: 'none', fontFamily: sans, fontSize: 12, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined, part: '1', sfdBadge: '1' } });
     }
     const X0 = RAIL ? RAIL + PAD * 2 : PAD, Y0 = HEAD || PAD, slack = (PH - Y0 - PAD - rows * CH) / Math.max(1, rows - 1); // the rows fill the panel
     for (const p of qPlaces(z.items, cols, rows)) {
@@ -348,16 +347,17 @@ function buildQuadrant(d, spec, targetW = 0) {
       const card = d.node({ id: d.uid('item_' + (it.id || o.label)), x: X0 + p.c * (BW + Q_GAP), y: Math.round(Y0 + p.r * (CH + slack)), w: BW, h: CH, value: valueOf(o), parent: panel.id, tooltip: it.note, link: it.link, style: { rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: col, strokeWidth: LOOK.stroke, fontFamily: sans, fontSize: 13, fontColor: INK, align: 'left', verticalAlign: 'middle', spacingLeft: o.tx, spacingRight: o.right, spacingBottom: foot ? 26 : undefined, whiteSpace: 'wrap', container: '1', collapsible: '0' } });
       if (o.icon) qIcon(d, o.icon, 12, top, TILE, card.id, strong);
       if (o.rank) d.node({ id: d.uid('rank'), x: BW - 32, y: Math.round((CH - (foot ? 26 : 0) - 22) / 2), w: 22, h: 22, value: `<b>${h(o.rank)}</b>`, parent: card.id, connectable: '0', style: { rounded: '1', arcSize: 22, absoluteArcSize: '1', fillColor: strong, strokeColor: 'none', fontFamily: sans, fontSize: 11, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
-      let fx = o.tx;
+      let fx = o.icon ? o.tx : o.tx + 2;
       if (it.stance) {
         const w = Math.ceil(textWidth(String(it.stance), 10, true, sans)) + 18, sc = solid(qPick(Q_STANCE, it.stance, Q_SLATE), 4.6);
-        d.node({ id: d.uid('stance'), x: fx, y: CH - 30, w, h: 18, value: `<b>${h(it.stance)}</b>`, parent: card.id, connectable: '0', style: { rounded: '1', arcSize: 18, absoluteArcSize: '1', fillColor: sc, strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+        d.node({ id: d.uid('stance'), x: fx, y: CH - 30, w, h: 18, value: `<b>${h(it.stance)}</b>`, parent: card.id, connectable: '0', style: { rounded: '1', arcSize: 18, absoluteArcSize: '1', fillColor: sc, strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined, part: '1', sfdBadge: '1', sfdBadgePos: 'bl' } });
         fx += w + 8;
       }
       if (it.owner) {
-        qImage(d, qContact(Q_MARK), fx, CH - 28, 14, 14, card.id); fx += 16;
-        const t = String(it.owner); if (textWidth(t, 11, false, sans) > BW - fx - 6) d.warnings.push(`owner "${t}" is too long for its card: shorten it`);
-        d.text(fx, CH - 30, BW - fx - 6, 18, h(t), { ...plain, part: undefined, fontSize: 11, fontColor: Q_DETAIL, verticalAlign: 'middle', whiteSpace: undefined }, card.id);
+        const t = String(it.owner); if (textWidth(t, 11, false, sans) > BW - fx - 22) d.warnings.push(`owner "${t}" is too long for its card: shorten it`);
+        // the words hold their icon, so both can be changed in the editor
+        const who = d.text(fx, CH - 30, BW - fx - 6, 18, h(t), { ...plain, part: undefined, fontSize: 11, fontColor: Q_DETAIL, verticalAlign: 'middle', whiteSpace: undefined, spacingLeft: 16, sfdMini: '1', container: '1', collapsible: '0' }, card.id);
+        qImage(d, qContact(Q_MARK), 0, 2, 14, 14, who.id).style.pointerEvents = undefined;
       }
     }
   });
@@ -521,7 +521,7 @@ function buildBoard(d, spec) {
     const card = d.node({ id: d.uid('card'), x: x0 + G + (k % perRow) * (CW + G), y: y0 + Math.floor(k / perRow) * (CH + G), w: CW, h: CH, value: s.value, parent, link: s.c.link, tooltip: s.c.note || s.c.tooltip, style: Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: own, strokeWidth: LOOK.stroke, fontColor: INK, verticalAlign: s.foot ? 'top' : 'middle', spacingLeft: s.left - 2, spacingRight: PADX - 4, spacingTop: s.foot ? PADY - 2 : 0, container: '1', collapsible: '0', recursiveResize: '0' }, css(13), s.c.dashed ? { dashed: '1' } : {}) });
     if (s.icon) d.icon(s.icon, PADX, s.foot ? PADY : (CH - 28) / 2, 28, card.id);
     // points or status in the lower left corner, the Agentforce mark in the lower right one
-    if (s.chipText) chip('badge', PADX, CH - PADY - BD.foot, s.chipText, solid(own, 4.5), BD.foot, card.id);
+    if (s.chipText) Object.assign(chip('badge', PADX, CH - PADY - BD.foot, s.chipText, solid(own, 4.5), BD.foot, card.id).style, { part: '1', sfdBadge: '1', sfdBadgePos: 'bl' });
     if (s.ai) d.icon('product/agentforce', CW - PADX - 22, CH - PADY - 20, 22, card.id);
   });
 
@@ -617,7 +617,7 @@ function buildCalendar(d, spec, targetW = 0) {
       const p = P.get(r), ic = icons.get(r), cy = top + PAD + i * (cardH + PAD), cx = x + PAD;
       const card = d.node({ id: d.uid('session'), x: cx, y: cy, w: cardW, h: cardH, value: bodyV(r), connectable: '0', tooltip: r.note, style: boxStyle(d, { fillColor: '#ffffff', strokeColor: hue, fontSize: 13, align: 'left', verticalAlign: 'top', spacingLeft: ic ? L : IN, spacingTop: y0 - 2, spacingRight: IN, whiteSpace: 'wrap', container: '1', collapsible: '0' }) });
       if (ic) tbIcon(d, ic, col, IN, y0, IC, card.id);
-      if (p.time) d.node({ id: d.uid('time'), x: beside ? cardW - IN - chipW : IN, y: IN - 3, w: chipW, h: CH, value: `<b>${h(p.time)}</b>`, parent: card.id, connectable: '0', style: { rounded: '1', arcSize: CH, absoluteArcSize: '1', fillColor: col, strokeColor: 'none', fontFamily: sans, fontSize: 11, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+      if (p.time) d.node({ id: d.uid('time'), x: beside ? cardW - IN - chipW : IN, y: IN - 3, w: chipW, h: CH, value: `<b>${h(p.time)}</b>`, parent: card.id, connectable: '0', style: { rounded: '1', arcSize: CH, absoluteArcSize: '1', fillColor: col, strokeColor: 'none', fontFamily: sans, fontSize: 11, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined, part: '1', sfdBadge: '1', sfdBadgePos: beside ? undefined : 'tl' } });
       if (p.facts.length) front.push(tbLine(d, card.id, cx + IN, cy + ruleY, cx + cardW - IN, cy + ruleY, TB_RULE));
       p.facts.forEach((f, j) => d.text(IN - 2 + (j % 2) * (half + 12), ruleY + 10 + (j >> 1) * (factH + 6), factW(p, j), factH, factV(f), { fontFamily: sans, fontSize: 11, fontColor: INK, verticalAlign: 'top', whiteSpace: 'wrap' }, card.id));
     });

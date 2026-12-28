@@ -1,151 +1,142 @@
 {
   "type": "territory-model",
-  "title": "Sales Territories",
-  "subtitle": "Owner, rule and size by territory: green is phase 1, purple is phase 2, indigo is named accounts",
+  "title": "FY27 Sales Territories",
+  "subtitle": "Which rule puts an account in which territory, and who forecasts each region",
   "illustrative": true,
-  "nodeWidth": 200,
   "legendLabels": {
-    "success": "Phase 1 territory",
-    "data": "Phase 2 territory",
-    "ai": "Named accounts",
-    "salesforce": "Model root"
+    "salesforce": "Territory model",
+    "success": "Geographic territory",
+    "data": "Starts in phase 2",
+    "ai": "Named accounts"
   },
   "root": {
-    "label": "Global Sales",
-    "sub": "Model: FY27 Plan | CRO",
-    "icon": "standard/account",
+    "label": "FY27 Global Sales",
+    "sub": "Enterprise Territory Management",
+    "icon": "generic/network",
+    "badge": "Active",
+    "badgeKind": "success",
     "children": [
       {
         "label": "EMEA",
-        "sub": "VP EMEA | Region = EMEA",
+        "sub": "Forecast: VP EMEA",
+        "icon": "generic/globe",
         "kind": "success",
         "children": [
           {
             "label": "UK and Ireland",
-            "sub": "Rule: Country in UK, IE | 640 accts",
-            "kind": "success",
+            "sub": "Country is GB or IE",
+            "icon": "generic/map_pin",
             "children": [
               {
-                "label": "UK Enterprise",
-                "sub": "Rule: Employees > 1,000 | 180 accts",
-                "kind": "success",
+                "label": "UKI Enterprise",
+                "sub": "Employees over 1,000 | 180 accounts",
                 "icon": "generic/building_2"
               },
               {
-                "label": "UK Mid-Market",
-                "sub": "Rule: Employees 100-1,000 | 460 accts",
-                "kind": "success",
+                "label": "UKI Mid-Market",
+                "sub": "Employees up to 1,000 | 460 accounts",
                 "icon": "generic/store"
               }
-            ],
-            "icon": "generic/map_pin"
+            ]
           },
           {
             "label": "DACH",
-            "sub": "Rule: Country in DE, AT, CH | 520 accts",
-            "kind": "success",
+            "sub": "Country is DE, AT or CH",
+            "icon": "generic/map_pin",
             "children": [
               {
                 "label": "DACH Enterprise",
-                "sub": "Rule: Employees > 1,000 | 150 accts",
-                "kind": "success",
+                "sub": "Employees over 1,000 | 150 accounts",
                 "icon": "generic/building_2"
               },
               {
                 "label": "DACH Mid-Market",
-                "sub": "Rule: Employees 100-1,000 | 370 accts",
-                "kind": "success",
+                "sub": "Employees up to 1,000 | 370 accounts",
                 "icon": "generic/store"
               }
-            ],
-            "icon": "generic/map_pin"
+            ]
           }
-        ],
-        "icon": "generic/globe"
+        ]
       },
       {
         "label": "Americas",
-        "sub": "VP Americas | Region = AMER",
+        "sub": "Forecast: VP Americas",
+        "icon": "generic/globe",
         "kind": "success",
         "children": [
           {
             "label": "US East",
-            "sub": "Rule: State in NY, MA, FL | 910 accts",
-            "kind": "success",
+            "sub": "State is NY, MA or FL",
+            "icon": "generic/map_pin",
             "children": [
               {
-                "label": "East Strategic",
-                "sub": "Rule: Strategic = true | 60 accts",
-                "kind": "success",
+                "label": "East Enterprise",
+                "sub": "Employees over 1,000 | 210 accounts",
                 "icon": "generic/building_2"
               },
               {
-                "label": "East Commercial",
-                "sub": "Rule: Strategic = false | 850 accts",
-                "kind": "success",
+                "label": "East Mid-Market",
+                "sub": "Employees up to 1,000 | 700 accounts",
                 "icon": "generic/store"
               }
-            ],
-            "icon": "generic/map_pin"
+            ]
           },
           {
             "label": "US West",
-            "sub": "Rule: State in CA, WA, OR | 780 accts",
-            "kind": "success",
-            "icon": "generic/map_pin"
-          },
-          {
-            "label": "Canada",
-            "sub": "Rule: Country = CA | 240 accts",
-            "kind": "data",
-            "badge": "Phase 2",
-            "icon": "generic/map_pin"
+            "sub": "State is CA, WA or OR",
+            "icon": "generic/map_pin",
+            "children": [
+              {
+                "label": "West Enterprise",
+                "sub": "Employees over 1,000 | 240 accounts",
+                "icon": "generic/building_2"
+              },
+              {
+                "label": "West Mid-Market",
+                "sub": "Employees up to 1,000 | 540 accounts",
+                "icon": "generic/store"
+              }
+            ]
           }
-        ],
-        "icon": "generic/globe"
+        ]
       },
       {
         "label": "APAC",
-        "sub": "VP APAC | Region = APAC",
+        "sub": "Forecast: VP APAC",
+        "icon": "generic/globe",
         "kind": "data",
         "badge": "Phase 2",
         "children": [
           {
-            "label": "ANZ",
-            "sub": "Rule: Country in AU, NZ | 310 accts",
-            "kind": "data",
+            "label": "Australia and NZ",
+            "sub": "Country is AU or NZ | 310 accounts",
             "icon": "generic/map_pin"
           },
           {
             "label": "Japan",
-            "sub": "Rule: Country = JP | 190 accts",
-            "kind": "data",
+            "sub": "Country is JP | 190 accounts",
             "icon": "generic/map_pin"
           }
-        ],
-        "icon": "generic/globe"
+        ]
       },
       {
         "label": "Named Accounts",
-        "sub": "Global Accounts Director | Manual",
+        "sub": "Forecast: Global Accounts",
+        "icon": "generic/badge_check",
         "kind": "ai",
         "children": [
           {
             "label": "Global 100",
-            "sub": "Rule: manual assignment | 100 accts",
-            "kind": "ai",
-            "icon": "standard/account"
+            "sub": "No rule, assigned by hand | 100 accounts",
+            "icon": "generic/building_2"
           },
           {
             "label": "Public Sector",
-            "sub": "Rule: Industry = Government | 220 accts",
-            "kind": "ai",
+            "sub": "Industry is Government | 220 accounts",
             "icon": "generic/landmark"
           }
-        ],
-        "icon": "generic/user"
+        ]
       }
     ]
-  },
-  "direction": "LR"
+  }
 }

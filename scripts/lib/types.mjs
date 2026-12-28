@@ -9,6 +9,8 @@ import { build as sequence } from './builders/sequence.mjs';
 import { build as tables } from './builders/tables.mjs';
 import { build as mapping } from './builders/mapping.mjs';
 import { build as tree } from './builders/tree.mjs';
+import { build as branches } from './builders/branches.mjs';
+import { build as valuestream } from './builders/valuestream.mjs';
 import { build as matrix } from './builders/matrix.mjs';
 import { build as timeline } from './builders/timeline.mjs';
 import { build as journey } from './builders/journey.mjs';
@@ -35,10 +37,10 @@ export const TYPES = [
   T('fit-gap-analysis', 'Discover', 'matrix', matrix, 'Which requirements are met out of the box, by configuration, by custom build, or not at all?', { mode: 'table' }, ['fit-gap']),
   T('prioritization-matrix', 'Discover', 'matrix', matrix, 'Which backlog items give the most value for the least effort?', { mode: 'quadrant' }, ['value-effort-matrix', 'quadrant']),
   T('persona-map', 'Discover', 'matrix', matrix, 'Who are the personas, what do they need to get done, what frustrates them and what must Salesforce do for each?', { mode: 'table' }, ['persona', 'personas', 'user-personas']),
-  T('process-hierarchy', 'Discover', 'tree', tree, 'How does the value chain break down into processes and sub-processes (L0 to L2), and which are in scope?', {}, ['process-decomposition', 'l0-l1-process-map', 'value-chain']),
-  T('value-stream-map', 'Discover', 'flow', flow, 'Where does time go from trigger to outcome: cycle time, wait time, hand-offs and bottlenecks?', { direction: 'LR' }, ['vsm', 'value-stream']),
+  T('process-hierarchy', 'Discover', 'tree', branches, 'How does the value chain break down into processes and sub-processes (L0 to L2), and which are in scope?', {}, ['process-decomposition', 'l0-l1-process-map', 'value-chain']),
+  T('value-stream-map', 'Discover', 'valuestream', (spec, ctx) => (Array.isArray(spec.steps) ? valuestream : flow)(spec, ctx), 'Where does a record wait, where is it worked on, what is the bottleneck and which Salesforce feature improves each step?', { direction: 'LR' }, ['vsm', 'value-stream']),
   T('current-future-state', 'Discover', 'canvas', canvas, 'What does the current landscape look like, what does the Salesforce-based future look like, and what replaces what?', {}, ['as-is-to-be', 'current-vs-future', 'gap-overview']),
-  T('discovery-mind-map', 'Discover', 'tree', tree, 'What is in the discovery scope: context, objectives, stakeholders, current state, pain points, constraints and open questions?', { stackAt: 2 }, ['mind-map', 'workshop-map', 'scope-map']),
+  T('discovery-mind-map', 'Discover', 'tree', branches, 'What is in the discovery scope: context, objectives, stakeholders, current state, pain points, constraints and open questions?', {}, ['mind-map', 'workshop-map', 'scope-map']),
   T('workshop-plan', 'Discover', 'matrix', matrix, 'Which discovery sessions run when, on what topic, with whom and with what output?', { mode: 'table' }, ['workshop-agenda', 'discovery-plan']),
   // ---- Architect: landscape, integration, data, security
   T('system-landscape', 'Architect', 'layers', layers, 'Which layers make up the agentic enterprise (systems of engagement, agency, work and context), which vendors plug into each, and what trust layer and models sit underneath?', {}, ['landscape', 'architecture', 'org-strategy']),
@@ -51,9 +53,9 @@ export const TYPES = [
   T('data-cloud-architecture', 'Architect', 'canvas', (spec, ctx) => (Array.isArray(spec.layers) ? tiers : canvas)(spec, ctx), 'How does data move through Data 360: ingest, harmonise, unify, analyse and activate?', {}, ['data-360-architecture']),
   T('data-cloud-mapping', 'Architect', 'mapping', mapping, 'Which source fields map to which DLO and DMO fields, with what transformation?', {}, ['field-mapping', 'data-mapping', 'datamapping', 'data-migration-mapping']),
   T('sharing-model', 'Architect', 'blocks', blocks, 'How is record access opened up, layer by layer, from org-wide defaults to manual sharing?', { compact: true }, ['security-model', 'sharing-architecture']),
-  T('role-hierarchy', 'Architect', 'tree', tree, 'How does the role hierarchy roll record visibility upward?', {}, ['territory-hierarchy']),
+  T('role-hierarchy', 'Architect', 'tree', branches, 'How does the role hierarchy roll record visibility upward?', {}, ['territory-hierarchy']),
   T('permission-matrix', 'Architect', 'matrix', matrix, 'Which profile or permission set gets which access to which object?', { mode: 'table' }, ['crud-matrix', 'owd-matrix']),
-  T('territory-model', 'Architect', 'tree', tree, 'Which territories exist, how do they roll up, who owns each and which rules put an account in it?', {}, ['territory-management', 'ett', 'sales-territories']),
+  T('territory-model', 'Architect', 'tree', branches, 'Which territories exist, how do they roll up, who owns each and which rules put an account in it?', {}, ['territory-management', 'ett', 'sales-territories']),
   // ---- Design: behaviour and experience
   T('state-lifecycle', 'Design', 'canvas', canvas, 'Which statuses can a record move through, and what triggers each transition?', {}, ['state-diagram', 'record-lifecycle', 'lifecycle']),
   T('salesforce-wireframe', 'Design', 'wireframe', wireframe, 'What goes on each screen and where does a click lead, before anyone designs or builds it?', {}, ['wireframe', 'lightning-page-wireframe', 'screen-wireframe', 'wireflow', 'page-layout', 'low-fidelity-wireframe']),
@@ -109,7 +111,7 @@ export const ASKS = {
   'prioritization-matrix': 'Plot the backlog on a value vs effort matrix.',
   'persona-map': 'Give me the personas for a utilities contact centre: agent, field technician, customer and team lead, with goals and pains.',
   'process-hierarchy': 'Break customer service down into an L0 to L2 process hierarchy and mark what is in scope for phase 1.',
-  'value-stream-map': 'Map the value stream for a broadband fault from report to resolution with cycle and wait times.',
+  'value-stream-map': 'Map the value stream of a service case from new to closed: work time, waits, the bottleneck and what Salesforce improves.',
   'current-future-state': 'Show current vs future state for service: legacy systems on the left, the Salesforce target on the right, with what replaces what.',
   'discovery-mind-map': 'Make a discovery mind map for the field service workshop: objectives, stakeholders, pain points, constraints, open questions.',
   'workshop-plan': 'Plan a three-day discovery workshop schedule with sessions, attendees and outputs.',

@@ -1,143 +1,131 @@
 {
   "type": "value-stream-map",
-  "title": "Broadband Fault (As-Is)",
-  "subtitle": "Report to resolution: cycle time (CT), wait time (WT) and hand-offs, lead time 9d 4h 47m",
+  "title": "Case to Resolution (As-Is)",
+  "subtitle": "The case waits 96% of the time, about half of it in one queue",
   "illustrative": true,
-  "legendLabels": {
-    "user": "Manual step",
-    "salesforce": false,
-    "data": false,
-    "success": false,
-    "danger": "Bottleneck",
-    "warning": "Rework or time note"
-  },
-  "direction": "LR",
-  "lanes": [
+  "steps": [
     {
-      "id": "cust",
-      "label": "Customer",
-      "kind": "user"
-    },
-    {
-      "id": "cc",
-      "label": "Contact centre",
-      "kind": "salesforce"
-    },
-    {
-      "id": "field",
-      "label": "Field operations",
-      "kind": "data"
-    }
-  ],
-  "nodes": [
-    {
-      "id": "start",
-      "kind": "start",
-      "label": "Fault reported",
-      "lane": "cust"
-    },
-    {
-      "id": "log",
-      "kind": "user",
       "label": "Log case",
-      "sub": "CT 12 min | WT 0",
-      "lane": "cc",
-      "icon": "tile/clipboard_list:navy"
+      "who": "Service rep",
+      "icon": "generic/clipboard_list",
+      "status": "New",
+      "work": "5 m",
+      "right": 80,
+      "improve": {
+        "label": "Agentforce",
+        "sub": "Captures the details",
+        "icon": "product/agentforce"
+      },
+      "to": {
+        "work": "1 m"
+      }
     },
     {
-      "id": "diag",
-      "kind": "user",
-      "label": "Diagnose by phone",
-      "sub": "CT 20 min | WT 2 h",
-      "lane": "cc",
-      "icon": "tile/phone:navy"
+      "label": "Assign case",
+      "who": "Team lead",
+      "icon": "generic/search",
+      "status": "New",
+      "wait": "4 h",
+      "work": "5 m",
+      "right": 75,
+      "improve": {
+        "label": "Omni-Channel",
+        "sub": "Routes by skill",
+        "icon": "standard/omni_channel"
+      },
+      "to": {
+        "work": "1 m"
+      }
     },
     {
-      "id": "esc",
-      "kind": "user",
-      "label": "Escalate by email",
-      "sub": "CT 10 min | WT 1 d | Bottleneck",
-      "lane": "cc",
-      "color": "danger",
-      "icon": "tile/mail:red"
+      "label": "Diagnose",
+      "who": "Service rep",
+      "icon": "generic/activity",
+      "status": "Working",
+      "wait": "8 h",
+      "work": "30 m",
+      "right": 90,
+      "improve": {
+        "label": "Knowledge",
+        "sub": "Suggests the answer",
+        "icon": "standard/knowledge"
+      },
+      "to": {
+        "wait": "1 h",
+        "work": "20 m"
+      }
     },
     {
-      "id": "book",
-      "kind": "user",
-      "label": "Book visit",
-      "sub": "CT 15 min | WT 3 d | Bottleneck",
-      "lane": "field",
-      "icon": "tile/calendar:red",
-      "color": "danger"
+      "label": "Escalate",
+      "who": "Service rep",
+      "icon": "generic/trending_up",
+      "status": "Escalated",
+      "wait": "30 m",
+      "work": "10 m",
+      "right": 70,
+      "improve": {
+        "label": "Automation",
+        "sub": "Passes on all details",
+        "icon": "generic/zap"
+      },
+      "to": {
+        "work": "5 m"
+      }
     },
     {
-      "id": "visit",
-      "kind": "user",
-      "label": "Repair on site",
-      "sub": "CT 90 min | WT 0",
-      "lane": "field",
-      "icon": "tile/wrench:navy"
+      "label": "Fix the issue",
+      "who": "Specialist",
+      "icon": "generic/wrench",
+      "status": "Escalated",
+      "wait": "24 h",
+      "work": "45 m",
+      "right": 95,
+      "improve": {
+        "label": "Milestones",
+        "sub": "Warn before a breach",
+        "icon": "generic/timer"
+      },
+      "to": {
+        "wait": "4 h",
+        "work": "45 m"
+      }
     },
     {
-      "id": "update",
-      "kind": "user",
-      "label": "Update records",
-      "sub": "CT 20 min | WT 5 d | Rework",
-      "lane": "cc",
-      "color": "warning",
-      "icon": "tile/database:orange"
+      "label": "Approve credit",
+      "who": "Service manager",
+      "icon": "generic/badge_check",
+      "object": "Approval request",
+      "status": "Pending",
+      "wait": "8 h",
+      "work": "10 m",
+      "right": 90,
+      "improve": {
+        "label": "Approval process",
+        "sub": "Approve on mobile",
+        "icon": "generic/smartphone"
+      },
+      "to": {
+        "wait": "1 h",
+        "work": "3 m"
+      }
     },
     {
-      "id": "end",
-      "kind": "end",
-      "label": "Case closed",
-      "lane": "cust"
-    },
-    {
-      "id": "n1",
-      "kind": "note",
-      "label": "Total CT 2 h 47 m, WT 9 d 2 h: 99% of lead time is waiting",
-      "lane": "cust"
+      "label": "Close the case",
+      "who": "Service rep",
+      "icon": "generic/message_square",
+      "status": "Closed",
+      "wait": "2 h",
+      "work": "15 m",
+      "right": 98,
+      "improve": {
+        "label": "Automation",
+        "sub": "Sends the survey",
+        "icon": "generic/send"
+      },
+      "to": {
+        "wait": "30 m",
+        "work": "5 m"
+      }
     }
-  ],
-  "edges": [
-    {
-      "from": "start",
-      "to": "log",
-      "label": "Phone"
-    },
-    {
-      "from": "log",
-      "to": "diag"
-    },
-    {
-      "from": "diag",
-      "to": "esc",
-      "label": "Hand-off 1"
-    },
-    {
-      "from": "esc",
-      "to": "book",
-      "label": "Hand-off 2"
-    },
-    {
-      "from": "book",
-      "to": "visit"
-    },
-    {
-      "from": "visit",
-      "to": "update",
-      "label": "Hand-off 3"
-    },
-    {
-      "from": "update",
-      "to": "end"
-    },
-    {
-      "from": "n1",
-      "to": "esc",
-      "kind": "note"
-    }
-  ],
-  "nodeWidth": 280
+  ]
 }

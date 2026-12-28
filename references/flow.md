@@ -2,7 +2,7 @@
 
 Types on this engine: `business-process-overview` and `business-process-detail`
 (BPMN-style swimlanes; `business-process` is an alias of the detail type),
-`value-stream-map`, `devops-pipeline`, `branching-strategy`. The Agent
+`devops-pipeline`, `branching-strategy`. The Agent
 Instruction Diagram uses the same engine with its own step kinds; see
 [aim.md](aim.md).
 
@@ -133,7 +133,7 @@ build warns when a styled connector is not explained by the key.
 Label every edge that leaves a gateway ("Yes", "No", "> 15%"). Keep labels to a
 few words; long labels wrap at about 150px.
 
-Process diagrams (`business-process-overview`, `business-process-detail`, `value-stream-map`, `devops-pipeline`,
+Process diagrams (`business-process-overview`, `business-process-detail`, `devops-pipeline`,
 `branching-strategy`) should always give `lanes`: one per role, system or branch.
 Lanes touch, only the outer corners of the stack are round, and each has a bold
 title at the top left. A lane is a faint background with a 1px border; the
@@ -215,32 +215,8 @@ and tags; edge labels are the git action.
 
 ## value-stream-map
 
-Aliases `vsm`, `value-stream`. Draws the end-to-end flow left to right, one step
-per node, to find where Salesforce removes delay. Put the times in `sub`:
-`"CT 20 min | WT 1 d"` (cycle time | wait time). Mark bottlenecks and rework
-with `color` (`danger`, `warning`) and a word in `sub`. Use lanes for customer,
-team and system; label hand-offs on the edges ("Hand-off 1"); add a `note` node
-with total cycle time, total wait time and the share that is waiting, and say in
-the subtitle whether times are measured or illustrative. Draw as-is and to-be as
-two files.
-
-```json
-{
-  "type": "value-stream-map",
-  "direction": "LR",
-  "nodes": [
-    { "id": "a", "kind": "start", "label": "Fault reported" },
-    {
-      "id": "b",
-      "kind": "manual",
-      "label": "Escalate by email",
-      "sub": "CT 10 min | WT 1 d | Bottleneck",
-      "color": "danger"
-    }
-  ],
-  "edges": [{ "from": "a", "to": "b", "label": "Hand-off 1" }]
-}
-```
+Has its own layout with computed times; see [valuestream.md](valuestream.md). A
+spec with `nodes` and `edges` still builds on this engine.
 
 ## omni-channel-routing
 

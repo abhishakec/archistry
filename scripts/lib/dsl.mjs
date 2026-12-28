@@ -19,6 +19,7 @@ export const KINDS = {
   ai: { fill: '#eef1ff', stroke: '#3a49da', label: 'AI / Agentforce' },
   integration: { fill: '#def9f3', stroke: '#0b827c', label: 'Integration / MuleSoft' },
   engagement: { fill: '#ffece3', stroke: '#dd5a1b', label: 'Marketing / engagement' },
+  service: { fill: '#fef0f6', stroke: '#e3066a', label: 'Service' },
   success: { fill: '#ebf7e6', stroke: '#2e844a', label: 'Live / done' },
   warning: { fill: '#fbf3e0', stroke: '#ca8501', label: 'At risk / attention' },
   danger: { fill: '#fef1ee', stroke: '#ba0517', label: 'Blocked / gap' },
@@ -121,7 +122,7 @@ const ICON_ALIASES = {
 };
 // "tile/<name>" or "tile/<name>:<colour>": a generic line icon in white on a coloured tile, the look of the Salesforce
 // object icons, for steps no object icon fits (deliver, invoice, collect).
-export const TILE_COLORS = { blue: '#0176d3', teal: '#06a59a', green: '#3ba755', orange: '#dd7a01', red: '#ea001e', pink: '#e3066a', purple: '#9050e9', indigo: '#5867e8', navy: '#032d60' };
+export const TILE_COLORS = { blue: '#0176d3', teal: '#06a59a', green: '#3ba755', orange: '#dd7a01', red: '#ea001e', pink: '#e3066a', purple: '#9050e9', indigo: '#5867e8', navy: '#032d60', slate: '#5a7299' };
 const TILES = new Map();
 function tileIcon(key) {
   const m = /^tile\/([a-z0-9_]+)(?::([a-z]+))?$/.exec(String(key));
@@ -411,10 +412,17 @@ const SYSTEM_ICONS = {
   'salesforce platform': 'product/platform', platform: 'product/platform', heroku: 'product/heroku', 'net zero cloud': 'product/net_zero', 'customer 360': 'product/customer_360', trailhead: 'product/trailhead', workday: 'brand/workday', 'microsoft teams': 'brand/microsoft_teams', 'microsoft dynamics': 'brand/dynamics',
 };
 const SYSTEM_WORDS = [[/^sap\b/, 'brand/sap_logo'], [/bill|invoic/, 'receipt'], [/pay|card|bank|treasur/, 'credit_card'], [/tax|pric|account|ledger|financ/, 'calculator'], [/telephon|contact cent|call/, 'headset'], [/warehouse|logistic|ship|inventor/, 'truck'], [/data|lake|\bdb\b/, 'database'], [/mail/, 'mail'], [/document|contract|sign/, 'file_text'], [/identit|sso|security/, 'shield_check'], [/web|site|portal/, 'globe']];
+/** The tile colour closest to a colour; a grey one gives slate (never for the icon of a system: plain). */
+export function nearTile(color, plain) {
+  if (!plain && isGrey(color)) return 'slate';
+  if (!plain && lum(color) > 0.04) return Object.entries(TILE_COLORS).filter(([k]) => k !== 'slate' && k !== 'navy').map(([k, v]) => { const x = Math.abs(hueOf(v) - hueOf(color)); return [k, Math.min(x, 360 - x)]; }).sort((a, b) => a[1] - b[1])[0][0];
+  const c = rgb(color);
+  return Object.entries(TILE_COLORS).filter(([k]) => k !== 'slate').map(([k, v]) => [k, rgb(v).reduce((s, x, i) => s + (x - c[i]) ** 2, 0)]).sort((a, b) => a[1] - b[1])[0][0];
+}
 function systemIcon(label, color) {
   const n = String(label).trim().toLowerCase();
   if (SYSTEM_ICONS[n]) return SYSTEM_ICONS[n];
-  const c = rgb(color), near = Object.entries(TILE_COLORS).map(([k, v]) => [k, rgb(v).reduce((s, x, i) => s + (x - c[i]) ** 2, 0)]).sort((a, b) => a[1] - b[1])[0][0];
+  const near = nearTile(color, true);
   for (const [re, ic] of SYSTEM_WORDS) if (re.test(n)) { const key = ic.includes('/') ? ic : `tile/${ic}:${near}`; if (resolveIcon(key)) return key; }
   return `tile/server:${near}`;
 }
@@ -622,7 +630,8 @@ function unkeyedLooks(d) {
 }
 let KS = { row: 18, sw: 11, line: 26, fs: 9 };
 const setKeyScale = () => { KS = { row: 18, sw: 11, line: 26, fs: 9 }; };
-const keyMark = (it, wide) => (it.line ? KS.line : it.dot || wide ? SYS.key : KS.sw); // with systems in the key, all its labels start at one place
+const keyMark = (it, wide) => (it.line ? KS.line : it.dot || wide ? SYS.key : KS.sw);
+const keyWide = (items) => items.some((i) => i.dot || (i.swatch && i.swatch.w)); // chips with words in them are as wide as a system // with systems in the key, all its labels start at one place
 const keyItemW = (it, wide) => keyMark(it, wide) + 6 + up10(textWidth(it.label, KS.fs) + 12);
 // Even-row grid (Salesforce kit of parts: "the key should be grouped into even rows when possible").
 // Each column is as wide as its widest item; the most columns that fit in maxW win.
@@ -635,7 +644,7 @@ function keySlots(items, c) {
 const keyRow = (items) => (items.some((i) => i.dot) ? SYS.row : KS.row); // rows with system icons are taller
 function keyGrid(items, maxW) {
   if (!items.length) return { cols: 0, rows: 0, colWs: [], colW: 0, w: 0, h: 0 };
-  const wide = items.some((i) => i.dot), widths = items.map((i) => keyItemW(i, wide));
+  const wide = keyWide(items), widths = items.map((i) => keyItemW(i, wide));
   if (items.some((i) => i.dot) && items.some((i) => !i.dot)) {
     for (let c = Math.min(items.length, 6); c >= 1; c--) {
       const at = keySlots(items, c), rows = Math.floor(Math.max(...at) / c) + 1;
@@ -656,7 +665,7 @@ function keyGrid(items, maxW) {
 // Draws key items in a grid. Coordinates are relative to `parent` (or absolute when parent is '1').
 function drawKeyItems(d, items, grid, x, y, parent = '1') {
   const colX = grid.colWs.map((_, i) => grid.colWs.slice(0, i).reduce((a, b) => a + b, 0));
-  const at = keySlots(items, grid.cols || 1), wide = items.some((i) => i.dot), rh = keyRow(items);
+  const at = keySlots(items, grid.cols || 1), wide = keyWide(items), rh = keyRow(items);
   items.forEach((it, n) => {
     const i = at[n];
     const ci = i % grid.cols;
@@ -669,7 +678,8 @@ function drawKeyItems(d, items, grid, x, y, parent = '1') {
       const st = Object.assign({ endArrow: 'block', endFill: '1', endSize: 5 }, LINE_STYLES[it.line] ? LINE_STYLES[it.line].style : (it.style || {}));
       d.edge({ id: d.uid('key_line'), style: st, sourcePoint: { x: cx, y: cy + rh / 2 }, targetPoint: { x: cx + iw, y: cy + rh / 2 }, parent });
     } else if (it.swatch) {
-      d.node({ id: d.uid('key_sw'), x: sx, y: cy + ko, w: KS.sw, h: KS.sw, value: it.swatch.text || '', parent, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fontSize: 9, fontStyle: 1, whiteSpace: undefined }, it.swatch.style) });
+      const sw = it.swatch.w || KS.sw, sh = it.swatch.h || KS.sw;
+      d.node({ id: d.uid('key_sw'), x: cx + Math.round((iw - sw) / 2), y: cy + (rh - sh) / 2, w: sw, h: sh, value: it.swatch.text || '', parent, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 6, absoluteArcSize: '1', fontSize: 9, fontStyle: 1, whiteSpace: undefined }, it.swatch.style) });
     } else {
       const k = d.kind(it.kind, false);
       d.node({ id: d.uid('key_sw'), x: sx, y: cy + ko, w: KS.sw, h: KS.sw, value: '', parent, connectable: '0', style: { rounded: '1', arcSize: 6, absoluteArcSize: '1', fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: d.skin ? 1.2 : 1.5 } });

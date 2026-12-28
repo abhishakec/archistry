@@ -342,8 +342,8 @@ How does the value chain break down into processes and sub-processes (L0 to L2),
 <td width="50%" valign="top">
 <a href="examples/value-stream-map.html"><img src="docs/previews/value-stream-map.png" alt="value-stream-map example" width="100%"></a>
 <br><b><code>value-stream-map</code></b><br>
-Where does time go from trigger to outcome: cycle time, wait time, hand-offs and bottlenecks?<br>
-<sub><b>Ask:</b> "Map the value stream for a broadband fault from report to resolution with cycle and wait times."</sub><br>
+Where does a record wait, where is it worked on, what is the bottleneck and which Salesforce feature improves each step?<br>
+<sub><b>Ask:</b> "Map the value stream of a service case from new to closed: work time, waits, the bottleneck and what Salesforce improves."</sub><br>
 <sub><a href="examples/value-stream-map.json">spec</a> · <a href="examples/value-stream-map.drawio">draw.io</a> · <a href="examples/value-stream-map.html">HTML</a></sub>
 </td>
 <td width="50%" valign="top">

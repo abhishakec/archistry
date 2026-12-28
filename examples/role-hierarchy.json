@@ -1,99 +1,132 @@
 {
   "type": "role-hierarchy",
   "title": "Sales and Service",
-  "subtitle": "Record visibility rolls up the tree; Account OWD is Private",
+  "subtitle": "Who can see whose records when organization-wide defaults are Private",
   "illustrative": true,
-  "legendLabels": { "salesforce": "Top role", "success": "Sales branch", "integration": "Service branch" },
-  "compactLeaves": true,
+  "levels": [
+    "Executive",
+    "Vice President",
+    "Director or Manager",
+    "Front line"
+  ],
+  "legendLabels": {
+    "salesforce": "Top role",
+    "success": "Sales roles",
+    "service": "Service roles",
+    "external": "External role (partner user)"
+  },
   "root": {
     "label": "CEO",
-    "kind": "salesforce",
+    "sub": "1 user",
+    "icon": "generic/landmark",
     "children": [
       {
-        "label": "VP Global Sales", "kind": "success",
+        "label": "VP Global Sales",
+        "sub": "1 user",
+        "icon": "generic/trending_up",
+        "kind": "success",
         "children": [
           {
             "label": "Sales Director EMEA",
+            "sub": "1 user",
+            "icon": "generic/globe",
             "children": [
               {
-                "label": "Sales Manager UK&I",
-                "icon": "generic/user"
+                "label": "Sales Rep UK",
+                "sub": "14 users",
+                "icon": "generic/map_pin"
               },
               {
-                "label": "Sales Manager DACH",
-                "icon": "generic/user"
+                "label": "Sales Rep DACH",
+                "sub": "11 users",
+                "icon": "generic/map_pin"
               },
               {
-                "label": "Sales Manager Nordics",
-                "icon": "generic/user"
-              },
-              {
-                "label": "Sales Manager France",
-                "icon": "generic/user"
+                "label": "Sales Rep Nordics",
+                "sub": "6 users",
+                "icon": "generic/map_pin"
               }
-            ],
-            "icon": "generic/users"
+            ]
           },
           {
             "label": "Sales Director Americas",
+            "sub": "1 user",
+            "icon": "generic/globe",
             "children": [
               {
-                "label": "Sales Manager US East",
-                "icon": "generic/user"
+                "label": "Sales Rep US East",
+                "sub": "18 users",
+                "icon": "generic/map_pin"
               },
               {
-                "label": "Sales Manager US West",
-                "icon": "generic/user"
+                "label": "Sales Rep US West",
+                "sub": "15 users",
+                "icon": "generic/map_pin"
               },
               {
-                "label": "Sales Manager LATAM",
-                "icon": "generic/user"
+                "label": "Sales Rep LATAM",
+                "sub": "7 users",
+                "icon": "generic/map_pin"
               }
-            ],
-            "icon": "generic/users"
+            ]
           },
           {
-            "label": "Channel Director",
+            "label": "Channel Manager",
+            "sub": "4 users",
+            "icon": "generic/handshake",
             "children": [
               {
-                "label": "Partner Manager",
-                "icon": "generic/user"
+                "label": "Partner User",
+                "sub": "60 users",
+                "icon": "generic/store",
+                "kind": "external"
               }
-            ],
-            "icon": "generic/users"
+            ]
           }
-        ],
-        "icon": "generic/user"
+        ]
       },
       {
         "label": "VP Customer Service",
-        "kind": "integration",
+        "sub": "1 user",
+        "icon": "generic/headset",
+        "kind": "service",
         "children": [
           {
             "label": "Service Manager Tier 1",
+            "sub": "3 users",
+            "icon": "generic/message_square",
             "children": [
               {
-                "label": "Service Agent",
-                "icon": "generic/user"
+                "label": "Service Rep",
+                "sub": "45 users",
+                "icon": "generic/headset"
+              },
+              {
+                "label": "Chat Rep",
+                "sub": "20 users",
+                "icon": "generic/message_square"
               }
-            ],
-            "icon": "generic/user"
+            ]
           },
           {
             "label": "Service Manager Tier 2",
+            "sub": "2 users",
+            "icon": "generic/wrench",
             "children": [
               {
                 "label": "Product Specialist",
-                "icon": "generic/user"
+                "sub": "12 users",
+                "icon": "generic/cpu"
+              },
+              {
+                "label": "Field Coordinator",
+                "sub": "8 users",
+                "icon": "generic/truck"
               }
-            ],
-            "icon": "generic/user"
+            ]
           }
-        ],
-        "icon": "generic/user"
+        ]
       }
-    ],
-    "icon": "generic/user"
-  },
-  "direction": "LR"
+    ]
+  }
 }

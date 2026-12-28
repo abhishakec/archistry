@@ -252,7 +252,7 @@ export function build(spec, ctx) {
         const app = s.app || 'Salesforce', aw = wide(app, 13) + 10; text(f, 38, y, aw, 30, `<b>${h(app)}</b>`, 13);
         let tx = 38 + aw + 14;
         // a console has a menu for the object and a tab for each open record; other apps have their navigation items
-        const console_ = !!(s.records || s.list || list(s.utility).length), open = console_ ? (s.records ? list(s.records).map((r) => r.label || r.id) : list(s.rows).flatMap((r) => (list(r.columns).length ? r.columns : [r]).flatMap((c) => list(c.components))).filter((c) => c.type === 'highlights').map((c) => s.tab || c.label || 'Record')).map((t) => fit(lab(t), 150, 11, true)) : [];
+        const console_ = !!(s.records || s.list || /console/i.test(app)), open = console_ ? (s.records ? list(s.records).map((r) => r.label || r.id) : list(s.rows).flatMap((r) => (list(r.columns).length ? r.columns : [r]).flatMap((c) => list(c.components))).filter((c) => c.type === 'highlights').map((c) => s.tab || c.label || 'Record')).map((t) => fit(lab(t), 150, 11, true)) : [];
         if (console_) {
           const o = s.object || 'Cases', ow = wide(o) + 44; box(f, tx - 8, y, 1, 30, '', { fillColor: C.line }, 'rule');
           spot(o, text(f, tx + 4, y, ow - 24, 28, open.length ? h(o) : `<b>${h(o)}</b>`, 11, open.length ? C.sub : C.ink)); pic(f, 'down', tx + ow - 26, y + 9, 12);
@@ -354,7 +354,7 @@ export function build(spec, ctx) {
       const L = stack(n, Math.round(w)), words = { part: '1', whiteSpace: 'wrap', verticalAlign: 'top' };
       text(c, 46, 11, L.w, tall(val(n), 13, L.w), val(n), 13, C.ink, Object.assign({ sfdSp: 'name' }, words));
       parts(n).forEach((v, k) => { const q = L.cells[k]; box(c, q.rule.x, q.rule.y, q.rule.w, 1, '', { fillColor: '#d5dbe6', part: '1', sfdSp: 'rule' }, 'note_rule'); text(c, q.text.x, q.text.y, q.text.w, q.text.h, v, 12, C.ink, Object.assign({ sfdSp: 'sec' }, words)); });
-      if (m) box(c, 46, hh - 30, wide(m[0], 10) + 18, 20, `<b>${m[0]}</b>`, Object.assign(round(4), { sfdSp: 'chip',  fillColor: solid(m[1]), fontColor: '#ffffff', fontSize: 10, align: 'center', whiteSpace: undefined }), 'made');
+      if (m) box(c, 46, hh - 30, wide(m[0], 10) + 18, 20, `<b>${m[0]}</b>`, Object.assign(round(4), { sfdSp: 'chip', part: '1', sfdBadge: '1', sfdBadgePos: 'bl', fillColor: solid(m[1]), fontColor: '#ffffff', fontSize: 10, align: 'center', whiteSpace: undefined }), 'made');
       delete n.screen;
     });
     if (N > 10) d.warnings.push(`${N} notes: keep the ones that settle a question (4 to 8 reads best)`);

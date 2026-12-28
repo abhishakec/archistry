@@ -86,8 +86,8 @@ and `high`. Two to five items per quadrant look best.
 
 | Field           | Meaning                                                                                                                                                 |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| quadrant        | `label`, `sub` (one line: what to do), `kind` (its colour), `icon` (chosen from the label; `false` = none), `badge` (a pill, not on a stakeholder map) |
-| item            | `label`, `x`, `y`, `sub`, `icon` (chosen from the label; `false` = none), `kind` (own colour, explained in the key), `note` (tooltip), `link`            |
+| quadrant        | `label`, `sub` (one line: what to do), `kind` (its colour), `icon` (none unless you name one; leave it out), `badge` (a pill, not on a stakeholder map) |
+| item            | `label`, `x`, `y`, `sub`, `icon` (backlog items: chosen from the label, `false` = none; stakeholders: none), `kind` (own colour, explained in the key), `note` (tooltip), `link`            |
 | `rank` (item)   | The number on the card. A prioritization matrix sets it itself: quadrant by quadrant, best value for the effort first, when the x axis is effort, cost, complexity, time or risk                                   |
 | `stance` (item) | Pill with the stance today: Champion, Supporter, Neutral, Concerned, Critical                                                                           |
 | `owner` (item)  | Who keeps the contact, one or two words                                                                                                                 |

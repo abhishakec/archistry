@@ -59,6 +59,15 @@ A single offline file. No server, no network, no dependencies.
 | `T` light / dark, `P` presentation mode                                    | Connect two boxes (`C`), restyle or re-route a connector             | Print / save as PDF     |
 | Page tabs and drill-down links                                             | Undo / redo, duplicate, delete, arrange                              |                         |
 
+**Icons:** select an icon, or a card with an icon, and the Content tab shows the
+picture in use, with a picker to change it and Remove to take it away. The words
+beside a removed icon move into the free space.
+
+**Badges:** a badge on a card has its own Badge section, apart from the body.
+
+**Vertical or horizontal:** the branch trees (see [tree.md](tree.md)) have
+"Diagram direction" in the Layout tab.
+
 **Highlight** is a toolbar toggle (key `H`), off by default. When on, hovering
 or clicking a box fades everything except that box, its contents and the
 connectors attached to it. Boxes with no connectors and no contents (a lone

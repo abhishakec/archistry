@@ -15,6 +15,7 @@ start end today todayLabel sprints unit axis axisGroups milestones dependencies 
 agent topic topics users channels data inputs grounding guardrails escalation trustLayer
 app tabs activeTab page device chrome width records list utility object user apps notifications agentforce
 layers trust icons zones cards view lineLabels eyebrow columnGaps statusLabels systems backbone totals screens screen template
+boxes bar barLabel stepsLabel ladderLabel improveLabel
 `.split(/\s+/).filter(Boolean);
 const KNOWN = new Set(FIELDS);
 

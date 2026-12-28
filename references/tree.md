@@ -1,7 +1,10 @@
 # tree — hierarchies
 
 Types: `org-chart` (aliases `team-structure`, `governance-model`) and
-`role-hierarchy` (alias `territory-hierarchy`).
+`experience-site-map` (the plain tree), and the four
+**branch trees** `discovery-mind-map`, `process-hierarchy`, `role-hierarchy` and
+`territory-model`. All take the same `root` with nested `children`; the branch
+trees have their own layout, see "Branch trees" below.
 
 ```json
 {
@@ -61,64 +64,97 @@ Rules:
   Give every box the icon of what it does, not a person: `tile/shield_check` for
   security, `tile/code` for developers, `tile/graduation_cap` for training, in
   one tile colour per group.
-- **role-hierarchy:** one node per role, named as in Setup. Say in the subtitle
-  what the organization-wide default is, because that is what makes the
-  hierarchy matter. Keep it to roles; permissions belong in a
-  `permission-matrix`.
 - About 30 nodes per page. Past that, cut the tree at a level and draw each
   branch on its own page.
 
-## Discovery trees: process-hierarchy and discovery-mind-map
+## Branch trees
+
+`discovery-mind-map`, `process-hierarchy`, `role-hierarchy` and
+`territory-model` are drawn top-down. In the HTML editor, **Layout > Diagram
+direction** flips the page between vertical and horizontal and back; texts,
+colours and sizes stay, cards that were moved by hand line up again, and undo
+works. Choosing the direction that is already on tidies the tree.
+
+| Field                  | Meaning                                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `direction`            | `TB` (default, vertical) or `LR` (horizontal)                                                                                   |
+| `boxes`                | `false` draws plain cards. By default `process-hierarchy` and `discovery-mind-map` put the last level inside a box per branch   |
+| `levels`               | A name for each level, top first. `role-hierarchy` shows them as level bands, `process-hierarchy` beside L0, L1, L2 in the Key; `false` leaves the bands or level chips out |
+| `axis`                 | `role-hierarchy`, `territory-model`: the words on the arrow bar ("Record access rolls up"); `false` leaves it out                |
+| `nodeWidth`            | Fixed card width in px                                                                                                          |
+| `badge` + `badgeKind`  | On a node: a filled badge ("Release 2") and the kind that colours it                                                            |
+| `dotted`, `edgeLabel`  | On a child: a dashed line, or words on the line, to its parent                                                                  |
+| `links`, `arrows`      | As above                                                                                                                        |
+
+A child without a `kind` takes its parent's. A `generic/...` icon becomes a white
+picture on a tile in the colour of its branch. Give the cards one, but not a
+branch drawn as a box around its cards. Name the
+colours with `legendLabels`. A vertical tree wider than about 2,200 px gives a
+warning: use `LR`, or split it.
 
 - **process-hierarchy** (aliases `process-decomposition`, `l0-l1-process-map`,
-  `value-chain`): root = L0 value chain, children = L1 processes, grandchildren
-  = L2 sub-processes; put the level in `sub` ("L1"). Show scope with `kind`
-  (`success` in scope, `data` later phase, `muted` out of scope) and `badge`
-  ("Phase 2", "Out of scope"); say what the colours mean in the subtitle. Four
-  or more leaf children stack vertically. Stop at L2; detail goes in a
-  `business-process-detail`.
-- **discovery-mind-map** (aliases `mind-map`, `workshop-map`, `scope-map`):
-  draws top-down, with each branch's leaves stacked in a column under it
-  (`stackAt: 2`); set `"direction": "LR"` for a left-to-right map. Root = the
-  programme, first-level branches = business context, objectives, stakeholders,
-  current state, pain points, scope, constraints, open questions, each with its
-  own `kind`; two or three short leaves per branch.
+  `value-chain`): root = L0 value chain, children = L1 processes with the owner
+  in `sub`, grandchildren = L2 processes with a few words of detail in `sub`.
+  Every card gets a filled **L0**, **L1** or **L2** chip from its depth, and the
+  Key explains them, so do not number the processes or write "L1" in the text.
+  Name a process verb first ("Handle Enquiries"). Show scope with `kind`
+  (`success` in scope, `data` later release, `muted` out of scope) and a
+  `badge`. Stop at L2; detail goes in a `business-process-detail`.
+- **discovery-mind-map** (aliases `mind-map`, `workshop-map`, `scope-map`): root
+  = the programme, first-level branches = objectives, stakeholders, current
+  state, pain points, scope, constraints, open questions, each with its own
+  `kind`; two or three short leaves per branch.
+- **role-hierarchy** (alias `territory-hierarchy`): one node per role, named as
+  in Setup, with the number of users in `sub`. Say in the subtitle what the
+  organization-wide default is, because that is what makes the hierarchy matter:
+  people above a role see the records of people below it. Roles are about record
+  access and are not an org chart; object and field access belongs in a
+  `permission-matrix`. Use kind `service` (pink) for the service branch.
+- **territory-model** (aliases `territory-management`, `ett`,
+  `sales-territories`): Sales Territories (Enterprise Territory Management).
+  Root = the territory model with its state in `sub` (Planning, Active or
+  Archived; one model is active at a time), then regions, countries and
+  segments. Put the owner or the assignment rule and the account count in `sub`
+  ("Rule: Country in UK, IE | 640 accts"). Show phase with `kind` and a `badge`.
+  The full rule logic belongs in a document.
 
 ```json
 {
   "type": "process-hierarchy",
   "root": {
     "label": "Serve the Customer",
-    "sub": "L0",
+    "sub": "Value chain",
+    "icon": "generic/handshake",
+    "kind": "salesforce",
     "children": [
       {
         "label": "Handle Enquiries",
-        "sub": "L1",
+        "sub": "Contact Centre Manager",
         "kind": "success",
-        "children": [{ "label": "Log case", "sub": "L2", "kind": "success" }]
+        "children": [
+          { "label": "Log case", "sub": "Type and priority", "icon": "generic/clipboard_list" }
+        ]
       },
       {
         "label": "Bill and Collect",
-        "sub": "L1",
+        "sub": "Finance Operations",
         "kind": "muted",
-        "badge": "Out of scope"
+        "children": [
+          {
+            "label": "Issue invoice",
+            "sub": "Billed in the ERP",
+            "icon": "generic/receipt",
+            "badge": "Out of scope"
+          }
+        ]
       }
     ]
   }
 }
 ```
 
-## Sales territories and site maps: territory-model and experience-site-map
+## Site maps: experience-site-map
 
-- **territory-model** (aliases `territory-management`, `ett`,
-  `sales-territories`; for a role-based view use `role-hierarchy`): Enterprise
-  Territory Management. Root = the territory model (name the plan in `sub`),
-  then regions, countries and segments. Put the owner or the assignment rule and
-  the account count in `sub` ("Rule: Country in UK, IE | 640 accts"). Show phase
-  with `kind` (`success` phase 1, `data` later phase) and `badge` ("Phase 2");
-  use another `kind` for manually assigned named-account territories, and say
-  what each colour means in the subtitle or `legendLabels`. Rules go in `sub`;
-  the full rule logic belongs in a document.
 - **experience-site-map** (aliases `site-map`, `portal-map`,
   `community-site-map`): root = the Experience Cloud site, first level =
   audiences (guest, customer, partner) coloured by `kind`, leaves = pages with

@@ -462,6 +462,125 @@ export function secStack(W, x0, nameH, n, need, foot) {
   for (let i = 0; i < n; i++) { const t = need(i, w); cells.push({ rule: { x: x0, y: y + 7, w, h: 1 }, text: { x: x0, y: y + 13, w, h: t + 2 } }); y += t + 14; }
   return { h: y + 12 + foot, w, cells };
 }
+/* --------------------------------------------- trees that can be flipped -- */
+// Lays a tree out top-down (TB) or left to right (LR). The engine and the Layout tab of the editor both use it, so a flipped
+// diagram is the one the engine would draw. It works on the cells themselves: sizes and words stay, places and lines are new.
+//   sfdTree  the direction, on every card of the tree      sfdUp   the id of the card above ('0' for the top card)
+//   sfdBox   a branch that holds its leaves as cards inside it, instead of lines to them
+//   sfdTl    a line from a card to the one below           sfdBand / sfdAxis   level band, and the arrow beside the tree
+const TREE = { sib: 24, leaf: 12, level: 56, stem: 28, pad: 12, head: 56, foot: 20, gutter: 104, cap: 36, bar: 32, per: 4 };
+export function treeDir(cells) { const c = cells.find((k) => k.vertex && k.style.sfdTree); return c ? c.style.sfdTree : null; }
+const onCard = (k) => k.style.part === '1' || k.style.shape === 'image' || 'image' in k.style || /_badge$/.test(k.id) || k.style.sfdBadge === '1';
+export function treeFlip(cells, dir, sorted) {
+  const T = TREE, by = new Map(cells.map((c) => [c.id, c])), was = treeDir(cells) || dir, TB = dir === 'TB', mid = (g) => [g.x + g.w / 2, g.y + g.h / 2];
+  const inBox = (c) => { const p = by.get(c.parent); return p && p.style.sfdBox ? p : null; };
+  const free = (c) => c.vertex && c.parent === '1' && !c.style.sfdHeader && !c.style.sfdBand && !c.style.sfdAxis && !c.style.sfdTree;
+  // the tree as it is now: a line that was moved to another card counts, and a new shape joined to a card belongs to it
+  const nodes = cells.filter((c) => c.vertex && c.style.sfdTree && c.parent === '1'), up = new Map(nodes.map((c) => [c.id, c.style.sfdUp]));
+  for (const e of cells) if (e.edge && e.style.sfdTl && up.has(e.source) && up.has(e.target)) up.set(e.target, e.source);
+  for (let more = true; more;) {
+    more = false;
+    for (const e of cells) for (const [a, b] of e.edge ? [[e.source, e.target], [e.target, e.source]] : []) {
+      const c = by.get(b), p = by.get(a);
+      if (c && up.has(a) && !up.has(b) && free(c) && !p.style.sfdBox) { up.set(b, a); nodes.push(c); c.style.sfdTree = was; if (e.source === a) e.style.sfdTl = '1'; more = true; }
+    }
+  }
+  const kids = new Map(nodes.map((c) => [c.id, []])), roots = [];
+  for (const c of nodes) {
+    const p0 = up.get(c.id); let p = p0, n = 0; if (!kids.has(p) || by.get(p).style.sfdBox) p = '0';
+    for (let q = p; q !== '0' && kids.has(q) && n < 999; q = up.get(q)) n = q === c.id ? 999 : n + 1; // a loop of lines: this one is a top card
+    if (n >= 999) p = '0';
+    up.set(c.id, p); c.style.sfdUp = p === '0' && p0 && !by.has(p0) ? p0 : p; (p === '0' ? roots : kids.get(p)).push(c);
+  }
+  if (!nodes.length) return null;
+  const lost = roots.length && roots.every((c) => c.style.sfdUp !== '0') ? 1 : 0; // the top card is gone: the first level is the second one
+  for (const c of nodes) if (c.style.sfdBox) kids.set(c.id, cells.filter((k) => k.vertex && k.parent === c.id && !onCard(k)));
+  const K = (c) => kids.get(c.id) || [], flat = (c) => c.style.sfdBox || !K(c).length, stacked = (c) => !c.style.sfdBox && K(c).length > 0 && K(c).every((k) => !K(k).length && !k.style.sfdBox);
+  if (sorted) { // the order on the page, so cards that were moved past each other keep their new order
+    const row = (c) => (inBox(c) ? (was === 'TB' ? [0, mid(c.geo)[1]] : [Math.round(c.geo.y / 20), c.geo.x]) : was === 'TB' && !(by.get(up.get(c.id)) && stacked(by.get(up.get(c.id)))) ? [0, mid(c.geo)[0]] : [0, mid(c.geo)[1]]);
+    for (const l of [roots, ...kids.values()]) { const at = new Map(l.map((c) => [c, row(c)])); l.sort((a, b) => at.get(a)[0] - at.get(b)[0] || at.get(a)[1] - at.get(b)[1]); }
+  }
+  const parts = cells.filter((c) => nodes.includes(c) || (c.vertex && (c.style.sfdBand || c.style.sfdAxis)));
+  const head0 = cells.find((c) => c.style.sfdHeader === 'top'), X0 = sorted ? (head0 ? head0.geo.x : Math.min(...parts.map((c) => c.geo.x))) : 0, Y0 = sorted ? Math.min(...parts.map((c) => c.geo.y)) : 0;
+  // branches that hold their leaves: all of one size, the name on top (TB) or on the left (LR)
+  const boxes = nodes.filter((c) => c.style.sfdBox);
+  if (boxes.length) {
+    const all = boxes.flatMap(K), kw = Math.max(120, ...all.map((k) => k.geo.w)), kh = Math.max(24, ...all.map((k) => k.geo.h)), step = kh + T.leaf, most = Math.max(1, ...boxes.map((b) => K(b).length)), per = Math.min(T.per, most);
+    const chip = boxes.some((b) => cells.some((k) => k.parent === b.id && /_badge$/.test(k.id))) ? 22 : 0, head = Math.max(T.head, ...boxes.map((b) => textH(b, kw) + 24)) + chip, rows = Math.ceil(most / per);
+    const W = TB ? kw + 2 * T.pad : T.pad + kw + per * (kw + T.leaf) + T.pad, H = TB ? head + most * step - T.leaf + T.pad : Math.max(head, 2 * T.pad + rows * step - T.leaf);
+    for (const b of boxes) {
+      b.geo.w = W; b.geo.h = H;
+      const y0 = TB ? 0 : (H - head) / 2, th = textH(b, kw), pic = cells.find((k) => k.parent === b.id && k.style.shape === 'image'), tag = cells.find((k) => k.parent === b.id && /_badge$/.test(k.id)), lv = cells.find((k) => k.parent === b.id && k.style.sfdLevel);
+      b.style.spacingTop = String(Math.round(y0 + (head - (tag ? chip : 0) - th) / 2 + (TB ? 2 : 0))); b.style.spacingRight = String(Math.round(W - kw - T.pad + (lv ? lv.geo.w + 4 : 0)));
+      if (lv) { lv.geo.x = T.pad + kw - lv.geo.w; lv.geo.y = Math.round(y0 + 12); }
+      if (pic) { pic.geo.x = T.pad; pic.geo.y = Math.round(y0 + (head - (tag ? chip : 0) - pic.geo.h) / 2 + (TB ? 2 : 0)); }
+      if (tag) { tag.geo.x = num(b.style.spacingLeft, 14); tag.geo.y = Math.round(y0 + head - chip - 4); }
+      K(b).forEach((k, i) => { Object.assign(k.geo, TB ? { x: T.pad, y: head + i * step } : { x: 2 * T.pad + kw + (i % per) * (kw + T.leaf), y: Math.round((H - (rows * step - T.leaf)) / 2) + Math.floor(i / per) * step }); });
+    }
+  }
+  // every level starts on one line; a branch is as wide as its cards, and a card stands over the middle of the ones below it
+  const depth = new Map(), levels = [], sp = new Map();
+  (function walk(l, n) { for (const c of l) { depth.set(c.id, n); (levels[n] = levels[n] || []).push(c); if (!c.style.sfdBox) walk(K(c), n + 1); } })(roots, 0);
+  const bands = cells.filter((c) => c.vertex && c.style.sfdBand).sort((a, b) => a.style.sfdBand - b.style.sfdBand), axis = cells.find((c) => c.vertex && c.style.sfdAxis);
+  const w = (c) => (TB ? c.geo.w : c.geo.h), sum = (l, f) => l.reduce((a, c) => a + f(c), 0), gap = (p) => (!TB && p && stacked(p) ? T.leaf : TB || !p || p.style.sfdBox || K(p).every((k) => k.style.sfdBox) ? 20 : T.sib);
+  const span = (c) => { if (sp.has(c.id)) return sp.get(c.id); const l = K(c), v = flat(c) ? w(c) : TB && stacked(c) ? Math.max(w(c), T.stem + Math.max(...l.map(w))) : Math.max(w(c), sum(l, span) + gap(c) * (l.length - 1)); sp.set(c.id, v); return v; };
+  const side = (axis ? T.bar + (bands.length ? 12 : 28) : 0) + (bands.length ? (TB ? T.gutter : T.cap) : 0), pos = new Map(); // room for the arrow and the names of the levels
+  const cross = new Map(), put = (c, at) => {
+    const l = K(c), s = span(c);
+    if (flat(c)) { cross.set(c.id, at); return; }
+    if (TB && stacked(c)) { cross.set(c.id, at); for (const k of l) cross.set(k.id, at + T.stem); return; }
+    let x = at + (s - sum(l, span) - gap(c) * (l.length - 1)) / 2;
+    for (const k of l) { put(k, x); x += span(k) + gap(c); }
+    const m = (cross.get(l[0].id) + w(l[0]) / 2 + cross.get(l[l.length - 1].id) + w(l[l.length - 1]) / 2) / 2;
+    cross.set(c.id, Math.max(at, Math.min(at + s - w(c), m - w(c) / 2)));
+  };
+  let at = 0; for (const r of roots) { put(r, at); at += span(r) + 2 * T.sib; }
+  let m = TB && bands.length ? 14 : 0; const start = [], end = [];
+  levels.forEach((l, n) => {
+    start[n] = m; end[n] = m;
+    for (const c of l) if (TB) { const p = by.get(up.get(c.id)), i = p && stacked(p) ? K(p).indexOf(c) : 0; pos.set(c.id, m + (i ? sum(K(p).slice(0, i), (k) => k.geo.h + T.leaf) : 0)); end[n] = Math.max(end[n], pos.get(c.id) + c.geo.h); } else { pos.set(c.id, m); end[n] = Math.max(end[n], m + c.geo.w); }
+    m = (TB && !bands.length ? Math.max(...l.map((c) => (up.get(c.id) !== '0' && stacked(by.get(up.get(c.id))) ? start[n] + c.geo.h : pos.get(c.id) + c.geo.h))) : end[n]) + T.level;
+  });
+  const S0 = TB || !bands.length ? 0 : 14;
+  for (const c of nodes) {
+    const a = Math.round(cross.get(c.id)), b = Math.round(pos.get(c.id));
+    c.geo.x = X0 + (TB ? side + a : S0 + b); c.geo.y = Y0 + (TB ? b : side + a); c.style.sfdTree = dir;
+  }
+  for (const c of boxes) for (const k of K(c)) if (k.style.sfdTree) k.style.sfdTree = dir;
+  // lines: one trunk for all cards below, its bend in the middle of the gap; a list hangs from a stem on its left
+  for (const e of cells) {
+    if (!e.edge || (!up.has(e.source) && !up.has(e.target) && !inBox(by.get(e.source) || e) && !inBox(by.get(e.target) || e))) continue;
+    for (const k of ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy']) delete e.style[k];
+    delete e.geo.points;
+    if (!e.style.sfdTl || up.get(e.target) !== e.source) continue;
+    const p = by.get(e.source), c = by.get(e.target), a = p.geo, b = c.geo, d = depth.get(c.id), bend = start[d] - T.level / 2, near = Math.abs(TB ? a.x + a.w / 2 - b.x - b.w / 2 : a.y + a.h / 2 - b.y - b.h / 2);
+    let o = TB ? [0.5, 1, 0.5, 0] : [1, 0.5, 0, 0.5], pts = [];
+    if (TB && stacked(p)) { const x = a.x + 15; o = [15 / a.w, 1, 0, 0.5]; pts = [{ x, y: b.y + b.h / 2 }]; }
+    else if (near > 0 && near < 12) o = TB ? [0.5, 1, (a.x + a.w / 2 - b.x) / b.w, 0] : [1, 0.5, 0, (a.y + a.h / 2 - b.y) / b.h]; // almost level: straight
+    else if (near) { const q = TB ? Y0 + bend : X0 + S0 + bend; pts = TB ? [{ x: a.x + a.w / 2, y: q }, { x: b.x + b.w / 2, y: q }] : [{ x: q, y: a.y + a.h / 2 }, { x: q, y: b.y + b.h / 2 }]; }
+    ['exitX', 'exitY', 'entryX', 'entryY'].forEach((k, i) => { e.style[k] = String(Math.round(o[i] * 1e4) / 1e4); });
+    if (pts.length) e.geo.points = pts;
+  }
+  // level bands behind the cards, and the arrow along them
+  const X = (l) => Math.max(...l.map((c) => c.geo.x + c.geo.w)), Y = (l) => Math.max(...l.map((c) => c.geo.y + c.geo.h)), off = axis ? T.bar + 12 : 0;
+  let right = X(nodes), low = Y(nodes);
+  if (bands.length) { if (TB) { right += 16; low += 14; } else { right += 14; low += 16; } }
+  bands.forEach((c) => {
+    const i = c.style.sfdBand - lost, a = start[i], b = end[i];
+    if (a === undefined) { cells.splice(cells.indexOf(c), 1); return; } // a level without cards has no band
+    Object.assign(c.geo, TB ? { x: X0 + off, y: Y0 + a - 14, w: right - X0 - off, h: b - a + 28 } : { x: X0 + S0 + a - 14, y: Y0 + off, w: b - a + 28, h: low - Y0 - off });
+    Object.assign(c.style, TB ? { align: 'left', verticalAlign: 'middle', spacingLeft: '14', spacingTop: '0', spacingRight: String(Math.round(c.geo.w - T.gutter + 4)) } : { align: 'center', verticalAlign: 'top', spacingLeft: '4', spacingTop: '10', spacingRight: '4' });
+  });
+  if (axis) {
+    Object.assign(axis.geo, TB ? { x: X0, y: Y0, w: T.bar, h: low - Y0 } : { x: X0, y: Y0, w: right - X0, h: T.bar });
+    if (TB) axis.style.horizontal = '0'; else delete axis.style.horizontal;
+    const tip = cells.find((k) => k.parent === axis.id && k.style.shape === 'image');
+    if (tip) { tip.geo.x = tip.geo.y = (T.bar - tip.geo.w) / 2; if (TB) delete tip.style.rotation; else tip.style.rotation = '-90'; }
+  }
+  return { x: X0, y: Y0, w: right - X0, h: low - Y0 };
+}
+function textH(c, w) { return layoutLabel(c.value || '', Object.assign({}, c.style, { html: '1' }), w - num(c.style.spacingLeft, 14) + 4).h; }
+
 // the five moods: score, name, colour, colour of the words
 export const MOODS = [[-2, 'Very unhappy', '#ba0517', '#ba0517'], [-1, 'Unhappy', '#c2610c', '#ac550c'], [0, 'Neutral', '#5a7299', '#566d93'], [1, 'Happy', '#2e844a', '#2a7a44'], [2, 'Very happy', '#2e844a', '#2a7a44']];
 export function moodOf(s) { return MOODS[s <= -1.75 ? 0 : s < -0.25 ? 1 : s <= 0.25 ? 2 : 3]; }

@@ -440,6 +440,8 @@
     info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     tabText: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z"/>',
     tabStyle: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor"/>',
+    flipTB: '<rect x="8" y="3" width="8" height="5" rx="1.5"/><rect x="2" y="16" width="8" height="5" rx="1.5"/><rect x="14" y="16" width="8" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/>',
+    flipLR: '<rect x="2" y="9" width="7" height="6" rx="1.5"/><rect x="15" y="3" width="7" height="6" rx="1.5"/><rect x="15" y="15" width="7" height="6" rx="1.5"/><path d="M9 12h3M15 6h-3v12h3"/>',
     tabLayout: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
     bTL: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="5.5" y="6.5" width="6" height="4" rx="1" fill="currentColor"/>',
     bTR: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="12.5" y="6.5" width="6" height="4" rx="1" fill="currentColor"/>',
@@ -535,16 +537,18 @@
     (plain(c.value) ? [c] : ownTexts(c)).forEach(function (k) {
       tmParseCell(k).segs.forEach(function (ln) { var o = tmLook(ln, k.style); if (!o.blank) out.push({ cell: k, text: o.text, html: cleanRich(ln), size: o.size, bold: o.bold, mono: o.mono, spaced: o.spaced }); });
     });
+    // the number of a note stands in a circle of its own, the name of the card is what follows
+    if (c.style.sfdSec && out.length > 1 && out[0].cell.style.sfdSp === undefined && /^\d+$/.test(out[0].text) && out.some(function (p) { return p.cell.style.sfdSp === 'name'; })) out.shift();
     return out;
   }
   function cardTitle(c) {
-    var ps = cardParts(c); if (!ps.length) return { title: c.id, eyebrow: '', rest: [] };
+    var ps = cardParts(c); if (!ps.length) return { title: plain(c.tooltip) || (c.style.shape === 'image' ? 'Icon' : c.id), eyebrow: '', rest: [] };
     var M = tmBuild(c), E = tmEntries(M), nb = function (a, z) { return E.slice(a, z).filter(function (e) { return !e.look.blank; }); };
     var tb = M.boxes.filter(function (k) { return k.kind === 'title'; })[0], eb = M.boxes.filter(function (k) { return k.kind === 'eyebrow'; })[0];
     var ti = nb(0, tb.a).length, tn = nb(tb.a, tb.a + tb.n).length || 1;
     return { title: ps.slice(ti, ti + tn).map(function (p) { return p.text; }).join(' ') || c.id, eyebrow: eb && eb.n ? nb(eb.a, eb.a + eb.n).map(function (e) { return e.look.text; }).join(' · ') : '', rest: ps.slice(ti + tn), label: (M.boxes.filter(function (k) { return k.kind === 'body'; })[0] || { label: 'Body' }).label, all: ps, ti: ti };
   }
-  function unitName(c) { if (isPill(c)) return unitName(cellById(c.parent)); var t = plain(c.value); if (!t && c.vertex) { var k = descendants(c.id).filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || c.id; }
+  function unitName(c) { if (isPill(c)) return unitName(cellById(c.parent)); var t = plain(c.value); if (!t && c.vertex) { var D = descendants(c.id), k = (c.style.sfdSec && D.filter(function (x) { return x.style.sfdSp === 'name' && plain(x.value); })[0]) || D.filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || plain(c.tooltip) || c.id; }
   // light the toolbar buttons for the formatting at the cursor
   // Lists are plain line prefixes ("\u2022 " and "1. "), exactly what draw.io and every export show, so the editor
   // edits those prefixes directly instead of building HTML lists that look different from the saved text.
@@ -693,6 +697,7 @@
   /* ------------------------------------------------------------ badges -- */
   // The small numbered tag in a card's corner (step 1, 2, 3...). It is a child box whose id ends in _badge.
   function isBadge(k) { return !!(k && k.vertex && (/_badge$/.test(k.id) || k.style.sfdBadge === '1')); }
+  function levelOf(c) { return c && c.vertex ? page().cells.filter(function (k) { return k.parent === c.id && k.style.sfdLevel; })[0] || null : null; } // the chip L0, L1, L2 on a process
   function badgeOf(c) { if (!c || !c.vertex) return null; return page().cells.filter(function (k) { return k.parent === c.id && isBadge(k); })[0] || null; }
   // the card's line colour, unless it is too pale to read on white: then its text colour
   function lum(hex) { var n = parseInt(String(hex).slice(1), 16); if (isNaN(n)) return 1; var r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
@@ -713,10 +718,20 @@
   }
   // size from the text: a rounded tag, or a circle as wide as it is tall
   function sizeBadge(b) {
+    if (!/JetBrains/.test(b.value)) { // drawn by the engine: a circle as large as its words, or the tag it was
+      var st = b.style, q = (st.sfdBadgeBox || '').split(',');
+      if (badgeCircle(b)) { if (!st.sfdBadgeBox) st.sfdBadgeBox = b.geo.w + ',' + b.geo.h; b.geo.w = b.geo.h = Math.max(b.geo.w, b.geo.h); } else if (q[1]) { b.geo.w = +q[0]; b.geo.h = +q[1]; delete st.sfdBadgeBox; }
+      return;
+    }
     var w = badgeW(plain(b.value) || '1');
     if (badgeCircle(b)) { var d = Math.max(18, w - 2); b.geo.w = d; b.geo.h = d; } else { b.geo.w = w; b.geo.h = 14; }
   }
   function setBadgeText(card, b, text) {
+    if (!/JetBrains/.test(b.value)) { // a badge the engine drew keeps its letters and its place: only the width follows the text
+      var mw = function () { try { return MX.measureLabel(b.value, Object.assign({}, b.style, { html: '1' }), 0).w; } catch (e) { return 0; } }, w0 = mw(), pad = Math.max(8, b.geo.w - w0), right = b.geo.x + b.geo.w / 2 > card.geo.w / 2, bold = /<b>/i.test(b.value), cap = b.value.match(/^<font[^>]*>/i);
+      b.value = (cap ? cap[0] : '') + (bold ? '<b>' : '') + esc(text) + (bold ? '</b>' : '') + (cap ? '</font>' : '');
+      var w1 = Math.max(b.geo.h, Math.ceil(mw() + pad)); if (right) b.geo.x += b.geo.w - w1; b.geo.w = w1; badgeRoom(card); return;
+    }
     var col = MX.normColor(b.style.fontColor) || badgeColour(card), pos = badgePos(b);
     b.value = badgeHtml(text, col); b.style.html = '1';
     sizeBadge(b); placeBadge(card, b, pos);
@@ -724,7 +739,7 @@
   function setBadgeShape(card, b, circle) {
     var st = b.style;
     if (circle) { st.ellipse = ''; delete st.rounded; delete st.arcSize; delete st.absoluteArcSize; }
-    else { delete st.ellipse; st.rounded = '1'; st.arcSize = '4'; st.absoluteArcSize = '1'; }
+    else { delete st.ellipse; st.rounded = '1'; st.arcSize = /JetBrains/.test(b.value) ? '4' : '8'; st.absoluteArcSize = '1'; }
     sizeBadge(b); placeBadge(card, b, badgePos(b));
   }
   // The card's own text keeps clear of a badge inside its top right corner only; anywhere else the text gets the room back.
@@ -741,8 +756,13 @@
   // Removing a badge gives its room back to the card's text; adding one takes it again.
   function removeBadge(card) {
     var b = badgeOf(card); if (!b) return;
-    var cs = page().cells, i = cs.indexOf(b); if (i >= 0) cs.splice(i, 1);
+    var cs = page().cells, i = cs.indexOf(b), g = b.geo; if (i >= 0) cs.splice(i, 1);
     badgeRoom(card);
+    if (badgeOnEdge(b)) return;
+    if (g.x < card.geo.w / 3) { closeGap(g, card.id, null); return; }
+    cs.forEach(function (k) { // words that ended before the badge may use its room
+      if (k.parent === card.id && k.vertex && k.style.align !== 'center' && isTextPart(k) && k.geo.y < g.y + g.h && k.geo.y + k.geo.h > g.y && k.geo.x < g.x && Math.abs(g.x - k.geo.x - k.geo.w) < 20) k.geo.w = g.x + g.w - k.geo.x;
+    });
   }
   function addBadge(card) {
     var n = page().cells.filter(isBadge).length + 1, col = badgeColour(card), text = String(n);
@@ -1005,7 +1025,7 @@
   // lay the items out again in even rows: as many columns as fit, every column as wide as its widest item
   function relayoutKey(key) {
     var P = keyParts(key), items = P.items; if (!items.length) return;
-    var img = items.some(function (it) { return isSysIcon(it.mark); }), SW = img ? 22 : 11, LN = 26, ROW = img ? 22 : 18, padX = P.left !== null ? P.left : P.title ? P.title.geo.x : 16, y0 = P.top;
+    var img = items.some(function (it) { return isSysIcon(it.mark); }), SW = img || items.some(function (it) { return !it.line && it.mark.geo.w > 14; }) ? 22 : 11, LN = 26, ROW = img ? 22 : 18, padX = P.left !== null ? P.left : P.title ? P.title.geo.x : 16, y0 = P.top;
     var up10 = function (v) { return Math.ceil(v / 10) * 10; };
     var widths = items.map(function (it) { var m = { w: 60 }; try { m = MX.measureLabel(it.text ? it.text.value : '', it.text ? it.text.style : { fontSize: '9' }, 0); } catch (e) { /* keep */ } return (it.line ? LN : SW) + 6 + up10(m.w + 12); });
     var avail = key.geo.w - padX - Math.min(padX, 16), cols = 1, colWs = [], dot = items.map(function (it) { return isDot(it.mark); }), mixed = dot.indexOf(true) >= 0 && dot.indexOf(false) >= 0;
@@ -1021,7 +1041,7 @@
       var i = slot(n, cols), ci = i % cols, cx = padX + colX[ci], cy = y0 + Math.floor(i / cols) * ROW, iw = it.line ? LN : SW, sys = isSysIcon(it.mark);
       if (it.line) { it.mark.geo.sourcePoint = { x: cx, y: cy + ROW / 2 }; it.mark.geo.targetPoint = { x: cx + iw, y: cy + ROW / 2 }; it.mark.geo.points = []; }
       else if (sys) { it.mark.geo.x = cx; it.mark.geo.y = cy + 3; it.mark.geo.w = 22; it.mark.geo.h = 16; }
-      else { it.mark.geo.x = cx + Math.round((SW - 11) / 2); it.mark.geo.y = cy + (ROW - 11) / 2; }
+      else { it.mark.geo.x = cx + Math.round((SW - it.mark.geo.w) / 2); it.mark.geo.y = cy + (ROW - it.mark.geo.h) / 2; }
       if (it.text) { it.text.geo.x = cx + iw + 6; it.text.geo.y = cy + (ROW - 18) / 2; it.text.geo.w = Math.max(40, colWs[ci] - 18 - iw - 6); it.text.geo.h = 18; it.text.style.verticalAlign = 'middle'; }
     });
     // the key grows or shrinks to its rows (never below where it began); its header box follows
@@ -1131,6 +1151,7 @@
     if (axisOf(c)) h += lab('Columns') + '<div class="vw-f words">' + axisOf(c).map(function (q) { return '<b>' + esc(q.top ? plain(q.top.value) : q.kids.map(function (k) { return plain(k.value); }).join(', ')) + '</b><span>' + (q.top ? esc(q.kids.map(function (k) { return plain(k.value); }).join(', ')) : '') + '</span>'; }).join('') + '</div>';
     if (num && plain(num.value)) one('Number', plain(num.value)); if (pg) one('Progress, %', progNow(c, pg));
     if (h) h = '<section class="ip-sec"><h4>Details</h4>' + h + '</section>';
+    if (levelOf(c)) h += '<section class="ip-sec"><h4>Level</h4><div class="vw-body"><div class="vw-p">' + esc(plain(levelOf(c).value)) + '</div></div></section>';
     if (bd) h += '<section class="ip-sec"><h4>Badge</h4><span class="vw-badge" style="background:' + (MX.normColor(bd.style.fillColor) || 'transparent') + ';border-color:' + (MX.normColor(bd.style.strokeColor) || 'transparent') + ';color:' + (MX.normColor(bd.style.fontColor) || 'inherit') + '">' + esc(plain(bd.value)) + '</span></section>';
     return h;
   }
@@ -1149,8 +1170,20 @@
       '<div class="stack">' + ibtn('k-add', 'plus', 'Add item', 'Add an item to the key') + '</div>' +
       '<p class="ip-hint ip-info">' + ic('info') + '<span>Click a swatch to change its colour' + (iconMode() ? ', or an icon to change it' : '') + '. The key lays itself out again as you edit.</span></p></section>';
   }
-  function iconOf(c) { if (!c || !c.vertex) return null; return page().cells.filter(function (k) { return k.vertex && k.parent === c.id && k.style.shape === 'image' && k.style.image && !isDot(k) && k.geo && !k.geo.relative; })[0] || null; }
-  var REMOVED_ICONS = [];
+  // The icon of a row stands on the row, at its left end, but is not a part of it.
+  function laneIcon(c) {
+    if (!isLane(c)) return null; var g = c.geo;
+    return page().cells.filter(function (k) { return k.vertex && k.parent === c.parent && k.style.shape === 'image' && k.style.image && !isDot(k) && !isPic(k) && k.geo.x >= g.x && k.geo.x < g.x + 40 && k.geo.y >= g.y && k.geo.y + k.geo.h <= g.y + g.h + 1; })[0] || null;
+  }
+  function iconOf(c) { if (!c || !c.vertex) return null; var l = iconsOf(c); return l.length > 2 && !plain(c.value) ? null : l[0] || null; } // a screen or a bar with many icons has none of its own
+  function iconsOf(c) { return page().cells.filter(function (k) { return k.vertex && k.parent === c.id && k.style.shape === 'image' && k.style.image && !isDot(k) && k.geo && !k.geo.relative; }); }
+  var REMOVED_ICONS = [], ICO_OPEN = '';
+  // a click on the icon of a card means that icon: its section opens and comes into view
+  function showIcon(id) {
+    var k = cellById(id), c = cellById(Array.from(S.sel)[0]); if (!k || S.sel.size !== 1 || k.style.shape !== 'image' || isDot(k) || inHeader(k)) return;
+    if (k !== c) { if (iconOf(c) !== k) return; ICO_OPEN = c.id; renderInspector(); }
+    var el = inspector.querySelector('.ico-now'); if (el) el.closest('.ip-sec').scrollIntoView({ block: 'nearest' });
+  }
   function iconUris() {
     var seen = []; REMOVED_ICONS.forEach(function (u) { u = tileShape(u, false); if (seen.indexOf(u) < 0) seen.push(u); });
     file.pages.forEach(function (p) { p.cells.forEach(function (c) { if (c.vertex && c.style.shape === 'image' && c.style.image && (c.style.sfdMood === undefined || c.style.sfdMood === 'own')) { var u = tileShape(c.style.image, false); if (seen.indexOf(u) < 0) seen.push(u); } }); });
@@ -1191,8 +1224,41 @@
     st.spacingLeft = String(need); if (st.spacingRight === undefined) st.spacingRight = '14';
     if (st.sfdIcoBase) { var b = st.sfdIcoBase.split(','); b[2] = st.spacingLeft; b[3] = st.spacingRight; st.sfdIcoBase = b.join(','); }
   }
+  // What stood beside a removed icon or badge moves into its room; words under an icon move up to the middle.
+  // The owner remembers what moved (sfdGap), so an icon that is added again finds its old place.
+  function closeGap(r, parent, owner) {
+    var R = r.x + r.w, own = owner && owner.id !== parent && isLane(owner), mv = [], how = '', d = 0;
+    var ks = page().cells.filter(function (k) { return k.vertex && k.parent === parent && k !== owner && k.geo && !k.geo.relative && k.style.shape !== 'image' && !isLane(k); }), bare = function (k) { return ('text' in k.style || !k.style.fillColor || k.style.fillColor === 'none') && plain(k.value); };
+    var level = function (k) { return k.geo.y < r.y + r.h && k.geo.y + k.geo.h > r.y; };
+    var by = ks.filter(function (k) { return (bare(k) || k.style.part === '1' && plain(k.value) && k.geo.h < 34) && level(k) && k.style.align !== 'center' && k.geo.x > R - 7 && k.geo.x < R + 32; });
+    var box = cellById(parent); // a picture inside a field with words of its own
+    if (box && box.geo && plain(box.value) && box.style.align === 'left' && (parseFloat(box.style.spacingLeft) || 0) > R - 7) box.style.spacingLeft = String(Math.round(r.x));
+    if (own && plain(owner.value)) { var L = parseFloat(owner.style.spacingLeft) || 0; if (owner.geo.x + L > R - 7 && owner.geo.x + L < R + 40) { how = 's'; d = L; owner.style.spacingLeft = String(Math.max(4, Math.round(r.x - owner.geo.x))); } }
+    if (!how && by.length) {
+      var x0 = Math.min.apply(null, by.map(function (k) { return k.geo.x; })); d = Math.round(x0 - r.x); how = 'x';
+      mv = ks.filter(function (k) { return Math.abs(k.geo.x - x0) < 4 && (by.indexOf(k) >= 0 || (owner && owner.id === parent && (bare(k) || k.style.part === '1') && k.geo.y >= r.y)); });
+      mv.forEach(function (k) { k.geo.x -= d; if (bare(k) || k.style.sfdSp === 'rule') k.geo.w += d; });
+    } else if (!how) {
+      mv = ks.filter(function (k) { return bare(k) && k.style.align === 'center' && Math.abs(k.geo.x + k.geo.w / 2 - r.x - r.w / 2) < 14 && k.geo.y > r.y + r.h - 8 && k.geo.y < r.y + r.h + 20; });
+      if (mv.length) { how = 'y'; d = Math.round((mv[0].geo.y - r.y) / 2); mv.forEach(function (k) { k.geo.y -= d; }); }
+    }
+    if (how && owner) owner.style.sfdGap = [r.x, r.y, r.w, r.h, how, d, owner.id === parent ? 1 : 0].concat(mv.map(function (k) { return k.id; })).join('/');
+    if (owner && isSec(owner)) fitSec(owner, secSpare(owner));
+    return how;
+  }
+  function openGap(card, uri) {
+    var g = (card.style.sfdGap || '').split('/'); delete card.style.sfdGap; if (g.length < 7) return null;
+    var d = +g[5], ids = g.slice(7), cs = page().cells, par = g[6] === '1' ? card.id : card.parent;
+    if (g[4] === 's') card.style.spacingLeft = String(d);
+    cs.forEach(function (k) { if (ids.indexOf(k.id) < 0) return; if (g[4] === 'y') { k.geo.y += d; return; } k.geo.x += d; if (k.style.sfdSp === 'rule' || !k.style.fillColor || k.style.fillColor === 'none') k.geo.w = Math.max(20, k.geo.w - d); });
+    var ico = { id: newId(card.id + '_ico'), vertex: true, parent: par, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: +g[0], y: +g[1], w: +g[2], h: +g[3], relative: false } }, at = cs.indexOf(card);
+    cs.forEach(function (k, i) { if (k.parent === card.id) at = Math.max(at, i); }); cs.splice(at + 1, 0, ico);
+    if (isSec(card)) fitSec(card, secSpare(card));
+    return ico;
+  }
   function addIcon(card, uri) {
-    var st = card.style, pill = isOval(card), sec = isSec(card), sz = sec ? 44 : (st.sfdIcoBase && +st.sfdIcoBase.split(',')[6]) || (pill ? 24 : isTbl(card) ? 32 : 22); uri = tileShape(uri, pill);
+    if (card.style.sfdGap) { var again = openGap(card, tileShape(uri, isOval(card))); if (again) return again; }
+    var st = card.style, pill = isOval(card), sec = isSec(card), sz = sec ? 44 : (st.sfdIcoBase && +st.sfdIcoBase.split(',')[6]) || (pill ? 24 : isTbl(card) ? 32 : st.sfdMini ? 14 : 22), at0 = st.sfdMini ? 0 : 8; uri = tileShape(uri, pill);
     if (isZone(card)) { // a 38px tile in the top left corner; the header text starts beside it
       zoneMark(card);
       var zi = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 16, y: 16, w: 38, h: 38, relative: false } };
@@ -1201,13 +1267,13 @@
       st.spacingLeft = '66'; zoneFit(card);
       return zi;
     }
-    var ico = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: sec ? 14 : 8, y: Math.round((card.geo.h - bandOf(card) - sz) / 2), w: sz, h: sz, relative: false } };
+    var ico = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: sec ? 14 : at0, y: Math.round((card.geo.h - bandOf(card) - sz) / 2), w: sz, h: sz, relative: false } };
     var cs = page().cells, at = cs.indexOf(card), after = at; cs.forEach(function (k, i) { if (k.parent === card.id) after = Math.max(after, i); });
     var spare = isTbl(card) ? tblSpare(card) : 0; cs.splice(after + 1, 0, ico); if (sec) return ico;
     if (isTbl(card)) { delete st.sfdIco; fitTbl(card, null, spare); return ico; }
     if (st.sfdIcoBase) { placeIcon(card, 'default'); pillGap(card); return ico; }
     if (pill && plain(card.value)) pillGap(card);
-    else if (plain(card.value)) { var L = parseFloat(st.spacingLeft) || 0; if (L < 8 + sz + 8) st.spacingLeft = String(8 + sz + 8); }
+    else if (plain(card.value)) { var L = parseFloat(st.spacingLeft) || 0; var nl = st.sfdMini ? sz + 2 : 8 + sz + 8; if (L < nl) st.spacingLeft = String(nl); }
     else { // inner text boxes beside the left edge slide right to make room
       page().cells.forEach(function (k) { if (k.parent === card.id && k !== ico && isTextPart(k) && k.geo && k.geo.x < 8 + sz + 6 && k.geo.y < ico.geo.y + sz && k.geo.y + k.geo.h > ico.geo.y) { var d = 8 + sz + 8 - k.geo.x; k.geo.x += d; k.geo.w = Math.max(20, k.geo.w - d); } });
     }
@@ -1215,13 +1281,18 @@
   }
   // the picker on an icon swaps its picture in place (a round tile stays round); on a box it adds an icon
   function setIcon(c, uri) {
-    var had = c.style.shape !== 'image' && iconOf(c); if (had) c = had;
+    var had = c.style.shape !== 'image' && (iconOf(c) || laneIcon(c)); if (had) c = had;
     if (c.style.shape !== 'image') { addIcon(c, uri); fitText(c); return; }
     c.style.image = tileShape(uri, tileShape(c.style.image, false) !== c.style.image); if (c.style.sfdMood !== undefined) c.style.sfdMood = 'own'; // still a point of the feeling line: the faces stay on offer
   }
-  function iconPicker() {
-    var uris = iconUris();
-    var grid = uris.slice(0, 30).map(function (u, i) { var src = u.replace(/^(data:image\/[a-z+.-]+),/, '$1;base64,'); if (/;base64;base64,/.test(src)) src = src.replace(';base64;base64,', ';base64,'); return '<button type="button" class="ipick" data-addico="' + i + '" title="Use this icon"><img src="' + src + '" alt=""></button>'; }).join('');
+  // the icon in use: its picture, and a button that takes it away
+  function iconNow(ico, tip) {
+    return '<div class="ico-now"><span class="ico-pic"><img src="' + esc(imgSrc(ico.style.image)) + '" alt="The icon in use"></span><span class="ico-txt"><b>' + (ico.style.opacity === '0' ? 'Hidden icon' : 'Selected icon') + '</b><span>Pick another one to replace it</span></span>' +
+      '<button type="button" class="ibtn danger" id="i-icodel" title="' + tip + '">' + ic('trash') + '<span>Remove</span></button></div>';
+  }
+  function iconPicker(now) {
+    var uris = iconUris(), cur = now && tileShape(now.style.image, false);
+    var grid = uris.slice(0, 120).map(function (u, i) { var src = u.replace(/^(data:image\/[a-z+.-]+),/, '$1;base64,'); if (/;base64;base64,/.test(src)) src = src.replace(';base64;base64,', ';base64,'); var on = uris[i] === cur; return '<button type="button" class="ipick' + (on ? ' on' : '') + '" data-addico="' + i + '" title="' + (on ? 'The icon in use' : 'Use this icon') + '" aria-pressed="' + on + '"><img src="' + src + '" alt=""></button>'; }).join('');
     return (uris.length ? '<span class="fl">Pick an icon</span><div class="ipicks">' + grid + '</div>' : '<p class="ip-hint">This diagram has no icons yet.</p>') +
       '<div class="stack"><label class="ibtn" title="Use your own SVG, PNG or JPG">' + ic('plus') + '<span>Upload an icon</span><input type="file" id="i-icoup" accept="image/svg+xml,image/png,image/jpeg" hidden></label></div>';
   }
@@ -1259,6 +1330,7 @@
     var L = num(b[2]), R = num(b[3]), T = num(b[4]), B = b.length > 5 ? num(b[5]) : num(getSp('spacingBottom'));
     var setSp = function (k, v) { if (v === null || v === undefined) delete st[k]; else st[k] = String(Math.round(v)); };
     setSp('spacingLeft', L); setSp('spacingRight', R); setSp('spacingTop', T); setSp('spacingBottom', B);
+    if (st.sfdIcoV) { st.verticalAlign = st.sfdIcoV; delete st.sfdIcoV; }
     delete ico.style.opacity; delete st.sfdIco;
     ico.geo.x = ix; ico.geo.y = iy;
     if (!own && st.sfdIcoG) {
@@ -1275,7 +1347,12 @@
     var leftBase = ix + s / 2 <= g.w / 2, F = leftBase ? R : L, lr = pos === 'left' || pos === 'right';
     var clampX = function (x) { return Math.round(Math.max(6, Math.min(g.w - s - 6, x))); };
     if (pos === 'hidden') {
-    if (own) { setSp('spacingLeft', F); setSp('spacingRight', F); }
+    if (own) {
+      var over = st.align === 'center' && Math.abs(ix + s / 2 - g.w / 2) < 8 && (st.verticalAlign === 'bottom' ? iy + sh / 2 < g.h / 2 : (T || 0) > iy + sh / 2);
+      if (over) { st.sfdIcoV = st.verticalAlign || 'middle'; st.verticalAlign = 'middle'; setSp('spacingTop', 0); setSp('spacingBottom', 0); } // words under a picture move to the middle
+      else if (leftBase && st.align === 'left') setSp('spacingLeft', Math.min(ix, F === null ? ix : F)); // a badge or a chip on the right keeps its own room
+      else { setSp('spacingLeft', F); setSp('spacingRight', F); }
+    }
     else {
     var beside = kids.filter(function (k) { var kcy = k.geo.y + k.geo.h / 2; return k.geo.x >= ix + s - 2 && kcy >= iy - 4 && kcy <= iy + sh + 4; });
     if (beside.length) {
@@ -1517,6 +1594,20 @@
       h4.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     });
   }
+  // Words that are white on their shape would vanish on the white panel (and dark ones on the dark panel): the panel shows
+  // them in its own ink. Only the look of the field changes; the words keep their colour on the diagram.
+  function panelInk() {
+    var rgb = function (v) { var m = /rgba?\(([\d.]+), ?([\d.]+), ?([\d.]+)/.exec(v); return m && [1, 2, 3].map(function (i) { var x = m[i] / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); };
+    var lm = function (c) { return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    inspector.querySelectorAll('.rt-box, .vw-body').forEach(function (bx) {
+      bx.classList.remove('ink');
+      var bg = rgb(getComputedStyle(bx).backgroundColor), hard = false; if (!bg || /, 0\)$/.test(getComputedStyle(bx).backgroundColor)) bg = rgb(getComputedStyle(inspector).backgroundColor); if (!bg) return;
+      bx.querySelectorAll('font[color], [style*="color"]').forEach(function (e) { var c = rgb(getComputedStyle(e).color); if (c && e.textContent.trim()) { var a = lm(c), b = lm(bg); if ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < 3) hard = true; } });
+      if (hard) bx.classList.add('ink');
+    });
+  }
+  var inkT = 0;
+  new MutationObserver(function () { if (!inkT) inkT = requestAnimationFrame(function () { inkT = 0; panelInk(); }); }).observe(inspector, { childList: true, subtree: true, attributes: true, attributeFilter: ['color', 'style'] });
   function renderInspector() {
     var h = '';
     if (S.editing && S.sel.size) {
@@ -1534,7 +1625,7 @@
       var keyBox = cells.length === 1 ? keyOf(c) : null;
       var isImg = cells.length === 1 && c.vertex && c.style.shape === 'image';
       if (keyBox) h += keySection(keyBox);
-      else if (isImg && !isPic(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
+      else if (isImg && !isPic(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + (c.style.image ? iconNow(c, 'Remove this icon') : '') + iconPicker(c) + '</section>';
       else h += '<section class="ip-sec"><h4>Text</h4>' + (cells.length === 1 ? '<button type="button" class="h4-act" id="rt-reset" title="Put the text back as it was when this file was opened">' + ic('reset') + '<span>Reset</span></button>' : '') + '<div class="rt-tool" role="toolbar" aria-label="Text formatting">' +
         tbtn('bold', 'bold', 'Bold (Ctrl+B)') + tbtn('italic', 'italic', 'Italic (Ctrl+I)') + tbtn('underline', 'underline', 'Underline (Ctrl+U)') +
         tbtn('ul', 'list', 'Bulleted list (click again to remove)') + tbtn('ol', 'listOrdered', 'Numbered list (click again to remove)') +
@@ -1550,7 +1641,7 @@
         '<div class="rt-space" id="rt-spacerow" hidden><span class="rs-t">' + ic('spacing') + 'Space</span>' +
           '<label class="rs-f"><span>Before</span><input type="number" id="rt-sb" min="0" max="60" step="2" value="0" aria-label="Space before, in pixels"><i>px</i></label>' +
           '<label class="rs-f"><span>After</span><input type="number" id="rt-sa" min="0" max="60" step="2" value="0" aria-label="Space after, in pixels"><i>px</i></label></div>' +
-        '</div>' + richBoxes(cells) + '<p class="ip-hint ip-info">' + ic('info') + '<span>Select words, then format them. Alignment applies to the whole shape.</span></p></section>' + (isPic(c) && cells.length === 1 ? '<section class="ip-sec"><h4>Icon</h4>' + moodHtml(c) + iconPicker() + '</section>' : '');
+        '</div>' + richBoxes(cells) + '<p class="ip-hint ip-info">' + ic('info') + '<span>Select words, then format them. Alignment applies to the whole shape.</span></p></section>' + (isPic(c) && cells.length === 1 ? '<section class="ip-sec"><h4>Icon</h4>' + iconNow(c, 'Remove this face and its word') + moodHtml(c) + iconPicker() + '</section>' : '');
       // colour
       h += '<section class="ip-sec"><h4>Colour</h4>';
       if (!isEdge) h += '<span class="fl">Salesforce palette</span><div class="swatches" role="group" aria-label="Salesforce palette">' + KINDS.map(function (k, i) { return '<button type="button" class="sw" data-kind="' + i + '" title="' + k[2] + '" aria-label="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></button>'; }).join('') + '</div>';
@@ -1593,13 +1684,14 @@
           var bdg = badgeOf(c);
           if (bdg) {
             h += '<section class="ip-sec"><h4>Badge</h4><button type="button" class="h4-act danger" id="i-bdel" title="Remove the badge; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' +
-              '<span class="fl">Text</span><input type="text" id="i-btext" maxlength="12" value="' + esc(plain(bdg.value)) + '" placeholder="1">' +
+              '<span class="fl">Text</span><input type="text" id="i-btext" maxlength="24" value="' + esc(plain(bdg.value)) + '" placeholder="1">' +
               '<div class="grid2 bgrid"><div><span class="fl">Shape</span>' + segBtns('data-bshape', [['rect', 'bRect', 'Tag'], ['circle', 'bCircle', 'Circle']], badgeCircle(bdg) ? 'circle' : 'rect') + '</div>' +
               '<div><span class="fl">Position</span>' + segBtns('data-bedge', [['in', 'bIn', 'Inside'], ['edge', 'bEdge', 'On edge', 'Centred on the corner, half outside the card']], badgeOnEdge(bdg) ? 'edge' : 'in') + '</div></div>' +
               '<span class="fl">Corner</span>' + segBtns('data-bpos', [['tl', 'bTL', 'Top left'], ['tr', 'bTR', 'Top right'], ['bl', 'bBL', 'Bottom left'], ['br', 'bBR', 'Bottom right']], badgePos(bdg)) +
               '<span class="fl">Colours</span><div class="cgrid">' + bRow('b-fill', bdg, 'fillColor', 'Fill', '#ffffff', true) + bRow('b-stroke', bdg, 'strokeColor', 'Border', '#0176d3', true) + bRow('b-font', bdg, 'fontColor', 'Text', '#0176d3', false) + '</div></section>';
           } else h += '<section class="ip-sec"><h4>Badge</h4><div class="stack">' + ibtn('i-badd', 'plus', 'Add a badge', 'Add a small numbered tag in the top right corner') + '</div></section>';
         }
+        if (cells.length === 1 && levelOf(c)) h += '<section class="ip-sec"><h4>Level</h4><input type="text" id="i-level" maxlength="6" value="' + esc(plain(levelOf(c).value)) + '" aria-label="Level"></section>';
         if (canDots(cells)) h += sysSection(c);
         var lt = cells.length === 1 && linkTagOf(c);
         if (isPill(c)) { /* a pill has no link tag */ } else if (cells.length === 1 && c.vertex && !c.link && !lt) h += '<section class="ip-sec"><h4>Link</h4><div class="stack">' + ibtn('i-ladd', 'plus', 'Add a link', 'Add a link tag to this shape; clicking the shape or the tag opens it') + '</div></section>';
@@ -1608,13 +1700,15 @@
           (lt ? '<span class="fl">Label</span><input type="text" id="i-ltext" maxlength="40" value="' + esc(plain(lt.value)) + '">' +
           '<span class="fl">Position</span>' + segBtns('data-lpos', [['l', 'bBL', 'Bottom left'], ['c', 'bBC', 'Bottom centre'], ['r', 'bBR', 'Bottom right']], linkPos(c, lt)) +
           '<span class="fl">Colours</span><div class="cgrid" data-lk>' + bRow('l-fill', lt, 'fillColor', 'Fill', '#ffffff', true) + bRow('l-stroke', lt, 'strokeColor', 'Border', '#0176d3', true) + bRow('l-font', lt, 'fontColor', 'Text', '#0176d3', false) + '</div>' : '<div class="stack">' + ibtn('i-ladd', 'plus', 'Show a link tag', 'Add a tag on the shape for this link') + '</div>') + '<p class="ip-hint">A web address, or data:page/id, then a page id to open another page of this file.</p></section>';
-        if (cells.length === 1 && !isImg && !iconOf(c) && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (!holdsShapes(c) || isZone(c)) && c.geo && c.geo.w >= 80 && c.geo.h >= 36) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
-        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + (isZone(c) || isSec(c) ? '' : segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']].filter(function (b) { return !isTbl(c) || /default|right|hidden/.test(b[0]); }), iconPos(c))) + '<details class="ico-more"><summary>Change the icon</summary><div></div></details></section>';
+        if (cells.length === 1 && laneIcon(c) && !iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + iconNow(laneIcon(c), 'Remove the icon of this row') + '<details class="ico-more"><summary>Change the icon</summary><div></div></details></section>';
+        else if (cells.length === 1 && !isImg && !iconOf(c) && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (!holdsShapes(c) || isZone(c)) && c.geo && (c.style.sfdMini || (c.geo.w >= 80 && c.geo.h >= 36))) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
+        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + iconNow(iconOf(c), 'Remove the icon; the text gets its room back') + (isZone(c) || isSec(c) ? '' : segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']].filter(function (b) { return !isTbl(c) || /default|right|hidden/.test(b[0]); }), iconPos(c))) + '<details class="ico-more"><summary>Change the icon</summary><div></div></details></section>';
       }
       if (cells.length === 1 && !isEdge) h += linesHtml(c);
+      if (MX.treeDir(page().cells)) h += '<section class="ip-sec"><h4>Diagram direction</h4>' + segBtns('data-flip', [['TB', 'flipTB', 'Vertical', 'The whole tree from top to bottom'], ['LR', 'flipLR', 'Horizontal', 'The whole tree from left to right']], MX.treeDir(page().cells)) + '<p class="ip-hint">Turns the whole diagram. Your texts, colours and sizes stay, and every card gets a tidy place.</p></section>';
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'Bring to front', 'Draw it above the shapes it overlaps') + ibtn('i-back', 'back', 'Send to back', 'Draw it behind the shapes it overlaps') + '</div></section>' +
         '<section class="ip-sec"><h4>Actions</h4><div class="grid2">' + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
-      var TABOF = { 'Text': 'text', 'Label position': 'text', 'Icon': 'text', 'Badge': 'text', 'Systems': 'text', 'Link': 'text', 'Key items': 'text', 'Colour': 'style', 'Line': 'style', 'Lines': 'style', 'Border': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size': 'layout', 'Arrange': 'layout', 'Actions': 'layout' };
+      var TABOF = { 'Text': 'text', 'Label position': 'text', 'Icon': 'text', 'Badge': 'text', 'Level': 'text', 'Systems': 'text', 'Link': 'text', 'Key items': 'text', 'Colour': 'style', 'Line': 'style', 'Lines': 'style', 'Border': 'style', 'Route': 'layout', 'Crossings': 'layout', 'Size': 'layout', 'Diagram direction': 'layout', 'Arrange': 'layout', 'Actions': 'layout' };
       h = h.replace(/<section class="ip-sec"><h4>([^<]+)<\/h4>/g, function (m, t) { return '<section class="ip-sec" data-tab="' + (TABOF[t] || 'style') + '" role="tabpanel"><h4>' + t + '</h4>'; });
       var nShapes = selShapes().length, multi = nShapes >= 2 ? arrangeSection(nShapes) : '';
       // picking a second shape opens the Layout tab, where the arrange controls live (once per new group)
@@ -1695,6 +1789,7 @@
       b.onclick = function () { var k = b.getAttribute('data-none'); pushUndo(); cells.forEach(function (c) { if (k === 'fillColor' && !c.vertex) return; c.style[k] = 'none'; }); render(); };
     });
     if (cells.length === 1) bindLines(cells[0]);
+    inspector.querySelectorAll('[data-flip]').forEach(function (b) { b.onclick = function () { flipTree(b.getAttribute('data-flip')); }; });
     on('i-sw', 'input', change(function (c, v) { c.style.strokeWidth = String(+v); }));
     on('i-dash', 'change', change(function (c, v) { if (v) { c.style.dashed = '1'; c.style.dashPattern = v; } else { delete c.style.dashed; delete c.style.dashPattern; } }));
     on('i-sa', 'change', change(function (c, v) { if (c.edge) { c.style.startArrow = v; c.style.startFill = /^ER/.test(v) ? '0' : '1'; if (/^ER/.test(v)) c.style.startSize = '10'; } }));
@@ -1757,16 +1852,19 @@
     });
     };
     bindPicker();
-    var im = inspector.querySelector('.ico-more'); if (im) im.addEventListener('toggle', function () { var b = im.querySelector('div'); if (im.open && !b.firstChild) { b.innerHTML = iconPicker(); bindPicker(); } }); // drawn when asked for
+    var im = inspector.querySelector('.ico-more'); if (im) { var openPick = function () { var b = im.querySelector('div'); ICO_OPEN = im.open ? cells[0].id : ''; if (im.open && !b.firstChild) { b.innerHTML = iconPicker(iconOf(cells[0]) || laneIcon(cells[0])); bindPicker(); } }; im.addEventListener('toggle', openPick); if (ICO_OPEN === cells[0].id) { im.open = true; openPick(); } } // drawn when asked for, and open until another shape is picked
     inspector.querySelectorAll('[data-mood]').forEach(function (b) { b.onclick = function () { pushUndo(); setMood(cells[0], +b.getAttribute('data-mood')); render(); }; });
     on('i-icodel', 'click', function () {
-      var card = cells[0], ico = iconOf(card); if (!ico) return;
+      var card = cells[0], own = card.style.shape === 'image', ico = own ? card : iconOf(card) || laneIcon(card); if (!ico) return;
       if (ico.style.image && REMOVED_ICONS.indexOf(ico.style.image) < 0) REMOVED_ICONS.unshift(ico.style.image);
+      var room0 = copyOf(ico.geo);
+      if (own) { var row = page().cells.filter(function (l) { return laneIcon(l) === ico; })[0]; removeSelected(row); toast('Icon removed'); return; }
+      if (ico.parent !== card.id) { pushUndo(); page().cells.splice(page().cells.indexOf(ico), 1); closeGap(ico.geo, ico.parent, card); render(); toast('Icon removed'); return; }
       pushUndo(); var ls = labelSnap(), zn = isZone(card);
       if (zn) zoneMark(card); else if (!isSec(card)) placeIcon(card, 'hidden'); // the text moves into the room the icon had
       var cs = page().cells, i = cs.indexOf(ico); if (i >= 0) cs.splice(i, 1);
       if (zn) { card.style.spacingLeft = card.style.sfdZoneL !== undefined ? card.style.sfdZoneL : '14'; delete card.style.sfdZoneL; zoneFit(card); }
-      delete card.style.sfdIco;
+      delete card.style.sfdIco; if ((zn || isSec(card)) && !plain(card.value)) closeGap(room0, card.id, card);
       labelFix(ls); render(); toast('Icon removed');
     });
     inspector.querySelectorAll('[data-ico]').forEach(function (b) { b.onclick = function () { pushUndo(); var ls = labelSnap(), card = cells[0], pos = b.getAttribute('data-ico'); wantH(card); placeIcon(card, pos); if (plain(card.value)) { fitText(card); placeIcon(card, pos); } labelFix(ls); render(); }; });
@@ -1795,6 +1893,7 @@
       on('k-add', 'click', function () { pushUndo(); addKeyItem(kb); render(); var ins = inspector.querySelectorAll('[data-ktext]'); var l = ins[ins.length - 1]; if (l) { l.focus(); l.select(); } });
     }
     if (canDots(cells)) bindSystems(cells[0]);
+    on('i-level', 'change', change(function (c, v) { var k = levelOf(c); if (k && v.trim()) k.value = '<b>' + esc(v.trim()) + '</b>'; }));
     var bt = $('#i-btext');
     if (bt) {
       var bOnce = false;
@@ -1810,7 +1909,7 @@
       inp.addEventListener('input', function () {
         var card = cells[0], lk = inp.closest('[data-lk]'), b = lk ? linkTagOf(card) : badgeOf(card); if (!b) return; if (!bcOnce) { pushUndo(); bcOnce = true; }
         var k = inp.getAttribute('data-bkey'); b.style[k] = inp.value;
-        if (k === 'fontColor' && !lk) setBadgeText(card, b, plain(b.value) || '1'); // the number's colour is written into the badge text
+        if (k === 'fontColor' && !lk && /JetBrains/.test(b.value)) setBadgeText(card, b, plain(b.value) || '1'); // the number's colour is written into the badge text
         softRender();
       });
       inp.addEventListener('change', function () { bcOnce = false; });
@@ -2545,7 +2644,7 @@
     if (c.style.sfdCol === '1') {
       var chip = secPart(c, 'chip')[0], cw = Math.max(40, c.geo.w - nm.geo.x - 12), top = lay(nm, cw).h, R = MX.secStack(c.geo.w, nm.geo.x, top, cells.length, function (i, w) { return lay(cells[i], w).h; }, chip ? 28 : 0), nd = Math.ceil(Math.max(64, R.h) / 10) * 10; if (dry) return nd;
       Object.assign(nm.geo, { y: 11, w: cw, h: top }); R.cells.forEach(function (q, i) { Object.assign(cells[i].geo, q.text); if (rules[i]) Object.assign(rules[i].geo, q.rule); });
-      if (chip) chip.geo.y = c.geo.h - 30; return nd;
+      if (chip && !/^t/.test(chip.style.sfdBadgePos || '')) chip.geo.y = c.geo.h - 30; return nd;
     }
     var n = cells.length, nw = n ? Math.max(160, Math.min(320, Math.ceil((lay(nm, 9999).w * 1.05 + 10) / 10) * 10)) : Math.max(60, c.geo.w - nm.geo.x - 28);
     var L = function (H) { return MX.secLayout(c.geo.w, H, nm.geo.x, nw, n, function (i, w) { return lay(cells[i], w).h; }); };
@@ -2557,10 +2656,14 @@
   }
   function secSpare(c) { return Math.max(0, c.geo.h - secPlace(c, true)); } // a card made taller by hand stays that much taller
   // everything below the card keeps its distance: boxes, the free ends and bends of lines, the key under the diagram
+  // cards of the same kind that stand side by side keep one height: the tallest one sets it
   function secGrow(c, nh) {
+    var row = c.style.sfdCol !== '1' ? [] : page().cells.filter(function (o) { return o !== c && o.parent === c.parent && o.style.sfdCol === '1' && isSec(o) && Math.abs(o.geo.y - c.geo.y) < 1 && Math.abs(o.geo.h - c.geo.h) < 1; });
+    row.forEach(function (o) { nh = Math.max(nh, secPlace(o, true)); });
     var d = nh - c.geo.h, low = c.geo.y + c.geo.h - 2; c.geo.h = nh; if (!d) return;
+    row.forEach(function (o) { o.geo.h = nh; secPlace(o); TBL_W[S.page + '/' + o.id] = { w: o.geo.w, h: nh, spare: secSpare(o) }; });
     page().cells.forEach(function (o) {
-      if (o === c || o.parent !== c.parent || !o.geo) return;
+      if (o === c || row.indexOf(o) >= 0 || o.parent !== c.parent || !o.geo) return;
       if (o.edge) { [o.geo.sourcePoint, o.geo.targetPoint].concat(o.geo.points || []).forEach(function (q) { if (q && q.y >= low) q.y += d; }); return; }
       if (!o.geo.relative && o.style.sfdHeader !== 'top' && o.geo.y >= low) o.geo.y += d;
     });
@@ -2593,7 +2696,7 @@
     var add = $('#sec-add'); if (add) add.onclick = function () { pushUndo(); var id = secAdd(c); render(); selectAll(inspector.querySelector('[data-sec="' + cssEsc(id) + '"] .rt-box')); };
     inspector.querySelectorAll('.sec-b').forEach(function (el) {
       var bx = el.querySelectorAll('.rt-box');
-      bx[0].addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); selectAll(bx[1]); } }, true); // a title is one line
+      bx[0].addEventListener('keydown', function (e) { if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) { e.preventDefault(); e.stopImmediatePropagation(); selectAll(bx[1]); } }, true); // a title is one line
       el.querySelector('.rt-x').onclick = function () { pushUndo(); secDrop(c, el.getAttribute('data-sec')); render(); };
     });
   }
@@ -3338,16 +3441,19 @@
     }
     relane(); S.sel = new Set([c.id]); render();
   }
-  function removeSelected() {
+  function removeSelected(row) {
     if (!S.sel.size) return;
     pushUndo();
+    var only = S.sel.size === 1 && cellById(Array.from(S.sel)[0]), hole = only && isImgCell(only) && !isPic(only) && only.geo ? { r: copyOf(only.geo), p: only.parent } : null, tile = hole && only.style.part !== '1' && cellById(only.parent);
+    if (tile && tile.geo && !plain(tile.value) && !isLane(tile) && tile.geo.w <= hole.r.w * 2.2 && tile.geo.h <= hole.r.h * 2.2 && descendants(tile.id).length === 1) { hole = { r: copyOf(tile.geo), p: tile.parent }; S.sel.add(tile.id); } // the coloured tile goes with its picture
+    if (hole && !(row && row.style)) row = page().cells.filter(function (l) { return laneIcon(l) === only; })[0];
     var gone = new Set();
     S.sel.forEach(function (id) { gone.add(id); descendants(id).forEach(function (c) { gone.add(c.id); }); });
     var p = page(), lanes = topSelected().filter(isLane).sort(function (a, b) { return b.geo.y - a.geo.y; });
     var closing = lanes.filter(function (l) { var s = laneSides(l); return s.t || s.b; });
     lanes.forEach(function (l) { inLane(l).forEach(function (o) { gone.add(o.id); descendants(o.id).forEach(function (c) { gone.add(c.id); }); }); });
     p.cells.forEach(function (c) { if (c.edge && ((c.source && gone.has(c.source)) || (c.target && gone.has(c.target)))) { gone.add(c.id); descendants(c.id).forEach(function (k) { gone.add(k.id); }); } });
-    p.cells = p.cells.filter(function (c) { return !gone.has(c.id) && !(c.edge && gone.has(c.style.sfdOf)); }); dropCells([]);
+    p.cells = p.cells.filter(function (c) { return !gone.has(c.id) && !(c.edge && gone.has(c.style.sfdOf)); }); dropCells([]); if (hole) closeGap(hole.r, hole.p, row);
     closing.forEach(function (l) { var g = l.geo; shiftBelow(l.parent, g.x, g.w, g.y + g.h, -g.h); });
     if (lanes.length) relane();
     S.sel.clear(); render();
@@ -3484,9 +3590,28 @@
     if (S.editing && mockFrame()) return resolveUnit(mockHit(g, toDiagram(e)));
     return resolveUnit(g.getAttribute('data-id'));
   }
-  var press = null; // the first press of a possible double-click, and the cell under it
+  // Reading a diagram: a click between the letters of a heading means the heading, not the row behind it, and a click on an
+  // icon that stands by itself means the words under it or beside it (or the row it stands on).
+  function viewCell(c, p) {
+    if (!c && p && !mockFrame()) { page().cells.forEach(function (k) { var q = S.last.bounds.get(k.id); if (!c && q && k.vertex && 'text' in k.style && plain(k.value) && !inHeader(k) && resolveUnit(k.id) === k && p.x >= q.x && p.x <= q.x + q.w && p.y >= q.y && p.y <= q.y + q.h) c = k; }); return c; }
+    if (!c || !c.vertex || isMock(c) || c.style.sfdHeader || inHeader(c)) return c;
+    var B = S.last.bounds, b = B.get(c.id), pic = c.style.shape === 'image' && !plain(c.value); if (!b) return c;
+    var best = null, low = Infinity, take = function (k, v) { if (v < low) { low = v; best = k; } }, hit = function (k, x, y) { return x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h; };
+    var words = page().cells.filter(function (k) { return k !== c && k.vertex && k.style.shape !== 'image' && B.get(k.id) && resolveUnit(k.id) === k && plain(k.value) && !inHeader(k) && !insideKey(k, null); });
+    var bare = function (k) { return 'text' in k.style || !k.style.fillColor || k.style.fillColor === 'none'; };
+    words.forEach(function (k) { var q = B.get(k.id); if (bare(k) && (k.parent === c.parent || k.parent === c.id) && q.w * q.h < b.w * b.h && hit(q, p.x, p.y)) take(k, q.w * q.h); });
+    if (best || !pic) return best || c;
+    var mx = b.x + b.w / 2, my = b.y + b.h / 2;
+    words.forEach(function (k) {
+      var q = B.get(k.id), under = q.y - b.y - b.h, right = q.x - b.x - b.w; if (!bare(k)) return;
+      if (under > -6 && under < 18 && Math.abs(q.x + q.w / 2 - mx) < 24) take(k, Math.abs(under)); else if (right > -6 && right < 24 && my > q.y && my < q.y + q.h) take(k, Math.abs(right));
+    });
+    if (!best) words.forEach(function (k) { var q = B.get(k.id); if (hit(q, mx, my)) take(k, q.w * q.h); });
+    return best || c;
+  }
+  var lastAt = null, press = null; // the first press of a possible double-click, and the cell under it
   stage.addEventListener('pointerdown', function (e) {
-    if (e.button === 2) return;
+    if (e.button === 2) return; lastAt = { clientX: e.clientX, clientY: e.clientY };
     // (in a mockup that is being tried out every press is a click of its own)
     var tried = !S.editing && mockFrame(), went = tried && press && e.timeStamp - press.t < 600 && (press.went || !!linkAt(press.id));
     if (!press || tried || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id'), pt: toDiagram(e), label: !!e.target.closest('.sfd-elabel') || !!(pg && (cellById(pg.getAttribute('data-id')) || { style: {} }).style.sfdLabelOf) }; press.hit = pg && mockFrame() ? mockHit(pg, press.pt) : press.id; press.went = went; }
@@ -3505,12 +3630,12 @@
     if (S.editing && e.button === 0 && c) {
       if (e.shiftKey) { if (S.sel.has(c.id)) S.sel.delete(c.id); else S.sel.add(c.id); }
       else if (!S.sel.has(c.id)) S.sel = new Set([c.id]);
-      drawOverlay(); renderInspector();
+      drawOverlay(); renderInspector(); showIcon(press.id);
       drag = { type: 'move', start: pt, sx: e.clientX, sy: e.clientY, moved: false, cell: c, ctrl: e.ctrlKey || e.metaKey };
       return;
     }
     if (S.editing && e.button === 0 && e.shiftKey) { drag = { type: 'marquee', start: pt, rect: null }; return; }
-    drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y, moved: false, cell: c };
+    drag = { type: 'pan', pt: pt, sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y, moved: false, cell: c };
     stage.classList.add('panning');
   });
   stage.addEventListener('pointermove', function (e) {
@@ -3559,6 +3684,21 @@
       drawOverlay();
     }
   });
+  // a card dropped in another branch of a tree belongs to that branch from then on
+  function reBox() {
+    var cs = page().cells, boxes = cs.filter(function (b) { return b.style.sfdBox && b.parent === '1'; }); if (!boxes.length) return;
+    topSelected().forEach(function (c) {
+      if (!c.vertex || c.style.sfdTree && c.parent === '1' || c.style.sfdHeader || inHeader(c) || c.style.part === '1' || c.style.shape === 'image') return;
+      var old = c.parent === '1' ? null : cellById(c.parent); if (old && boxes.indexOf(old) < 0) return;
+      var x = c.geo.x + (old ? old.geo.x : 0), y = c.geo.y + (old ? old.geo.y : 0), mx = x + c.geo.w / 2, my = y + c.geo.h / 2;
+      var to = boxes.filter(function (b) { return b !== c && mx > b.geo.x && mx < b.geo.x + b.geo.w && my > b.geo.y && my < b.geo.y + b.geo.h; })[0]; if (!to || to === old) return;
+      var mine = [c].concat(descendants(c.id)), last;
+      cs = page().cells = cs.filter(function (k) { return mine.indexOf(k) < 0; });
+      last = Math.max.apply(null, descendants(to.id).concat(to).map(function (k) { return cs.indexOf(k); }));
+      Array.prototype.splice.apply(cs, [last + 1, 0].concat(mine));
+      c.parent = to.id; c.geo.x = x - to.geo.x; c.geo.y = y - to.geo.y;
+    });
+  }
   function endDrag(e) {
     if (!drag) return;
     var d = drag; drag = null;
@@ -3567,7 +3707,7 @@
     if (d.type === 'again') { startText(); return; }
     if (d.type === 'pan' && !d.moved) {
       if (S.editing) { if (S.tool === 'connect') { S.connectFrom = null; } S.sel.clear(); drawOverlay(); updateChrome(); return; }
-      var c = d.cell, lk = c && ((press && linkAt(press.id)) || c.link);
+      var c = viewCell(d.cell, d.pt), lk = c && ((press && linkAt(press.id)) || c.link);
       if (lk) { openLink(lk); return; }
       if (isMock(c)) return; // a page mockup has no connections to trace
       S.focus = c && isFocusable(c) ? c.id : null; applyHighlight(); renderInspector();
@@ -3576,7 +3716,7 @@
       else { var from = S.connectFrom; S.connectFrom = null; S.tool = 'select'; connect(from, d.cell.id); }
     } else if (d.type === 'move') {
       if (!d.moved) { var ml = d.ctrl && ((press && linkAt(press.id)) || d.cell.link); if (ml) openLink(ml); return; }
-      if (d.lane) relane();
+      if (d.lane) relane(); else reBox();
       labelFix(d.lsnap); render();
     } else if (d.type === 'resize') { if (d.moved) { if (isLane(d.cell)) laneResized(d.cell, d.g0); labelFix(d.lsnap); } render(); }
     else if (d.type === 'edge') { if (d.moved) labelFix(d.lsnap); render(); }
@@ -3809,18 +3949,28 @@
     });
     relayoutKey(n.key);
   }
+  function hvOf(i, dir) { return (HV && ((dir && dir !== HV.dir && HV.other) || HV.pages) || [])[i]; } // a tree has a set for each direction
   function setHeaderMode(mode) {
     if (!HV || !HV.pages) return;
     pushUndo();
-    var from = currentHeaderMode(), shown = S.page;
-    var sys = sysList(); // of the page in view
+    var shown = S.page, sys = sysList(); // of the page in view
+    swapHeader(mode, null);
+    S.page = shown; S.sel.clear();
+    keepSys(sys);
+    render();
+    fit();
+  }
+  // was: the direction the tree had, when it is flipped on the page in view
+  function swapHeader(mode, was) {
+    var from = currentHeaderMode(), now = S.page;
     file.pages.forEach(function (pg, i) {
-      var v = HV.pages[i] && HV.pages[i][mode];
+      if (was && i !== now) return;
+      var dir = MX.treeDir(pg.cells), v = (hvOf(i, dir) || {})[mode];
       if (!v) return;
       var ids = hdrIds(pg), bb = bodyBox(pg, ids);
       if (!isFinite(bb.t)) return;
       S.page = i; // the helpers below read the page in view
-      var o = hdrHold(pg.cells), b = { t: null }, v0 = HV.pages[i][from], own = pg.cells; o.k = keyHold(o);
+      var o = hdrHold(pg.cells), b = { t: null }, v0 = (hvOf(i, was || dir) || {})[from], own = pg.cells; o.k = keyHold(o);
       if (v0) { b = hdrHold(MX.parseMxfile(v0.xml).pages[0].cells); pg.cells = b.cells; b.k = keyHold(b); pg.cells = own; }
       pg.cells = pg.cells.filter(function (c) { return !ids[c.id]; });
       var dy = v.bodyTop - bb.t;
@@ -3840,11 +3990,37 @@
       pg.attrs = pg.attrs || {};
       pg.attrs.pageHeight = String(Math.ceil(((key ? key.geo.y + key.geo.h : bottom) + 40) / 10) * 10);
       if (v.pageW) pg.attrs.pageWidth = v.pageW;
+      if (dir) hdrWide(pg);
     });
-    S.page = shown; S.sel.clear();
-    keepSys(sys);
-    render();
-    fit();
+  }
+  // a tree with cards of the user's own may be wider than the header that was built for it
+  function hdrWide(pg) {
+    var ids = hdrIds(pg), x0 = Infinity, x1 = -Infinity, H = pg.cells.filter(function (c) { return c.style.sfdHeader; }), top = H.filter(function (c) { return c.style.sfdHeader === 'top'; })[0];
+    pg.cells.forEach(function (c) { if (c.vertex && c.parent === '1' && !ids[c.id]) { x0 = Math.min(x0, c.geo.x); x1 = Math.max(x1, c.geo.x + c.geo.w); } });
+    if (!top || !isFinite(x0)) return;
+    var d = Math.round(x1 - x0 - top.geo.w), base = top.geo.w, kt = pg.cells.filter(function (c) { return c.parent === top.id && c.id === 'hdr_key'; })[0], tt = pg.cells.filter(function (c) { return c.parent === top.id && c.id === 'hdr_title'; })[0];
+    if (d < 0 && kt && tt) d = Math.min(0, Math.max(d, Math.ceil(tt.geo.x + (parseFloat(tt.style.spacingLeft) || 0) + MX.layoutLabel(tt.value, Object.assign({}, tt.style, { html: '1' }), tt.geo.w - (parseFloat(tt.style.spacingLeft) || 0)).w + 24 - kt.geo.x))); // the key never covers the title
+    if (Math.abs(d) < 2 || base + d < (top.style.sfdMode === 'plain' ? 480 : 640)) return;
+    H.forEach(function (c) { c.geo.w = base + d; });
+    pg.cells.forEach(function (c) { if (c.parent === top.id && /^hdr_key/.test(c.id)) c.geo.x += d; else if (/^hdrkey_rule/.test(c.id)) c.geo.w += d; else if (c.parent === top.id && /^hdr_title/.test(c.id) && c.geo.x + c.geo.w > base - 8) c.geo.w += d; });
+    pg.attrs.pageWidth = String(Math.ceil((x1 + 40) / 10) * 10);
+  }
+  // Flips a tree between vertical and horizontal, or tidies it when it already runs that way. Words, colours and sizes stay.
+  function flipTree(dir) {
+    var pg = page(), was = MX.treeDir(pg.cells); if (!was) return;
+    pushUndo();
+    var ids = hdrIds(pg), ls = labelSnap(), mine = function (c) { return c.style.sfdTree || c.style.sfdBand || c.style.sfdAxis; };
+    var b = MX.treeFlip(pg.cells, dir, true);
+    // shapes that are not part of the tree move below it and keep their arrangement
+    var loose = pg.cells.filter(function (c) { return c.parent === '1' && !ids[c.id] && c.geo && !mine(c) && (c.vertex || (c.edge && !c.source && !c.target)); }), pts = [];
+    loose.forEach(function (c) { if (c.vertex) pts.push(c.geo); else [].concat(c.geo.points || [], [c.geo.sourcePoint, c.geo.targetPoint]).forEach(function (p) { if (p) pts.push(p); }); });
+    if (b && pts.length) {
+      var dx = b.x - Math.min.apply(null, pts.map(function (p) { return p.x; })), dy = b.y + b.h + 40 - Math.min.apply(null, pts.map(function (p) { return p.y; }));
+      pts.forEach(function (p) { p.x += dx; p.y += dy; });
+    }
+    if (HV) swapHeader(currentHeaderMode(), was); else hdrWide(pg);
+    labelFix(ls); render(); fit(); renderInspector();
+    toast(dir === was ? 'The tree is tidied up' : dir === 'TB' ? 'The tree now runs top to bottom' : 'The tree now runs left to right');
   }
   // the header picker shows the current style and ticks it in its menu (kept in step after undo and redo too)
   var HDR_NAMES = { card: 'Header card', band: 'Title band', plain: 'Plain title' };
@@ -3931,6 +4107,21 @@
   });
   function beginMoveNoUndo() { var u = S.undo.length; beginMove(); S.undo.length = u; }
   window.addEventListener('resize', function () { applyView(); drawOverlay(); });
+  // The panel opens and closes beside the drawing: the drawing becomes smaller to stay in view, and goes back to the size it had.
+  // The zoom follows, so a click or a drag lands where the pointer is.
+  var room = { w: 0, h: 0 }, before = null;
+  function follow() {
+    var w = stage.clientWidth, h = stage.clientHeight, v = S.view, w0 = room.w, h0 = room.h; if (!w || !h || (w === w0 && h === h0)) return;
+    room = { w: w, h: h }; if (!w0 || !svg || h !== h0) { applyView(); drawOverlay(); return; }
+    if (w > w0 && before && before.w === w && v.k === before.to.k && v.x === before.to.x && v.y === before.to.y) { v.x = before.x; v.y = before.y; v.k = before.k; before = null; }
+    else if (w < w0) {
+      var k = v.k * w / w0, was = before && v.k === before.to.k && v.x === before.to.x && v.y === before.to.y ? before : { w: w0, x: v.x, y: v.y, k: v.k };
+      v.y -= (h / k - h / v.k) / 2; v.k = k; was.to = { x: v.x, y: v.y, k: k }; before = was;
+    }
+    applyView(); drawOverlay();
+    if (drag && !drag.moved && lastAt) { drag.start = toDiagram(lastAt); drag.vx = v.x; drag.vy = v.y; }
+  }
+  if (window.ResizeObserver) new ResizeObserver(follow).observe(stage);
   window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('click', function (e) { if (!e.target.closest('.menu')) closeMenus(); });
 

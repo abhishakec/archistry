@@ -1,13 +1,13 @@
 {
   "type": "discovery-mind-map",
   "title": "Field Service Discovery",
-  "subtitle": "Workshop context for a utilities field service programme",
+  "subtitle": "What we heard in the workshops for a utilities field service programme",
   "illustrative": true,
   "legend": false,
-  "nodeWidth": 190,
   "root": {
-    "label": "Field Service Programme",
-    "sub": "Discovery scope",
+    "label": "Field Service",
+    "sub": "Discovery workshops",
+    "icon": "cloud/field_service",
     "children": [
       {
         "label": "Business context",
@@ -18,45 +18,50 @@
             "icon": "generic/clipboard_list"
           },
           {
-            "label": "Regulated SLA penalties",
-            "icon": "generic/shield_check"
+            "label": "SLA penalties",
+            "icon": "generic/scale"
+          },
+          {
+            "label": "12 regional depots",
+            "icon": "generic/map_pin"
           }
-        ],
-        "icon": "generic/briefcase"
+        ]
       },
       {
         "label": "Objectives",
         "kind": "success",
         "children": [
           {
-            "label": "First-time fix to 85%",
+            "label": "85% first-time fix",
             "icon": "generic/badge_check"
           },
           {
-            "label": "Cut dispatch effort by half",
+            "label": "Half dispatch effort",
             "icon": "generic/timer"
+          },
+          {
+            "label": "2-hour arrival slots",
+            "icon": "generic/calendar"
           }
-        ],
-        "icon": "generic/list_checks"
+        ]
       },
       {
         "label": "Stakeholders",
         "kind": "user",
         "children": [
           {
-            "label": "COO (sponsor)",
-            "icon": "generic/user"
+            "label": "COO, sponsor",
+            "icon": "generic/landmark"
           },
           {
             "label": "Dispatch managers",
-            "icon": "generic/users"
+            "icon": "generic/headset"
           },
           {
             "label": "Technician reps",
             "icon": "generic/wrench"
           }
-        ],
-        "icon": "generic/user"
+        ]
       },
       {
         "label": "Current state",
@@ -64,77 +69,90 @@
         "children": [
           {
             "label": "Legacy job system",
-            "icon": "generic/server"
+            "icon": "generic/database"
           },
           {
-            "label": "Excel scheduling",
-            "icon": "generic/calendar"
+            "label": "Scheduling in Excel",
+            "icon": "generic/file_text"
+          },
+          {
+            "label": "Paper job cards",
+            "icon": "generic/clipboard_list"
           }
-        ],
-        "icon": "generic/database"
+        ]
       },
       {
         "label": "Pain points",
         "kind": "danger",
         "children": [
           {
-            "label": "No parts visibility",
-            "icon": "generic/search"
+            "label": "No view of van stock",
+            "icon": "generic/package"
           },
           {
-            "label": "Paper job cards",
-            "icon": "generic/file_check"
+            "label": "Repeat visits",
+            "icon": "generic/truck"
+          },
+          {
+            "label": "Late SLA alerts",
+            "icon": "generic/clock"
           }
-        ],
-        "icon": "utility/warning"
+        ]
       },
       {
         "label": "Scope",
         "kind": "data",
         "children": [
           {
-            "label": "Field Service, mobile app",
-            "icon": "cloud/field_service"
+            "label": "Mobile scheduling",
+            "icon": "generic/smartphone"
           },
           {
-            "label": "Out: billing, HR",
-            "icon": "generic/ticket"
+            "label": "Van stock",
+            "icon": "generic/boxes"
+          },
+          {
+            "label": "Out: billing and HR",
+            "icon": "generic/archive"
           }
-        ],
-        "icon": "generic/file_check"
+        ]
       },
       {
         "label": "Constraints",
         "kind": "warning",
         "children": [
           {
-            "label": "Go-live before winter peak",
+            "label": "Live before winter",
             "icon": "generic/calendar"
           },
           {
             "label": "Poor rural coverage",
-            "icon": "generic/map_pin"
+            "icon": "generic/radio_tower"
+          },
+          {
+            "label": "Works council",
+            "icon": "generic/file_check"
           }
-        ],
-        "icon": "generic/timer"
+        ]
       },
       {
         "label": "Open questions",
         "kind": "ai",
         "children": [
           {
-            "label": "Who owns inventory data?",
+            "label": "Who owns stock data?",
             "icon": "generic/database"
           },
           {
-            "label": "Contractor access model?",
-            "icon": "generic/user"
+            "label": "Contractor access?",
+            "icon": "generic/key_round"
+          },
+          {
+            "label": "Offline for how long?",
+            "icon": "generic/cloud"
           }
-        ],
-        "icon": "generic/search"
+        ]
       }
-    ],
-    "icon": "cloud/field_service"
-  },
-  "direction": "LR"
+    ]
+  }
 }
