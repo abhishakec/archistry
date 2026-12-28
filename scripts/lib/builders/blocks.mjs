@@ -2,7 +2,7 @@
 // Powers: capability-map, sharing-model.
 // Spec: top-level `children` are zones ({ zone, sub, kind, icon, layout, columns, children: cards });
 // the top level is laid out as a row, a column or a grid (`layout`, `columns`).
-import { Diagram, finishPage, measureCard, drawCard, lineStyle, h, up10, resolveIcon, productIcon, groupIconNote, textWidth, wrapPlain, LOOK, tint, systemList, drawSystems, SYS, measureCap, capBody, drawCap } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, lineStyle, h, up10, resolveIcon, productIcon, groupIconNote, textWidth, wrapPlain, LOOK, tint, tileValue, systemList, drawSystems, SYS, measureCap, capBody, drawCap } from '../dsl.mjs';
 
 const STATUS_KIND = {
   live: 'success', existing: 'success', done: 'success', 'in scope': 'salesforce', 'in-scope': 'salesforce', mvp: 'salesforce', 'phase 1': 'salesforce', new: 'salesforce',
@@ -29,7 +29,7 @@ export function build(spec, ctx) {
     if (c.status && !c.kind) { c.kind = STATUS_KIND[String(c.status).toLowerCase()] || 'neutral'; statusKinds[c.kind] = statusKinds[c.kind] || cap(String(c.status)); }
   }
   const systems = systemList(d, spec, cards);
-  const quiet = spec.type === 'capability-map'; // thin, light zone borders, so the capability cards stand out
+  const quiet = spec.type === 'capability-map'; // capability cards; the thin, light border of a zone is the same for every type, so its cards stand out
   let sizes;
   if (quiet) { // capability cards: a head and a list; one width, then the height that the longest list needs at that width
     const wide = Math.max(...cards.map((c) => measureCap(d, c, Object.assign({}, cardOpts, { maxW: (spec.card || {}).maxW }))));
@@ -62,7 +62,7 @@ export function build(spec, ctx) {
   const gapY = spec.gap !== undefined ? spec.gap : links.length ? 56 : 24;
   const colW = Array.from({ length: rootCols }, (_, c) => Math.max(...zones.filter((_z, i) => i % rootCols === c).map((z) => z._w)));
   for (const z of zones) {
-    z._sub = z.sub ? wrapPlain(z.sub, colW[zones.indexOf(z) % rootCols] - 2 * PAD, 11) : [];
+    z._sub = z.sub ? wrapPlain(z.sub, colW[zones.indexOf(z) % rootCols] - 2 * PAD - (z.icon ? 24 : 0), 11) : [];
     z._head = (z._sub.length ? TITLE_H - 14 + SUB_LINE * z._sub.length + 8 : TITLE_H) + (!quiet && z.children.some((c) => c.badge) ? 8 : 0);
     z._h = z._head + z._rowH.reduce((s, v) => s + v, 0) + GAP * (z._rows - 1) + PAD;
   }
@@ -76,11 +76,10 @@ export function build(spec, ctx) {
     const x = colX[zi % rootCols], y = rowY[Math.floor(zi / rootCols)], w = colW[zi % rootCols], hh = rowH[Math.floor(zi / rootCols)];
     const k = d.kind(z.kind || 'neutral');
     const iconR = z.icon ? resolveIcon(z.icon) : null;
-    const zc = d.node({ id: z.id ? d.uid(z.id) : d.uid('zone_' + z._label), x, y, w, h: hh, value: z._label ? '<b>' + h(z._label) + '</b>' : '', link: z.link, tooltip: z.tooltip,
-      style: Object.assign({ rounded: '1', arcSize: LOOK.zoneArc, absoluteArcSize: '1', fillColor: k.fill, strokeColor: quiet ? soften(k.strong || k.stroke) : k.strong || k.stroke, strokeWidth: quiet ? 1 : LOOK.stroke, fontFamily: T.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'top', spacingLeft: 14 + (iconR ? 24 : 0), spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, z.dashed ? { dashed: '1', dashPattern: '6 4' } : {}, z.style || {}) });
+    const zc = d.node({ id: z.id ? d.uid(z.id) : d.uid('zone_' + z._label), x, y, w, h: hh, value: tileValue({ label: z._label, sub: z.sub }), link: z.link, tooltip: z.tooltip,
+      style: Object.assign({ rounded: '1', arcSize: LOOK.zoneArc, absoluteArcSize: '1', fillColor: k.fill, strokeColor: soften(k.strong || k.stroke), strokeWidth: 1, fontFamily: T.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'top', spacingLeft: 14 + (iconR ? 24 : 0), ...(z._sub.length ? { spacingRight: 14 } : {}), spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, z.dashed ? { dashed: '1', dashPattern: '6 4' } : {}, z.style || {}) });
     if (z.id) cellOf.set(z.id, zc);
     if (iconR) d.icon(iconR.key, 14, 8, 18, zc.id);
-    if (z._sub.length) d.text(14, 30, w - 28, SUB_LINE * z._sub.length, h(z._sub.join(' ')), { fontFamily: T.sans, fontSize: LOOK.detail, fontColor: LOOK.sub, align: 'left' }, zc.id);
     const a = d.abs(zc);
     d.soft.push({ x: a.x, y: a.y, w: a.w, h: z._head, cost: 14 });
     const gx = PAD + Math.round((w - 2 * PAD - z._cw) / 2);

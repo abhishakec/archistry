@@ -2269,6 +2269,7 @@
       var hb = c.geo.h; c.geo.w = oc.geo.w; c.geo.h = oc.geo.h;
       makeRoom(c, c.geo.h - hb);
     }
+    else zoneFit(c);
     labelFix(lsnap);
     render(); toast('Text restored');
   }
@@ -3087,6 +3088,9 @@
   function tmWrite(M, bi, html) {
     var box = M.boxes[bi];
     var blank = tmBlank(html);
+    // a box that is emptied keeps its look for the next words
+    if (blank && !box.back && !box.defWrap && !M.hdr) { var tg = /^(?:<div[^>]*>)?((?:<(?:b|font)\b[^>]*>)+)/i.exec(box.cur || ''); if (tg) box.back = [tg[1], tg[1].match(/<(b|font)\b/gi).reverse().map(function (t) { return '</' + t.slice(1) + '>'; }).join('')]; }
+    if (!blank && box.back && !/<(b|font)\b/i.test(html)) { var gd = /^(<div style="margin-top:[^"]*">)([\s\S]*)(<\/div>)$/i.exec(html) || ['', '', html, '']; html = gd[1] + box.back[0] + gd[2] + box.back[1] + gd[3]; }
     if (!blank && box.n === 0) box.bare = true; // typed into an empty box: no formatting of its own yet
     if (!blank && box.defWrap && !/<font/i.test(html) && (!(M.tbl || M.sec || M.pic) || (box.bare && !/<b>/i.test(html)))) html = box.defWrap[0] + html + box.defWrap[1];
     var neu = blank ? { segs: [], seps: [] } : tmSplit(html), E = tmEntries(M), R = E.slice(box.a, box.a + box.n), after = function (delta) { M.boxes.forEach(function (b, j) { if (j > bi) b.a += delta; }); };
@@ -3112,7 +3116,7 @@
     k = M.srcs[0];
     if (M.hdr && box.kind === 'eyebrow' && !(E[box.a] && E[box.a].look.blank)) { segs.push(TM_SP12); seps.push('<br>'); }
     if (M.hdr && box.kind === 'body' && !(box.a > 0 && E[box.a - 1] && E[box.a - 1].look.blank)) { segs.unshift(TM_SP4); seps.unshift('<br>'); lead = 1; }
-    else if (!M.hdr && !M.sec && box.kind === 'body' && box.a > 0) { segs = ['<div style="margin-top:6px">' + tmJoin(segs, seps) + '</div>']; seps = []; } // clear space under the title
+    else if (!M.hdr && !M.sec && box.kind === 'body' && box.a > 0 && !/^<div style="margin-top/i.test(segs[0])) { segs = ['<div style="margin-top:6px">' + tmJoin(segs, seps) + '</div>']; seps = []; } // clear space under the title
     tmInsertAt(k, Math.min(box.a, tmParseCell(k).segs.length), { segs: segs, seps: seps });
     box.a += lead; after(segs.length); box.n = neu.segs.length;
     } else if (box.kind === 'body' || box.kind === 'title') {
