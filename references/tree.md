@@ -34,7 +34,7 @@ Types: `org-chart` (aliases `team-structure`, `governance-model`) and
 | `direction`              | `TB` (default) or `LR`                                                                                                                                 |
 | `compactLeaves`          | Default `true`: four or more leaf children are stacked vertically under their parent, the usual org-chart convention. `false` spreads them in a row    |
 | `stackAt`                | The threshold for stacking (default 4)                                                                                                                 |
-| `nodeWidth`              | Fixed card width in px                                                                                                                                 |
+| `nodeWidth`              | Fixed card width in px (default: every card as wide as the widest)                                                                                     |
 | `arrows`                 | `true` to draw arrowheads (off by default: lines mean "reports to")                                                                                    |
 | `dotted` (on a child)    | Dashed line to its parent: dotted-line reporting                                                                                                       |
 | `edgeLabel` (on a child) | Text on the line to its parent                                                                                                                         |

@@ -148,12 +148,15 @@ export function build(spec, ctx) {
     const titleW = textWidth(e.label, LOOK.title, true, SANS) * 1.04 + (e._icon ? HEAD_ICON + 20 : 14) + 14;
     const subT = e._stereo ? '«' + e._stereo + '»' : e._api;
     const subW = (subT ? textWidth(subT, LOOK.detail, false, SANS) : 0) + (e._icon ? HEAD_ICON + 20 : 14) + 14;
-    e._w = clamp(up4(Math.max(titleW, subW, bodyW)), 160, 340);
+    e._w = clamp(up4(Math.max(titleW, subW, bodyW)), 160, Math.max(340, Math.min(460, up4(titleW)))); // a name never wraps, so a long one may pass 340
     e._hh = subT ? 56 : 48;
     const sec = (n) => (n ? n * ROW_H + 12 : 0);
     e._bh = sec(e._rows.length) + sec(e._methods.length);
     e._h = e._hh + (e._bh || 6);
   }
+  // one width for every table; the height follows its rows
+  const tableW = Math.max(...ents.map((e) => e._w));
+  for (const e of ents) e._w = tableW;
   const rels = (spec.relationships || spec.relations || []).map((r) => Object.assign({}, r)).filter((r) => {
     if (!byId.has(r.from) || !byId.has(r.to)) { d.warnings.push(`relationship skipped — unknown entity: ${r.from} -> ${r.to}`); return false; }
     const t = String(r.type || (isClass ? 'association' : 'lookup')).toLowerCase();
@@ -297,7 +300,7 @@ export function build(spec, ctx) {
     return { from: cells.get(r.from).id, to: cells.get(r.to).id, label: r.label ? h(r.label) : '', style: st, tooltip: r.note };
   });
   if (links.length) {
-    const made = d.routeEdges(links, [...cells.values()], { bendCost: 18, exact: true });
+    const made = d.routeEdges(links, [...cells.values()], { bendCost: 18, exact: true, slide: 80 });
     for (const ed of made) liftLabel(d, ed, cells);
   }
   for (const [label, kind] of kindsSeen) {

@@ -140,9 +140,10 @@ function buildQuadrant(d, spec, targetW = 0) {
   let top = null; // the single highest heat score gets the terracotta accent
   if (heat) for (const it of items) { const s = clamp(it.x, 1, n) * clamp(it.y, 1, n); if (!top || s > top.s) top = { it, s }; }
   const perCell = new Map();
+  const itemW = Math.max(0, ...items.map((it) => clamp(up10(textWidth(it.label || it.id || '', 11, true, d.skin.sans) + 28), 60, heat ? CW - 16 : 200))); // one width for all items
   for (const it of items) {
     const label = it.label || it.id || '';
-    const w = clamp(up10(textWidth(label, 11, true, d.skin.sans) + 28), 60, heat ? CW - 16 : 200);
+    const w = itemW;
     const m = measure(`<b>${h(label)}</b>`, { fontFamily: d.skin.sans, fontSize: 11, align: 'left', whiteSpace: 'wrap' }, w - 24);
     const hh = up10(Math.max(28, m.h + (m.h > 20 ? 20 : 12))); // a wrapped label gets air above and below
     let px, py;

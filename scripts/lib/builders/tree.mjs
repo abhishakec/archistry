@@ -25,10 +25,11 @@ export function build(spec, ctx) {
     for (const c of n._kids) prep(c, depth + 1, n);
   })({ _virtual: true, children: roots, label: '' }, -1, null);
   const vroot = all[0];
-  // uniform size per depth keeps levels tidy
+  // uniform size keeps levels tidy
   const byDepth = new Map();
   for (const n of all) { if (n._virtual) continue; if (!byDepth.has(n._depth)) byDepth.set(n._depth, []); byDepth.get(n._depth).push(n); }
-  for (const list of byDepth.values()) { const mw = Math.max(...list.map((n) => n._w)), mh = Math.max(...list.map((n) => n._h)); for (const n of list) { n._w = mw; n._h = mh; } }
+  const allW = Math.max(...all.filter((n) => !n._virtual).map((n) => n._w)), allH = Math.max(...all.filter((n) => !n._virtual).map((n) => n._h)); // one width for the whole tree, and one height unless a level holds much more text
+  for (const list of byDepth.values()) { const mw = allW, own = Math.max(...list.map((n) => n._h)), mh = allH - own <= 16 ? allH : own; for (const n of list) { n._w = mw; n._h = mh; } }
   const main = (n) => (TB ? n._h : n._w), cross = (n) => (TB ? n._w : n._h);
   // grouped branches stand further apart, so their containers do not touch and a link between them has room for its label
   const gapOf = (n) => (n._virtual && n._kids.some((k) => k.group) ? 168 : gapSib);

@@ -45,7 +45,7 @@ function sidePoint(n, side, frac, exact) {
  *   soft:  [{x,y,w,h,cost}] regions lines should avoid (zone titles, legends)
  * returns Map(id -> { exit:{side,fx,fy}, entry:{side,fx,fy}, points:[{x,y}], path:[{x,y}], label:{t,x,y}|null })
  */
-export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds = null, align = false, exact = false }) {
+export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds = null, align = false, exact = false, slide = 30 }) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const n of nodes) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + n.w); y1 = Math.max(y1, n.y + n.h); }
@@ -305,7 +305,7 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
       if (horiz || vert) {
         const k = horiz ? 'y' : 'x', lo = (n) => (horiz ? n.y : n.x) + 12, hi = (n) => (horiz ? n.y + n.h : n.x + n.w) - 12, mid = (n) => (horiz ? n.y + n.h / 2 : n.x + n.w / 2);
         const off = Math.abs(p0[k] - p3[k]);
-        if (off > 0.5 && off < 30) {
+        if (off > 0.5 && off < slide) {
           let q0 = null, q3 = null;
           if (Math.abs(p0[k] - mid(a)) < 1 && p3[k] >= lo(a) && p3[k] <= hi(a)) { q0 = Object.assign({}, p0, { [k]: p3[k] }); q3 = p3; }
           else if (Math.abs(p3[k] - mid(b)) < 1 && p0[k] >= lo(b) && p0[k] <= hi(b)) { q0 = p0; q3 = Object.assign({}, p3, { [k]: p0[k] }); }

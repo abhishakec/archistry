@@ -66,6 +66,8 @@ export function build(spec, ctx) {
   const links0 = (spec.links || []).map((l) => Object.assign({}, l));
   // terminals (start / end) are small rounded pills; decisions are plain cards that carry a branch icon (the question is the label)
   const sized = spec.cards.map((c) => { const r = String(c.role || '').toLowerCase(); if (r === 'terminal') return Object.assign({ h: c.icon ? 40 : 32, w: Math.max(96, up4(textWidth(String(c.label || c.id), 12, true, T.sans) * 1.04 + (c.icon ? 24 : 0) + 40)) }, c); if (r === 'decision' && !c.icon) return Object.assign({}, c, { icon: 'tile/git_branch:orange' }); return c; });
+  // start and end pills share one width
+  { const ends = sized.filter((c, i) => /^terminal$/i.test(c.role || '') && !spec.cards[i].w), w = Math.max(0, ...ends.map((c) => c.w)); for (const c of ends) c.w = w; }
   // rows are read across, so every box has the same width, rows keep one spacing and every connector runs level from box to box
   const level = LEVEL.has(spec.typeName || spec.type), terminal = (c) => /^terminal$/i.test(c.role || '');
   const STATUS = STATUS0;

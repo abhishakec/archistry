@@ -85,6 +85,20 @@ function sizeNode(d, n) {
   return measureCard(d, c, o);
 }
 
+// House rule: blocks of one kind have one size. Every step is as wide as the widest plain step; a step that carries more
+// (a badge or link tag) may be wider. Start and end pills share a size, and so do decisions with a question in them.
+function evenSizes(nodes) {
+  const kindOf = (n) => n.kind || 'task', same = (list, w, hh) => { for (const n of list) n._s = { w: Math.max(w, n._extra ? n._s.w : 0), h: hh }; };
+  const max = (list, k) => Math.max(0, ...list.map((n) => n._s[k]));
+  const pills = nodes.filter((n) => /^(start|end)$/.test(kindOf(n)) && n.label), asks = nodes.filter((n) => /^(gateway|decision)$/.test(kindOf(n)) && String(n.label || '').length > 2);
+  for (const list of [pills, asks]) same(list, max(list, 'w'), max(list, 'h'));
+  const steps = nodes.filter((n) => !/^(start|end|gateway|decision|event|commit|note)$/.test(kindOf(n)) && !n.width && !n._aid);
+  for (const n of steps) n._extra = !!n.badge;
+  const plain = steps.filter((n) => !n._extra), w = max(plain.length ? plain : steps, 'w');
+  const tallest = max(steps, 'h');
+  for (const n of steps) same([n], w, tallest - n._s.h <= 16 ? tallest : n._s.h); // a block with much more text may be taller
+}
+
 function drawNode(d, n, box, parent) {
   const k = n.kind || 'task';
   const col = n.color ? d.kind(n.color) : null;
@@ -222,6 +236,7 @@ export function drawFlow(d, spec, opts = {}) {
   for (const e of edges) { if (!byId.has(e.from)) throw new Error(`edge refers to unknown node "${e.from}"`); if (!byId.has(e.to)) throw new Error(`edge refers to unknown node "${e.to}"`); }
   const aid = !!opts.aid;
   for (const n of nodes) { if (!n.id) throw new Error('every flow node needs an id'); if (lanes.length && !laneIds.has(n.lane)) n.lane = lanes[0].id; if (aid) n._aid = true; if (spec.nodeWidth && !n.width) n._w = spec.nodeWidth; Object.assign(n, { _s: sizeNode(d, n) }); }
+  if (!aid) evenSizes(nodes);
   // Agent Instruction Diagram: every step card has one size (the largest)
   if (aid) {
     const st = nodes.filter((n) => UPN_KINDS[n.kind || 'task'] && n.number !== undefined);

@@ -40,10 +40,10 @@ export function build(spec, ctx) {
   const viaPill = (m) => { const a = at.get(m.from), b = at.get(m.to); return !!a && !!b && b.si === a.si + 1 && pillGaps.has(a.si); };
   const gap = spec.gap || (pillGaps.size ? 250 : (spec.maps || []).some((m) => m.label) ? 150 : 96);
   let x = 0, maxH = 0;
-  const frames = [];
+  const frames = [], allW = Math.max(180, ...stages.flatMap((st) => (st.tables || []).map(tableW))); // one width for every table
   stages.forEach((st, si) => {
     const k = d.kind(st.kind || 'neutral', false);
-    const w = Math.max(...(st.tables || []).map(tableW), 180);
+    const w = allW;
     let y = TOP;
     const zoneX = x;
     for (const t of st.tables || []) {
