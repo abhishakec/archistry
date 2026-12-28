@@ -25,12 +25,12 @@ notes then stand beside the page.
   "subtitle": "What a tier 1 rep sees and clicks to hand a case to tier 2.",
   "illustrative": true,
   "app": "Service Console",
-  "tabs": ["Home", "Cases", "Accounts"],
-  "activeTab": 1,
+  "utility": ["Omni-Channel", "Phone"],
   "screens": [
     {
       "id": "case",
       "label": "Case Record Page",
+      "tab": "00012345",
       "template": "Header and Right Sidebar",
       "rows": [
         {
@@ -72,7 +72,7 @@ notes then stand beside the page.
           ]
         }
       ],
-      "actions": ["Cancel", "Escalate"]
+      "actions": ["Escalate"]
     }
   ],
   "links": [
@@ -90,7 +90,12 @@ notes then stand beside the page.
 | `rows`                     | `{ components }` for full width, or `{ columns: [{ width, components }] }`                                                                          |
 | `actions`                  | Modal only: the buttons at the bottom, the last one is the main one                                                                                 |
 | `app`, `tabs`, `activeTab` | As in the mockup; set them once at the top level when all screens share them                                                                        |
-| `list`, `utility`          | Console: the split view on the left and the utility bar                                                                                             |
+| `tab`                      | Console: the name on the workspace tab of an open record, for example `"00012345"`                                                                  |
+| `list`, `utility`          | Console: the split view on the left and the utility bar. `utility` can also be set once at the top level                                            |
+
+**Console apps** (`app` with "Console" in its name) show the object menu and one
+tab per open record, as Salesforce does, so `tabs` is not drawn there. Standard
+apps show `tabs` as navigation items.
 
 **Components:** all types of the mockup (`highlights`, `path`, `tabs`,
 `record-detail`, `form`, `related-list`, `list`, `related-lists`, `feed`,
@@ -103,7 +108,8 @@ component shows its open tab (`activeTab`, the first one by default).
 or `{ title, text, type, data, rule, audience }`. `type` is `standard`, `config`
 (set up without code) or `custom` (a build), which is what the estimate depends
 on. `data` names the objects, `rule` the filter or validation, `audience` who
-sees it. Four to eight notes per diagram; skip the obvious.
+sees it. In the editor each of these is a section with its own title and body, to
+change, add or delete. Four to eight notes per diagram; skip the obvious.
 
 **Click paths** (`links`): `on` is the exact name of a button, tab, tile, input,
 article or the first value of a list row on the `from` screen. The control gets a

@@ -56,7 +56,7 @@ export function validatePage(page, findings, pageLabel) {
   for (const c of cells) {
     if (!c.vertex || !c.geo || isPart(c) || c.geo.relative) continue;
     const p = idx.byId.get(c.parent);
-    if (!p || !p.vertex || p.style.shape === 'image') continue; // a picture holds nothing, its words stand beside it
+    if (!p || !p.vertex || p.style.shape === 'image' || c.style.sfdCap) continue; // a picture holds nothing, its words stand beside it
     const b = bounds.get(c.id), pb = bounds.get(p.id);
     if (!b || !pb) continue;
     const tol = 2;

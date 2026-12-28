@@ -2542,6 +2542,11 @@
   // lays the card out in its own width and gives back the height its words need; dry: only the height
   function secPlace(c, dry) {
     var cells = secPart(c, 'sec'), rules = secPart(c, 'rule'), nm = secPart(c, 'name')[0], lay = function (k, w) { return MX.layoutLabel(k.value || '', Object.assign({}, k.style, { html: '1' }), Math.max(8, w)); };
+    if (c.style.sfdCol === '1') {
+      var chip = secPart(c, 'chip')[0], cw = Math.max(40, c.geo.w - nm.geo.x - 12), top = lay(nm, cw).h, R = MX.secStack(c.geo.w, nm.geo.x, top, cells.length, function (i, w) { return lay(cells[i], w).h; }, chip ? 28 : 0), nd = Math.ceil(Math.max(64, R.h) / 10) * 10; if (dry) return nd;
+      Object.assign(nm.geo, { y: 11, w: cw, h: top }); R.cells.forEach(function (q, i) { Object.assign(cells[i].geo, q.text); if (rules[i]) Object.assign(rules[i].geo, q.rule); });
+      if (chip) chip.geo.y = c.geo.h - 30; return nd;
+    }
     var n = cells.length, nw = n ? Math.max(160, Math.min(320, Math.ceil((lay(nm, 9999).w * 1.05 + 10) / 10) * 10)) : Math.max(60, c.geo.w - nm.geo.x - 28);
     var L = function (H) { return MX.secLayout(c.geo.w, H, nm.geo.x, nw, n, function (i, w) { return lay(cells[i], w).h; }); };
     var need = Math.ceil(Math.max(64, lay(nm, nw).h + 24, L(0).h) / 10) * 10; if (dry) return need;

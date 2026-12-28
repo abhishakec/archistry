@@ -455,6 +455,13 @@ export function secLayout(W, H, x0, nameW, n, need) {
   });
   return { h, cells };
 }
+// the narrow form of that card (sfdCol): the name on top, the sections under it, room for a chip at the bottom
+export function secStack(W, x0, nameH, n, need, foot) {
+  const w = W - x0 - 12, cells = [];
+  let y = 11 + nameH;
+  for (let i = 0; i < n; i++) { const t = need(i, w); cells.push({ rule: { x: x0, y: y + 7, w, h: 1 }, text: { x: x0, y: y + 13, w, h: t + 2 } }); y += t + 14; }
+  return { h: y + 12 + foot, w, cells };
+}
 // the five moods: score, name, colour, colour of the words
 export const MOODS = [[-2, 'Very unhappy', '#ba0517', '#ba0517'], [-1, 'Unhappy', '#c2610c', '#ac550c'], [0, 'Neutral', '#5a7299', '#566d93'], [1, 'Happy', '#2e844a', '#2a7a44'], [2, 'Very happy', '#2e844a', '#2a7a44']];
 export function moodOf(s) { return MOODS[s <= -1.75 ? 0 : s < -0.25 ? 1 : s <= 0.25 ? 2 : 3]; }

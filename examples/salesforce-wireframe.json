@@ -5,8 +5,11 @@
   "illustrative": true,
   "app": "Service Console",
   "object": "Cases",
-  "tabs": ["Home", "Cases", "Accounts", "Knowledge", "Reports"],
-  "activeTab": 1,
+  "utility": [
+    { "label": "Omni-Channel", "icon": "headset" },
+    { "label": "Phone", "icon": "phone" },
+    { "label": "History", "icon": "clock" }
+  ],
   "screens": [
     {
       "id": "list",
@@ -46,6 +49,7 @@
     {
       "id": "case",
       "label": "Case Record Page",
+      "tab": "00012345",
       "template": "Header and Three Regions",
       "rows": [
         {
@@ -63,7 +67,7 @@
                 "title": "Highlights Panel",
                 "text": "The five fields a rep checks first. Escalate Case is a quick action.",
                 "type": "standard",
-                "audience": "Escalate Case: tier 1 only"
+                "audience": "Escalate Case: tier 1"
               }
             },
             {
@@ -129,11 +133,6 @@
             }
           ]
         }
-      ],
-      "utility": [
-        { "label": "Omni-Channel", "icon": "headset" },
-        { "label": "Phone", "icon": "phone" },
-        { "label": "History", "icon": "clock" }
       ]
     },
     {
@@ -155,7 +154,7 @@
                 "title": "Reason and Queue",
                 "text": "The reason sets the queue. The rep can still change it.",
                 "type": "config",
-                "rule": "Both fields are required"
+                "rule": "Both are required"
               }
             },
             {
@@ -177,7 +176,7 @@
           ]
         }
       ],
-      "actions": ["Cancel", "Escalate"]
+      "actions": ["Escalate"]
     }
   ],
   "links": [

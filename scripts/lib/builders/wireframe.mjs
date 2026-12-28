@@ -3,6 +3,7 @@
 // mockup.mjs (rows, columns, components), so the same file with "type": "lightning-page-mockup" becomes the mockup.
 // Greys only on the screens: real labels, bars for values. Blue belongs to the notes and the click paths.
 import { Diagram, finishPage, measure, h, up10, textWidth, resolveIcon, styleImage, solid } from '../dsl.mjs';
+import { secStack } from '../mx.mjs';
 import { glyph, GLYPH, ell as cut, pickScreen, regions } from './mockup.mjs';
 
 // the neutral greys of SLDS 2, and the one blue
@@ -19,14 +20,15 @@ const VARY = [0.78, 0.55, 0.68, 0.46, 0.86, 0.6];
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
   d.ownLook = true;
-  const SANS = d.skin.sans;
+  const SANS = d.skin.sans, say = (t) => { if (!d.warnings.includes(t)) d.warnings.push(t); };
   const many = list(spec.screens).length > 0;
-  const screens = (many ? spec.screens : [Object.assign({ id: 'screen' }, spec, { label: spec.page })]).map((s, i) => Object.assign({ app: spec.app, tabs: spec.tabs, activeTab: spec.activeTab, object: spec.object }, many ? s : firstRecord(pickScreen(s)), { id: String(s.id || 'screen' + (i + 1)), spots: new Map() }));
+  const screens = (many ? spec.screens : [Object.assign({ id: 'screen' }, spec, { label: spec.page })]).map((s, i) => Object.assign({ app: spec.app, tabs: spec.tabs, activeTab: spec.activeTab, object: spec.object, utility: spec.utility }, many ? s : firstRecord(pickScreen(s)), { id: String(s.id || 'screen' + (i + 1)), spots: new Map() }));
   const links = list(spec.links).filter((l) => {
     const ok = screens.some((s) => s.id === String(l.from)) && screens.some((s) => s.id === String(l.to));
     if (!ok) d.warnings.push(`link skipped - unknown screen: ${l.from} -> ${l.to}`);
     return ok;
   });
+  for (const s of screens) if (list(s.records).length > 1) say(`the wireframe draws the first of ${s.records.length} records: give each page you need its own entry in "screens"`);
   const hot = new Set(links.map((l) => `${l.from}/${lab(l.on).toLowerCase()}`));
   if (screens.length > 4) d.warnings.push(`${screens.length} screens on one page: keep to the key path (two to four screens) and split the rest`);
   const notes = [];
@@ -79,6 +81,7 @@ export function build(spec, ctx) {
     form: (p, x, y, w, c) => { let hh = fieldGrid(p, x, y, w, list(c.fields).length ? c.fields : ['Field', 'Field'], c.columns || (w > 330 ? 2 : 1), true); if (list(c.actions).length) hh += BODY.buttons(p, x, y + hh + 4, w, c) + 4; return hh; },
     'related-list': (p, x, y, w, c) => {
       const cols = list(c.columns), rows = rowsOf(c, 3).slice(0, 10);
+      if (rowsOf(c, 3).length > 10) say(`"${lab(c) || 'List'}" shows 10 of its rows`);
       if (w < 300 || !cols.length) { rows.forEach((r, i) => { if (i) box(p, x, y + i * 34 - 6, w, 1, '', { fillColor: C.soft }, 'rule'); const b = bar(p, x, y + i * 34 + 2, w * VARY[i % 6], 7, C.mid); if (r[0]) spot(r[0], b); bar(p, x, y + i * 34 + 14, w * VARY[(i + 3) % 6] * 0.8, 6, C.soft); }); return rows.length * 34 - 6; }
       const cw = w / cols.length;
       box(p, x, y - 2, w, 22, '', Object.assign(round(4), { fillColor: C.page }), 'head');
@@ -147,11 +150,12 @@ export function build(spec, ctx) {
       const g = box(p, x, y, w, 80, '', Object.assign(round(8), { strokeColor: C.line }), 'highlights');
       const ic = box(g, P, 12, 30, 30, '', Object.assign(round(7), { fillColor: C.bar }), 'obj'); pic(ic, GLYPH[c.glyph] ? c.glyph : 'case', 7, 7, 16);
       const acts = list(c.actions); let bx = w - P;
-      acts.map((a, i) => [a, i]).reverse().forEach(([a, i]) => { const bw = btnW(lab(a)); bx -= bw; if (bx > w * 0.36) button(g, bx, 14, lab(a), a.primary !== undefined ? a.primary : i === 0, bw); bx -= 6; });
+      acts.map((a, i) => [a, i]).reverse().forEach(([a, i]) => { const bw = btnW(lab(a)); bx -= bw; if (bx > w * 0.36) { button(g, bx, 14, lab(a), a.primary !== undefined ? a.primary : i === 0, bw); bx -= 6; } else { bx += bw; say(`no room for the button "${lab(a)}" in "${title}"`); } });
       const room = Math.max(120, bx - P - 44);
       text(g, P + 40, 9, room, 14, h(c.object || scr.object_label || String(scr.object || 'Record').replace(/^Cases$/, 'Case')), 10, C.sub);
       text(g, P + 40, 22, room, 22, `<b>${h(fit(c.label || 'Record name', room, 15, true))}</b>`, 15);
       const F = list(c.fields).slice(0, Math.max(2, Math.floor((w - P * 2) / 100))), cw = (w - P * 2) / Math.max(F.length, 1);
+      if (F.length < list(c.fields).length) say(`"${title}" shows ${F.length} of its ${c.fields.length} fields: keep the first ones that matter`);
       F.forEach((f, i) => { text(g, P + i * cw, 54, cw - 8, 14, h(fit(lab(f), cw - 10, 10)), 10, C.sub); bar(g, P + i * cw, 72, (cw - 16) * VARY[i % 6]); });
       hh = F.length ? 92 : 54;
       g.geo.h = hh;
@@ -173,7 +177,7 @@ export function build(spec, ctx) {
       if (t === 'tabs') {
         const T = (list(c.tabs).length ? c.tabs : ['Details', 'Related']).map((v) => (typeof v === 'string' ? { label: v } : v)), on = Math.min(c.activeTab || 0, T.length - 1);
         let tx = ox;
-        T.forEach((v, i) => { const tw = wide(v.label) + 8; if (tx + tw > ox + iw + 6) return; const b = spot(v.label, text(g, tx, cy + 6, tw, 24, i === on ? `<b>${h(v.label)}</b>` : h(v.label), 11, i === on ? C.ink : C.sub, { align: 'center' })); if (i === on) box(g, tx, cy + 30, tw, 3, '', { fillColor: C.deep }, 'on'); void b; tx += tw + 14; });
+        T.forEach((v, i) => { const tw = wide(v.label) + 8; if (tx + tw > ox + iw + 6) { say(`no room for the tab "${v.label}": shorten the labels or widen the column`); return; } const b = spot(v.label, text(g, tx, cy + 6, tw, 24, i === on ? `<b>${h(v.label)}</b>` : h(v.label), 11, i === on ? C.ink : C.sub, { align: 'center' })); if (i === on) box(g, tx, cy + 30, tw, 3, '', { fillColor: C.deep }, 'on'); void b; tx += tw + 14; });
         box(g, flat ? x : 0, cy + 33, flat ? w : w, 1, '', { fillColor: C.line }, 'rule');
         cy += 46;
         const kids = list(T[on].components).length ? T[on].components : [{ type: 'fields' }];
@@ -212,7 +216,7 @@ export function build(spec, ctx) {
     const f = s.frame = box('1', s.x, HEAD, W, 200, '', Object.assign(round(phone ? 22 : 10), { fillColor: modal ? C.line : C.page, strokeColor: C.edge, strokeWidth: 1.5, container: '1', collapsible: '0', recursiveResize: '0' }), 'screen_' + s.id);
     delete f.connectable;
     const what = { mobile: 'Mobile', modal: 'Modal window', site: 'Experience Cloud', desktop: 'Desktop' }[dev];
-    text('1', s.x, 0, W, 38, `<font style="font-size:10px" color="${C.sub}">${h([many ? `Screen ${i + 1}` : '', what, s.template].filter(Boolean).join('  |  '))}</font><br><b>${h(fit(s.label || s.page || lab(s.object) || 'Screen', W - 4, 15, true))}</b>`, 15);
+    text(f, 0, -HEAD, W, 38, `<font style="font-size:10px" color="${C.sub}">${h([many ? `Screen ${i + 1}` : '', what, s.template].filter(Boolean).join('  |  '))}</font><br><b>${h(fit(s.label || s.page || lab(s.object) || 'Screen', W - 4, 15, true))}</b>`, 15, C.ink, { sfdCap: '1' });
     let y = 0, x0 = 0;
     if (modal) {
       const m = s.modal = box(f, 24, 40, W - 48, 100, '', Object.assign(round(10), { strokeColor: C.edge }), 'modal');
@@ -247,8 +251,17 @@ export function build(spec, ctx) {
         box(f, 14, y + 8, 14, 14, '', { shape: 'image', whiteSpace: undefined, html: undefined, fillColor: undefined, strokeColor: undefined, image: 'data:image/svg+xml,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${C.glyph}">${[3, 12, 21].flatMap((a) => [3, 12, 21].map((b) => `<circle cx="${a}" cy="${b}" r="2.6"/>`)).join('')}</svg>`).toString('base64') }, 'apps');
         const app = s.app || 'Salesforce', aw = wide(app, 13) + 10; text(f, 38, y, aw, 30, `<b>${h(app)}</b>`, 13);
         let tx = 38 + aw + 14;
-        const tabs = list(s.tabs).length ? s.tabs : s.records ? list(s.records).map((r) => r.label || r.id) : [s.object || 'Home'];
-        tabs.forEach((t, k) => { const tw = wide(lab(t)) + 10, on = k === (s.activeTab || 0); if (tx + tw > W - 10) return; spot(lab(t), text(f, tx, y, tw, 28, on ? `<b>${h(lab(t))}</b>` : h(lab(t)), 11, on ? C.ink : C.sub, { align: 'center' })); if (on) box(f, tx, y + 27, tw, 3, '', { fillColor: C.deep }, 'on'); tx += tw + 12; });
+        // a console has a menu for the object and a tab for each open record; other apps have their navigation items
+        const console_ = !!(s.records || s.list || list(s.utility).length), open = console_ ? (s.records ? list(s.records).map((r) => r.label || r.id) : list(s.rows).flatMap((r) => (list(r.columns).length ? r.columns : [r]).flatMap((c) => list(c.components))).filter((c) => c.type === 'highlights').map((c) => s.tab || c.label || 'Record')).map((t) => fit(lab(t), 150, 11, true)) : [];
+        if (console_) {
+          const o = s.object || 'Cases', ow = wide(o) + 44; box(f, tx - 8, y, 1, 30, '', { fillColor: C.line }, 'rule');
+          spot(o, text(f, tx + 4, y, ow - 24, 28, open.length ? h(o) : `<b>${h(o)}</b>`, 11, open.length ? C.sub : C.ink)); pic(f, 'down', tx + ow - 26, y + 9, 12);
+          if (!open.length) box(f, tx - 7, y + 27, ow, 3, '', { fillColor: C.deep }, 'on');
+          tx += ow; box(f, tx - 8, y, 1, 30, '', { fillColor: C.line }, 'rule');
+        }
+        const tabs = console_ ? open : list(s.tabs).length ? s.tabs : [s.object || 'Home'];
+        if (console_ && list(s.tabs).length) say(`the console shows open records as tabs, so "tabs" (${s.tabs.map(lab).join(', ')}) is not drawn`);
+        tabs.forEach((t, k) => { const tw = wide(lab(t)) + 10, on = k === (s.activeTab || 0); if (tx + tw > W - 10) { say(`no room for the tab "${lab(t)}" in the navigation of "${s.label || s.id}"`); return; } spot(lab(t), text(f, tx, y, tw, 28, on ? `<b>${h(lab(t))}</b>` : h(lab(t)), 11, on ? C.ink : C.sub, { align: 'center' })); if (on) box(f, tx, y + 27, tw, 3, '', { fillColor: C.deep }, 'on'); tx += tw + 12; });
         y += 30;
       }
       box(f, 1, y, W - 2, 1, '', { fillColor: C.line }, 'rule');
@@ -323,20 +336,25 @@ export function build(spec, ctx) {
   /* ---- notes: cards of one size, beside a single screen or below several ---- */
   if (notes.length) {
     const total = X, N = notes.length, G = 14, beside = !many, bottom = HEAD + H + (under ? 40 + under * 26 : 26);
-    const extra = (n) => [['Data', n.data], ['Rule', n.rule], ['Shown to', n.audience]].filter((v) => v[1]);
-    const val = (n) => `<b>${h(n.title)}</b><br><font style="font-size:11px" color="${C.sub}">${h(n.text || '')}</font>` + extra(n).map(([k, v]) => `<br><font style="font-size:11px"><b>${k}:</b> ${h(v)}</font>`).join('');
-    const size = (w) => up10(Math.max(...notes.map((n) => Math.ceil(measure(val(n), { fontFamily: SANS, fontSize: 12, whiteSpace: 'wrap', align: 'left' }, w - 62).h) + 24 + (MADE[n.type] ? 26 : 0))));
+    // the same card as a persona: title, subtitle, then a section each for data, rule and audience
+    const parts = (n) => [['Data', n.data], ['Rule', n.rule], ['Shown to', n.audience]].filter((v) => v[1]).map(([k, v]) => `<font style="font-size:10px" color="#5c5c5c"><b>${k}</b></font><br><div style="margin-top:4px">${h(v)}</div>`);
+    const val = (n) => `<b>${h(n.title)}</b><br><font style="font-size:12px" color="#36425c">${h(n.text || '')}</font>`, tall = (v, size, w) => measure(v, { fontFamily: SANS, fontSize: size, whiteSpace: 'wrap', align: 'left' }, w).h;
+    const stack = (n, w) => { const v = parts(n); return secStack(w, 46, tall(val(n), 13, w - 58), v.length, (i, r) => tall(v[i], 12, r), MADE[n.type] ? 28 : 0); };
+    const size = (w) => up10(Math.max(...notes.map((n) => Math.max(64, stack(n, w).h))));
     let cols = 1, w = 310, x0 = X + 30, y0 = HEAD, hh;
-    if (beside) { hh = size(w); while (cols < 3 && Math.ceil(N / cols) * (hh + G) - G > H + 60) cols++; const r = Math.ceil(N / cols), free = (H - (r - 1) * G) / r; if (free > hh && free < hh * 1.6) hh = Math.floor(free); text('1', x0, 0, w, 38, '<b>Notes</b>', 15); } else {
+    if (beside) { hh = size(w); while (cols < 3 && Math.ceil(N / cols) * (hh + G) - G > H + 60) cols++; const r = Math.ceil(N / cols), free = (H - (r - 1) * G) / r; if (free > hh && free < hh * 1.2) hh = Math.floor(free); text('1', x0, 0, w, 38, '<b>Notes</b>', 15); } else {
       const most = Math.max(1, Math.floor((total + G) / (270 + G))); cols = Math.min(N, most);
       for (let c = most; c >= Math.max(1, Math.ceil(total / 560)); c--) if (N % c === 0) { cols = c; break; }
       x0 = 0; w = (total - (cols - 1) * G) / cols; y0 = bottom + 32; text('1', 0, bottom, total, 24, '<b>Notes</b>', 15); hh = size(w);
     }
     notes.forEach((n, i) => {
-      const m = MADE[n.type], c = box('1', x0 + (i % cols) * (w + G), y0 + Math.floor(i / cols) * (hh + G), w, hh, val(n), Object.assign(round(8), { strokeColor: '#b9d6f2', strokeWidth: 1.2, fontSize: 12, verticalAlign: 'top', spacingTop: 11, spacingLeft: 46, spacingRight: 12, container: '1', collapsible: '0', recursiveResize: '0' }), 'note');
+      const m = MADE[n.type], c = box('1', x0 + (i % cols) * (w + G), y0 + Math.floor(i / cols) * (hh + G), w, hh, '', Object.assign(round(8), { strokeColor: '#b9d6f2', strokeWidth: 1.2, sfdSec: '1', sfdCol: '1', container: '1', collapsible: '0', recursiveResize: '0' }), 'note');
       delete c.connectable;
       box(c, 12, 11, 24, 24, `<b>${i + 1}</b>`, { ellipse: '', fillColor: C.accent, fontColor: '#ffffff', fontSize: 11, align: 'center', whiteSpace: undefined }, 'no');
-      if (m) box(c, 46, hh - 30, wide(m[0], 10) + 18, 20, `<b>${m[0]}</b>`, Object.assign(round(4), { fillColor: solid(m[1]), fontColor: '#ffffff', fontSize: 10, align: 'center', whiteSpace: undefined }), 'made');
+      const L = stack(n, Math.round(w)), words = { part: '1', whiteSpace: 'wrap', verticalAlign: 'top' };
+      text(c, 46, 11, L.w, tall(val(n), 13, L.w), val(n), 13, C.ink, Object.assign({ sfdSp: 'name' }, words));
+      parts(n).forEach((v, k) => { const q = L.cells[k]; box(c, q.rule.x, q.rule.y, q.rule.w, 1, '', { fillColor: '#d5dbe6', part: '1', sfdSp: 'rule' }, 'note_rule'); text(c, q.text.x, q.text.y, q.text.w, q.text.h, v, 12, C.ink, Object.assign({ sfdSp: 'sec' }, words)); });
+      if (m) box(c, 46, hh - 30, wide(m[0], 10) + 18, 20, `<b>${m[0]}</b>`, Object.assign(round(4), { sfdSp: 'chip',  fillColor: solid(m[1]), fontColor: '#ffffff', fontSize: 10, align: 'center', whiteSpace: undefined }), 'made');
       delete n.screen;
     });
     if (N > 10) d.warnings.push(`${N} notes: keep the ones that settle a question (4 to 8 reads best)`);
