@@ -295,7 +295,19 @@ body.editing #inspector.open { padding: 0; }
 #inspector .vw-p font[color], #inspector .vw-p font[style*="color"] { color: inherit !important; }
 #inspector .vw-empty { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; color: var(--sub); font-size: 12.5px; }
 #inspector .vw-empty .ic { opacity: .6; }
-#inspector .vw-cap { margin-top: 4px; font: 12px/1.4 "JetBrains Mono", ui-monospace, Consolas, monospace; color: var(--sub); }
+#inspector .vw-p div { margin: 0 !important; }
+#inspector .rt-lab + .vw-body { margin-top: 0; }
+#inspector .vw-body + .rt-lab, #inspector .vw-f + .rt-lab { margin-top: 14px; }
+#inspector .vw-f { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; font: 12px/1.5 "JetBrains Mono", ui-monospace, Consolas, monospace; }
+#inspector .vw-f.m { grid-template-columns: 14px auto minmax(0, 1fr); gap: 5px 8px; }
+#inspector .vw-f i { font-style: normal; color: var(--sub); text-align: center; }
+#inspector .vw-f b { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+#inspector .vw-f span { color: var(--sub); overflow-wrap: anywhere; }
+#inspector .vw-f .more { grid-column: 1 / -1; }
+#inspector .vw-key { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 7px 8px; align-items: center; font-size: 13px; color: var(--ink); }
+#inspector .vw-k { display: grid; place-items: center; }
+#inspector .vw-k img { height: 16px; max-width: 26px; }
+#inspector .vw-badge { display: inline-block; padding: 1px 8px; border: 1px solid; border-radius: 6px; font: 600 11px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; }
 
 /* segmented choices (icon place, label place) */
 #inspector .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -365,7 +377,7 @@ body.editing #inspector.open { padding: 0; }
 #inspector .ksw { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; margin: 0; transition: border-color .15s, transform .12s; }
 #inspector .ksw:hover { border-color: var(--accent); transform: translateY(-1px); }
 #inspector .ksw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
-#inspector .kchip { width: 14px; height: 14px; border: 1.5px solid; border-radius: 4px; }
+#inspector .kchip { display: grid; place-items: center; width: 14px; height: 14px; border: 1.5px solid; border-radius: 4px; font: 700 9px/1 Inter, sans-serif; }
 #inspector .kline { width: 20px; height: 0; border-top: 2px solid; }
 #inspector .krow .ktext { height: 32px; }
 #inspector .kchip.dot { border-radius: 50%; }

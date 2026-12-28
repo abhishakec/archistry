@@ -539,7 +539,7 @@
     var M = tmBuild(c), E = tmEntries(M), nb = function (a, z) { return E.slice(a, z).filter(function (e) { return !e.look.blank; }); };
     var tb = M.boxes.filter(function (k) { return k.kind === 'title'; })[0], eb = M.boxes.filter(function (k) { return k.kind === 'eyebrow'; })[0];
     var ti = nb(0, tb.a).length, tn = nb(tb.a, tb.a + tb.n).length || 1;
-    return { title: ps.slice(ti, ti + tn).map(function (p) { return p.text; }).join(' ') || c.id, eyebrow: eb && eb.n ? nb(eb.a, eb.a + eb.n).map(function (e) { return e.look.text; }).join(' · ') : '', rest: ps.slice(ti + tn), all: ps, ti: ti };
+    return { title: ps.slice(ti, ti + tn).map(function (p) { return p.text; }).join(' ') || c.id, eyebrow: eb && eb.n ? nb(eb.a, eb.a + eb.n).map(function (e) { return e.look.text; }).join(' · ') : '', rest: ps.slice(ti + tn), label: (M.boxes.filter(function (k) { return k.kind === 'body'; })[0] || { label: 'Body' }).label, all: ps, ti: ti };
   }
   function unitName(c) { if (isPill(c)) return unitName(cellById(c.parent)); var t = plain(c.value); if (!t && c.vertex) { var k = descendants(c.id).filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || c.id; }
   // light the toolbar buttons for the formatting at the cursor
@@ -1094,11 +1094,37 @@
     [it.mark, it.text].forEach(function (k) { if (!k) return; var j = cs.indexOf(k); if (j >= 0) cs.splice(j, 1); });
     relayoutKey(key);
   }
+  // View mode: what a box holds, under the same labels as in edit mode (Subtitle or Body, Fields, Methods, Key items, Badge).
+  function keyChip(it) {
+    if (isSysIcon(it.mark)) return sysThumb({ img: it.mark.style.image });
+    var st = it.mark.style, dk = S.theme === 'dark', at = function (v, kind, d) { return (dk ? MX.themeColor(v, 'dark', kind) : MX.normColor(v)) || d; }, col = at(st.strokeColor, 'stroke', '#0176d3'); // as on the canvas
+    return it.line ? '<span class="kline" style="border-top-color:' + col + (st.dashed === '1' ? ';border-top-style:dashed' : '') + '"></span>' : '<span class="kchip' + (isDot(it.mark) ? ' dot' : '') + '" style="background:' + at(st.fillColor, 'fill', '#ffffff') + ';border-color:' + col + (st.fontColor ? ';color:' + at(st.fontColor, 'font', 'inherit') : '') + '">' + esc(plain(it.mark.value)) + '</span>';
+  }
+  function detailsHtml(c, ct) {
+    var h = '', lab = function (t) { return '<div class="rt-lab">' + t + '</div>'; }, bd = badgeOf(c), key = keyOf(c);
+    if (key) return '<section class="ip-sec"><h4>Key items</h4><div class="vw-key">' + keyParts(key).items.map(function (it) { return '<span class="vw-k">' + keyChip(it) + '</span><span>' + esc(it.text ? plain(it.text.value) : '') + '</span>'; }).join('') + '</div></section>';
+    var text = isTbl(c) ? ct.rest.filter(function (p) { return p.cell.style.sfdTp === 'title'; }) : ct.rest;
+    if (text.length) h += lab(ct.label) + '<div class="vw-body">' + text.map(function (p) {
+      return '<div class="vw-p' + (p.mono ? ' mono' : '') + (p.bold ? ' bold' : '') + (p.size >= 12.5 ? ' big' : '') + (p.size <= 9 ? ' small' : '') + '">' + p.html + '</div>';
+    }).join('') + '</div>';
+    var list = function (t, rows, marks) {
+      if (rows.length) h += lab(t) + '<div class="vw-f' + (marks ? ' m' : '') + '">' + rows.map(function (v) {
+        var m = marks && marks.filter(function (x) { return x[0] === v.mark; })[0];
+        return v.more ? '<span class="more">' + esc(v.more) + '</span>' : (marks ? '<i' + (m && m[0] ? ' title="' + m[1] + '"' : '') + '>' + esc(v.mark) + '</i>' : '') + '<b>' + esc(v.name) + '</b><span>' + esc(v.type) + '</span>';
+      }).join('') + '</div>';
+    };
+    if (isTbl(c)) [['f', 'Fields'], ['m', 'Methods']].forEach(function (x) {
+      list(x[1], tblRows(c).filter(function (r) { return r.sec === x[0]; }).map(function (r) { return r.more ? { more: tblText(r.more) } : tblData(c, r); }), TBL_MARKS[c.style.sfdTbl] || TBL_MARKS.data);
+    });
+    else list('Fields', fieldRows(c).map(function (r) { return rowParts(r.value); }));
+    if (h) h = '<section class="ip-sec"><h4>Details</h4>' + h + '</section>';
+    if (bd) h += '<section class="ip-sec"><h4>Badge</h4><span class="vw-badge" style="background:' + (MX.normColor(bd.style.fillColor) || 'transparent') + ';border-color:' + (MX.normColor(bd.style.strokeColor) || 'transparent') + ';color:' + (MX.normColor(bd.style.fontColor) || 'inherit') + '">' + esc(plain(bd.value)) + '</span></section>';
+    return h;
+  }
   function keySection(key) {
     var P = keyParts(key);
     var rows = P.items.map(function (it, i) {
-      var col = keyColourOf(it), fill = MX.normColor(it.mark.style.fillColor) || '#ffffff';
-      var chip = it.line ? '<span class="kline" style="border-top-color:' + col + (it.mark.style.dashed === '1' ? ';border-top-style:dashed' : '') + '"></span>' : '<span class="kchip' + (isDot(it.mark) ? ' dot' : '') + '" style="background:' + fill + ';border-color:' + col + '"></span>';
+      var col = keyColourOf(it), chip = keyChip(it);
       var sid = isSysIcon(it.mark) ? it.mark.style.sfdDot : null;
       return '<div class="krow">' + (sid ? sysIcoBtn({ id: sid, label: it.text ? plain(it.text.value) : '', img: it.mark.style.image }) : '<label class="ksw" title="Colour of this item">' + chip + '<input type="color" data-kcol="' + i + '" value="' + col + '" aria-label="Colour of item ' + (i + 1) + '"></label>') +
         '<input type="text" class="ktext" data-ktext="' + i + '" value="' + esc(it.text ? plain(it.text.value) : '') + '" aria-label="Label of item ' + (i + 1) + '">' +
@@ -1613,16 +1639,11 @@
         var stF = f.style || {}, dk = S.theme === 'dark', accent = (dk ? MX.themeColor(stF.strokeColor, 'dark', 'stroke') : MX.normColor(stF.strokeColor)) || 'var(--accent)', tint = (dk ? MX.themeColor(stF.fillColor, 'dark', 'fill') : MX.normColor(stF.fillColor)) || 'var(--hover)';
         h += '<div class="vw-head" style="--k:' + accent + ';--t:' + tint + '">' +
           (ct.eyebrow ? '<div class="vw-eb">' + esc(ct.eyebrow) + '</div>' : '') +
-          '<div class="vw-title">' + esc(ct.title) + '</div>' + (ct.rest.length === 1 && ct.rest[0].mono ? '<div class="vw-cap">' + esc(ct.rest[0].text) + '</div>' : '') +
+          '<div class="vw-title">' + esc(ct.title) + '</div>' +
           '<div class="vw-stats"><span class="vw-chip" title="Connectors coming in">' + ic('in') + '<b>' + ins.length + '</b> in</span><span class="vw-chip" title="Connectors going out">' + ic('out') + '<b>' + outs.length + '</b> out</span></div></div>';
-        if (ct.rest.length && !(ct.rest.length === 1 && ct.rest[0].mono)) {
-          h += '<section class="ip-sec"><h4>Details</h4><div class="vw-body">' + ct.rest.map(function (p) {
-            var cls = 'vw-p' + (p.mono ? ' mono' : '') + (p.bold ? ' bold' : '') + (p.size >= 12.5 ? ' big' : '') + (p.size <= 9 ? ' small' : '');
-            return '<div class="' + cls + '">' + p.html + '</div>';
-          }).join('') + '</div></section>';
-        }
+        h += detailsHtml(f, ct);
         var fd = dotsOf(f); if (fd.length) h += '<section class="ip-sec"><h4>Systems</h4><ul class="nb sysl">' + fd.map(function (k) { return '<li>' + sysThumb({ img: k.style.image, col: MX.normColor(k.style.fillColor) || '#706e6b' }) + '<span class="nb-n">' + esc(k.tooltip || k.style.sfdDot) + '</span></li>'; }).join('') + '</ul></section>';
-        if (f.tooltip || f.link) h += '<section class="ip-sec">' + (f.tooltip ? '<p class="info">' + esc(f.tooltip) + '</p>' : '') + (f.link ? '<button class="ibtn" id="i-open">' + ic('route') + '<span>' + (/^data:page/.test(f.link) ? 'Open drill-down page' : 'Open link') + '</span></button>' : '') + '</section>';
+        if (f.tooltip || f.link) h += '<section class="ip-sec">' + (f.link ? '<h4>Link</h4>' : '') + (f.tooltip ? '<p class="info">' + esc(f.tooltip) + '</p>' : '') + (f.link ? '<button class="ibtn" id="i-open">' + ic('route') + '<span>' + (/^data:page/.test(f.link) ? 'Open drill-down page' : 'Open link') + '</span></button>' : '') + '</section>';
         if (ins.length) h += '<section class="ip-sec"><h4>Comes from</h4><ul class="nb">' + ins.map(item).join('') + '</ul></section>';
         if (outs.length) h += '<section class="ip-sec"><h4>Goes to</h4><ul class="nb">' + outs.map(item).join('') + '</ul></section>';
         if (!ins.length && !outs.length) h += '<section class="ip-sec"><h4>Connections</h4><p class="vw-empty">' + ic('route') + '<span>Nothing connects to this box.</span></p></section>';
