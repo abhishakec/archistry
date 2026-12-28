@@ -1,7 +1,7 @@
 {
   "type": "risk-matrix",
   "title": "Go-Live Risks",
-  "subtitle": "Programme risks plotted by likelihood and impact — review weekly in the steering committee",
+  "subtitle": "Likelihood, impact, owner and response for each risk; reviewed weekly by the steering group",
   "illustrative": true,
   "grid": 5,
   "xAxis": {
@@ -14,16 +14,74 @@
   },
   "items": [
     {
-      "label": "R1 Data migration quality",
+      "id": "R1",
+      "label": "Poor migrated data",
       "x": 4,
       "y": 4,
-      "note": "Duplicate accounts in legacy CRM"
+      "note": "Duplicate accounts in the legacy CRM",
+      "response": "Mitigate",
+      "action": "Cleanse now, run two mock loads",
+      "owner": "Data lead"
     },
-    { "label": "R2 ERP API rate limits", "x": 3, "y": 4 },
-    { "label": "R3 UAT availability", "x": 4, "y": 3 },
-    { "label": "R4 Agent hallucination", "x": 2, "y": 5 },
-    { "label": "R5 SSO cutover", "x": 2, "y": 3 },
-    { "label": "R6 Training attendance", "x": 3, "y": 2 },
-    { "label": "R7 Sandbox refresh delay", "x": 1, "y": 2 }
+    {
+      "id": "R2",
+      "label": "ERP API rate limits",
+      "x": 3,
+      "y": 4,
+      "note": "Order sync peaks at month end",
+      "response": "Mitigate",
+      "action": "Batch and queue calls outside the peak",
+      "owner": "Architect"
+    },
+    {
+      "id": "R3",
+      "label": "UAT availability",
+      "x": 4,
+      "y": 3,
+      "note": "Testers also run the daily service",
+      "response": "Mitigate",
+      "action": "Book testers early, backfill the shifts",
+      "owner": "Test lead"
+    },
+    {
+      "id": "R4",
+      "label": "Wrong agent answers",
+      "x": 2,
+      "y": 5,
+      "note": "Agentforce replies without a source",
+      "response": "Mitigate",
+      "action": "Ground on Knowledge, hand over when unsure",
+      "owner": "AI lead"
+    },
+    {
+      "id": "R5",
+      "label": "SSO cutover fails",
+      "x": 2,
+      "y": 3,
+      "note": "Users cannot log in on day one",
+      "response": "Mitigate",
+      "action": "Rehearse in the full sandbox, keep a fallback",
+      "owner": "Security"
+    },
+    {
+      "id": "R6",
+      "label": "Low training turnout",
+      "x": 3,
+      "y": 2,
+      "note": "Shifts clash with the sessions",
+      "response": "Mitigate",
+      "action": "Short sessions per shift, floor walkers",
+      "owner": "Change lead"
+    },
+    {
+      "id": "R7",
+      "label": "Late sandbox refresh",
+      "x": 1,
+      "y": 2,
+      "note": "Full copy takes several days",
+      "response": "Accept",
+      "action": "Book the refresh two weeks ahead",
+      "owner": "Admin"
+    }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "type": "stakeholder-map",
   "title": "Service Transformation",
-  "subtitle": "Power / interest grid used to plan engagement before discovery workshops",
+  "subtitle": "Who decides, who is affected and how we engage each group before the discovery workshops",
   "illustrative": true,
   "xAxis": {
     "label": "Interest in the programme",
@@ -16,35 +16,109 @@
   "quadrants": [
     {
       "label": "Keep satisfied",
-      "sub": "Brief monthly, no surprises",
-      "kind": "warning"
+      "group": "Change sponsors",
+      "sub": "Monthly briefing, one page, no surprises",
+      "kind": "purple"
     },
     {
       "label": "Manage closely",
-      "sub": "Weekly, co-design decisions",
+      "group": "Change makers",
+      "sub": "Weekly session, design decisions made together",
       "kind": "success"
     },
-    { "label": "Monitor", "sub": "Newsletter only", "kind": "muted" },
+    {
+      "label": "Monitor",
+      "group": "Onlookers",
+      "sub": "Newsletter and an open Slack channel",
+      "kind": "muted"
+    },
     {
       "label": "Keep informed",
-      "sub": "Demos and show-and-tells",
+      "group": "Change adopters",
+      "sub": "Demo every sprint, champions run the training",
       "kind": "salesforce"
     }
   ],
   "items": [
-    { "label": "CFO", "x": 0.2, "y": 0.9 },
-    { "label": "CISO", "x": 0.3, "y": 0.72 },
+    {
+      "label": "Chief Financial Officer",
+      "sub": "Approves the business case",
+      "x": 0.15,
+      "y": 0.95,
+      "stance": "Neutral",
+      "owner": "Sponsor"
+    },
+    {
+      "label": "Security Officer",
+      "sub": "Signs off access and data",
+      "x": 0.2,
+      "y": 0.65,
+      "stance": "Concerned",
+      "owner": "Architect"
+    },
+    {
+      "label": "Works Council",
+      "sub": "Agrees to agent monitoring",
+      "x": 0.42,
+      "y": 0.8,
+      "stance": "Critical",
+      "owner": "HR lead"
+    },
     {
       "label": "Chief Customer Officer",
-      "x": 0.85,
-      "y": 0.92,
-      "kind": "success"
+      "sub": "Owns the service vision",
+      "x": 0.92,
+      "y": 0.95,
+      "stance": "Champion",
+      "owner": "Sponsor"
     },
-    { "label": "Head of Service Ops", "x": 0.75, "y": 0.75, "kind": "success" },
-    { "label": "IT Architecture Board", "x": 0.6, "y": 0.62 },
-    { "label": "Contact centre agents", "x": 0.88, "y": 0.3 },
-    { "label": "Team leaders", "x": 0.68, "y": 0.4 },
-    { "label": "Marketing ops", "x": 0.3, "y": 0.25 },
-    { "label": "Works council", "x": 0.4, "y": 0.82 }
+    {
+      "label": "Head of Service",
+      "sub": "Decides on processes",
+      "x": 0.85,
+      "y": 0.7,
+      "stance": "Champion",
+      "owner": "Service lead"
+    },
+    {
+      "label": "IT Architecture Board",
+      "sub": "Approves integrations",
+      "x": 0.6,
+      "y": 0.62,
+      "stance": "Supporter",
+      "owner": "Architect"
+    },
+    {
+      "label": "Marketing Operations",
+      "sub": "Shares customer data",
+      "x": 0.35,
+      "y": 0.35,
+      "stance": "Supporter",
+      "owner": "Data lead"
+    },
+    {
+      "label": "Field Sales",
+      "sub": "Sees open cases on accounts",
+      "x": 0.15,
+      "y": 0.2,
+      "stance": "Neutral",
+      "owner": "Change lead"
+    },
+    {
+      "label": "Team Leaders",
+      "sub": "Coach the agents every day",
+      "x": 0.65,
+      "y": 0.4,
+      "stance": "Supporter",
+      "owner": "Change lead"
+    },
+    {
+      "label": "Contact Centre Agents",
+      "sub": "Work in the console all day",
+      "x": 0.92,
+      "y": 0.2,
+      "stance": "Concerned",
+      "owner": "Change lead"
+    }
   ]
 }

@@ -57,7 +57,7 @@ comfortable page; split by section beyond that.
   "xAxis": { "label": "Delivery effort", "low": "Low", "high": "High" },
   "yAxis": { "label": "Business value", "low": "Low", "high": "High" },
   "quadrants": [
-    { "label": "Quick wins", "sub": "Do first", "kind": "success" },
+    { "label": "Quick wins", "sub": "Do first", "kind": "success", "badge": "Release 1" },
     { "label": "Strategic bets", "kind": "salesforce" },
     { "label": "Fill-ins", "kind": "muted" },
     { "label": "Reconsider", "kind": "warning" }
@@ -70,10 +70,37 @@ comfortable page; split by section beyond that.
 ```
 
 `quadrants` are listed top-left, top-right, bottom-left, bottom-right. Item `x`
-and `y` run from 0 (low) to 1 (high). Items stay inside their quadrant and are
-nudged apart when they collide. For a stakeholder map: x = interest, y =
-influence, quadrants "Keep satisfied", "Manage closely", "Monitor", "Keep
-informed".
+and `y` run from 0 (low) to 1 (high). Every item is a white card of one size and
+gets the free place nearest to its value inside its quadrant, so cards never
+touch and always line up. The solid axis arrows carry the axis name with `low`
+and `high`. Two to five items per quadrant look best.
+
+| Field           | Meaning                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| quadrant        | `label`, `sub` (one line: what to do), `kind` (its colour), `icon` (chosen from the label; `false` = none), `badge` (a pill, not on a stakeholder map) |
+| item            | `label`, `x`, `y`, `sub`, `icon` (chosen from the label; `false` = none), `kind` (own colour, explained in the key), `note` (tooltip), `link`            |
+| `rank` (item)   | The number on the card. A prioritization matrix sets it itself: quadrant by quadrant, best value for the effort first, when the x axis is effort, cost, complexity, time or risk                                   |
+| `stance` (item) | Pill with the stance today: Champion, Supporter, Neutral, Concerned, Critical                                                                           |
+| `owner` (item)  | Who keeps the contact, one or two words                                                                                                                 |
+
+- **prioritization-matrix**: without a `sub` a card shows its scores from 1 to 10,
+  named after the last word of each axis label ("Value 9 · Effort 2").
+- **stakeholder-map**: x = interest, y = influence; quadrants "Keep satisfied",
+  "Manage closely", "Monitor", "Keep informed". Each quadrant has a solid rail
+  with the strategy; `group` names the people in it ("Change makers") and `sub`
+  says how you engage them. Give each stakeholder a `sub` (what they decide),
+  `stance` and `owner`.
+
+```json
+{
+  "label": "Security Officer",
+  "sub": "Signs off access and data",
+  "x": 0.2,
+  "y": 0.65,
+  "stance": "Concerned",
+  "owner": "Architect"
+}
+```
 
 ## Heat grid (risk matrix)
 
@@ -91,19 +118,33 @@ informed".
   },
   "items": [
     {
-      "label": "R1 Data migration quality",
+      "id": "R1",
+      "label": "Poor migrated data",
       "x": 4,
       "y": 4,
-      "note": "Duplicates in legacy CRM"
+      "note": "Duplicate accounts in the legacy CRM",
+      "response": "Mitigate",
+      "action": "Cleanse now, run two mock loads",
+      "owner": "Data lead"
     }
   ]
 }
 ```
 
-`x` and `y` are whole numbers from 1 to `grid`. Cells wash green → amber → red
-toward the top-right; the single highest-scoring risk gets the terracotta
-accent. Give each risk a short id in its label and keep the detail in the RAID
-log. Three items fit in one cell.
+Item `x` and `y` are cell numbers from 1. The score is likelihood x impact and
+sets the colour (on a 5x5 grid): low 1 to 4, medium 5 to 9, high 10 to 12,
+extreme 15 to 25. An empty cell shows its score, a risk sits in its cell with its
+number and name; a crowded cell shows only the numbers. Keep names to two or
+three words.
+
+The register beside the map lists the risks, highest score first: `id` (or a
+number at the start of the label, else R1, R2 and so on), `label`, `note` (the
+cause), `response` (Avoid, Mitigate, Transfer, Accept), `action` (what is being
+done) and `owner`. Without a `response` it shows the usual one of its level.
+
+`heatLabels` (`{ "success", "warning", "danger", "extreme" }`) replaces the words
+in the key, for example `"danger": "High: mitigate now"`. With `danger` but no
+`extreme` the map has three levels. `"heat": true` makes a heat grid of a 2x2.
 
 ## Board
 
