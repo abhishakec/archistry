@@ -57,7 +57,7 @@ Types: `customer-journey` (aliases `journey-map`, `user-journey`) and
 
 | Field                                                     | Meaning                                                                                                        |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `persona`                                                 | Optional banner: `name`, `role`, `goal`, `scenario`, `icon`                                                    |
+| `persona`                                                 | Optional banner: `name`, `role`, `goal`, `scenario`, `expects`, `sections`, `icon`                              |
 | `phases`                                                  | Strings or `{ label, sub, kind }`. Four to seven                                                               |
 | `rows`                                                    | In display order. Each row has one cell per phase                                                              |
 | row `cells`                                               | A string, or a list of strings (bullets; with `"style": "chips"` they become pills)                            |
@@ -91,7 +91,12 @@ most.
 - An emotion entry may carry `"moment": "Moment of truth"` for a tag of its own.
   Scores may be halves (-1.5), so that a run of bad stages still shows its lowest.
 - Usual row names get a line icon; `"icon"` on a row picks another.
-- `persona.expects` adds a third fact beside the goal and the scenario.
+- `persona.expects` adds a third section beside the goal and the scenario;
+  `persona.sections` adds any others: `[{ "title": "Devices", "text": "Phone and laptop" }]`.
+  They stand side by side and wrap to a second row when there are many.
+- In the HTML editor the banner has a title, a subtitle and a list of sections to
+  add, edit or delete. A point on the feeling line has its word and its face; a new
+  face does not move the point.
 
 ## Service blueprint
 

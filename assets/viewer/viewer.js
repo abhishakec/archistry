@@ -103,6 +103,7 @@
   function isPill(c) { return !!(c && c.vertex && c.style.sfdPill === '1'); }
   function resolveUnit(id) {
     var c = cellById(id), guard = 0, kb = c && cellById(c.parent);
+    if (c && c.style.sfdLabelOf && cellById(c.style.sfdLabelOf)) return cellById(c.style.sfdLabelOf); // the words of a connector stand for the connector
     if (kb && kb.style.sfdHeader === 'key') return kb; // the key under the diagram has no fill to click on: any of its parts stands for it
     while (c && c.vertex && c.style.part === '1' && !isPanelPart(c) && !(S.editing && (isPill(c) || (c.style.shape === 'image' && isMock(c)))) && guard++ < 10) { var p = cellById(c.parent); if (p && p.edge) return p; if (!p || !p.vertex) break; c = p; } // a number on a connector stands for the connector
     return c;
@@ -871,7 +872,7 @@
     p.same = {}; cs.forEach(function (c) { p.same[c.id] = now[c.id] === undefined ? c.value : now[c.id]; });
   }
   function dotSync() {
-    pillSync(); sameSync(); tblSync();
+    pillSync(); sameSync(); tblSync(); secSync();
     var byId = {}, done = {}; page().cells.forEach(function (c) { byId[c.id] = c; });
     page().cells.forEach(function (k) {
       if (!isDot(k) || isKeyDot(k) || done[k.parent]) return; done[k.parent] = 1;
@@ -1109,7 +1110,10 @@
     var h = '', lab = function (t) { return '<div class="rt-lab">' + t + '</div>'; }, bd = badgeOf(c), key = keyOf(c);
     if (key) return '<section class="ip-sec"><h4>Key items</h4><div class="vw-key">' + keyParts(key).items.map(function (it) { return '<span class="vw-k">' + keyChip(it) + '</span><span>' + esc(it.text ? plain(it.text.value) : '') + '</span>'; }).join('') + '</div></section>';
     var text = isTbl(c) ? ct.rest.filter(function (p) { return p.cell.style.sfdTp === 'title'; }) : ct.rest;
-    if (text.length) h += lab(ct.label) + '<div class="vw-body">' + text.map(function (p) {
+    if (isSec(c)) { // the same labels as in the editor: the subtitle, then each section under its own title
+      var bs = tmBuild(c).boxes, put = function (t, b) { if (!tmBlank(b.cur)) h += lab(esc(t)) + '<div class="vw-body"><div class="vw-p">' + b.cur + '</div></div>'; };
+      put('Subtitle', bs[1]); for (var i = 2; i < bs.length; i += 2) put(plain(bs[i].cur) || 'Section', bs[i + 1]);
+    } else if (text.length) h += lab(ct.label) + '<div class="vw-body">' + text.map(function (p) {
       return '<div class="vw-p' + (p.mono ? ' mono' : '') + (p.bold ? ' bold' : '') + (p.size >= 12.5 ? ' big' : '') + (p.size <= 9 ? ' small' : '') + '">' + p.html + '</div>';
     }).join('') + '</div>';
     var list = function (t, rows, marks) {
@@ -1145,7 +1149,7 @@
   var REMOVED_ICONS = [];
   function iconUris() {
     var seen = []; REMOVED_ICONS.forEach(function (u) { u = tileShape(u, false); if (seen.indexOf(u) < 0) seen.push(u); });
-    file.pages.forEach(function (p) { p.cells.forEach(function (c) { if (c.vertex && c.style.shape === 'image' && c.style.image) { var u = tileShape(c.style.image, false); if (seen.indexOf(u) < 0) seen.push(u); } }); });
+    file.pages.forEach(function (p) { p.cells.forEach(function (c) { if (c.vertex && c.style.shape === 'image' && c.style.image && c.style.sfdMood === undefined) { var u = tileShape(c.style.image, false); if (seen.indexOf(u) < 0) seen.push(u); } }); });
     return seen;
   }
   // An icon comes back where the old one was (the text makes room again); a card that never had one gets it at the left.
@@ -1184,7 +1188,7 @@
     if (st.sfdIcoBase) { var b = st.sfdIcoBase.split(','); b[2] = st.spacingLeft; b[3] = st.spacingRight; st.sfdIcoBase = b.join(','); }
   }
   function addIcon(card, uri) {
-    var st = card.style, pill = isOval(card), sz = (st.sfdIcoBase && +st.sfdIcoBase.split(',')[6]) || (pill ? 24 : isTbl(card) ? 32 : 22); uri = tileShape(uri, pill);
+    var st = card.style, pill = isOval(card), sec = isSec(card), sz = sec ? 44 : (st.sfdIcoBase && +st.sfdIcoBase.split(',')[6]) || (pill ? 24 : isTbl(card) ? 32 : 22); uri = tileShape(uri, pill);
     if (isZone(card)) { // a 38px tile in the top left corner; the header text starts beside it
       zoneMark(card);
       var zi = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 16, y: 16, w: 38, h: 38, relative: false } };
@@ -1193,9 +1197,9 @@
       st.spacingLeft = '66'; zoneFit(card);
       return zi;
     }
-    var ico = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 8, y: Math.round((card.geo.h - bandOf(card) - sz) / 2), w: sz, h: sz, relative: false } };
+    var ico = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: sec ? 14 : 8, y: Math.round((card.geo.h - bandOf(card) - sz) / 2), w: sz, h: sz, relative: false } };
     var cs = page().cells, at = cs.indexOf(card), after = at; cs.forEach(function (k, i) { if (k.parent === card.id) after = Math.max(after, i); });
-    var spare = isTbl(card) ? tblSpare(card) : 0; cs.splice(after + 1, 0, ico);
+    var spare = isTbl(card) ? tblSpare(card) : 0; cs.splice(after + 1, 0, ico); if (sec) return ico;
     if (isTbl(card)) { delete st.sfdIco; fitTbl(card, null, spare); return ico; }
     if (st.sfdIcoBase) { placeIcon(card, 'default'); pillGap(card); return ico; }
     if (pill && plain(card.value)) pillGap(card);
@@ -1207,8 +1211,9 @@
   }
   // the picker on an icon swaps its picture in place (a round tile stays round); on a box it adds an icon
   function setIcon(c, uri) {
+    var had = c.style.shape !== 'image' && iconOf(c); if (had) c = had;
     if (c.style.shape !== 'image') { addIcon(c, uri); fitText(c); return; }
-    c.style.image = tileShape(uri, tileShape(c.style.image, false) !== c.style.image);
+    c.style.image = tileShape(uri, tileShape(c.style.image, false) !== c.style.image); delete c.style.sfdMood;
   }
   function iconPicker() {
     var uris = iconUris();
@@ -1518,14 +1523,14 @@
       var subTxt = '';
       if (cells.length === 1 && isEdge) { var sc = c.source && cellById(c.source), tc = c.target && cellById(c.target); subTxt = (sc ? unitName(sc) : 'free end') + ' \u2192 ' + (tc ? unitName(tc) : 'free end'); }
       else if (cells.length === 1 && isPill(c)) subTxt = page().cells.filter(function (e) { return e.edge && e.target === c.id && cellById(e.source); }).map(function (e) { return unitName(cellById(e.source)); }).join(', ') + ' \u2192 ' + unitName(c);
-      else if (cells.length === 1) { var ct = cardTitle(c); subTxt = isImgCell(c) ? unitName(cellById(c.parent)) : ct.title || unitName(c); }
+      else if (cells.length === 1) { var ct = cardTitle(c); var pc = cellById(c.parent); subTxt = isPic(c) ? plain(wordOf(c).value) || 'No word yet' : isImgCell(c) ? (pc && pc.vertex ? unitName(pc) : 'Pick another picture below') : ct.title || unitName(c); }
       else subTxt = 'Changes apply to every selected item';
       h += '<div class="ip-head"><span class="ip-kind">' + ic(isEdge ? 'route' : 'square') + '</span><div class="ip-names"><div class="ip-title">' + esc(titleTxt) + '</div><div class="ip-sub" title="' + esc(subTxt) + '">' + esc(subTxt) + '</div></div></div>';
       // text
       var keyBox = cells.length === 1 ? keyOf(c) : null;
       var isImg = cells.length === 1 && c.vertex && c.style.shape === 'image';
       if (keyBox) h += keySection(keyBox);
-      else if (isImg) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
+      else if (isImg && !isPic(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
       else h += '<section class="ip-sec"><h4>Text</h4>' + (cells.length === 1 ? '<button type="button" class="h4-act" id="rt-reset" title="Put the text back as it was when this file was opened">' + ic('reset') + '<span>Reset</span></button>' : '') + '<div class="rt-tool" role="toolbar" aria-label="Text formatting">' +
         tbtn('bold', 'bold', 'Bold (Ctrl+B)') + tbtn('italic', 'italic', 'Italic (Ctrl+I)') + tbtn('underline', 'underline', 'Underline (Ctrl+U)') +
         tbtn('ul', 'list', 'Bulleted list (click again to remove)') + tbtn('ol', 'listOrdered', 'Numbered list (click again to remove)') +
@@ -1533,7 +1538,7 @@
         '<label class="rt-btn rt-colour" title="Colour of the selected words">' + ic('letter') + '<span class="rt-swatch" style="background:#032d60"></span><input type="color" id="rt-color" value="#032d60" aria-label="Text colour"></label>' +
         tbtn('clear', 'eraser', 'Clear formatting') +
         abtn('left', 'alignLeft', 'Align left') + abtn('center', 'alignCenter', 'Centre') + abtn('right', 'alignRight', 'Align right') +
-        (cells.length === 1 && isTbl(c) ? '' : vbtn('top', 'vTop', 'Top of the box') + vbtn('middle', 'vMiddle', 'Middle of the box') + vbtn('bottom', 'vBottom', 'Bottom of the box')) +
+        (cells.length === 1 && (isTbl(c) || isSec(c) || isPic(c)) ? '' : vbtn('top', 'vTop', 'Top of the box') + vbtn('middle', 'vMiddle', 'Middle of the box') + vbtn('bottom', 'vBottom', 'Bottom of the box')) +
         '<button type="button" class="rt-btn" id="rt-space" title="Space before and after the lines you are in" aria-label="Line spacing" aria-expanded="false">' + ic('spacing') + '</button>' +
         '<div class="rt-size" id="rt-sizewrap"><button type="button" class="rt-sizebtn" id="rt-sizebtn" title="Text size: of the selected words, or of the whole box when nothing is selected" aria-haspopup="listbox" aria-expanded="false"><span id="rt-sizeval">12</span>' + ic('chevron') + '</button>' +
           '<div class="rt-sizepop" id="rt-sizepop" role="listbox" aria-label="Text size" hidden><label class="rt-sizecustom"><span>Size</span><input type="number" id="rt-sizein" min="4" max="200" step="1" aria-label="Custom size in pixels"><i>px</i></label>' +
@@ -1541,7 +1546,7 @@
         '<div class="rt-space" id="rt-spacerow" hidden><span class="rs-t">' + ic('spacing') + 'Space</span>' +
           '<label class="rs-f"><span>Before</span><input type="number" id="rt-sb" min="0" max="60" step="2" value="0" aria-label="Space before, in pixels"><i>px</i></label>' +
           '<label class="rs-f"><span>After</span><input type="number" id="rt-sa" min="0" max="60" step="2" value="0" aria-label="Space after, in pixels"><i>px</i></label></div>' +
-        '</div>' + richBoxes(cells) + '<p class="ip-hint ip-info">' + ic('info') + '<span>Select words, then format them. Alignment applies to the whole shape.</span></p></section>';
+        '</div>' + richBoxes(cells) + '<p class="ip-hint ip-info">' + ic('info') + '<span>Select words, then format them. Alignment applies to the whole shape.</span></p></section>' + (isPic(c) && cells.length === 1 ? '<section class="ip-sec"><h4>Icon</h4>' + moodHtml(c) + iconPicker() + '</section>' : '');
       // colour
       h += '<section class="ip-sec"><h4>Colour</h4>';
       if (!isEdge) h += '<span class="fl">Salesforce palette</span><div class="swatches" role="group" aria-label="Salesforce palette">' + KINDS.map(function (k, i) { return '<button type="button" class="sw" data-kind="' + i + '" title="' + k[2] + '" aria-label="' + k[2] + '" style="background:' + k[0] + ';border-color:' + k[1] + '"></button>'; }).join('') + '</div>';
@@ -1600,7 +1605,7 @@
           '<span class="fl">Position</span>' + segBtns('data-lpos', [['l', 'bBL', 'Bottom left'], ['c', 'bBC', 'Bottom centre'], ['r', 'bBR', 'Bottom right']], linkPos(c, lt)) +
           '<span class="fl">Colours</span><div class="cgrid" data-lk>' + bRow('l-fill', lt, 'fillColor', 'Fill', '#ffffff', true) + bRow('l-stroke', lt, 'strokeColor', 'Border', '#0176d3', true) + bRow('l-font', lt, 'fontColor', 'Text', '#0176d3', false) + '</div>' : '<div class="stack">' + ibtn('i-ladd', 'plus', 'Show a link tag', 'Add a tag on the shape for this link') + '</div>') + '<p class="ip-hint">A web address, or data:page/id, then a page id to open another page of this file.</p></section>';
         if (cells.length === 1 && !isImg && !iconOf(c) && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (!holdsShapes(c) || isZone(c)) && c.geo && c.geo.w >= 80 && c.geo.h >= 36) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
-        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + (isZone(c) ? '' : segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']].filter(function (b) { return !isTbl(c) || /default|right|hidden/.test(b[0]); }), iconPos(c))) + '</section>';
+        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + (isZone(c) || isSec(c) ? '' : segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']].filter(function (b) { return !isTbl(c) || /default|right|hidden/.test(b[0]); }), iconPos(c))) + '<details class="ico-more"><summary>Change the icon</summary><div></div></details></section>';
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'Bring to front', 'Draw it above the shapes it overlaps') + ibtn('i-back', 'back', 'Send to back', 'Draw it behind the shapes it overlaps') + '</div></section>' +
         '<section class="ip-sec"><h4>Actions</h4><div class="grid2">' + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
@@ -1689,7 +1694,7 @@
     on('i-sa', 'change', change(function (c, v) { if (c.edge) { c.style.startArrow = v; c.style.startFill = /^ER/.test(v) ? '0' : '1'; if (/^ER/.test(v)) c.style.startSize = '10'; } }));
     on('i-ea', 'change', change(function (c, v) { if (c.edge) { c.style.endArrow = v; c.style.endFill = /^ER/.test(v) ? '0' : '1'; if (/^ER/.test(v)) c.style.endSize = '10'; } }));
     on('i-w', 'change', change(function (c, v) { if (c.vertex && +v >= 10) c.geo.w = +v; }));
-    on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { var ls = labelSnap(); var d = +v - c.geo.h; c.geo.h = +v; if (c.style.sfdHeader === undefined) makeRoom(c, d); labelFix(ls); } }));
+    on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { var ls = labelSnap(); if (isSec(c)) { secGrow(c, Math.max(+v, secPlace(c, true))); return; } var d = +v - c.geo.h; c.geo.h = +v; if (c.style.sfdHeader === undefined) makeRoom(c, d); labelFix(ls); } }));
     on('i-link', 'change', change(function (c, v) { var t = linkTagOf(c); if (v) { c.link = v; if (t) t.link = v; } else delete c.link; }));
     inspector.querySelectorAll('.sw').forEach(function (sw) { sw.onclick = function () { var k = KINDS[+sw.getAttribute('data-kind')]; pushUndo(); cells.forEach(function (c) { if (!c.vertex) return; if (isLane(c)) softLane(c, k[1]); else if (isTbl(c)) tblTone(c, k[0], k[1]); else { c.style.fillColor = k[0]; c.style.strokeColor = k[1]; } }); render(); }; });
     on('i-reroute', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge && c.style.curved === '1') { c.geo.points = []; return; } if (c.edge) { c.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete c.style[k]; }); if (!c.style.edgeStyle || c.style.edgeStyle === 'none') c.style.edgeStyle = 'orthogonalEdgeStyle'; } }); render(); });
@@ -1730,6 +1735,7 @@
       });
       inp.addEventListener('change', function () { radOnce = false; });
     });
+    var bindPicker = function () {
     inspector.querySelectorAll('[data-addico]').forEach(function (b) { b.onclick = function () { var u = iconUris()[+b.getAttribute('data-addico')]; if (!u) return; pushUndo(); var ls = labelSnap(); setIcon(cells[0], u); labelFix(ls); render(); }; });
     var up = $('#i-icoup');
     if (up) up.addEventListener('change', function () {
@@ -1743,11 +1749,15 @@
       };
       rd.readAsDataURL(fl);
     });
+    };
+    bindPicker();
+    var im = inspector.querySelector('.ico-more'); if (im) im.addEventListener('toggle', function () { var b = im.querySelector('div'); if (im.open && !b.firstChild) { b.innerHTML = iconPicker(); bindPicker(); } }); // drawn when asked for
+    inspector.querySelectorAll('[data-mood]').forEach(function (b) { b.onclick = function () { pushUndo(); setMood(cells[0], +b.getAttribute('data-mood')); render(); }; });
     on('i-icodel', 'click', function () {
       var card = cells[0], ico = iconOf(card); if (!ico) return;
       if (ico.style.image && REMOVED_ICONS.indexOf(ico.style.image) < 0) REMOVED_ICONS.unshift(ico.style.image);
       pushUndo(); var ls = labelSnap(), zn = isZone(card);
-      if (zn) zoneMark(card); else placeIcon(card, 'hidden'); // the text moves into the room the icon had
+      if (zn) zoneMark(card); else if (!isSec(card)) placeIcon(card, 'hidden'); // the text moves into the room the icon had
       var cs = page().cells, i = cs.indexOf(ico); if (i >= 0) cs.splice(i, 1);
       if (zn) { card.style.spacingLeft = card.style.sfdZoneL !== undefined ? card.style.sfdZoneL : '14'; delete card.style.sfdZoneL; zoneFit(card); }
       delete card.style.sfdIco;
@@ -2059,6 +2069,13 @@
     if (isPill(c)) c.geo = copy(oc.geo); else if (isMock(c) && RT_CARD !== c) fitText(c);
     if (fieldRows(c).length) resetRows(c, op, oc);
     if (isTbl(c)) tblReset(c, op, oc);
+    else if (isSec(c) || isPic(c)) {
+      var pic = isPic(c), cl = page().cells, mine = {}; kidsIn(page(), c.id).forEach(function (k) { mine[k.id] = 1; });
+      page().cells = cl = cl.filter(function (k) { return !mine[k.id]; });
+      Array.prototype.splice.apply(cl, [cl.indexOf(c) + 1, 0].concat(kidsIn(op, c.id).map(copy)));
+      if (pic) { c.style.image = oc.style.image; if (oc.style.sfdMood !== undefined) c.style.sfdMood = oc.style.sfdMood; }
+      else { c.geo.w = oc.geo.w; fitSec(c, 0); }
+    }
     else if (RT_CARD === c) {
       var cells = page().cells, cur = kidsIn(page(), c.id), at = cells.indexOf(c) + 1;
       cur.forEach(function (k) { var i = cells.indexOf(k); if (i >= 0) cells.splice(i, 1); });
@@ -2205,6 +2222,8 @@
   function fieldFocus(id) { var i = inspector.querySelector('[data-fx="' + cssEsc(id) + '"] input'); if (i) { i.focus(); i.select(); } }
   function bindFields(c) {
     if (isTbl(c)) { bindTbl(c); return; }
+    if (isSec(c)) { bindSec(c); return; }
+    bindPart(c);
     var add = $('#fx-add'); if (!add) return;
     var once = false, more = function () { pushUndo(); var r = addRow(c); render(); fieldFocus(r.id); };
     add.onclick = more;
@@ -2489,6 +2508,103 @@
       el.querySelector('.rt-x').onclick = function () { pushUndo(); fitTbl(c, function () { page().cells = page().cells.filter(function (k) { return !(k.parent === c.id && k.style.sfdRow === id); }); }); render(); };
     });
   }
+  /* ------------------------------------------- person card: title, subtitle, sections -- */
+  // The card of a customer journey: a name, then sections side by side, each a title and a text in one cell with a thin rule before it.
+  var SEC_CAP = ['<font style="font-size:10px" color="#5c5c5c"><b>', '</b></font>'], SEC_GAP = '<div style="margin-top:4px">';
+  function secPart(c, k) { return page().cells.filter(function (o) { return o.parent === c.id && o.style.sfdSp === k; }); }
+  function isSec(c) { return !!(c && c.vertex && c.style.sfdSec === '1' && secPart(c, 'name').length); }
+  // a picture with a word of its own (a face on the feeling line)
+  function wordOf(c) { return secPart(c, 'word')[0] || null; }
+  function isPic(c) { return !!(c && c.vertex && isImgCell(c) && wordOf(c)); }
+  function secName(E) { var n = 0; while (n < E.length && (E[n].look.bold || E[n].look.size > 13)) n++; return [{ kind: 'title', a: 0, n: n }, { kind: 'body', a: n, n: E.length - n }]; }
+  function secBoxes(M, E) {
+    M.srcs.slice(1).forEach(function (k) {
+      var at = -1, l = E.filter(function (e, i) { if (e.cell === k && at < 0) at = i; return e.cell === k; }), n = 0;
+      while (n < l.length && !/^<div/i.test(l[n].html)) n++;
+      if (n === l.length && n > 1) n = 1;
+      if (at < 0) at = E.length;
+      M.boxes.push({ kind: 'title', sec: true, cell: k, hint: k, a: at, n: n }, { kind: 'body', sec: true, cell: k, hint: k, a: at + n, n: l.length - n });
+    });
+  }
+  // lays the card out in its own width and gives back the height its words need; dry: only the height
+  function secPlace(c, dry) {
+    var cells = secPart(c, 'sec'), rules = secPart(c, 'rule'), nm = secPart(c, 'name')[0], lay = function (k, w) { return MX.layoutLabel(k.value || '', Object.assign({}, k.style, { html: '1' }), Math.max(8, w)); };
+    var n = cells.length, nw = n ? Math.max(160, Math.min(320, Math.ceil((lay(nm, 9999).w * 1.05 + 10) / 10) * 10)) : Math.max(60, c.geo.w - nm.geo.x - 28);
+    var L = function (H) { return MX.secLayout(c.geo.w, H, nm.geo.x, nw, n, function (i, w) { return lay(cells[i], w).h; }); };
+    var need = Math.ceil(Math.max(64, lay(nm, nw).h + 24, L(0).h) / 10) * 10; if (dry) return need;
+    var hh = c.geo.h, ico = iconOf(c);
+    nm.geo.y = 0; nm.geo.w = nw; nm.geo.h = hh; if (ico) ico.geo.y = Math.round((hh - ico.geo.h) / 2);
+    L(hh).cells.forEach(function (q, i) { cells[i].style.verticalAlign = 'top'; Object.assign(cells[i].geo, q.text); if (rules[i]) Object.assign(rules[i].geo, q.rule); });
+    return need;
+  }
+  function secSpare(c) { return Math.max(0, c.geo.h - secPlace(c, true)); } // a card made taller by hand stays that much taller
+  // everything below the card keeps its distance: boxes, the free ends and bends of lines, the key under the diagram
+  function secGrow(c, nh) {
+    var d = nh - c.geo.h, low = c.geo.y + c.geo.h - 2; c.geo.h = nh; if (!d) return;
+    page().cells.forEach(function (o) {
+      if (o === c || o.parent !== c.parent || !o.geo) return;
+      if (o.edge) { [o.geo.sourcePoint, o.geo.targetPoint].concat(o.geo.points || []).forEach(function (q) { if (q && q.y >= low) q.y += d; }); return; }
+      if (!o.geo.relative && o.style.sfdHeader !== 'top' && o.geo.y >= low) o.geo.y += d;
+    });
+  }
+  function fitSec(c, spare) {
+    var ls = labelSnap(); secGrow(c, secPlace(c, true) + (spare || 0)); secPlace(c); TBL_W[S.page + '/' + c.id] = { w: c.geo.w, h: c.geo.h, spare: spare || 0 }; labelFix(ls);
+  }
+  function secSync() { // a new width or height, dragged or typed
+    page().cells.forEach(function (c) {
+      if (c.style.sfdSec !== '1' || !isSec(c)) return;
+      var id = S.page + '/' + c.id, was = TBL_W[id];
+      if (was && Math.abs(was.h - c.geo.h) > 0.01) { c.geo.h = Math.max(c.geo.h, secPlace(c, true)); secPlace(c); }
+      else if (was && Math.abs(was.w - c.geo.w) > 0.01) { fitSec(c, was.spare); return; }
+      TBL_W[id] = { w: c.geo.w, h: c.geo.h, spare: secSpare(c) };
+    });
+  }
+  function secAdd(c) {
+    var cs = page().cells, spare = secSpare(c), nm = secPart(c, 'name')[0], at = cs.indexOf(c), id = newId(c.id + '_sec');
+    cs.forEach(function (k, i) { if (k.parent === c.id) at = Math.max(at, i); });
+    var part = function (i, v, st) { return { id: i, vertex: true, parent: c.id, connectable: '0', value: v, style: Object.assign({ html: '1', part: '1', strokeColor: 'none' }, st), geo: { x: 0, y: 0, w: 1, h: 20, relative: false } }; };
+    cs.splice(at + 1, 0, part(id + '_rule', '', { fillColor: '#d5dbe6', sfdSp: 'rule' }), part(id, SEC_CAP[0] + 'New section' + SEC_CAP[1] + '<br>' + SEC_GAP + 'Describe it here</div>', { whiteSpace: 'wrap', fontFamily: nm.style.fontFamily || 'Inter', fillColor: 'none', fontSize: '12', fontColor: nm.style.fontColor || '#032d60', align: 'left', verticalAlign: 'top', sfdSp: 'sec' }));
+    fitSec(c, spare); return id;
+  }
+  function secDrop(c, id) {
+    var spare = secSpare(c), i = secPart(c, 'sec').map(function (k) { return k.id; }).indexOf(id), rule = secPart(c, 'rule')[i]; if (i < 0) return;
+    page().cells = page().cells.filter(function (k) { return k.id !== id && k !== rule; }); fitSec(c, spare);
+  }
+  function selectAll(el) { if (!el) return; el.focus(); var r = document.createRange(); r.selectNodeContents(el); var q = window.getSelection(); q.removeAllRanges(); q.addRange(r); }
+  function bindSec(c) {
+    var add = $('#sec-add'); if (add) add.onclick = function () { pushUndo(); var id = secAdd(c); render(); selectAll(inspector.querySelector('[data-sec="' + cssEsc(id) + '"] .rt-box')); };
+    inspector.querySelectorAll('.sec-b').forEach(function (el) {
+      var bx = el.querySelectorAll('.rt-box');
+      bx[0].addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); selectAll(bx[1]); } }, true); // a title is one line
+      el.querySelector('.rt-x').onclick = function () { pushUndo(); secDrop(c, el.getAttribute('data-sec')); render(); };
+    });
+  }
+  // small parts that have a field of their own: the number on a connector, the progress of a bar
+  function numOf(e) { return e.edge ? page().cells.filter(function (k) { return k.parent === e.id && k.vertex && k.style.part === '1' && /^\d/.test(plain(k.value)) && plain(k.value).length < 5; })[0] : null; }
+  function progOf(c) { var l = page().cells.filter(function (k) { return k.parent === c.id && k.style.sfdProg; }), a = l.filter(function (k) { return k.style.sfdProg === 'all'; })[0], b = l.filter(function (k) { return k.style.sfdProg === 'done'; })[0]; return a && b ? [a, b] : null; }
+  function partHtml(c) {
+    var n = numOf(c), p = !c.edge && progOf(c), v = p && Math.round(p[1].geo.w / p[0].geo.w * 100), t = p && /\u00b7 (\d+)%/.exec(plain(c.value)); if (t) v = +t[1];
+    return n ? '<div class="rt-lab">Number</div><input type="text" id="i-num" maxlength="4" value="' + esc(plain(n.value)) + '" aria-label="Number on the connector">' : p ? '<div class="rt-lab">Progress, %</div><input type="number" id="i-prog" min="0" max="100" step="5" value="' + v + '" aria-label="Progress in percent">' : '';
+  }
+  function bindPart(c) {
+    var once = false, on = function (id, fn) { var i = $('#' + id); if (i) i.addEventListener('input', function () { if (!once) { pushUndo(); once = true; } fn(i.value); softRender(); }); };
+    on('i-num', function (v) { var n = numOf(c) || NUM; if (n) { NUM = n; n.value = '<b>' + esc(v.trim()) + '</b>'; n.style.html = '1'; } });
+    on('i-prog', function (v) {
+      var p = progOf(c), x = Math.max(0, Math.min(100, Math.round(+v || 0))); if (!p) return;
+      p[1].geo.w = Math.max(4, p[0].geo.w * x / 100); p[1].style.opacity = x ? '100' : '0'; c.value = String(c.value).replace(/(\u00b7 )\d+%/, '$1' + x + '%');
+      var b = inspector.querySelectorAll('.rt-box'); if (RT_M && RT_M.c === c) { RT_M = tmBuild(c); RT_M.boxes.forEach(function (o, i) { if (b[i]) b[i].innerHTML = o.cur; }); tmTargets(RT_M); }
+    });
+  }
+  var NUM = null;
+  function moodHtml(c) {
+    if (c.style.sfdMood === undefined) return '';
+    return '<span class="fl">Mood</span><div class="ipicks">' + MX.MOODS.map(function (m) { return '<button type="button" class="ipick" data-mood="' + m[0] + '" title="' + m[1] + '" aria-label="' + m[1] + '"><img src="data:image/svg+xml;base64,' + btoa(MX.moodFace(m[0])) + '" alt=""></button>'; }).join('') + '</div>';
+  }
+  function setMood(c, s) { // the face, and the colour of its word and its tag
+    var m = MX.moodOf(s), w = wordOf(c); c.style.image = 'data:image/svg+xml,' + btoa(MX.moodFace(s)); c.style.sfdMood = String(s);
+    if (w) w.style.fontColor = m[3];
+    page().cells.forEach(function (k) { if (k.parent === c.id && k !== w && k.style.fillColor && k.style.fillColor !== 'none') k.style.fillColor = m[3]; });
+  }
   /* ----------------------------------------- text model: Eyebrow, Title, Body -- */
   var TM_SP12 = '<font style="font-size:12px"> </font>', TM_SP4 = '<font style="font-size:4px"> </font>';
   function tmSplit(html) {
@@ -2572,19 +2688,22 @@
     return boxes.filter(function (b) { return b.kind !== 'eyebrow' || b.n > 0 || hdr; });
   }
   function tmBuild(c, noBody) {
-    var tbl = isTbl(c), kids = tbl ? [tblPart(c, 'title')] : c.vertex && !plain(c.value) ? ownTexts(c) : []; // a class or object box: its fields have a list of their own
-    var M = { c: c, srcs: kids.length ? kids : [c], hdr: c.style.sfdHeader === 'top', zone: !kids.length && isZone(c), tbl: tbl, noBody: !!noBody || isPill(c), h0: {}, need0: {} };
+    var tbl = isTbl(c), sec = isSec(c), pic = isPic(c), kids = tbl ? [tblPart(c, 'title')] : sec ? secPart(c, 'name').concat(secPart(c, 'sec')) : pic ? [wordOf(c)] : c.vertex && !plain(c.value) ? ownTexts(c) : []; // a class or object box: its fields have a list of their own
+    var M = { c: c, srcs: kids.length ? kids : [c], hdr: c.style.sfdHeader === 'top', zone: !kids.length && isZone(c), tbl: tbl, sec: sec, pic: pic, noBody: !!noBody || isPill(c) || pic, h0: {}, need0: {} };
     if (M.zone) zoneMark(c);
     if (tbl) M.spare = tblSpare(c);
     M.multi = M.srcs.length > 1; M.part = M.srcs[0] !== c;
     var E = tmEntries(M);
-    M.boxes = tmClassify(E, M.hdr || M.zone);
+    M.boxes = sec ? secName(E.filter(function (e) { return e.cell === M.srcs[0]; })) : tmClassify(E, M.hdr || M.zone);
+    if (sec) { M.spare = secSpare(c); secBoxes(M, E); }
     if (M.noBody) M.boxes = M.boxes.filter(function (b) { return b.kind !== 'body' || b.n > 0; });
     var st0 = M.srcs[0].style, fsz = parseFloat(st0.fontSize) || 12;
     M.boxes.forEach(function (b) {
-    b.label = { eyebrow: 'Eyebrow', title: 'Title', body: M.hdr || M.zone || M.tbl || fieldRows(c).length || tablesIn(c).length ? 'Subtitle' : 'Body' }[b.kind]; b.ph = 'Add ' + b.label.toLowerCase();
+    b.label = { eyebrow: 'Eyebrow', title: 'Title', body: M.hdr || M.zone || M.tbl || M.sec || fieldRows(c).length || tablesIn(c).length ? 'Subtitle' : 'Body' }[b.kind]; if (b.sec) b.label = b.kind === 'title' ? 'Title' : 'Body'; if (pic && c.style.sfdMood !== undefined) b.label = 'Feeling'; b.ph = 'Add ' + b.label.toLowerCase();
     var raw = tmRaw(E, b.a, b.n); b.cur = cleanRich(raw);
     if (M.tbl) b.defWrap = b.kind === 'title' ? ['<b>', '</b>'] : ['<font style="font-size:11px" color="#5c5c5c">', '</font>'];
+    else if (pic) { b.defWrap = ['<b>', '</b>']; if (!b.n) b.hint = M.srcs[0]; }
+    else if (M.sec) b.defWrap = b.sec ? (b.kind === 'title' ? SEC_CAP : ['', '']) : b.kind === 'title' ? ['<b>', '</b>'] : ['<font style="font-size:12px" color="#36425c">', '</font>'];
     else if (b.n === 0 && (!M.part || M.hdr)) {
     if (M.zone) b.defWrap = b.kind === 'title' ? ['<b>', '</b>'] : b.kind === 'eyebrow' ? ['<font style="font-size:10px" color="#5c5c5c">', '</font>'] : ['<font style="font-size:11px" color="' + (MX.normColor(st0.fontColor) || '#032d60') + '">', '</font>'];
     else if (M.hdr && b.kind === 'eyebrow') b.defWrap = ['<font style="font-family:JetBrains Mono;font-size:11px" color="#5c5c5c">', '</font>'];
@@ -2687,12 +2806,12 @@
     var c = at(bx, Math.max(0, keep)), z = document.createRange(); z.setStart(c[0], c[1]); z.collapse(true); sel.removeAllRanges(); sel.addRange(z);
     toast('The header is full: shorten the text to add more');
   }
-  function tmFit(M) { if (M.tbl) fitTbl(M.c, null, M.spare); else if (M.part) tmFitParts(M); else { fitText(M.c); if (M.zone) zoneFit(M.c); } }
+  function tmFit(M) { if (M.tbl) fitTbl(M.c, null, M.spare); else if (M.sec) fitSec(M.c, M.spare); else if (M.pic) M.srcs[0].geo.h = Math.max(M.h0[M.srcs[0].id], Math.ceil(tmNeed(M.srcs[0]))); else if (M.part) tmFitParts(M); else { fitText(M.c); if (M.zone) zoneFit(M.c); } }
   function tmWrite(M, bi, html) {
     var box = M.boxes[bi];
     var blank = tmBlank(html);
     if (!blank && box.n === 0) box.bare = true; // typed into an empty box: no formatting of its own yet
-    if (!blank && box.defWrap && !/<font/i.test(html) && (!M.tbl || (box.bare && !/<b>/i.test(html)))) html = box.defWrap[0] + html + box.defWrap[1];
+    if (!blank && box.defWrap && !/<font/i.test(html) && (!(M.tbl || M.sec || M.pic) || (box.bare && !/<b>/i.test(html)))) html = box.defWrap[0] + html + box.defWrap[1];
     var neu = blank ? { segs: [], seps: [] } : tmSplit(html), E = tmEntries(M), R = E.slice(box.a, box.a + box.n), after = function (delta) { M.boxes.forEach(function (b, j) { if (j > bi) b.a += delta; }); };
     if (box.n > 0) {
     var cellsIn = []; R.forEach(function (e) { if (cellsIn.indexOf(e.cell) < 0) cellsIn.push(e.cell); });
@@ -2708,11 +2827,15 @@
     after(neu.segs.length - R.length); box.n = neu.segs.length;
     } else if (!blank) {
     var segs = neu.segs.slice(), seps = neu.seps.slice(), lead = 0, k;
-    if (!M.part || M.hdr || M.tbl) {
+    if (box.sec) { // a section keeps its title and its text in one cell: the title first, the text in a block under it
+    k = box.cell; if (box.kind === 'body') { segs = [SEC_GAP + tmJoin(segs, seps) + '</div>']; seps = []; }
+    tmInsertAt(k, box.kind === 'title' ? 0 : tmParseCell(k).segs.length, { segs: segs, seps: seps });
+    after(segs.length); box.n = segs.length;
+    } else if (!M.part || M.hdr || M.tbl || M.sec) {
     k = M.srcs[0];
     if (M.hdr && box.kind === 'eyebrow' && !(E[box.a] && E[box.a].look.blank)) { segs.push(TM_SP12); seps.push('<br>'); }
     if (M.hdr && box.kind === 'body' && !(box.a > 0 && E[box.a - 1] && E[box.a - 1].look.blank)) { segs.unshift(TM_SP4); seps.unshift('<br>'); lead = 1; }
-    else if (!M.hdr && box.kind === 'body' && box.a > 0) { segs = ['<div style="margin-top:6px">' + tmJoin(segs, seps) + '</div>']; seps = []; } // clear space under the title
+    else if (!M.hdr && !M.sec && box.kind === 'body' && box.a > 0) { segs = ['<div style="margin-top:6px">' + tmJoin(segs, seps) + '</div>']; seps = []; } // clear space under the title
     tmInsertAt(k, Math.min(box.a, tmParseCell(k).segs.length), { segs: segs, seps: seps });
     box.a += lead; after(segs.length); box.n = neu.segs.length;
     } else if (box.kind === 'body' || box.kind === 'title') {
@@ -2740,10 +2863,12 @@
     RT_CARD = M.part ? c : null;
     tmTargets(M);
     RT_TARGETS.forEach(function (t) { t.forEach(function (x) { if (RT_V0[x.id] === undefined) RT_V0[x.id] = x.value; }); });
-    return M.boxes.map(function (b, j) {
+    var out = M.boxes.map(function (b, j) {
     var al = (RT_TARGETS[j][0].style.align) || 'center';
-    return '<div class="rt-lab">' + esc(b.label) + '</div><div class="rt-box" data-rt-i="' + j + '" data-rt-kind="' + b.kind + '" data-ph="' + esc(b.ph) + '" contenteditable="true" spellcheck="true" style="text-align:' + al + '">' + b.cur + '</div>';
-    }).join('') + fieldsHtml(c);
+    return (b.sec && b.kind === 'title' ? '<div class="sec-b" data-sec="' + esc(b.cell.id) + '">' : '') + '<div class="rt-lab">' + esc(b.label) + (b.sec && b.kind === 'title' ? '<button type="button" class="rt-x" title="Delete this section" aria-label="Delete section ' + esc(plain(b.cur)) + '">' + ic('trash') + '</button>' : '') + '</div><div class="rt-box" data-rt-i="' + j + '" data-rt-kind="' + b.kind + '" data-ph="' + esc(b.ph) + '" contenteditable="true" spellcheck="true" style="text-align:' + al + '">' + b.cur + '</div>' + (b.sec && b.kind === 'body' ? '</div>' : '');
+    });
+    if (M.sec) return out.slice(0, 2).join('') + '<div class="rt-lab">Sections</div>' + out.slice(2).join('') + '<div class="stack">' + ibtn('sec-add', 'plus', 'Add a section', 'Add a section with a title and a text') + '</div>';
+    return out.join('') + fieldsHtml(c) + partHtml(c);
   }
   var AUTO_H = {}, RT_V0 = {};
   // The height a box needs for its text: at least the height it had, plus whatever its text grew by since.
@@ -3287,7 +3412,7 @@
     if (e.button === 2) return;
     // (in a mockup that is being tried out every press is a click of its own)
     var tried = !S.editing && mockFrame(), went = tried && press && e.timeStamp - press.t < 600 && (press.went || !!linkAt(press.id));
-    if (!press || tried || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id'), pt: toDiagram(e), label: !!e.target.closest('.sfd-elabel') }; press.hit = pg && mockFrame() ? mockHit(pg, press.pt) : press.id; press.went = went; }
+    if (!press || tried || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id'), pt: toDiagram(e), label: !!e.target.closest('.sfd-elabel') || !!(pg && (cellById(pg.getAttribute('data-id')) || { style: {} }).style.sfdLabelOf) }; press.hit = pg && mockFrame() ? mockHit(pg, press.pt) : press.id; press.went = went; }
     closeMenus();
     var pt = toDiagram(e);
     // the second press of a double-click on a box means its text, whatever handle has come under the pointer; moving on makes it a drag

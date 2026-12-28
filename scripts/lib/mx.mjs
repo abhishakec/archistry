@@ -438,6 +438,33 @@ export function measureLabel(value, st, wrapWidth) {
   return { w: l.w, h: l.h, lines: l.lines.length };
 }
 
+/* ------------------------------------------------ person card and moods -- */
+// A person card H tall: the name, then its sections side by side in even rows, with a new row when a column would get narrower than 170.
+// need(i, w) is the height of the words of section i in a column of width w; the titles in a row share one line.
+// The engine and the editor both lay the card out with this. Gives the height the sections need, and a rule and a text box for each.
+export function secLayout(W, H, x0, nameW, n, need) {
+  if (!n) return { h: 0, cells: [] };
+  const all = W - x0 - nameW - 24, rows = Math.ceil(n / Math.max(1, Math.floor(all / 170))), cols = Math.ceil(n / rows), fw = Math.max(60, Math.floor(all / cols)), hs = [], cells = [];
+  for (let i = 0; i < n; i++) hs[Math.floor(i / cols)] = Math.max(hs[Math.floor(i / cols)] || 0, need(i, fw - 36));
+  const h = hs.reduce((a, b) => a + b + 24, 0), more = Math.max(0, H - h) / rows;
+  let y = 0;
+  hs.forEach((t, r) => {
+    const rh = t + 24 + more;
+    for (let i = r * cols; i < Math.min(n, (r + 1) * cols); i++) { const x = x0 + nameW + 12 + (i - r * cols) * fw; cells.push({ rule: { x, y: y + 14, w: 1, h: rh - 28 }, text: { x: x + 18, y: y + (rh - t) / 2 - 2, w: fw - 30, h: t + 4 } }); }
+    y += rh;
+  });
+  return { h, cells };
+}
+// the five moods: score, name, colour, colour of the words
+export const MOODS = [[-2, 'Very unhappy', '#ba0517', '#ba0517'], [-1, 'Unhappy', '#c2610c', '#ac550c'], [0, 'Neutral', '#5a7299', '#566d93'], [1, 'Happy', '#2e844a', '#2a7a44'], [2, 'Very happy', '#2e844a', '#2a7a44']];
+export function moodOf(s) { return MOODS[s <= -1.75 ? 0 : s < -0.25 ? 1 : s <= 0.25 ? 2 : 3]; }
+// a filled face: the mouth follows the score
+export function moodFace(s) {
+  const m = Math.max(-2, Math.min(2, s)) * 1.9, y = 15.4 - m * 0.35;
+  const brow = s <= -1.75 ? '<path d="M7 7.6 10 9M17 7.6 14 9"/>' : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="${moodOf(s)[2]}" stroke="#ffffff" stroke-width="1"/><g fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"><path d="M9 10h.01M15 10h.01"/>${s >= 1.75 ? '<path fill="#ffffff" stroke-linejoin="round" d="M7.8 13.6H16.2Q15.4 18 12 18T7.8 13.6Z"/>' : `<path d="M8 ${y.toFixed(1)}Q12 ${(y + m * 1.5).toFixed(1)} 16 ${y.toFixed(1)}"/>`}${brow}</g></svg>`;
+}
+
 /* --------------------------------------------------------------- colors -- */
 
 function hexToHsl(hex) {

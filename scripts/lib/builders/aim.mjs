@@ -187,7 +187,7 @@ export function build(spec, ctx) {
     const band = zone(d, 'trust', 0, totalH + 40, x1, 50, 'Einstein Trust Layer', bandTint('#b60554'), '#b60554', { sfdTint: '2', arcSize: 16, fontSize: 12, verticalAlign: 'middle', spacingLeft: 44, spacingTop: 0 });
     d.icon('utility/lock', 12, 13, 24, band.id);
     let px = Math.ceil((44 + textWidth('Einstein Trust Layer', 12, true, d.skin.sans) + 24) / 10) * 10;
-    for (const t of spec.trustLayer) { const w = up10(textWidth(t, 10, true, d.skin.sans) + 20); d.node({ id: d.uid('trust_chip'), x: px, y: 15, w, h: 20, value: `<b>${lbl(t)}</b>`, parent: band.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: '#b60554', strokeWidth: 1, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 10, whiteSpace: undefined, part: '1' } }); px += w + 8; }
+    for (const t of spec.trustLayer) { const w = up10(textWidth(t, 10, true, d.skin.sans) + 20); d.node({ id: d.uid('trust_chip'), x: px, y: 15, w, h: 20, value: `<b>${lbl(t)}</b>`, parent: band.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: '#b60554', strokeWidth: 1, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 10, whiteSpace: undefined } }); px += w + 8; }
   }
   d.usedKinds.clear();
   const sw = (kind, label) => { const k = d.kind(kind, false); d.legendExtra.push({ swatch: { style: { fillColor: k.fill, strokeColor: k.strong || k.stroke, strokeWidth: 1.2 } }, label }); };

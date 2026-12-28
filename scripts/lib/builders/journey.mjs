@@ -5,19 +5,15 @@
 // strip of their own between the rows, short arrows cross them (one-way, or both ways where the two sides must agree), and
 // what the customer cannot see lies on a darker ground.
 import { Diagram, finishPage, stackLanes, measure, h, up10, clamp, textWidth, resolveIcon, mixHex, LOOK, wash, solid, styleImage } from '../dsl.mjs';
+import { secLayout, moodOf, moodFace } from '../mx.mjs';
 
 const STAGE = ['#0176d3', '#0b827c', '#5a1ba9', '#dd5a1b', '#3a49da', '#2e844a'];
 const DETAIL = '#36425c', NOTCH = 14, GAP = 8;
 // a line icon for the usual rows; a row can name its own
 const ROW_ICON = [[/customer action/i, 'user'], [/front.?stage/i, 'headset'], [/back.?stage/i, 'users'], [/support|process/i, 'workflow'], [/evidence/i, 'file_text'], [/time|duration/i, 'clock'], [/doing|action|steps?$/i, 'clipboard_list'], [/think|mindset|thought/i, 'message_square'], [/touch|channel/i, 'smartphone'], [/feel|emotion/i, 'heart_pulse'], [/pain|friction|problem|fail|risk/i, 'triangle_alert'], [/opportunit|idea|improve/i, 'lightbulb'], [/owner|team|responsib/i, 'users'], [/system|product|tech/i, 'layers'], [/metric|kpi|measure/i, 'trending_up']];
 const rowIcon = (r, label) => r.icon || (ROW_ICON.find(([re]) => re.test(label)) || [])[1];
-const MOOD = (s) => (s <= -1.75 ? '#ba0517' : s < -0.25 ? '#c2610c' : s <= 0.25 ? '#5a7299' : '#2e844a');
-// a filled face: the mouth follows the score
-const face = (s) => {
-  const c = MOOD(s), m = clamp(s, -2, 2) * 1.9, y = 15.4 - m * 0.35;
-  const brow = s <= -1.75 ? '<path d="M7 7.6 10 9M17 7.6 14 9"/>' : '';
-  return 'data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="${c}" stroke="#ffffff" stroke-width="1"/><g fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"><path d="M9 10h.01M15 10h.01"/><path d="M8 ${y.toFixed(1)}Q12 ${(y + m * 1.5).toFixed(1)} 16 ${y.toFixed(1)}"/>${brow}</g></svg>`).toString('base64');
-};
+const MOOD = (s) => moodOf(s)[2];
+const face = (s) => 'data:image/svg+xml;base64,' + Buffer.from(moodFace(s)).toString('base64');
 // monotone cubic through the points, as a fine polyline: it never swings past a high or a low
 const smooth = (p, step = 8) => {
   const n = p.length, s = [], t = [], out = [p[0]];
@@ -47,19 +43,19 @@ export function build(spec, ctx) {
   // ---- the person: who, what they want, what happens
   const p = spec.persona;
   if (p) {
-    const facts = [['Goal', p.goal], ['Scenario', p.scenario], ['Expects', p.expects]].filter((f) => f[1]);
+    // its sections: goal, scenario and what the person expects, or any others under "sections"
+    const facts = [['Goal', p.goal], ['Scenario', p.scenario], ['Expects', p.expects], ...(p.sections || []).map((f) => [f.title || '', f.text || ''])].filter((f) => f[1]);
     const nameV = `<b>${h(p.name || 'Persona')}</b>` + (p.role ? `<br><font style="font-size:12px" color="${DETAIL}">${h(p.role)}</font>` : '');
-    const nameW = facts.length ? clamp(up10(Math.max(textWidth(p.name || 'Persona', 15, true), textWidth(p.role || '', 12, false)) * 1.05 + 10), 160, 320) : W - 100;
-    const factW = facts.length ? Math.floor((W - 72 - nameW - 24) / facts.length) : 0;
+    const nameW = facts.length ? clamp(up10(measure(nameV, { fontFamily: sans, fontSize: 15 }, 9999).w * 1.05 + 10), 160, 320) : W - 100;
     const factV = facts.map(([k, v]) => `${caption(k)}<br><div style="margin-top:4px">${h(v)}</div>`);
-    const hh = up10(Math.max(64, measure(nameV, { fontFamily: sans, fontSize: 15, whiteSpace: 'wrap' }, nameW).h + 24, ...factV.map((v) => measure(v, { fontFamily: sans, fontSize: 12, whiteSpace: 'wrap' }, factW - 36).h + 24)));
-    const c = d.node({ id: d.uid('persona'), x: 0, y, w: W, h: hh, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: '#b3c0cf', strokeWidth: 1, container: '1', collapsible: '0' } });
+    const L = (H) => secLayout(W, H, 72, nameW, facts.length, (i, w) => measure(factV[i], { fontFamily: sans, fontSize: 12, whiteSpace: 'wrap' }, w).h);
+    const hh = up10(Math.max(64, measure(nameV, { fontFamily: sans, fontSize: 15, whiteSpace: 'wrap' }, nameW).h + 24, L(0).h));
+    const c = d.node({ id: d.uid('persona'), x: 0, y, w: W, h: hh, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: '#b3c0cf', strokeWidth: 1, container: '1', collapsible: '0', sfdSec: '1' } });
     d.icon(p.icon || 'tile/user:navy', 14, Math.round((hh - 44) / 2), 44, c.id, undefined, true);
-    text(72, 0, nameW, hh, nameV, { fontSize: 15, verticalAlign: 'middle', fontColor: INK, part: '1' }, c.id);
-    factV.forEach((v, i) => {
-      const x = 72 + nameW + 12 + i * factW;
-      d.node({ id: d.uid('persona_rule'), x, y: 14, w: 1, h: hh - 28, value: '', parent: c.id, connectable: '0', style: { fillColor: '#d5dbe6', strokeColor: 'none', part: '1' } });
-      text(x + 18, 0, factW - 30, hh, v, { fontSize: 12, verticalAlign: 'middle', fontColor: INK, part: '1' }, c.id);
+    text(72, 0, nameW, hh, nameV, { fontSize: 15, verticalAlign: 'middle', fontColor: INK, part: '1', sfdSp: 'name' }, c.id);
+    L(hh).cells.forEach((q, i) => {
+      d.node(Object.assign({ id: d.uid('persona_rule'), value: '', parent: c.id, connectable: '0', style: { fillColor: '#d5dbe6', strokeColor: 'none', part: '1', sfdSp: 'rule' } }, q.rule));
+      text(q.text.x, q.text.y, q.text.w, q.text.h, factV[i], { fontSize: 12, verticalAlign: 'top', fontColor: INK, part: '1', sfdSp: 'sec' }, c.id);
     });
     y += hh + 16;
   }
@@ -121,13 +117,14 @@ export function build(spec, ctx) {
     const low = pts.length ? Math.min(...pts.map((q) => q.sc)) : 0;
     let marked = false;
     for (const q of pts) {
-      d.node({ id: d.uid('emo_pt'), x: q.x - 14, y: q.y - 14, w: 28, h: 28, value: '', connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(face(q.sc)) } });
-      if (q.label) text(q.x - cellW / 2, q.y + 17, cellW, 18, `<b>${h(q.label)}</b>`, { align: 'center', fontSize: 11, fontColor: solid(MOOD(q.sc)) });
+      // the face carries its word and its tag, so they move and are edited together
+      const f = d.node({ id: d.uid('emo_pt'), x: q.x - 14, y: q.y - 14, w: 28, h: 28, value: '', connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(face(q.sc)), sfdMood: String(q.sc) } });
+      text(14 - cellW / 2, 31, cellW, 18, q.label ? `<b>${h(q.label)}</b>` : '', { align: 'center', fontSize: 11, fontColor: solid(MOOD(q.sc)), part: '1', sfdSp: 'word' }, f.id);
       const tag = q.moment || (!marked && low < 0 && q.sc === low ? spec.lowLabel || 'Lowest point' : null);
       if (tag) {
         if (!q.moment) marked = true;
         const tw = up10(textWidth(tag, 10, true) + 20);
-        d.node({ id: d.uid('emo_tag'), x: q.x - tw / 2, y: q.sc > 1 ? q.y + (q.label ? 36 : 18) : q.y - 40, w: tw, h: 20, value: `<b>${h(tag)}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: solid(MOOD(q.sc)), strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+        d.node({ id: d.uid('emo_tag'), x: 14 - tw / 2, y: q.sc > 1 ? (q.label ? 50 : 32) : -26, w: tw, h: 20, parent: f.id, value: `<b>${h(tag)}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: solid(MOOD(q.sc)), strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
       }
     }
     y += EH;
