@@ -102,7 +102,8 @@
   // the small arrow pill on a mapping: in the editor it is a shape of its own, that moves within its table
   function isPill(c) { return !!(c && c.vertex && c.style.sfdPill === '1'); }
   function resolveUnit(id) {
-    var c = cellById(id), guard = 0;
+    var c = cellById(id), guard = 0, kb = c && cellById(c.parent);
+    if (kb && kb.style.sfdHeader === 'key') return kb; // the key under the diagram has no fill to click on: any of its parts stands for it
     while (c && c.vertex && c.style.part === '1' && !isPanelPart(c) && !(S.editing && (isPill(c) || (c.style.shape === 'image' && isMock(c)))) && guard++ < 10) { var p = cellById(c.parent); if (p && p.edge) return p; if (!p || !p.vertex) break; c = p; } // a number on a connector stands for the connector
     return c;
   }
@@ -1045,8 +1046,9 @@
     var tx = { id: newId('keyt'), vertex: true, parent: key.id, value: esc(label || 'New item'), style: tst, geo: { x: 0, y: 0, w: 80, h: 18, relative: false } };
     // start it one row under the last item, so it sorts last and pairs with its own label
     var lastY = P.items.length ? Math.max.apply(null, P.items.map(function (it) { return it.y; })) : P.top - 18;
-    if (lineSt) { sw.geo.sourcePoint = { x: 16, y: lastY + 18 + 9 }; sw.geo.targetPoint = { x: 42, y: lastY + 18 + 9 }; tx.geo.x = 48; }
-    else { sw.geo.x = 16; sw.geo.y = lastY + 18 + 4; tx.geo.x = 33; }
+    var x0 = P.left !== null ? P.left : 16; // right of the word Key when that stands on the first row
+    if (lineSt) { sw.geo.sourcePoint = { x: x0, y: lastY + 18 + 9 }; sw.geo.targetPoint = { x: x0 + 26, y: lastY + 18 + 9 }; tx.geo.x = x0 + 32; }
+    else { sw.geo.x = x0 + (!isSysIcon(sw) && P.items.some(function (it) { return isSysIcon(it.mark); }) ? 6 : 0); sw.geo.y = lastY + 18 + 4; tx.geo.x = x0 + 28; }
     tx.geo.y = lastY + 18;
     var cs = page().cells, last = -1; cs.forEach(function (k, i) { if (k.parent === key.id) last = i; });
     cs.splice(last + 1, 0, sw, tx);
