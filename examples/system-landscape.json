@@ -160,13 +160,13 @@
           "icon": "product/commerce_cloud"
         },
         {
-          "label": "Revenue Management",
+          "label": "Revenue Cloud",
           "sub": "Quotes to billing",
           "icon": "product/revenue_mgmt"
         },
         {
-          "label": "Agentforce Operations",
-          "sub": "Back-office processes",
+          "label": "Regrello",
+          "sub": "Back-office workflows",
           "icon": "product/supply_chain"
         },
         {

@@ -12,7 +12,7 @@ import { Diagram, finishPage, h, resolveIcon as resolveKey, styleImage, measure,
 
 const NAME_W = 150, GAP = 10, PAD = 14, HEAD = 30, BAND_GAP = 16;
 const COLS = 5, CARD_W = 192, MAIN_W = COLS * CARD_W + (COLS - 1) * GAP + 2 * PAD;
-const SIDE_COLS = 4, PLATE_W = 78, SIDE_W = SIDE_COLS * PLATE_W + (SIDE_COLS - 1) * GAP + 2 * PAD;
+const SIDE_COLS = 4, PLATE_W = 88, SIDE_W = SIDE_COLS * PLATE_W + (SIDE_COLS - 1) * GAP + 2 * PAD;
 const BAND_W = NAME_W + 3 * PAD + MAIN_W + SIDE_W;
 const HUES = ['integration', 'ai', 'salesforce', 'data']; // a layer without a kind takes the next colour
 const PINK = '#e3066a'; // Service Cloud, as in every other diagram
