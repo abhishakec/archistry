@@ -84,9 +84,10 @@ export function build(spec, ctx) {
   // a line of the blueprint: a strip between two blocks of rows, its name at the left
   const drawLine = (r) => {
     const name = String(r.divider), main = /visib/i.test(name), H = 36, col = main ? '#032d60' : '#5a7299';
-    d.edge({ id: d.uid('divider'), style: Object.assign({ endArrow: 'none', strokeColor: col, strokeWidth: main ? 2 : 1.2, rounded: '0', jumpStyle: 'none' }, main ? {} : { dashed: '1', dashPattern: '5 4' }), sourcePoint: { x: 0, y: y + H / 2 }, targetPoint: { x: W, y: y + H / 2 } });
+    const rule = d.edge({ id: d.uid('divider'), style: Object.assign({ endArrow: 'none', strokeColor: col, strokeWidth: main ? 2 : 1.2, rounded: '0', jumpStyle: 'none' }, main ? {} : { dashed: '1', dashPattern: '5 4' }), sourcePoint: { x: 0, y: y + H / 2 }, targetPoint: { x: W, y: y + H / 2 } });
     const tw = up10(textWidth(name, 10, true) + 24);
-    d.node({ id: d.uid('divider_tag'), x: 0, y: y + H / 2 - 10, w: tw, h: 20, value: `<b>${h(name)}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: solid(col), strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+    rule.style.sfdOf = d.uid('divider_tag'); // the line belongs to its name
+    d.node({ id: rule.style.sfdOf, x: 0, y: y + H / 2 - 10, w: tw, h: 20, value: `<b>${h(name)}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: solid(col), strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
     y += H;
     if (main) hidden = true;
     line = r;
@@ -109,11 +110,12 @@ export function build(spec, ctx) {
     emo.forEach((e, i) => { if (i < n && e !== null && e !== undefined) { const o = typeof e === 'number' ? { score: e } : e; pts.push(Object.assign({}, o, { sc: clamp(o.score || 0, -2, 2), x: colX(i) + cellW / 2 })); } });
     const EH = 184, mid = y + 82, STEP = 26, x0 = LW, w0 = W - LW - GAP;
     lane(y, EH, spec.emotionLabel || r.label || 'Feeling', r.sub, r);
+    const sfdOf = lanes[lanes.length - 1].id; // both lines belong to this row
     // above the middle line it goes well, below it goes wrong
     for (const [id, yy, hh, k, t, va] of [['good', y + 8, mid - y - 8, '#2e844a', 'Positive', 'top'], ['bad', mid, y + EH - 8 - mid, '#ba0517', 'Negative', 'bottom']]) d.node({ id: d.uid('emo_' + id), x: x0, y: yy, w: w0, h: hh, value: `<b>${t}</b>`, connectable: '0', style: { fillColor: wash(k), sfdTint: '2', strokeColor: 'none', fontFamily: sans, fontSize: 9, fontColor: DETAIL, align: 'left', verticalAlign: va, spacingLeft: 8, spacingTop: 5, spacingBottom: 5 } });
-    d.edge({ id: d.uid('emo_mid'), style: { endArrow: 'none', strokeColor: '#b3c0cf', dashed: '1', dashPattern: '3 4', strokeWidth: 1, rounded: '0' }, sourcePoint: { x: x0, y: mid }, targetPoint: { x: x0 + w0, y: mid } });
+    d.edge({ id: d.uid('emo_mid'), style: { endArrow: 'none', strokeColor: '#b3c0cf', dashed: '1', dashPattern: '3 4', strokeWidth: 1, rounded: '0', sfdOf }, sourcePoint: { x: x0, y: mid }, targetPoint: { x: x0 + w0, y: mid } });
     for (const q of pts) q.y = mid - q.sc * STEP;
-    if (pts.length > 1) { const s = smooth(pts); d.edge({ id: d.uid('emo_line'), style: { endArrow: 'none', strokeColor: INK, strokeWidth: 2.4, rounded: '0' }, sourcePoint: s[0], targetPoint: s[s.length - 1], points: s.slice(1, -1) }); }
+    if (pts.length > 1) { const s = smooth(pts); d.edge({ id: d.uid('emo_line'), style: { endArrow: 'none', strokeColor: INK, strokeWidth: 2.4, rounded: '0', sfdOf }, sourcePoint: s[0], targetPoint: s[s.length - 1], points: s.slice(1, -1) }); }
     const low = pts.length ? Math.min(...pts.map((q) => q.sc)) : 0;
     let marked = false;
     for (const q of pts) {

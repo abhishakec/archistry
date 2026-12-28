@@ -63,7 +63,7 @@
       "row": 1,
       "label": "Automated tests",
       "lines": ["Apex, LWC and UI"],
-      "icon": "tile/flask_conical:teal",
+      "icon": "tile/list_checks:teal",
       "kind": "integration"
     },
     {

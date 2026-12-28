@@ -90,7 +90,7 @@
       "label": "Deploy to UAT",
       "sub": "Release branch",
       "lane": "env",
-      "icon": "tile/flask_conical:orange"
+      "icon": "tile/list_checks:orange"
     },
     {
       "id": "signoff",

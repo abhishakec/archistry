@@ -19,7 +19,7 @@ const lineIcon = (n) => svg(`<g fill="none" stroke="#5c5c5c" stroke-width="2" st
 // arrow colours: a plan with statuses keeps blue, green, amber and red for them
 const PHASE = ['#0176d3', '#5a1ba9', '#0b827c', '#dd5a1b', '#3a49da', '#2e844a'], PHASE_S = ['#5a1ba9', '#0b827c', '#3a49da', '#8a2f7b', '#032d60'];
 // a line icon for the usual lanes; a lane can name its own, a Salesforce product gets its product icon
-const LANE_ICON = [[/checkpoint|milestone|gate|decision/i, 'flag'], [/roll.?back/i, 'undo'], [/hold|pause|freeze/i, 'pause'], [/data|migrat/i, 'database'], [/integrat|interface/i, 'plug'], [/support|hypercare|service desk/i, 'headset'], [/test|quality|\bqa\b/i, 'test_tube'], [/training|change|adoption/i, 'graduation_cap'], [/design|architect/i, 'lightbulb'], [/build|config|develop/i, 'wrench'], [/release|deploy|go.?live/i, 'rocket'], [/business|user/i, 'users']];
+const LANE_ICON = [[/checkpoint|milestone|gate|decision/i, 'flag'], [/roll.?back/i, 'undo'], [/hold|pause|freeze/i, 'pause'], [/data|migrat/i, 'database'], [/integrat|interface/i, 'plug'], [/support|hypercare|service desk/i, 'headset'], [/test|quality|\bqa\b/i, 'list_checks'], [/training|change|adoption/i, 'graduation_cap'], [/design|architect/i, 'lightbulb'], [/build|config|develop/i, 'wrench'], [/release|deploy|go.?live/i, 'rocket'], [/business|user/i, 'users']];
 const productIcon = (label) => { const k = 'product/' + String(label).toLowerCase().replace(/[^a-z0-9]+/g, '_'); return resolveIcon(k) ? k : null; };
 
 export function build(spec, ctx) {
@@ -57,6 +57,9 @@ export function build(spec, ctx) {
     const d0 = new Date(t0), d1 = new Date(t1);
     t0 = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), 1);
     t1 = Date.UTC(d1.getUTCFullYear(), d1.getUTCMonth() + 1, 1);
+    // with sprints the calendar ends with the last sprint, unless something comes later
+    const lastSprint = spec.sprints && spec.sprints.count ? parseDate(spec.sprints.start) + spec.sprints.count * (spec.sprints.lengthDays || 14) * DAY : 0;
+    if (lastSprint && lastSprint < t1 && all.concat((spec.phases || []).flatMap((q) => [q.start, q.end].filter(Boolean).map(parseDate))).every((t) => t < lastSprint)) t1 = lastSprint;
     const days = (t1 - t0) / DAY;
     const ppd = spec.pixelsPerDay || clamp(1300 / days, 1.2, 24);
     totalW = snap10(days * ppd);
@@ -83,6 +86,15 @@ export function build(spec, ctx) {
       for (; t < t1; t += 7 * DAY) row.push({ x: px(t), w: px(Math.min(t + 7 * DAY, t1)) - px(t), label: 'W' + wn++, sprint: true });
       headerRows.push(row);
     }
+  }
+  // a month or quarter that changes inside a sprint or a week starts at the nearest column, so its line meets a column line
+  const lastRow = headerRows[headerRows.length - 1] || [];
+  if (lastRow.some((c) => c.sprint)) {
+    const starts = lastRow.map((c) => c.x), near = (x) => starts.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
+    headerRows.slice(0, -1).forEach((row, ri) => {
+      const at = row.map((g, i) => (i ? near(g.x) : g.x)).concat(totalW);
+      headerRows[ri] = row.map((g, i) => Object.assign({}, g, { x: at[i], w: at[i + 1] - at[i] })).filter((g) => g.w > 1);
+    });
   }
   const cards = spec.cards !== undefined ? !!spec.cards : spec.type === 'roadmap' && !stepAxis;
   const statusOf = (b) => STATUS[String(b.status || '').toLowerCase()];
@@ -220,7 +232,7 @@ export function build(spec, ctx) {
       if (m.id) barCells.set(m.id, c);
       allBars.push(c);
       labelCells.push(d.text(LW + (it.left ? it.mx - 14 - it.lw : it.mx + 14), by, it.lw, bh, `<b>${h(m.label || '')}</b>` + (m.sub ? '<br>' + small(h(m.sub)) : ''), { fontFamily: sans, fontSize: 11, verticalAlign: 'middle', align: it.left ? 'right' : 'left', whiteSpace: undefined, fillColor: '#fcfcfd' }));
-      if (m.line) feet.push({ x: it.mx, from: by + bh / 2 + 9, color: solid(col), dashed: true, tag: m.tag });
+      if (m.line) feet.push({ x: it.mx, from: by + bh / 2 + 9, color: solid(col), dashed: true, tag: m.tag, of: c.id });
     }
     y += lh;
   }
@@ -230,6 +242,7 @@ export function build(spec, ctx) {
   const groups = new Set(headerRows.slice(0, -1).flatMap((r) => r.map((c) => Math.round(c.x))));
   headerRows.forEach((row, ri) => row.forEach((c) => { if (c.x > 1 && ri < headerRows.length - 1) line(hair, LW + c.x, top + 2 + ri * HROW, LW + c.x, top + 2 + (ri + 1) * HROW, GRID2); }));
   for (const c of headerRows[headerRows.length - 1] || []) line(hair, LW + c.x, c.x < 1 ? top : top + 2 + (headerRows.length - 1) * HROW, LW + c.x, bottom, c.x < 1 || groups.has(Math.round(c.x)) ? GRID2 : GRID);
+  for (const l of hair) l.style.sfdOf = strip.id; // the column lines are part of the calendar, not connectors
 
   // ---- lines through all lanes: programme milestones, decisions and today, their tags under the chart
   for (const m of spec.milestones || []) { const k = d.kind(m.kind || 'external', false); feet.push({ x: X.point(m.date !== undefined ? m.date : m.at), from: gridTop, color: solid(k.strong || k.stroke), dashed: true, tag: m.label || '' }); }
@@ -239,8 +252,8 @@ export function build(spec, ctx) {
     const w = f.tag ? up10(textWidth(String(f.tag), 10, true) + 24) : 0, tx = clamp(LW + f.x - w / 2, 0, W - w);
     let ty = bottom + 10;
     if (f.tag) { while (placed.some((p) => p.y === ty && tx < p.x + p.w + 6 && p.x < tx + w + 6)) ty += 26; placed.push({ x: tx, y: ty, w }); }
-    line(front, LW + f.x, f.from, LW + f.x, f.tag ? ty : bottom, f.color, 1.6, f.dashed ? { dashed: '1', dashPattern: '5 4' } : {});
-    if (f.tag) d.node({ id: d.uid('vl_tag'), x: tx, y: ty, w, h: 20, value: `<b>${h(String(f.tag))}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: f.color, strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+    const tag = f.tag && d.node({ id: d.uid('vl_tag'), x: tx, y: ty, w, h: 20, value: `<b>${h(String(f.tag))}</b>`, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: f.color, strokeColor: 'none', fontFamily: sans, fontSize: 10, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+    line(front, LW + f.x, f.from, LW + f.x, f.tag ? ty : bottom, f.color, 1.6, Object.assign({ sfdOf: tag ? tag.id : f.of || strip.id }, f.dashed ? { dashed: '1', dashPattern: '5 4' } : {})); // part of its tag
   }
 
   // ---- dependencies: routed around the bars, the critical path in a heavier line

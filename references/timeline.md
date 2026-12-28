@@ -132,3 +132,7 @@ sits on the boundary). `columnWidth` sets the column size.
 - Dates are facts. Ask for them; if you must illustrate, say so in the subtitle.
 - Bar labels of one to three words; a bar too narrow for its label gets the
   label beside it.
+- A month that changes inside a sprint or a week starts at the nearest column, so
+  the lines of both rows meet. In the HTML editor, a click on the calendar row
+  lists its columns (days, times, months, sprints) to rename; the column lines
+  belong to that row and a marker line belongs to its tag (Style > Lines).

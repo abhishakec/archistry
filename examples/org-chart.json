@@ -81,7 +81,7 @@
             {
               "label": "QA Lead",
               "sub": "Test plan, UAT support",
-              "icon": "generic/test_tube"
+              "icon": "generic/list_checks"
             },
             {
               "label": "Change Consultant",
