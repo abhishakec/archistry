@@ -1,7 +1,7 @@
 {
   "type": "persona-map",
   "title": "Contact Centre Personas - Discovery",
-  "subtitle": "Personas for a utilities Service Cloud programme",
+  "subtitle": "Goals, pains and needs of the four people at the heart of a utilities Service Cloud programme",
   "illustrative": true,
   "rowHeader": "",
   "columns": [
@@ -10,8 +10,16 @@
       "sub": "Contact centre, 120 users",
       "kind": "salesforce"
     },
-    { "label": "Field Technician", "sub": "Mobile, 60 users", "kind": "data" },
-    { "label": "Team Lead", "sub": "Supervises 15 agents", "kind": "ai" },
+    {
+      "label": "Field Technician",
+      "sub": "Mobile, 60 users",
+      "kind": "data"
+    },
+    {
+      "label": "Team Lead",
+      "sub": "Supervises 15 agents",
+      "kind": "ai"
+    },
     {
       "label": "Residential Customer",
       "sub": "Web, app, phone",
@@ -21,8 +29,16 @@
   "maxColWidth": 230,
   "rows": [
     {
+      "label": "In their words",
+      "cells": [
+        "\"I search more than I help\"",
+        "\"I need the job history first\"",
+        "\"I see the queue too late to act\"",
+        "\"Just tell me when it will be fixed\""
+      ]
+    },
+    {
       "label": "Goals",
-      "bold": true,
       "cells": [
         "Resolve on first contact",
         "Fix the fault in one visit",
@@ -32,7 +48,6 @@
     },
     {
       "label": "Pains",
-      "bold": true,
       "cells": [
         "Five screens per call; no single customer view",
         "Arrives without parts or job history",
@@ -42,7 +57,6 @@
     },
     {
       "label": "Key tasks",
-      "bold": true,
       "cells": [
         "Identify caller, log case, find answer, escalate",
         "Accept job, travel, diagnose, record work",
@@ -52,7 +66,6 @@
     },
     {
       "label": "Channels and devices",
-      "bold": true,
       "cells": [
         "Desktop softphone, Service Console",
         "Tablet and phone, often offline",
@@ -62,7 +75,6 @@
     },
     {
       "label": "Salesforce must",
-      "bold": true,
       "cells": [
         "Service Console with Customer 360 panel and Knowledge",
         "Field Service mobile app with offline sync",
@@ -72,12 +84,23 @@
     },
     {
       "label": "Priority",
-      "bold": true,
       "cells": [
-        { "text": "Phase 1", "kind": "success" },
-        { "text": "Phase 2", "kind": "warning" },
-        { "text": "Phase 1", "kind": "success" },
-        { "text": "Phase 2", "kind": "warning" }
+        {
+          "text": "Phase 1",
+          "kind": "success"
+        },
+        {
+          "text": "Phase 2",
+          "kind": "warning"
+        },
+        {
+          "text": "Phase 1",
+          "kind": "success"
+        },
+        {
+          "text": "Phase 2",
+          "kind": "warning"
+        }
       ]
     }
   ]

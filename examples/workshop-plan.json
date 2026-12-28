@@ -1,7 +1,7 @@
 {
   "type": "workshop-plan",
   "title": "Discovery Workshops - Three-Day Plan",
-  "subtitle": "Sessions, attendees and outputs, day by day",
+  "subtitle": "Nine sessions that take the team from vision to a ranked backlog and release plan",
   "illustrative": true,
   "rowHeader": "Session",
   "columns": [
@@ -26,7 +26,6 @@
     },
     {
       "label": "Vision and objectives",
-      "bold": true,
       "cells": [
         "09:00 to 10:30",
         "Goals, success metrics, scope boundaries",
@@ -36,7 +35,6 @@
     },
     {
       "label": "Stakeholders and personas",
-      "bold": true,
       "cells": [
         "11:00 to 12:30",
         "Who is affected and what each persona needs",
@@ -46,7 +44,6 @@
     },
     {
       "label": "As-is walkthrough",
-      "bold": true,
       "cells": [
         "13:30 to 16:00",
         "Current processes and systems step by step",
@@ -59,7 +56,6 @@
     },
     {
       "label": "Journey and pain points",
-      "bold": true,
       "cells": [
         "09:00 to 11:00",
         "Where customers and agents struggle",
@@ -69,7 +65,6 @@
     },
     {
       "label": "Value stream mapping",
-      "bold": true,
       "cells": [
         "11:00 to 12:30",
         "Cycle time, wait time, hand-offs",
@@ -79,7 +74,6 @@
     },
     {
       "label": "To-be design",
-      "bold": true,
       "cells": [
         "13:30 to 16:00",
         "Target process on Salesforce",
@@ -92,7 +86,6 @@
     },
     {
       "label": "Fit-gap review",
-      "bold": true,
       "cells": [
         "09:00 to 11:00",
         "Standard, configure, build or gap",
@@ -102,7 +95,6 @@
     },
     {
       "label": "Prioritisation",
-      "bold": true,
       "cells": [
         "11:00 to 12:30",
         "Value versus effort ranking",
@@ -112,7 +104,6 @@
     },
     {
       "label": "Roadmap and next steps",
-      "bold": true,
       "cells": [
         "13:30 to 15:00",
         "Releases, risks, actions",

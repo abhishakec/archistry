@@ -5,14 +5,26 @@
   "illustrative": true,
   "rowHeader": "Requirement",
   "columns": [
-    { "label": "User story" },
-    { "label": "Test case" },
-    { "label": "SIT" },
-    { "label": "UAT" },
-    { "label": "Regression" }
+    {
+      "label": "User story"
+    },
+    {
+      "label": "Test case"
+    },
+    {
+      "label": "SIT"
+    },
+    {
+      "label": "UAT"
+    },
+    {
+      "label": "Regression"
+    }
   ],
   "rows": [
-    { "section": "Case management" },
+    {
+      "section": "Case management"
+    },
     {
       "label": "REQ-001  Skills-based routing",
       "cells": ["US-101", "TC-201, TC-202", "Pass", "Pass", "Pass"]
@@ -25,7 +37,9 @@
       "label": "REQ-003  Duplicate case merge",
       "cells": ["US-103", "TC-204", "Fail", "Blocked", "Not run"]
     },
-    { "section": "Self-service" },
+    {
+      "section": "Self-service"
+    },
     {
       "label": "REQ-010  Case tracking in portal",
       "cells": ["US-110", "TC-210", "Pass", "Pass", "Pass"]
@@ -40,14 +54,16 @@
         "Not run"
       ]
     },
-    { "section": "Reporting" },
+    {
+      "section": "Reporting"
+    },
     {
       "label": "REQ-020  FCR dashboard",
       "cells": ["US-120", "TC-220", "Pass", "Pass", "Not run"]
     },
     {
       "label": "REQ-021  Volume forecast",
-      "cells": ["—", "—", "Not run", "Not run", "Not run"]
+      "cells": ["Missing", "Missing", "Not run", "Not run", "Not run"]
     }
   ]
 }

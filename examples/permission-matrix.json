@@ -1,53 +1,71 @@
 {
   "type": "permission-matrix",
   "title": "Object Permissions by Persona",
-  "subtitle": "Permission set groups for the Service Cloud rollout — C = create, R = read, U = edit, D = delete",
+  "subtitle": "Who can create, read, edit and delete the service records",
   "illustrative": true,
   "rowHeader": "Object",
   "columns": [
-    { "label": "Service Agent", "sub": "PSG" },
-    { "label": "Team Leader", "sub": "PSG" },
-    { "label": "Knowledge Author", "sub": "PSG" },
-    { "label": "Partner User", "sub": "PSG" },
-    { "label": "Integration", "sub": "PS" }
+    {
+      "label": "Service Agent",
+      "sub": "Permission set group"
+    },
+    {
+      "label": "Team Leader",
+      "sub": "Permission set group"
+    },
+    {
+      "label": "Knowledge Author",
+      "sub": "Permission set group"
+    },
+    {
+      "label": "Partner User",
+      "sub": "Permission set group"
+    },
+    {
+      "label": "Integration",
+      "sub": "Permission set"
+    }
   ],
   "rows": [
-    { "section": "Standard objects" },
-    { "label": "Account", "cells": ["R", "RU", "R", "R", "CRU"] },
-    { "label": "Contact", "cells": ["CRU", "CRUD", "R", "R", "CRU"] },
-    { "label": "Case", "cells": ["CRU", "CRUD", "R", "CR", "CRU"] },
-    { "label": "Knowledge", "cells": ["R", "R", "CRUD", "R", "—"] },
-    { "section": "Custom objects" },
+    {
+      "section": "Standard objects"
+    },
+    {
+      "label": "Account",
+      "cells": ["R", "RU", "R", "R", "CRU"]
+    },
+    {
+      "label": "Contact",
+      "cells": ["CRU", "CRUD", "R", "R", "CRU"]
+    },
+    {
+      "label": "Case",
+      "cells": ["CRU", "CRUD", "R", "CR", "CRU"]
+    },
+    {
+      "label": "Knowledge",
+      "cells": ["R", "R", "CRUD", "R", "-"]
+    },
+    {
+      "section": "Custom objects"
+    },
     {
       "label": "Service Visit",
       "sub": "Service_Visit__c",
-      "cells": ["CRU", "CRUD", "—", "R", "CRU"]
+      "cells": ["CRU", "CRUD", "-", "R", "CRU"],
+      "icon": "tile/truck:orange"
     },
     {
       "label": "Warranty Claim",
       "sub": "Warranty_Claim__c",
-      "cells": ["CR", "CRUD", "—", "—", "CRU"]
+      "cells": ["CR", "CRUD", "-", "-", "CRU"],
+      "icon": "tile/shield_check:green"
     },
     {
       "label": "Integration Log",
       "sub": "Integration_Log__c",
-      "cells": ["—", "R", "—", "—", "CR"]
+      "cells": ["-", "R", "-", "-", "CR"],
+      "icon": "tile/plug:navy"
     }
-  ],
-  "valueKinds": {
-    "CRUD": "success",
-    "CRU": "salesforce",
-    "CR": "salesforce",
-    "RU": "salesforce",
-    "R": "warning",
-    "—": "muted"
-  },
-  "valueLabels": {
-    "CRUD": "Full access",
-    "CRU": "Create, read, edit",
-    "CR": "Create and read",
-    "RU": "Read and edit",
-    "R": "Read only",
-    "—": "No access"
-  }
+  ]
 }

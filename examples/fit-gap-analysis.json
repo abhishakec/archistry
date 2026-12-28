@@ -1,17 +1,28 @@
 {
   "type": "fit-gap-analysis",
   "title": "Service Cloud",
-  "subtitle": "Requirements from discovery assessed against standard Salesforce capability",
+  "subtitle": "How well standard Salesforce covers each requirement",
   "illustrative": true,
   "rowHeader": "Requirement",
   "columns": [
-    { "label": "Priority" },
-    { "label": "Fit" },
-    { "label": "Approach", "width": 280 },
-    { "label": "Effort" }
+    {
+      "label": "Priority"
+    },
+    {
+      "label": "Fit"
+    },
+    {
+      "label": "Approach",
+      "width": 280
+    },
+    {
+      "label": "Effort"
+    }
   ],
   "rows": [
-    { "section": "Case management" },
+    {
+      "section": "Case management"
+    },
     {
       "label": "REQ-001  Route cases by skill and language",
       "cells": ["Must", "Config", "Omni-Channel skills-based routing", "M"]
@@ -24,7 +35,9 @@
       "label": "REQ-003  Merge duplicate cases automatically",
       "cells": ["Should", "Custom", "Flow + Apex matching on email thread", "L"]
     },
-    { "section": "Self-service" },
+    {
+      "section": "Self-service"
+    },
     {
       "label": "REQ-010  Customers track cases online",
       "cells": [
@@ -56,7 +69,9 @@
         "L"
       ]
     },
-    { "section": "Reporting" },
+    {
+      "section": "Reporting"
+    },
     {
       "label": "REQ-020  First-contact resolution dashboard",
       "cells": ["Must", "Fit", "Standard reports and dashboards", "S"]
@@ -71,5 +86,16 @@
       ]
     }
   ],
-  "valueKinds": { "Must": "danger", "Should": "warning", "Could": "muted" }
+  "valueKinds": {
+    "Must": "user",
+    "Should": "analytics",
+    "Could": "external"
+  },
+  "valueLabels": {
+    "Fit": "Works out of the box",
+    "Config": "Set up without code",
+    "Custom": "Needs code",
+    "AppExchange": "Partner package",
+    "Gap": "Not covered, needs a decision"
+  }
 }

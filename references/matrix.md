@@ -23,24 +23,33 @@ One engine, three modes. The type sets the mode.
 }
 ```
 
-| Field                           | Meaning                                                                                                                              |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `columns` (or `roles`)          | Strings or `{ label, sub, width, kind }`                                                                                             |
-| `rows`                          | `{ label, sub, cells }` (`values` is an alias of `cells`), or `{ "section": "…" }` for a band. `bold: true` emphasises the row label |
-| cell                            | A string, or `{ "text": "…", "kind": "warning" }` to colour one cell's chip                                                          |
-| `rowHeader`                     | Heading of the first column                                                                                                          |
-| `valueKinds`                    | `{ "Must": "danger" }` — cell values drawn as coloured chips. Merged over the type's preset                                          |
-| `valueLabels`                   | `{ "R": "Responsible" }` — wording for the key                                                                                       |
-| `maxColWidth`, `rowHeaderWidth` | Column width limits in px                                                                                                            |
+| Field                           | Meaning                                                                                                                                                                                              |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns` (or `roles`)          | Strings or `{ label, sub, width, kind, icon }`                                                                                                                                                       |
+| `rows`                          | `{ label, sub, cells }` (`values` is an alias of `cells`), or `{ "section": "…" }` for a band. Row and band also take `icon`, a band `kind`. `REQ-001  Name` (two spaces) puts the id under the name |
+| cell                            | A string, or `{ "text": "…", "kind": "warning" }` for a chip of its own colour; `sub` adds a line under it                                                                                           |
+| `rowHeader`                     | Heading of the first column                                                                                                                                                                          |
+| `valueKinds`                    | `{ "Must": "danger" }` — cell values drawn as solid chips, all of one size. Merged over the type's preset                                                                                            |
+| `valueLabels`                   | `{ "R": "Responsible" }` — wording for the key; chips that are plain words get a key only with it                                                                                                    |
+| `maxColWidth`, `rowHeaderWidth` | Column width limits in px                                                                                                                                                                            |
 
 Presets:
 
-| Type                  | Values that become chips                                                                                                         |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `raci`                | `R`, `A`, `C`, `I`, `S` (stronger-wash chips; key spells them out)                                                               |
-| `fit-gap-analysis`    | `Fit` / `Standard` / `OOTB`, `Config`, `Custom`, `AppExchange`, `Partial`, `Gap`, `N/A`                                          |
-| `traceability-matrix` | `Pass`, `Fail`, `Blocked`, `In progress`, `Not run`, `Planned`, `✓`, `—`                                                         |
-| `permission-matrix`   | `CRUD`, `CRU`, `CR`, `RU`, `R`, `—`, and OWD values (`Private`, `Public Read Only`, `Public Read/Write`, `Controlled by Parent`) |
+| Type                  | Values that become chips                                                                                                                                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `raci`                | `R`, `A`, `C`, `I`, `S` (solid letter badges, `A` in orange; the key spells them out)                                                                                                                                         |
+| `fit-gap-analysis`    | `Fit` / `Standard` / `OOTB`, `Config`, `Custom`, `AppExchange`, `Partial`, `Gap`, `N/A`                                                                                                                                       |
+| `traceability-matrix` | `Pass`, `Fail`, `Missing`, `Blocked`, `In progress`, `Not run`, `Planned`, `✓`, `—`                                                                                                                                           |
+| `permission-matrix`   | `CRUD`, `CRU`, `R` and any other mix show as four squares C R U D, the granted ones solid (`valueKinds` recolours one mix); OWD values are chips (`Private`, `Public Read Only`, `Public Read/Write`, `Controlled by Parent`) |
+
+The table is one panel: a tinted head, hairlines between the rows, tinted bands
+for the sections. An empty cell, `-` or `None` is a quiet dash.
+
+Icons come from the usual names: roles and personas (RACI, permission matrix,
+persona map), objects (permission matrix), test levels, persona aspects and
+sections. Set `icon` on a column, row or section to choose one (a line icon name
+such as `truck`, `tile/truck:orange`, `standard/case`, `product/...`), or
+`false` for none.
 
 Any other cell is plain wrapped text, so a table can mix chips and prose (see
 `archistry init fit-gap-analysis` and `archistry init test-strategy`).
@@ -202,14 +211,16 @@ Both use the table mode (aspects or sessions as rows) and the same fields as
 above.
 
 - **persona-map** (aliases `persona`, `personas`, `user-personas`): one column
-  per persona (`label` = persona, `sub` = headcount or segment, `kind` to tint
-  the header); rows are aspects: Goals, Pains, Key tasks, Channels and devices,
+  per persona (`label` = persona, `sub` = headcount or segment, `kind` for the
+  colour of its card); rows are aspects: Goals, Pains, Key tasks, Channels and devices,
   "Salesforce must", Priority. Keep each cell to one short line; a priority row
   can use `{ "text": "Phase 1", "kind": "success" }` chips. Four to five
-  personas fit a page.
+  personas fit a page. A cell in double quotes is set in italics (a row "In their
+  words"). With `section` rows it is drawn as a plain table.
 - **workshop-plan** (aliases `workshop-agenda`, `discovery-plan`): drawn as a
-  calendar, one column per `{ "section": "Day 1: Context" }` and a card per
-  session (`"view": "table"` keeps a plain table). Columns Time, Topic,
+  calendar: a coloured arrow and column per `{ "section": "Day 1: Context" }` (its `kind` sets the colour)
+  and a card per session with its time as a chip (`"view": "table"` keeps a plain
+  table; `icon` on a row sets the picture of the session). Columns Time, Topic,
   Attendees, Output. Name the output artefact (for example "As-is
   swimlanes") so each session maps to a diagram.
 

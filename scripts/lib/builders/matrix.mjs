@@ -1,14 +1,12 @@
 // matrix.mjs — grids in the house look: table (RACI, fit-gap, traceability, permission matrix, test strategy, persona map,
 // workshop plan), quadrant (prioritisation, stakeholder map), heat grid (risk matrix) and board (story map, MoSCoW, SWOT).
-// Headers are 10px bold grey sans caps (or bold 13px sentence case group titles); cells and cards are rounded 16 boxes with a
-// 1.5 stroke and a tinted kind fill; values are white chips with a kind-coloured border.
-import { Diagram, finishPage, measure, h, small, up10, up20, snap10, clamp, textWidth, mixHex, drawCard, measureCard, bodyGap, LOOK, wash as boxTint, heatTint, stackLanes, resolveIcon, styleImage, solid } from '../dsl.mjs';
+// Tables are one panel on hairlines, the other modes white cards on tinted panels; values and badges are solid chips with white text.
+import { Diagram, finishPage, measure, h, small, up10, clamp, textWidth, mixHex, bodyGap, LOOK, stackLanes, resolveIcon, styleImage, solid, band as headBand } from '../dsl.mjs';
 
-const ACCENT = '#c2410c';
 const VALUE_PRESETS = {
   raci: { kinds: { R: 'salesforce', A: 'danger', C: 'warning', I: 'external', S: 'purple' }, labels: { R: 'Responsible', A: 'Accountable', C: 'Consulted', I: 'Informed', S: 'Supports' }, solid: true },
   'fit-gap-analysis': { kinds: { Fit: 'success', Standard: 'success', OOTB: 'success', Config: 'salesforce', Configure: 'salesforce', Custom: 'warning', Customise: 'warning', AppExchange: 'purple', Gap: 'danger', Partial: 'warning', 'N/A': 'muted' }, labels: {} },
-  'traceability-matrix': { kinds: { '✓': 'success', Pass: 'success', Fail: 'danger', Blocked: 'danger', 'In progress': 'warning', 'Not run': 'muted', Planned: 'muted', '—': 'muted' }, labels: {} },
+  'traceability-matrix': { kinds: { '✓': 'success', Pass: 'success', Fail: 'danger', Missing: 'danger', Blocked: 'danger', 'In progress': 'warning', 'Not run': 'muted', Planned: 'muted', '—': 'muted' }, labels: {} },
   'permission-matrix': { kinds: { CRUD: 'success', CRU: 'salesforce', CR: 'salesforce', RU: 'salesforce', R: 'warning', '—': 'muted', None: 'muted', Private: 'danger', 'Public Read Only': 'warning', 'Public Read/Write': 'success', 'Controlled by Parent': 'purple' }, labels: {} },
   'test-strategy': { kinds: {}, labels: {} },
 };
@@ -16,7 +14,6 @@ const VALUE_PRESETS = {
 const GAP = 4; // gap between table cells
 const TABLE_MIN_W = 1100; // table-mode grids are at least this wide (the header card is sized from it)
 const QUAD_MIN_W = 1500; // 2x2 quadrant boards are at least this wide
-const PAD_X = 12; // horizontal padding inside body cells
 const TXT = 12; // body text size in cells
 function cellText(v) { return v === null || v === undefined ? '' : typeof v === 'object' ? String(v.text === undefined ? '' : v.text) : String(v); }
 const strongOf = (k) => k.strong || k.stroke;
@@ -27,80 +24,210 @@ const boldW = (d, t) => textWidth(String(t), 13, true, d.skin.sans) + 4;
 const cap = (t) => `<font style="font-size:10px" color="${LOOK.sub}"><b>${h(upper(t))}</b></font>`;
 const subLine = (t) => bodyGap(small(h(t), LOOK.sub, 11));
 const titled = (t, sub) => `<b>${h(t)}</b>${sub ? '<br>' + subLine(sub) : ''}`;
-const QUIET = '#f7f9fc'; // a cell whose value needs no attention (none, informed, not run)
-const cellTint = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v) < 20 ? QUIET : boxTint(hex); };
-const RULE = '#d5dbe6'; // table borders stay quiet so the coloured cells speak
-const wash = (d, k) => (k ? k.fill : mixHex(d.palette.kinds.salesforce.strong, 0.05));
 const boxStyle = (d, extra = {}) => Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: TXT }, extra);
-const chipStyle = (d, k, size = 10) => ({ rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strongOf(k), strokeWidth: 1.2, fontFamily: d.skin.sans, fontStyle: 1, fontColor: d.ink.text, fontSize: size, whiteSpace: undefined, part: '1' });
+
+// ---- table and calendar: one rounded panel on hairlines, as the timeline and the journey (user, 2026-12-28). Rows are lanes,
+// words stand on them without boxes, values are solid chips of one size and "none" is a quiet dash.
+const TB_DETAIL = '#36425c', TB_RULE = '#dfe5ee', TB_RULE2 = '#c3cddb', TB_SLATE = '#5a7299', TB_DASH = '#8a97ab';
+const TB_HUES = ['#0176d3', '#5a1ba9', '#0b827c', '#dd5a1b', '#3a49da', '#2e844a'], TB_TILES = ['blue', 'purple', 'teal', 'orange', 'indigo', 'green'];
+// solid chip colours: amber and grey need a deeper tone under white text; A is the one name a RACI row is read for
+const TB_CHIP = { warning: '#b45f06', muted: TB_SLATE, external: TB_SLATE, neutral: TB_SLATE };
+const TB_RACI = { R: '#0176d3', A: '#c64f00', C: '#0b827c', I: TB_SLATE, S: '#5a1ba9' };
+// icons from the usual names; an own "icon" wins, "icon": false leaves it out
+const TB_PEOPLE = [[/sponsor|executive|steering|\bc[efit]o\b/i, 'landmark'], [/product owner|business owner/i, 'lightbulb'], [/project|programme|program manager|pmo|scrum/i, 'clipboard_list'], [/data architect|data (owner|steward|engineer)/i, 'database'], [/architect/i, 'puzzle'], [/\bbas?\b|business analyst/i, 'file_search'], [/\bqa\b|test/i, 'list_checks'], [/chang|training|adoption/i, 'megaphone'], [/knowledge|author/i, 'book_open'], [/integration|api user|middleware/i, 'plug'], [/partner|dealer|reseller/i, 'handshake'], [/lead(er)?$|supervisor|manager/i, 'gauge'], [/\bdev(eloper)?s?\b|consultant/i, 'code'], [/admin/i, 'settings'], [/security|compliance/i, 'shield_check'], [/technician|engineer|field/i, 'wrench'], [/dispatch|schedul/i, 'calendar'], [/sales|account exec/i, 'trending_up'], [/service|agent|contact cent|support/i, 'headset'], [/residential|resident|home/i, 'house'], [/customer|shopper|buyer/i, 'shopping_bag'], [/finance|billing/i, 'calculator'], [/operation/i, 'settings'], [/user|team|people/i, 'users']];
+const TB_ROWS = [[/goal|objective/i, 'target'], [/pain|risk|frustrat/i, 'triangle_alert'], [/words|quote|says/i, 'message_square'], [/task|job/i, 'list_checks'], [/channel|device|touch/i, 'smartphone'], [/salesforce|solution|need/i, 'lightbulb'], [/priorit|phase|release/i, 'flag'], [/skill/i, 'graduation_cap'], [/metric|kpi|measure/i, 'gauge'], [/tool|system/i, 'layers']];
+const TB_TESTS = [[/unit|apex/i, 'code'], [/static|code (quality|scan)|analysis/i, 'scan_line'], [/integration|\bsit\b|api/i, 'plug'], [/agent/i, 'bot'], [/accept|\buat\b/i, 'badge_check'], [/perform|load|volume/i, 'gauge'], [/regress/i, 'repeat'], [/smoke|sanity/i, 'activity'], [/secur|penetr/i, 'shield_check'], [/migrat|data/i, 'database'], [/access/i, 'users'], [/system|end.to.end|e2e/i, 'workflow']];
+const TB_GROUPS = [[/discover|analy/i, 'search'], [/design|architect/i, 'lightbulb'], [/commit|pull request/i, 'git_branch'], [/build|develop|config/i, 'wrench'], [/before|release|deploy|go.?live|launch/i, 'rocket'], [/test|sprint|quality/i, 'list_checks'], [/standard obj/i, 'cloud'], [/custom obj/i, 'puzzle'], [/self.?service|portal|site|web/i, 'globe'], [/case|service|support/i, 'headset'], [/report|analytic|dashboard|insight/i, 'trending_up'], [/data|migrat/i, 'database'], [/integrat|interface/i, 'plug'], [/sale|lead|opportun/i, 'handshake'], [/secur|access|sharing/i, 'shield_check'], [/train|adopt|change/i, 'graduation_cap'], [/market|campaign/i, 'megaphone'], [/order|commerce/i, 'shopping_cart'], [/day|context/i, 'calendar']];
+const TB_SESSIONS = [[/vision|objective|goal/i, 'target'], [/stakeholder|persona/i, 'users'], [/as.is|walk|current/i, 'file_search'], [/journey|pain/i, 'map_pin'], [/value stream|process|\bmap/i, 'workflow'], [/to.be|design|future/i, 'lightbulb'], [/fit|gap|requirement/i, 'puzzle'], [/priorit|backlog|rank/i, 'list_checks'], [/roadmap|next|plan|release/i, 'flag'], [/data|migrat/i, 'database'], [/integrat|system/i, 'plug'], [/secur|access/i, 'shield_check'], [/report/i, 'trending_up'], [/demo|show/i, 'monitor'], [/kick|welcome|intro/i, 'handshake'], [/risk/i, 'triangle_alert'], [/test/i, 'badge_check']];
+const tbFind = (list, t) => (list.find(([re]) => re.test(String(t || ''))) || [])[1];
+// icons the catalogue does not have, and the marks on status chips
+const TB_DRAWN = { target: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5"/>', flag: '<path d="M5 21V4M5 4.5c5-3 8 3 14 0v9c-6 3-9-3-14 0"/>' };
+const TB_MARK = { done: '<path d="M4.5 12.5l5 5L19.5 7"/>', no: '<path d="M6 6l12 12M18 6L6 18"/>', stop: '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>', run: '<path d="M7 5l11 7-11 7z" fill="#ffffff"/>', wait: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>' };
+const TB_MARKS = { Pass: 'done', Passed: 'done', Fail: 'no', Failed: 'no', Blocked: 'stop', 'In progress': 'run', 'Not run': 'wait', Planned: 'wait', Missing: 'no' };
+const tbSvg = (body, color, fill, w = 2) => styleImage('data:image/svg+xml;base64,' + Buffer.from(fill
+  ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="15" fill="${fill}"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`
+  : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`).toString('base64'));
+const TB_FILL = { blue: '#0176d3', teal: '#06a59a', green: '#3ba755', orange: '#dd7a01', purple: '#9050e9', indigo: '#5867e8', navy: '#032d60' };
+const tbPicture = (d, image, x, y, size, parent = '1') => d.node({ id: d.uid('ico'), x, y, w: size, h: size, value: '', parent, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image, part: '1', pointerEvents: '0' } });
+const tbBody = (name) => { const r = !TB_DRAWN[name] && resolveIcon('generic/' + name), s = r && Buffer.from(String(r.entry.uri).split(',')[1] || '', 'base64').toString('utf8'); return TB_DRAWN[name] || (r ? s.slice(s.indexOf('>', s.indexOf('<svg')) + 1, s.lastIndexOf('</svg>')).replace(/\s*\n\s*/g, '') : ''); };
+// look: "line" a dark line icon ("line:<colour>" in a colour), "white" a white one for solid heads, or a tile colour; a full key ("product/...") keeps its own look
+function tbIcon(d, name, look, x, y, size, parent) {
+  const body = !/\//.test(name) && tbBody(name);
+  if (!body) return d.icon(name, x, y, size, parent);
+  const line = /^line/.test(look), s = line || look === 'white' ? Math.round(size * 0.72) : size, o = Math.round((size - s) / 2);
+  return tbPicture(d, line ? tbSvg(body, look.slice(5) || '#66789a') : look === 'white' ? tbSvg(body, '#ffffff') : tbSvg(body, '#ffffff', TB_FILL[look] || look), x + o, y + o, s, parent);
+}
+// one icon per entry, so labels keep one edge: when most names are known the others get "rest", else there are none
+function tbIcons(entries, find, on, rest) {
+  const auto = entries.map((e) => e.icon || find(e)), most = on && auto.filter(Boolean).length > entries.length / 2;
+  return entries.map((e, i) => (e.icon === false ? null : e.icon || (most ? auto[i] || rest : null)));
+}
+const tbFont = (t, size, color) => `<font style="font-size:${size}px" color="${color}">${t}</font>`;
+const tbTitle = (t, sub) => { const m = /^([A-Z][A-Z0-9]*-\d+)\s{2,}(.+)$/.exec(String(t || '')); return m ? `<b>${h(m[2])}</b><br>${tbFont(h(m[1]) + (sub ? ' · ' + h(sub) : ''), 11, LOOK.sub)}` : `<b>${h(t)}</b>${sub ? '<br>' + tbFont(h(sub), 11, LOOK.sub) : ''}`; };
+const tbNone = (t) => /^(|[-–—]|none|n\/a)$/i.test(String(t).trim());
+const tbQuote = (t) => (/^["“].*["”]$/.test(t) ? `<i>${h(t)}</i>` : h(t));
+const tbHex = (d, kind) => { const k = d.kind(kind, false); return solid((!d.palette.name && TB_CHIP[kind]) || strongOf(k), 4.5); };
+const tbLine = (d, of, x1, y1, x2, y2, color) => { d.edge({ id: d.uid('rule'), style: { endArrow: 'none', strokeColor: color, strokeWidth: 1, rounded: '0', jumpStyle: 'none', sfdOf: of }, sourcePoint: { x: x1, y: y1 }, targetPoint: { x: x2, y: y2 } }); return d.cells.pop(); }; // drawn as part of a shape
+const tbTall = (d, v, w, size = TXT) => measure(v, { fontFamily: d.skin.sans, fontSize: size, align: 'left', whiteSpace: 'wrap' }, w).h;
 
 function buildTable(d, spec, targetW = 0) {
-  const preset = VALUE_PRESETS[spec.type] || { kinds: {}, labels: {} };
-  const valueKinds = Object.assign({}, preset.kinds, spec.valueKinds || {});
+  d.ownLook = true; // colours are set here, liftBoxes leaves them
+  const type = spec.type, sans = d.skin.sans, INK = d.ink.text;
+  const preset = VALUE_PRESETS[type] || { kinds: {}, labels: {} };
+  const ownKinds = spec.valueKinds || {}, valueKinds = Object.assign({}, preset.kinds, ownKinds);
   const valueLabels = Object.assign({}, preset.labels, spec.valueLabels || {});
-  const solid = spec.solidChips !== undefined ? spec.solidChips : !!preset.solid;
   const cols = (spec.columns || spec.roles || []).map((c) => (typeof c === 'string' ? { label: c } : c));
   const rows = spec.rows || [];
   if (!cols.length || !rows.length) throw new Error('a table needs "columns" and "rows"');
-  const dataRows = rows.filter((r) => !r.section);
-  const firstW = clamp(up20(Math.max(...dataRows.map((r) => Math.max(boldW(d, r.label || ''), r.sub ? textWidth(r.sub, 11, false, d.skin.sans) + 4 : 0)), capW(d, spec.rowHeader || ''), 0) + 36), 140, spec.rowHeaderWidth || 320);
-  const colW = cols.map((c, i) => {
-    if (c.width) return up20(c.width);
-    const texts = dataRows.map((r) => cellText((r.cells || r.values || [])[i]));
-    const mx = Math.max(capW(d, c.label) + 28, ...texts.map((t) => Math.min(textWidth(t, TXT, false, d.skin.sans) + 2 * PAD_X + 6, spec.maxColWidth || 220)));
-    return clamp(up20(mx), 80, spec.maxColWidth || 220);
+  const dataRows = rows.filter((r) => !r.section), groups = rows.filter((r) => r.section), n = cols.length;
+  const people = type === 'raci' || type === 'permission-matrix', persona = type === 'persona-map' && !groups.length;
+  const raw = (r, i) => (r.cells || r.values || [])[i];
+
+  // ---- what each cell shows: nothing, a chip, the four letters of a permission, or words
+  const LETTERS = ['C', 'R', 'U', 'D'], letterName = { C: 'Create', R: 'Read', U: 'Edit', D: 'Delete' };
+  const look = (v) => {
+    const t = cellText(v).trim(), own = v && typeof v === 'object' ? v : {};
+    if (tbNone(t) && !own.kind && !(t && ownKinds[t] && ownKinds[t] !== 'muted')) return { kind: 'none', t };
+    if (type === 'permission-matrix' && !own.kind && /^[CRUD]+$/.test(t)) return { kind: 'letters', t, color: ownKinds[t] ? tbHex(d, ownKinds[t]) : null };
+    const vk = own.kind || valueKinds[t];
+    if (!vk || textWidth(t, 11, true, sans) > 170) return { kind: 'text', t, sub: own.sub, ink: vk && tbHex(d, vk) }; // a sentence is no chip: it takes the colour as text
+    return { kind: 'chip', t, sub: own.sub, mark: TB_MARKS[t], color: !own.kind && !ownKinds[t] && type === 'raci' && !d.palette.name && TB_RACI[t] ? solid(TB_RACI[t], 4.5) : tbHex(d, vk) };
+  };
+  const cells = new Map(dataRows.map((r) => [r, cols.map((_, i) => look(raw(r, i)))]));
+  const all = [...cells.values()].flat(), chips = all.filter((c) => c.kind === 'chip');
+  const tiny = chips.length > 0 && chips.every((c) => c.t.length <= 2), marked = chips.length > 0 && !tiny && chips.every((c) => c.mark);
+  // one chip size per table
+  const CH = tiny ? 28 : 24, CW = tiny ? 28 : clamp(Math.max(56, ...chips.map((c) => Math.ceil(textWidth(c.t, 11, true, sans) * 1.04) + (marked ? 42 : 24))), 56, 200), SQ = 24, SQG = 4;
+  const centred = cols.map((_, i) => {
+    if (persona) return false;
+    const list = dataRows.map((r) => cells.get(r)[i]).filter((c) => c.kind !== 'none');
+    return !list.length || list.filter((c) => c.kind !== 'text').length >= list.length / 2 || list.every((c) => c.t.length <= 3);
   });
-  // stretch the data columns evenly so the table is at least TABLE_MIN_W wide and its right edge meets the header card (targetW)
-  const spare = Math.max(0, Math.max(TABLE_MIN_W, targetW ? targetW + GAP : 0) - firstW - colW.reduce((s, v) => s + v, 0));
-  if (spare && cols.length) {
-    const per = Math.floor(spare / cols.length), rem = spare - per * cols.length;
-    colW.forEach((_, i) => { colW[i] += per + (i < rem ? 1 : 0); });
+
+  // ---- icons
+  const headIc = tbIcons(cols, (c) => tbFind(TB_PEOPLE, c.label), people || type === 'persona-map', 'briefcase');
+  const objectIcon = (r) => { const k = 'standard/' + String(r.label || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'); return resolveIcon(k) ? k : 'component'; };
+  const rowIc = tbIcons(dataRows, (r) => (type === 'permission-matrix' ? objectIcon(r) : tbFind(type === 'test-strategy' ? TB_TESTS : TB_ROWS, r.label)), type === 'persona-map' || type === 'test-strategy' || type === 'permission-matrix', 'list_checks');
+  const groupIc = tbIcons(groups, (g) => tbFind(TB_GROUPS, g.section), true, 'folder');
+  const RI = 28, rowPad = rowIc.some(Boolean) ? 14 + RI + 12 : 14;
+
+  // ---- widths: rows of values share one width, in a mixed table the words get the room
+  const labelW = Math.max(boldW(d, spec.rowHeader || ''), ...dataRows.map((r) => measure(tbTitle(r.label, r.sub), { fontFamily: sans, fontSize: 13 }, 0).w * 1.04 + 4));
+  let LW = clamp(up10(labelW + rowPad + 16), 150, Math.max(spec.rowHeaderWidth || 320, 150) + (rowPad - 14));
+  const headV = (c, color = INK, sub = TB_DETAIL) => `<b>${h(c.label)}</b>${c.sub ? '<br>' + tbFont(h(c.sub), 11, sub) : ''}`;
+  const hasRoom = Math.max(TABLE_MIN_W, targetW), GP = persona ? 14 : 0, side = 14;
+  let colW = cols.map((c, i) => {
+    if (c.width) return Math.max(up10(c.width), dataRows.some((r) => cells.get(r)[i].kind === 'chip') ? CW + 16 : 0);
+    const words = dataRows.map((r) => cells.get(r)[i]).filter((v) => v.kind === 'text').map((v) => textWidth(v.t, TXT, false, sans) * 1.03 + 2 * side + 4);
+    const head = Math.max(boldW(d, c.label) * 1.03, c.sub ? textWidth(c.sub, 11, false, sans) + 4 : 0) + 2 * side + (headIc[i] && !people ? (persona ? 58 : 30) : 0);
+    const val = dataRows.some((r) => cells.get(r)[i].kind === 'letters') ? 4 * SQ + 3 * SQG + 24 : dataRows.some((r) => cells.get(r)[i].kind === 'chip') ? Math.max(CW, ...dataRows.map((r) => cells.get(r)[i]).map((v) => (v.kind === 'chip' && v.sub ? Math.min(textWidth(v.sub, 11, false, sans) * 1.04 + 10, 170) : 0))) + 28 : 0;
+    return Math.max(90, up10(Math.max(val, Math.min(head, persona ? 300 : 220), ...words.map((w) => Math.min(w, spec.maxColWidth || 220)))));
+  });
+  if (people || persona) { const m = Math.max(...colW); if (cols.every((c) => !c.width)) colW = colW.map(() => m); }
+  const spare = hasRoom - LW - n * GP - colW.reduce((a, v) => a + v, 0);
+  if (spare > 0) {
+    const wide = cols.map((_, i) => i).filter((i) => !centred[i] && !people), to = wide.length ? wide : cols.map((_, i) => i);
+    const own = wide.length && !persona ? Math.floor(spare / (to.length + 1)) : 0, rest = spare - own; // the row names take their share
+    LW += own;
+    to.forEach((i, k) => { colW[i] += Math.floor(rest / to.length) + (k < rest % to.length ? 1 : 0); });
   }
-  const colHead = (c) => `${cap(c.label)}${c.sub ? '<br>' + subLine(c.sub) : ''}`;
-  const headH = up10(Math.max(40, ...cols.map((c, i) => measure(colHead(c), { fontFamily: d.skin.sans, fontSize: 10, align: 'center' }, colW[i] - GAP - 16).h + 18)));
-  const totalW = firstW + colW.reduce((s, v) => s + v, 0);
-  let y = 0;
-  const hdr = (x, w, k, value, align) => d.node({ id: d.uid('th'), x, y, w: w - GAP, h: headH - GAP, value, connectable: '0', style: boxStyle(d, { fillColor: k ? boxTint(strongOf(k)) : wash(d, k), sfdTint: k ? '1' : undefined, strokeColor: k ? strongOf(k) : RULE, fontSize: 10, fontColor: LOOK.sub, align, verticalAlign: 'middle', spacingLeft: 12, spacingRight: 8 }) });
-  hdr(0, firstW, null, cap(spec.rowHeader || ''), 'left');
-  let x = firstW;
-  cols.forEach((c, i) => {
-    const k = c.kind ? d.kind(c.kind, false) : null;
-    hdr(x, colW[i], k, colHead(c), 'center');
-    x += colW[i];
-  });
-  y += headH;
-  const used = new Set();
+  const W = LW + n * GP + colW.reduce((a, v) => a + v, 0), xs = colW.map((_, i) => LW + GP * (i + 1) + colW.slice(0, i).reduce((a, v) => a + v, 0));
+  // a text cell has 2px of air of its own: words start on the same edge as chips and lines
+  const text = (x, y, w, hh, value, st = {}, parent) => d.text(st.align === 'center' ? x : x - 2, y, st.align === 'center' ? w : w + 4, hh, value, Object.assign({ fontFamily: sans, fontSize: TXT, fontColor: INK, verticalAlign: 'middle', whiteSpace: 'wrap' }, st), parent);
+  const lanes = [], back = [], lines = [];
+  const lane = (y, w, hh, value, extra) => { const c = d.node({ id: d.uid('lane'), x: 0, y, w, h: hh, value, connectable: '0', style: Object.assign({ strokeColor: LOOK.greyline, fontFamily: sans, fontSize: 13, fontColor: INK, align: 'left', verticalAlign: 'middle', spacingLeft: 14, spacingRight: w - LW + 8, whiteSpace: 'wrap' }, extra) }); lanes.push(c); return c; };
+
+  // ---- heights: every row the same, unless one has much more to say
+  const need = dataRows.map((r) => Math.max(tbTall(d, tbTitle(r.label, r.sub), LW - rowPad - 10, 13) + 18, ...cells.get(r).map((c, i) => (c.kind === 'text' || c.sub ? (c.kind === 'chip' ? CH + 4 : 0) + tbTall(d, tbQuote(c.kind === 'chip' ? c.sub : c.t) + (c.kind === 'text' && c.sub ? '<br>' + h(c.sub) : ''), colW[i] - 2 * side) + 20 : CH + 16)), 44));
+  const top = Math.max(...need), rowH = need.map((v) => up10(top - Math.min(...need) <= 24 ? top : v));
+  const stackHead = people && headIc.some(Boolean), persH = 64;
+  const headH = persona ? persH + 16 : up10(Math.max(44, ...cols.map((c, i) => tbTall(d, headV(c), colW[i] - 16, 13) + (stackHead ? 58 : 22))));
+
+  // ---- heads: a tinted strip, or a solid card head per persona
+  let y = headH, strip = null;
+  if (persona) {
+    const H = headH + rowH.reduce((a, v) => a + v, 0);
+    cols.forEach((c, i) => {
+      const col = c.kind ? tbHex(d, c.kind) : solid(TB_HUES[i % TB_HUES.length], 4.5);
+      back.push(d.node({ id: d.uid('persona_' + c.label), x: xs[i], y: 0, w: colW[i], h: H, value: '', connectable: '0', style: { rounded: '1', arcSize: 18, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: col, strokeWidth: LOOK.stroke } }));
+      const hd = d.node({ id: d.uid('head_' + c.label), x: xs[i] + 8, y: 8, w: colW[i] - 16, h: persH, value: headV(c, '#ffffff', '#ffffff'), connectable: '0', tooltip: c.note, style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: col, strokeColor: 'none', fontFamily: sans, fontSize: 14, fontColor: '#ffffff', align: 'left', verticalAlign: 'middle', spacingLeft: headIc[i] ? 58 : 14, spacingRight: 8, container: '1', collapsible: '0' } });
+      if (headIc[i]) tbIcon(d, headIc[i], 'white', 10, (persH - 40) / 2, 40, hd.id);
+    });
+    if (spec.rowHeader) text(0, 8, LW, persH, cap(spec.rowHeader), { spacingLeft: 14, fontSize: 10 });
+  } else {
+    strip = lane(0, W, headH, `<b>${h(upper(spec.rowHeader || ''))}</b>`, { fontSize: 10, fontColor: TB_DETAIL });
+    cols.forEach((c, i) => {
+      const col = c.kind ? tbHex(d, c.kind) : 'navy';
+      if (stackHead) {
+        if (headIc[i]) tbIcon(d, headIc[i], col, Math.round(xs[i] + colW[i] / 2 - 16), 12, 32);
+        text(xs[i], headIc[i] ? 48 : 0, colW[i], headH - (headIc[i] ? 54 : 0), headV(c), { fontSize: 13, align: 'center', verticalAlign: headIc[i] ? 'top' : 'middle', spacingLeft: 6, spacingRight: 6 });
+        return;
+      }
+      if (c.kind && !headIc[i]) d.node({ id: d.uid('mark'), x: xs[i] + side, y: headH - 4, w: colW[i] - 2 * side, h: 4, value: '', connectable: '0', style: { fillColor: col, strokeColor: 'none' } });
+      const lw = Math.min(colW[i] - 2 * side, measure(headV(c), { fontFamily: sans, fontSize: 13 }, 0).w * 1.04 + 4), ic = headIc[i] ? 28 : 0;
+      const x0 = centred[i] ? xs[i] + Math.round((colW[i] - lw - ic) / 2) : xs[i] + side;
+      if (ic) tbIcon(d, headIc[i], c.kind ? col : 'line', x0 - 2, Math.round((headH - 24) / 2), 24);
+      text(centred[i] && !ic ? xs[i] + 4 : x0 + ic, 0, centred[i] && !ic ? colW[i] - 8 : xs[i] + colW[i] - x0 - ic - 6, headH, headV(c), { fontSize: 13, align: centred[i] && !ic ? 'center' : 'left' });
+    });
+  }
+
+  // ---- rows
+  const used = new Set(), letters = new Set(), bands = [];
+  let none = false, ri = -1, gi = -1, from = 0;
+  const rule = (to) => { if (!persona && to > from) lines.push(tbLine(d, strip.id, LW, from, LW, to, TB_RULE2)); };
   for (const r of rows) {
     if (r.section) {
-      d.node({ id: d.uid('sec'), x: 0, y, w: totalW - GAP, h: 32, value: `<b>${h(r.section)}</b>`, connectable: '0', style: boxStyle(d, { fillColor: wash(d, null), strokeColor: RULE, fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: 14 }) });
-      y += 32 + GAP; continue;
+      gi++; rule(y);
+      const k = r.kind ? strongOf(d.kind(r.kind, false)) : TB_HUES[gi % TB_HUES.length], b = lane(y, W, 38, `<b>${h(r.section)}</b>`, { spacingLeft: !groupIc[gi] ? 14 : rowPad > 14 ? rowPad : 48, spacingRight: 14 });
+      bands.push([b, k]);
+      // a tile, or a line icon where the rows below have the tiles
+      if (groupIc[gi]) tbIcon(d, groupIc[gi], rowPad > 14 ? 'line:' + (r.kind ? k : TB_FILL[TB_TILES[gi % TB_TILES.length]]) : r.kind ? k : TB_TILES[gi % TB_TILES.length], 14, y + (rowPad > 14 ? 5 : 7), rowPad > 14 ? 28 : 24);
+      y += 38; from = y; continue;
     }
-    const vals = r.cells || r.values || [];
-    const labelV = titled(r.label || '', r.sub);
-    let rh = measure(labelV, { fontFamily: d.skin.sans, fontSize: 13, align: 'left' }, firstW - GAP - 24).h + 18;
-    vals.forEach((v, i) => { if (i < cols.length && !(cellText(v) in valueKinds) && !(v && typeof v === 'object' && v.kind)) rh = Math.max(rh, measure(h(cellText(v)), { fontFamily: d.skin.sans, fontSize: TXT, align: 'left' }, colW[i] - GAP - 2 * PAD_X - 4).h + 18); });
-    rh = up10(Math.max(40, rh));
-    d.node({ id: d.uid('rh'), x: 0, y, w: firstW - GAP, h: rh - GAP, value: labelV, connectable: '0', style: boxStyle(d, { fillColor: r.bold ? wash(d, null) : '#ffffff', strokeColor: RULE, fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: 14, spacingRight: 8 }), tooltip: r.note });
-    x = firstW;
-    cols.forEach((c, i) => {
-      const v = vals[i];
-      const t = cellText(v);
-      const explicitKind = v && typeof v === 'object' ? v.kind : null;
-      const vk = explicitKind || valueKinds[t];
-      const k = vk ? d.kind(vk, false) : null;
-      const cell = d.node({ id: d.uid('c'), x, y, w: colW[i] - GAP, h: rh - GAP, value: vk ? '' : h(t), connectable: '0', style: boxStyle(d, { fillColor: k ? cellTint(strongOf(k)) : '#ffffff', sfdTint: k ? '1' : undefined, strokeColor: k ? (cellTint(strongOf(k)) === QUIET ? RULE : strongOf(k)) : RULE, align: 'left', verticalAlign: 'middle', spacingLeft: PAD_X, spacingRight: PAD_X, whiteSpace: 'wrap', container: vk ? '1' : undefined, collapsible: vk ? '0' : undefined }) });
-      if (vk && t) {
-        used.add(t);
-        const cw = clamp(up10(textWidth(t, 10, true, d.skin.sans) + 24), 32, colW[i] - GAP - 12);
-        d.node({ id: d.uid('chip'), x: Math.round((colW[i] - GAP - cw) / 2), y: Math.round((rh - GAP - 22) / 2), w: cw, h: 22, value: h(t), parent: cell.id, connectable: '0', style: chipStyle(d, k) });
+    ri++;
+    const H = rowH[ri];
+    lane(y, persona ? LW : W, H, tbTitle(r.label, r.sub), { spacingLeft: rowPad, spacingRight: persona ? 8 : W - LW + 8 }).tooltip = r.note;
+    if (rowIc[ri]) tbIcon(d, rowIc[ri], type === 'persona-map' ? 'line' : type === 'test-strategy' ? TB_TILES[ri % TB_TILES.length] : 'teal', 14, y + Math.round((H - RI) / 2), RI);
+    cells.get(r).forEach((c, i) => {
+      const x = xs[i], w = colW[i], mid = y + H / 2;
+      if (persona && ri) lines.push(tbLine(d, back[i].id, x + side, y, x + w - side, y, TB_RULE));
+      if (c.kind === 'none') { none = true; text(x + (centred[i] ? 0 : side), y, w - (centred[i] ? 0 : 2 * side), H, '-', { align: centred[i] ? 'center' : 'left', fontSize: 14, fontColor: TB_DASH }); return; }
+      if (c.kind === 'text') { text(x + (centred[i] ? 4 : side), y, w - (centred[i] ? 8 : 2 * side), H, (c.ink ? `<b>${h(c.t)}</b>` : tbQuote(c.t)) + (c.sub ? '<br>' + tbFont(h(c.sub), 11, LOOK.sub) : ''), Object.assign({ align: centred[i] ? 'center' : 'left' }, c.ink ? { fontColor: c.ink } : {})); return; }
+      if (c.kind === 'letters') {
+        const x0 = Math.round(x + (w - 4 * SQ - 3 * SQG) / 2);
+        LETTERS.forEach((l, j) => {
+          const on = c.t.includes(l), col = c.color || (l === 'D' ? '#ba0517' : tbHex(d, 'salesforce'));
+          if (on && !c.color) letters.add(l);
+          d.node({ id: d.uid('perm'), x: x0 + j * (SQ + SQG), y: Math.round(mid - SQ / 2), w: SQ, h: SQ, value: `<b>${l}</b>`, connectable: '0', tooltip: (on ? '' : 'No ') + letterName[l].toLowerCase(), style: Object.assign({ rounded: '1', arcSize: 7, absoluteArcSize: '1', strokeColor: 'none', fontFamily: sans, fontSize: 11, align: 'center', verticalAlign: 'middle', whiteSpace: undefined }, on ? { fillColor: col, fontColor: '#ffffff' } : { fillColor: '#eef2f8', sfdTint: '1', fontColor: '#8a97ab' }) });
+        });
+        if (c.color) used.add(c.t);
+        return;
       }
-      x += colW[i];
+      used.add(c.t);
+      const subH = c.sub ? tbTall(d, h(c.sub), w - 2 * side - 4, 11) + 2 : 0, cx = Math.round(centred[i] ? x + (w - CW) / 2 : x + side), cy = Math.round(mid - (CH + (subH ? subH + 3 : 0)) / 2);
+      const chip = d.node({ id: d.uid('val'), x: cx, y: cy, w: CW, h: CH, value: `<b>${h(c.t)}</b>`, connectable: '0', style: { rounded: '1', arcSize: tiny ? 9 : CH, absoluteArcSize: '1', fillColor: c.color, strokeColor: 'none', fontFamily: sans, fontSize: tiny ? 13 : 11, fontColor: '#ffffff', align: marked ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: marked ? 28 : undefined, whiteSpace: undefined, container: marked ? '1' : undefined, collapsible: marked ? '0' : undefined } });
+      if (marked) tbPicture(d, tbSvg(TB_MARK[c.mark], '#ffffff', null, 2.8), 10, (CH - 13) / 2, 13, chip.id);
+      if (subH) text(x + side, cy + CH + 3, w - 2 * side, subH, h(c.sub), { fontSize: 11, fontColor: LOOK.sub, align: centred[i] ? 'center' : 'left' });
     });
-    y += rh;
+    y += H;
   }
-  // key swatches are small squares: one-character codes sit inside, longer codes go in the label instead of spilling out
-  for (const t of Object.keys(valueKinds)) if (used.has(t)) { const k = d.kind(valueKinds[t], false); const short = t.length === 1; d.legendExtra.push({ swatch: { text: short ? t : '', style: { fillColor: cellTint(strongOf(k)), sfdTint: '1', strokeColor: strongOf(k), fontColor: d.ink.text } }, label: !valueLabels[t] ? t : short ? valueLabels[t] : `${t} · ${valueLabels[t]}` }); }
-  return totalW - GAP; // the last column ends GAP short of totalW, so this is the table's true right edge
+  rule(y);
+
+  // ---- key: only what the table does not spell out
+  const swatch = (t, fill, label, extra) => d.legendExtra.push({ swatch: { text: t, style: Object.assign({ fillColor: fill, strokeColor: 'none', fontColor: '#ffffff' }, extra) }, label });
+  const quiet = { sfdTint: '1', fontColor: TB_SLATE };
+  if (letters.size) { for (const l of LETTERS) if (letters.has(l)) swatch(l, l === 'D' ? '#ba0517' : tbHex(d, 'salesforce'), letterName[l]); swatch('', '#eef2f8', 'Not granted', { sfdTint: '1', strokeColor: TB_RULE2 }); }
+  const colorOf = new Map(all.filter((c) => c.color).map((c) => [c.t, c.color]));
+  for (const t of Object.keys(valueKinds)) if (used.has(t) && colorOf.has(t) && (valueLabels[t] || t.length < 3)) swatch(t.length === 1 ? t : '', colorOf.get(t), !valueLabels[t] ? t : t.length === 1 ? valueLabels[t] : `${t} · ${valueLabels[t]}`);
+  if (none && (letters.size || tiny || valueLabels['—'])) swatch('-', '#eef2f8', valueLabels['—'] || (type === 'raci' ? 'Not involved' : type === 'permission-matrix' ? 'No access' : 'None'), quiet);
+
+  stackLanes(lanes);
+  for (const c of lanes) c.style.fillColor = '#fcfcfd';
+  for (const [b, k] of bands) Object.assign(b.style, { fillColor: headBand(k), sfdTint: '2' });
+  if (persona) for (const c of lanes) Object.assign(c.style, { fillColor: '#f3f6fb', sfdTint: '2' });
+  if (strip) Object.assign(strip.style, { fillColor: '#eef2f8', sfdTint: '2' });
+  d.cells = [...lanes, ...back, ...lines, ...d.cells.filter((c) => !lanes.includes(c) && !back.includes(c))];
+  return W;
 }
 
 // ---- quadrants and the risk map. The three must not look alike (user, 2026-12-28), after how Salesforce draws them on Trailhead:
@@ -333,19 +460,18 @@ function buildRiskMap(d, spec, n, targetW) {
 // ---- board: a story map after Jeff Patton (the backbone of activities as solid arrows, release slices as lanes of one panel),
 // and with the same cards a board of columns (MoSCoW, kanban) or a grid with row labels (SWOT). One gap everywhere: BD.gap is
 // the clear space around the cards on all four sides and between them; every card has the same width and height.
-import { resolveIcon as bdResolve, solid as bdSolid, stackLanes as bdStack, styleImage as bdImage } from '../dsl.mjs';
 const BD = { gap: 12, notch: 14, detail: '#36425c', navy: '#032d60', slate: '#5a7299', grid: '#dfe5ee', grid2: '#c3cddb', chip: 20, foot: 18, minW: 1200, ownW: 960 };
 const BD_STAGE = ['#0176d3', '#0b827c', '#5a1ba9', '#dd5a1b', '#8a2f7b', '#2e844a']; // activities without a kind; indigo stays free for AI
 // icons for the usual columns and rows; each can name its own
 const BD_ICON = [[/^must\b/i, 'badge_check'], [/^should\b/i, 'trending_up'], [/^could\b|^opportunit(y|ies)$|\bideas?\b/i, 'lightbulb'], [/^won.?t\b|\bbacklog|\barchive/i, 'archive'], [/\bblocked|^weakness|^harmful/i, 'triangle_alert'], [/^threat/i, 'siren'], [/^strength/i, 'zap'], [/^helpful/i, 'trending_up'], [/\bto.?do\b|\bready\b|^new$/i, 'clipboard_list'], [/\bprogress\b|^doing\b/i, 'timer'], [/\breview|\btest|\bqa\b/i, 'file_search'], [/\bdone\b/i, 'badge_check'], [/^internal\b/i, 'building_2'], [/^external\b/i, 'globe'],
   [/\bmvp\b|\bpilot\b|\brelease 1\b|^first\b/i, 'rocket'], [/\blater\b|\bfuture\b|^next\b/i, 'hourglass'], [/\brelease|\bphase|\bwave|\bsprint/i, 'layers'], [/\bplan|\bschedul|\bbook/i, 'calendar'], [/\btravel|\bdeliver|\bship/i, 'truck'], [/\bclose|\bcomplete|\bsign\b/i, 'file_check'], [/\bfollow|\bfeedback|\bcare\b/i, 'smile'], [/\brepair|\bfix|\bjob\b|\binstall|\bbuild/i, 'wrench'], [/\bsearch|\bfind|\bdiscover/i, 'search'], [/\bbuy|\border\b|\bcart\b/i, 'shopping_cart'], [/\bpay|\binvoice|\bbill/i, 'credit_card'], [/\bcontact|\bcall/i, 'phone'], [/\breport|\banaly|\binsight/i, 'gauge']];
-const bdIconKey = (o) => { if (o.icon === false) return null; if (o.icon) return bdResolve('generic/' + o.icon) ? 'generic/' + o.icon : o.icon; const m = BD_ICON.find(([re]) => re.test(o.label || '')); return m ? 'generic/' + m[1] : null; };
+const bdIconKey = (o) => { if (o.icon === false) return null; if (o.icon) return resolveIcon('generic/' + o.icon) ? 'generic/' + o.icon : o.icon; const m = BD_ICON.find(([re]) => re.test(o.label || '')); return m ? 'generic/' + m[1] : null; };
 // a line icon on a tile of its own colours (white on the solid arrows, solid on the lanes); a picture icon stays as it is
 const bdTile = (key, bg, fg) => {
-  const r = bdResolve(key); if (!r) return null;
-  if (!/^generic\//.test(r.key)) return bdImage(r.entry.uri);
+  const r = resolveIcon(key); if (!r) return null;
+  if (!/^generic\//.test(r.key)) return styleImage(r.entry.uri);
   const s = Buffer.from(String(r.entry.uri).split(',')[1] || '', 'base64').toString('utf8'), body = s.slice(s.indexOf('>', s.indexOf('<svg')) + 1, s.lastIndexOf('</svg>')).replace(/\s*\n\s*/g, '');
-  return bdImage('data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="${bg}"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="${fg}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`).toString('base64'));
+  return styleImage('data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="${bg}"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="${fg}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`).toString('base64'));
 };
 
 function buildBoard(d, spec) {
@@ -361,7 +487,7 @@ function buildBoard(d, spec) {
   const colorOf = (kind, other) => { if (!kind) return other; const c = strongOf(d.kind(kind, false)), v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v) < 20 ? BD.slate : c; };
   const colCol = cols.map((c, i) => colorOf(c.kind, arrows ? BD_STAGE[i % BD_STAGE.length] : '#0176d3'));
   // icons on all heads or on none, so the row stays even; a named icon always shows
-  const iconsOf = (list) => { const keys = list.map(bdIconKey), all = keys.every((k) => k && bdResolve(k)); return keys.map((k, i) => (all || list[i].icon ? k : null)); };
+  const iconsOf = (list) => { const keys = list.map(bdIconKey), all = keys.every((k) => k && resolveIcon(k)); return keys.map((k, i) => (all || list[i].icon ? k : null)); };
   const colIcon = iconsOf(cols), rowIcon = named ? iconsOf(rows) : [];
   const css = (size, extra) => Object.assign({ fontFamily: sans, fontSize: size, align: 'left', whiteSpace: 'wrap' }, extra);
   const high = (v, size, w) => (v ? Math.ceil(measure(v, css(size), w).h) : 0);
@@ -382,7 +508,7 @@ function buildBoard(d, spec) {
     const lines = [...(c.sub ? String(c.sub).split('\n') : [].concat(c.lines || [])), ...(c.items || []).map((t) => '· ' + t)];
     const ai = isAi(c, i), points = /^\d+$/.test(badge), long = !points && chipW(badge) > CW - PADX * 2 - (ai ? 28 : 0); // a long status is a line of its own
     if (long) lines.push(badge);
-    const icon = c.icon && bdResolve(c.icon) ? c.icon : null, value = `<b>${h(c.label || '')}</b>` + (lines.length ? `<br><div style="margin-top:3px"><font style="font-size:11px" color="${BD.detail}">${lines.map(h).join('<br>')}</font></div>` : '');
+    const icon = c.icon && resolveIcon(c.icon) ? c.icon : null, value = `<b>${h(c.label || '')}</b>` + (lines.length ? `<br><div style="margin-top:3px"><font style="font-size:11px" color="${BD.detail}">${lines.map(h).join('<br>')}</font></div>` : '');
     if (c.icon && !icon) d.warnings.push(`icon not found: ${c.icon}`);
     const left = icon ? 48 : PADX, chipText = points ? badge + (badge === '1' ? ' pt' : ' pts') : long ? '' : badge, foot = !!(chipText || ai);
     return { c, value, icon, left, ai, chipText, foot, points: points ? +badge : null, hh: high(value, 13, CW - left - PADX) + PADY * 2 + (foot ? BD.foot + 8 : 0) };
@@ -395,7 +521,7 @@ function buildBoard(d, spec) {
     const card = d.node({ id: d.uid('card'), x: x0 + G + (k % perRow) * (CW + G), y: y0 + Math.floor(k / perRow) * (CH + G), w: CW, h: CH, value: s.value, parent, link: s.c.link, tooltip: s.c.note || s.c.tooltip, style: Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: own, strokeWidth: LOOK.stroke, fontColor: INK, verticalAlign: s.foot ? 'top' : 'middle', spacingLeft: s.left - 2, spacingRight: PADX - 4, spacingTop: s.foot ? PADY - 2 : 0, container: '1', collapsible: '0', recursiveResize: '0' }, css(13), s.c.dashed ? { dashed: '1' } : {}) });
     if (s.icon) d.icon(s.icon, PADX, s.foot ? PADY : (CH - 28) / 2, 28, card.id);
     // points or status in the lower left corner, the Agentforce mark in the lower right one
-    if (s.chipText) chip('badge', PADX, CH - PADY - BD.foot, s.chipText, bdSolid(own, 4.5), BD.foot, card.id);
+    if (s.chipText) chip('badge', PADX, CH - PADY - BD.foot, s.chipText, solid(own, 4.5), BD.foot, card.id);
     if (s.ai) d.icon('product/agentforce', CW - PADX - 22, CH - PADY - 20, 22, card.id);
   });
 
@@ -405,12 +531,12 @@ function buildBoard(d, spec) {
   const HH = up10(Math.max(cols.some((c) => c.sub) || colIcon.some(Boolean) ? 56 : 44, ...cols.map((c, i) => high(headV[i], 14, headW - lead(colIcon[i])) + 18)));
   if (arrows && named) d.text(0, 0, LW - 10, HH, `<b>${h(String(spec.phaseLabel || 'Activity').toUpperCase())}</b>`, { fontFamily: sans, fontSize: 10, fontColor: LOOK.sub, verticalAlign: 'middle', spacingLeft: 14 });
   const head = (i, x, w) => {
-    const fill = bdSolid(colCol[i], 4.5), shape = arrows ? { shape: 'step', perimeter: 'stepPerimeter', size: BD.notch, fixedSize: '1' } : { rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1' };
+    const fill = solid(colCol[i], 4.5), shape = arrows ? { shape: 'step', perimeter: 'stepPerimeter', size: BD.notch, fixedSize: '1' } : { rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1' };
     const c = d.node({ id: d.uid('head_' + (cols[i].label || i)), x, y: 0, w, h: HH, value: headV[i], connectable: '0', tooltip: cols[i].note, style: Object.assign(shape, { fillColor: fill, strokeColor: 'none', fontColor: '#ffffff', verticalAlign: 'middle', spacingLeft: inset + lead(colIcon[i]), spacingRight: arrows ? BD.notch : 10, container: '1', collapsible: '0' }, css(14)) });
     if (colIcon[i]) image(bdTile(colIcon[i], '#ffffff', fill), inset, (HH - 30) / 2, 30, c.id);
   };
   const ai = cells.flat(2).some((s) => s.ai), aiLabel = (spec.legendLabels || {}).ai;
-  if (ai && aiLabel !== false) d.legendExtra.push({ swatch: { style: { shape: 'image', html: '1', aspect: 'fixed', imageAspect: '1', image: bdImage(bdResolve('product/agentforce').entry.uri), strokeColor: 'none' } }, label: aiLabel || 'Agentforce or AI' });
+  if (ai && aiLabel !== false) d.legendExtra.push({ swatch: { style: { shape: 'image', html: '1', aspect: 'fixed', imageAspect: '1', image: styleImage(resolveIcon('product/agentforce').entry.uri), strokeColor: 'none' } }, label: aiLabel || 'Agentforce or AI' });
   const keyOwn = () => { for (const [k, c] of ownKeys) { const l = (spec.legendLabels || {})[k]; if (l !== false) d.legendExtra.push({ swatch: { style: { fillColor: '#ffffff', strokeColor: c, strokeWidth: LOOK.stroke } }, label: l || d.palette.kinds[k].label }); } };
 
   // ---- columns without rows: a tinted column under each head
@@ -433,7 +559,7 @@ function buildBoard(d, spec) {
   const cuts = [];
   let y = top;
   rows.forEach((r, ri) => {
-    const list = cells[ri], key = rowIcon[ri], left = key ? 58 : 14, color = bdSolid(colorOf(r.kind, BD.navy), 4.5), value = r.label ? named2(r.label, r.sub, BD.detail) : '';
+    const list = cells[ri], key = rowIcon[ri], left = key ? 58 : 14, color = solid(colorOf(r.kind, BD.navy), 4.5), value = r.label ? named2(r.label, r.sub, BD.detail) : '';
     // the size of the release, when every story in it has points
     const all = list.flat(), sum = spec.totals !== false && named && all.length && all.every((s) => s.points !== null) ? all.reduce((a, s) => a + s.points, 0) : null;
     const deep = Math.max(1, ...list.map((l) => Math.ceil(l.length / perRow))), body = deep * CH + (deep - 1) * G;
@@ -449,48 +575,55 @@ function buildBoard(d, spec) {
   for (let i = named ? 0 : 1; i < n; i++) line(lanes[0], LW + i * colW, top, LW + i * colW, y, i ? BD.grid : BD.grid2);
   for (const [ln, cy] of cuts) line(ln, 0, cy, W, cy, BD.slate, 1.5);
   keyOwn();
-  bdStack(lanes);
+  stackLanes(lanes);
   for (const l of lanes) l.style.fillColor = '#f7f9fc';
   d.cells = [...lanes, ...lines, ...d.cells.filter((c) => !lanes.includes(c))]; // lanes at the back, then the lines, then what stands on them
 }
 
-// Calendar (workshop plan), after the Salesforce Architects roadmap grid: a bordered column per day, every other one
-// shaded, and the sessions as cards. Rows with "section" start a day; "view": "table" keeps the plain table.
+// Calendar (workshop plan): a solid arrow per day, as the stages of a journey, over a tinted column with one white card per
+// session: its time as a chip, what it is about, then who comes and what comes out. All cards have one size.
+// Rows with "section" start a day; "view": "table" keeps the plain table.
 function buildCalendar(d, spec, targetW = 0) {
-  const GRID = '#c9cfd8', SHADE = '#f3f5f9', HEAD = 36;
+  d.ownLook = true;
+  const sans = d.skin.sans, INK = d.ink.text, GP = 14, PAD = 12, NOTCH = 14, ARROW = 46, IC = 34, IN = 14;
   const cols = (spec.columns || []).map((c) => (typeof c === 'string' ? c : c.label || ''));
   const days = [];
-  for (const r of spec.rows) { if (r.section) days.push({ label: r.section, items: [] }); else (days[days.length - 1] || days[days.push({ label: '', items: [] }) - 1]).items.push(r); }
-  const colW = up10(Math.max(280, Math.max(TABLE_MIN_W, targetW) / days.length));
-  const grey = (t) => `<font style="font-size:11px" color="${LOOK.sub}">${t}</font>`;
-  const value = (r) => {
-    const cells = r.cells || r.values || [];
-    const when = [], about = [];
-    cells.forEach((v, i) => {
-      const t = cellText(v); if (!t) return;
-      if (/^(time|when|date)$/i.test(cols[i] || '')) when.push(`<font style="font-size:11px"><b>${h(t)}</b></font>`);
-      else about.push(/^(topic|agenda|description)$/i.test(cols[i] || '') ? `<font style="font-size:11px">${h(t)}</font>` : grey(`${h(cols[i] || '')}: ${h(t)}`));
-    });
-    return `<b>${h(r.label || '')}</b>` + (when.length || about.length ? '<br>' + bodyGap(when.concat(about).join('<br>')) : '');
+  for (const r of spec.rows) { if (r.section) days.push({ label: r.section, kind: r.kind, items: [] }); else (days[days.length - 1] || days[days.push({ label: '', items: [] }) - 1]).items.push(r); }
+  const colW = Math.max(300, Math.floor((Math.max(TABLE_MIN_W, targetW) - GP * (days.length - 1)) / days.length)), cardW = colW - 2 * PAD;
+  const parts = (r) => {
+    const o = { time: '', about: '', facts: [] };
+    (r.cells || r.values || []).forEach((v, i) => { const t = cellText(v); if (!t) return; if (/^(time|when|date)$/i.test(cols[i] || '')) o.time = t; else if (/^(topic|agenda|description)$/i.test(cols[i] || '')) o.about = t; else o.facts.push([cols[i] || '', t]); });
+    return o;
   };
-  const style = { fontFamily: d.skin.sans, fontSize: 13, align: 'left', whiteSpace: 'wrap' };
-  const slots = Math.max(...days.map((x) => x.items.length));
-  // sessions in the same position line up across days
-  const rowH = Array.from({ length: slots }, (_, i) => up10(Math.max(...days.map((x) => (x.items[i] ? measure(value(x.items[i]), style, colW - 24 - 28).h + 24 : 0)))));
-  const bodyH = rowH.reduce((a, v) => a + v + 12, 12);
-  const k = d.kind(spec.kind || 'salesforce', false);
+  const items = days.flatMap((x) => x.items);
+  const icons = new Map(items.map((r) => [r, r.icon === false ? null : r.icon || tbFind(TB_SESSIONS, r.label) || 'clipboard_list']));
+  const P = new Map(items.map((r) => [r, parts(r)])), all = [...P.values()];
+  const CH = 22, chipW = all.some((p) => p.time) ? Math.ceil(Math.max(...all.map((p) => textWidth(p.time, 11, true, sans))) * 1.04) + 22 : 0;
+  const L = IN + IC + 12, title = (r) => `<b>${h(r.label || '')}</b>`, about = (p) => (p.about ? `<br>${tbFont(h(p.about), 11, TB_DETAIL)}` : '');
+  // the time stands right of the names when the longest name leaves room, else on a line above them
+  const beside = chipW && items.every((r) => textWidth(r.label || '', 13, true, sans) * 1.05 + chipW + 12 <= cardW - L - IN), y0 = chipW && !beside ? IN + CH + 8 : IN;
+  const bodyV = (r) => title(r) + about(P.get(r)), bodyH = Math.max(IC, ...items.map((r) => Math.ceil(tbTall(d, bodyV(r), cardW - L - IN, 13)) + 2));
+  const half = (cardW - 2 * IN - 12) / 2, factV = ([k, t]) => `${k ? tbFont(`<b>${h(k)}</b>`, 10, LOOK.sub) + '<br>' : ''}${tbFont(h(t), 11, INK)}`;
+  const factW = (p, i) => (p.facts.length % 2 && i === p.facts.length - 1 ? cardW - 2 * IN : half);
+  const lines = Math.max(0, ...all.map((p) => Math.ceil(p.facts.length / 2))), factH = lines ? Math.max(...all.flatMap((p) => p.facts.map((f, i) => Math.ceil(tbTall(d, factV(f), factW(p, i), 11)) + 2))) : 0;
+  const ruleY = y0 + bodyH + 10, cardH = lines ? ruleY + 10 + lines * factH + (lines - 1) * 6 + 10 : y0 + bodyH + IN;
+  const slots = Math.max(1, ...days.map((x) => x.items.length)), named = days.some((x) => x.label), top = named ? ARROW + 10 : 0;
+  const H = slots * (cardH + PAD) + PAD, front = [];
   days.forEach((day, c) => {
-    const x = c * colW, shaded = c % 2 ? SHADE : '#ffffff';
-    const cell = (id, y, hh, v, extra) => d.node({ id: d.uid(id), x, y, w: colW, h: hh, value: v, connectable: '0', style: Object.assign({ fillColor: shaded, strokeColor: GRID, strokeWidth: 1, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: 13, align: 'center', verticalAlign: 'middle' }, extra) });
-    cell('day', 0, HEAD, `<b>${h(day.label)}</b>`, {});
-    cell('col', HEAD, bodyH, '', { pointerEvents: '0' });
-    let y = HEAD + 12;
+    const x = c * (colW + GP), hue = day.kind || spec.kind ? strongOf(d.kind(day.kind || spec.kind, false)) : TB_HUES[c % TB_HUES.length], col = solid(hue, 4.5);
+    if (named) d.node({ id: d.uid('day'), x, y: 0, w: c === days.length - 1 ? colW : colW + NOTCH, h: ARROW, value: `<b>${h(day.label)}</b>`, connectable: '0', style: { shape: 'step', perimeter: 'stepPerimeter', size: NOTCH, fixedSize: '1', fillColor: col, strokeColor: 'none', fontFamily: sans, fontSize: 14, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', spacingLeft: NOTCH, spacingRight: NOTCH } });
+    d.node({ id: d.uid('col'), x, y: top, w: colW, h: H, value: '', connectable: '0', style: { rounded: '1', arcSize: LOOK.zoneArc, absoluteArcSize: '1', fillColor: headBand(hue), sfdTint: '2', strokeColor: mixHex(hue, 0.3), strokeWidth: 1 } });
     day.items.forEach((r, i) => {
-      d.node({ id: d.uid('session'), x: x + 12, y, w: colW - 24, h: rowH[i], value: value(r), connectable: '0', tooltip: r.note, style: boxStyle(d, { fillColor: mixHex(strongOf(k), 0.07), strokeColor: strongOf(k), fontSize: 13, align: 'left', verticalAlign: 'middle', spacingLeft: 12, spacingRight: 10, whiteSpace: 'wrap' }) });
-      y += rowH[i] + 12;
+      const p = P.get(r), ic = icons.get(r), cy = top + PAD + i * (cardH + PAD), cx = x + PAD;
+      const card = d.node({ id: d.uid('session'), x: cx, y: cy, w: cardW, h: cardH, value: bodyV(r), connectable: '0', tooltip: r.note, style: boxStyle(d, { fillColor: '#ffffff', strokeColor: hue, fontSize: 13, align: 'left', verticalAlign: 'top', spacingLeft: ic ? L : IN, spacingTop: y0 - 2, spacingRight: IN, whiteSpace: 'wrap', container: '1', collapsible: '0' }) });
+      if (ic) tbIcon(d, ic, col, IN, y0, IC, card.id);
+      if (p.time) d.node({ id: d.uid('time'), x: beside ? cardW - IN - chipW : IN, y: IN - 3, w: chipW, h: CH, value: `<b>${h(p.time)}</b>`, parent: card.id, connectable: '0', style: { rounded: '1', arcSize: CH, absoluteArcSize: '1', fillColor: col, strokeColor: 'none', fontFamily: sans, fontSize: 11, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', whiteSpace: undefined } });
+      if (p.facts.length) front.push(tbLine(d, card.id, cx + IN, cy + ruleY, cx + cardW - IN, cy + ruleY, TB_RULE));
+      p.facts.forEach((f, j) => d.text(IN - 2 + (j % 2) * (half + 12), ruleY + 10 + (j >> 1) * (factH + 6), factW(p, j), factH, factV(f), { fontFamily: sans, fontSize: 11, fontColor: INK, verticalAlign: 'top', whiteSpace: 'wrap' }, card.id));
     });
   });
-  return colW * days.length;
+  d.cells.push(...front);
+  return colW * days.length + GP * (days.length - 1);
 }
 
 export function build(spec, ctx) {

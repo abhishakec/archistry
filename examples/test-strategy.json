@@ -1,91 +1,131 @@
 {
   "type": "test-strategy",
   "title": "Service Cloud Release",
-  "subtitle": "Test levels, ownership, environments and exit criteria for the Service Cloud release",
+  "subtitle": "What each test level proves, who owns it, where it runs and when it is done",
   "illustrative": true,
   "rowHeader": "Test level",
   "maxColWidth": 240,
   "columns": [
-    { "label": "Scope" },
-    { "label": "Owner" },
-    { "label": "Environment" },
-    { "label": "Tooling" },
-    { "label": "Exit criteria" }
+    {
+      "label": "Scope"
+    },
+    {
+      "label": "Owner"
+    },
+    {
+      "label": "Environment"
+    },
+    {
+      "label": "Tooling"
+    },
+    {
+      "label": "Exit criteria"
+    }
   ],
   "rows": [
     {
+      "section": "On every commit"
+    },
+    {
       "label": "Unit",
-      "bold": true,
       "cells": [
         "Apex classes, triggers, LWC",
         "Developers",
-        "Scratch org / dev sandbox",
+        {
+          "text": "Dev",
+          "kind": "external",
+          "sub": "Scratch org or sandbox"
+        },
         "Apex tests, Jest",
         "85% coverage, all tests pass"
       ]
     },
     {
       "label": "Static analysis",
-      "bold": true,
       "cells": [
         "Code quality and security rules",
         "Developers",
-        "CI",
+        {
+          "text": "CI",
+          "kind": "external",
+          "sub": "Every pull request"
+        },
         "Salesforce Code Analyzer",
         "No high-severity violations"
       ]
     },
     {
+      "section": "In every sprint"
+    },
+    {
       "label": "System integration",
-      "bold": true,
       "cells": [
         "End-to-end flows across systems",
         "QA team",
-        "SIT",
+        {
+          "text": "SIT",
+          "kind": "salesforce",
+          "sub": "Developer Pro sandbox"
+        },
         "Provar, Postman",
         "No open severity 1 or 2 defects"
       ]
     },
     {
       "label": "Agent testing",
-      "bold": true,
       "cells": [
         "Subagent selection, action use, guardrails",
         "QA + agent builder",
-        "SIT",
+        {
+          "text": "SIT",
+          "kind": "salesforce",
+          "sub": "Developer Pro sandbox"
+        },
         "Agentforce Testing Center",
-        "95% utterances routed to the right subagent"
+        "95% of utterances reach the right subagent"
       ]
     },
     {
+      "section": "Before release"
+    },
+    {
       "label": "User acceptance",
-      "bold": true,
       "cells": [
         "Business scenarios by persona",
         "Product owner, super users",
-        "UAT (Partial Copy)",
-        "Test scripts in test management tool",
+        {
+          "text": "UAT",
+          "kind": "data",
+          "sub": "Partial Copy sandbox"
+        },
+        "Scripts in the test management tool",
         "All must-have scenarios signed off"
       ]
     },
     {
       "label": "Performance",
-      "bold": true,
       "cells": [
         "Peak case volume, large data volumes",
         "Technical architect",
-        "Staging (Full Copy)",
+        {
+          "text": "Staging",
+          "kind": "integration",
+          "sub": "Full Copy sandbox"
+        },
         "Scale Test",
         "Page loads under 3 s at peak"
       ]
     },
     {
       "label": "Regression",
-      "bold": true,
       "cells": [
         "Critical paths after each release",
         "QA team",
-        "Staging",
+        {
+          "text": "Staging",
+          "kind": "integration",
+          "sub": "Full Copy sandbox"
+        },
         "Automated suite in CI",
         "100% of critical paths pass"
       ]
