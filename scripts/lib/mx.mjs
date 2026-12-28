@@ -784,7 +784,7 @@ export function renderSvg(page, opts = {}) {
     return a;
   }
   function fillAttr(st, dflt, b) {
-    let fc = theme === 'dark' && isSolidFill(st.fillColor) ? normColor(st.fillColor) : C(st.fillColor, 'fill', dflt);
+    let fc = theme === 'dark' && (isSolidFill(st.fillColor) || st.sfdPlate === '1') ? normColor(st.fillColor) : C(st.fillColor, 'fill', dflt);
     if (theme === 'dark' && st.sfdTint && normColor(st.fillColor)) { const [hh, ss, ll] = hexToHsl(normColor(st.fillColor)), quiet = ss * (1 - Math.abs(2 * ll - 1)) < 0.025; fc = hslToHex(hh, Math.min(ss, quiet ? 0.12 : st.sfdTint === '2' ? 0.35 : 0.45), st.sfdTint === '2' ? 0.18 : 0.24); } // a status box keeps its colour, so it shows on a dark zone too
     if (fc !== 'none' && st.gradientColor && st.gradientColor !== 'none') {
       const id = 'g' + (++uid);
@@ -891,7 +891,7 @@ export function renderSvg(page, opts = {}) {
     const valign = extra.valign || st.verticalAlign || 'middle';
     const lay = layoutLabel(value, st, Math.max(8, bw - padL - padR));
     if (!lay.lines.length) return '';
-    const keep = theme === 'dark' && (isSolidFill(st.fillColor) || ctxKeep);
+    const keep = theme === 'dark' && (isSolidFill(st.fillColor) || ctxKeep || st.sfdPlate === '1'); // sfdPlate: a white plate under a logo
     const fc = keep ? (normColor(st.fontColor) || '#000000') : C(st.fontColor, 'font', '#000000');
     const fam = fontFamily(st);
     // local coordinates: origin at top-left of the (possibly rotated) box

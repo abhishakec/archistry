@@ -321,8 +321,9 @@ engine applies the visual parts; you are responsible for the content.
 
 `system-landscape` is the layered agentic enterprise picture
 (`"layout": "layers"`): four bands (systems of engagement, agency, work and
-context), each with a white product panel and an "any vendor" panel, and a trust
-layer of AI models under them. Run `archistry init system-landscape` and read
+context) and a trust layer, each with a panel of product cards of one size and a
+panel of the other vendors that plug in. Fill the card rows (5 or 10 per layer)
+and name every logo. Run `archistry init system-landscape` and read
 [references/layers.md](references/layers.md). Do not use the canvas grid for it.
 
 ## Data 360 architecture: the layers

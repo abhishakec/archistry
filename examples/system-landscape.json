@@ -1,253 +1,426 @@
 {
   "type": "system-landscape",
   "title": "Agentic Enterprise Architecture",
-  "subtitle": "Four open layers, engagement, agency, work and context, on one trust layer",
+  "subtitle": "Four open layers for people, agents, apps and data, all on one trust layer",
   "illustrative": false,
   "layout": "layers",
-  "icons": {
-    "slack": "product/slack",
-    "agentforce": "product/agentforce",
-    "data360": "product/data_360",
-    "sales": "product/sales_cloud",
-    "service": "product/service_cloud",
-    "field_service": "cloud/field_service",
-    "marketing": "product/marketing_cloud",
-    "commerce": "product/commerce_cloud",
-    "platform": "product/platform",
-    "it_hr_service": "product/it_hr_service",
-    "ccaas": "product/ccaas",
-    "supply_chain": "product/supply_chain",
-    "revenue_mgmt": "product/revenue_mgmt",
-    "fin_serv": "industry/financial_services",
-    "health": "industry/health",
-    "pubsec": "industry/government",
-    "manufacturing": "industry/manufacturing",
-    "consumer_goods": "industry/consumer_goods",
-    "comms": "industry/communications",
-    "nonprofit": "industry/non_profit",
-    "education": "industry/education",
-    "energy": "industry/energy",
-    "media": "industry/media",
-    "teams": "brand/microsoft_teams",
-    "openai": "brand/openai_knot",
-    "claude": "brand/claude",
-    "oracle": "brand/oracle_o",
-    "workday": "brand/workday",
-    "dynamics": "brand/dynamics",
-    "microsoft": "brand/microsoft",
-    "adobe": "brand/adobe_a",
-    "google": "brand/google",
-    "sap": "brand/sap_logo",
-    "aws": "brand/aws",
-    "databricks": "brand/databricks_logo",
-    "snowflake": "brand/snowflake_logo",
-    "googlecloud": "brand/google_cloud",
-    "anthropic": "brand/anthropic",
-    "gemini": "brand/gemini",
-    "llama": "brand/llama",
-    "mistral": "brand/mistral",
-    "openai_wordmark": "brand/openai_wordmark",
-    "anthropic_wordmark": "brand/anthropic_wordmark"
-  },
   "layers": [
     {
       "id": "engagement",
       "system": "engagement",
+      "about": "Where people work",
+      "kind": "integration",
       "title": "Slack",
-      "icon": "slack",
+      "sub": "One place to talk, search and act",
+      "icon": "product/slack",
       "items": [
-        "Slackbot",
-        "Canvas",
-        "Enterprise Search",
-        "Messaging & Huddles",
-        "Tableau Viz & Data Q&A"
+        {
+          "label": "Slackbot",
+          "sub": "Personal AI assistant",
+          "icon": "tile/bot:teal"
+        },
+        {
+          "label": "Enterprise search",
+          "sub": "Across connected apps",
+          "icon": "tile/search:teal"
+        },
+        {
+          "label": "Canvas",
+          "sub": "Shared documents",
+          "icon": "tile/file_text:teal"
+        },
+        {
+          "label": "Messages and huddles",
+          "sub": "Chat, audio and video",
+          "icon": "tile/message_square:teal"
+        },
+        {
+          "label": "Tableau in Slack",
+          "sub": "Charts and data Q&A",
+          "icon": "product/tableau"
+        }
       ],
       "side": {
         "title": "Any workspace",
         "icons": [
-          "teams",
-          "openai",
-          "claude"
+          {
+            "label": "Teams",
+            "icon": "brand/microsoft_teams"
+          },
+          {
+            "label": "ChatGPT",
+            "icon": "brand/openai_knot"
+          },
+          {
+            "label": "Claude",
+            "icon": "brand/claude"
+          },
+          {
+            "label": "Gemini",
+            "icon": "brand/gemini"
+          }
         ]
       }
     },
     {
       "id": "agency",
       "system": "agency",
-      "title": "Agentforce Customer & Employee Agents",
-      "icon": "agentforce",
+      "about": "Where agents act",
+      "kind": "ai",
+      "title": "Agentforce",
+      "sub": "AI agents for customers and employees",
+      "icon": "product/agentforce",
       "items": [
-        "Voice, Web, Mobile & Messaging",
-        "Agent Script",
-        "Builder",
-        "Observability",
-        "Orchestration"
+        {
+          "label": "Agentforce Builder",
+          "sub": "Build and test agents",
+          "icon": "tile/wrench:indigo"
+        },
+        {
+          "label": "Agent Script",
+          "sub": "Rules agents follow",
+          "icon": "tile/code:indigo"
+        },
+        {
+          "label": "Every channel",
+          "sub": "Voice, web, mobile, chat",
+          "icon": "tile/phone:indigo"
+        },
+        {
+          "label": "Orchestration",
+          "sub": "Several agents, one job",
+          "icon": "tile/network:indigo"
+        },
+        {
+          "label": "Observability",
+          "sub": "Monitor and improve",
+          "icon": "tile/activity:indigo"
+        }
       ],
       "side": {
         "title": "Any agent",
-        "sub": "MCP & A2A"
+        "icons": [
+          {
+            "label": "MCP",
+            "sub": "Tools and data",
+            "icon": "tile/plug:navy",
+            "span": 2
+          },
+          {
+            "label": "A2A",
+            "sub": "Via Agent Fabric",
+            "icon": "product/mulesoft",
+            "span": 2
+          }
+        ]
       }
     },
     {
       "id": "work",
       "system": "work",
+      "about": "Where business runs",
+      "kind": "salesforce",
       "title": "Customer 360",
+      "sub": "Apps for every team and industry",
+      "icon": "product/customer_360_truth",
+      "items": [
+        {
+          "label": "Sales Cloud",
+          "sub": "Leads to closed deals",
+          "icon": "product/sales_cloud"
+        },
+        {
+          "label": "Service Cloud",
+          "sub": "Cases and support",
+          "icon": "product/service_cloud"
+        },
+        {
+          "label": "Field Service",
+          "sub": "Visits and technicians",
+          "icon": "cloud/field_service"
+        },
+        {
+          "label": "Contact Center",
+          "sub": "Voice and digital",
+          "icon": "product/ccaas"
+        },
+        {
+          "label": "IT and HR Service",
+          "sub": "Employee requests",
+          "icon": "product/it_hr_service"
+        },
+        {
+          "label": "Marketing Cloud",
+          "sub": "Campaigns and journeys",
+          "icon": "product/marketing_cloud"
+        },
+        {
+          "label": "Commerce Cloud",
+          "sub": "Stores and orders",
+          "icon": "product/commerce_cloud"
+        },
+        {
+          "label": "Revenue Management",
+          "sub": "Quotes to billing",
+          "icon": "product/revenue_mgmt"
+        },
+        {
+          "label": "Agentforce Operations",
+          "sub": "Back-office processes",
+          "icon": "product/supply_chain"
+        },
+        {
+          "label": "Salesforce Platform",
+          "sub": "Custom apps and flows",
+          "icon": "product/platform"
+        }
+      ],
       "tiles": [
         [
           {
-            "label": "Sales",
-            "icon": "sales"
+            "label": "Financial Services",
+            "icon": "industry/financial_services"
           },
           {
-            "label": "Customer Service",
-            "icon": "service"
+            "label": "Health and Life Sciences",
+            "icon": "industry/health"
           },
           {
-            "label": "Field Service",
-            "icon": "field_service"
-          },
-          {
-            "label": "IT & HR Service",
-            "icon": "it_hr_service"
-          },
-          {
-            "label": "CCaaS",
-            "icon": "ccaas"
-          },
-          {
-            "label": "Mktg",
-            "icon": "marketing"
-          },
-          {
-            "label": "Commerce",
-            "icon": "commerce"
-          },
-          {
-            "label": "Supply Chain",
-            "icon": "supply_chain"
-          },
-          {
-            "label": "Revenue Mgmt",
-            "icon": "revenue_mgmt"
-          },
-          {
-            "label": "Platform",
-            "icon": "platform"
-          }
-        ],
-        [
-          {
-            "label": "Fin Serv",
-            "icon": "fin_serv"
-          },
-          {
-            "label": "Health & Life Sciences",
-            "icon": "health"
-          },
-          {
-            "label": "PubSec",
-            "icon": "pubsec"
+            "label": "Public Sector",
+            "icon": "industry/government"
           },
           {
             "label": "Manufacturing",
-            "icon": "manufacturing"
+            "icon": "industry/manufacturing"
           },
           {
             "label": "Consumer Goods",
-            "icon": "consumer_goods"
+            "icon": "industry/consumer_goods"
           },
           {
-            "label": "Comms",
-            "icon": "comms"
+            "label": "Communications",
+            "icon": "industry/communications"
           },
           {
             "label": "Nonprofit",
-            "icon": "nonprofit"
+            "icon": "industry/non_profit"
           },
           {
             "label": "Education",
-            "icon": "education"
+            "icon": "industry/education"
           },
           {
-            "label": "Energy & Utilities",
-            "icon": "energy"
+            "label": "Energy and Utilities",
+            "icon": "industry/energy"
           },
           {
             "label": "Media",
-            "icon": "media"
+            "icon": "industry/media"
           }
         ]
       ],
       "side": {
         "title": "Any app",
-        "cols": 3,
         "icons": [
-          "oracle",
-          "workday",
-          "dynamics",
-          "microsoft",
-          "adobe",
-          "google",
-          "sap"
+          {
+            "label": "SAP",
+            "icon": "brand/sap_logo"
+          },
+          {
+            "label": "Oracle",
+            "icon": "brand/oracle_o"
+          },
+          {
+            "label": "Workday",
+            "icon": "brand/workday"
+          },
+          {
+            "label": "Dynamics 365",
+            "icon": "brand/dynamics"
+          },
+          {
+            "label": "Microsoft 365",
+            "icon": "brand/microsoft"
+          },
+          {
+            "label": "Google",
+            "icon": "brand/google"
+          },
+          {
+            "label": "Adobe",
+            "icon": "brand/adobe_a"
+          },
+          {
+            "label": "Jira",
+            "icon": "brand/jira"
+          },
+          {
+            "label": "Any other app",
+            "sub": "Through APIs, events or MCP",
+            "icon": "tile/webhook:navy",
+            "span": 4
+          }
         ]
       }
     },
     {
       "id": "context",
       "system": "context",
+      "about": "What everyone knows",
+      "kind": "data",
       "title": "Data 360",
-      "icon": "data360",
+      "sub": "Trusted data that grounds your agents",
+      "icon": "product/data_360",
       "items": [
-        "CDP",
-        "Federation",
-        "MuleSoft",
-        "Informatica",
-        "Tableau",
-        "Structured & Unstructured",
-        "Zero copy",
-        "Real-time"
+        {
+          "label": "Unified profiles",
+          "sub": "Identity resolution",
+          "icon": "tile/fingerprint:purple"
+        },
+        {
+          "label": "Zero copy",
+          "sub": "Data stays where it is",
+          "icon": "tile/link:purple"
+        },
+        {
+          "label": "All data types",
+          "sub": "Tables, files and calls",
+          "icon": "tile/layers:purple"
+        },
+        {
+          "label": "Real-time data",
+          "sub": "Acts in the moment",
+          "icon": "tile/zap:purple"
+        },
+        {
+          "label": "Search index",
+          "sub": "Finds facts for agents",
+          "icon": "tile/file_search:purple"
+        },
+        {
+          "label": "MuleSoft",
+          "sub": "Connects any system",
+          "icon": "product/mulesoft"
+        },
+        {
+          "label": "Informatica",
+          "sub": "Data quality and catalog",
+          "icon": "tile/badge_check:purple"
+        },
+        {
+          "label": "Tableau",
+          "sub": "Analytics",
+          "icon": "product/tableau"
+        },
+        {
+          "label": "Semantic model",
+          "sub": "Shared business terms",
+          "icon": "tile/book_open:purple"
+        },
+        {
+          "label": "Governance",
+          "sub": "Policies and access",
+          "icon": "tile/lock:purple"
+        }
       ],
       "side": {
-        "title": "Any data lake or warehouse",
+        "title": "Any lake or warehouse",
         "icons": [
-          "aws",
-          "databricks",
-          "snowflake",
-          "googlecloud"
+          {
+            "label": "Snowflake",
+            "icon": "brand/snowflake_logo"
+          },
+          {
+            "label": "Databricks",
+            "icon": "brand/databricks_logo"
+          },
+          {
+            "label": "BigQuery",
+            "icon": "brand/google_cloud"
+          },
+          {
+            "label": "Redshift",
+            "icon": "brand/aws"
+          },
+          {
+            "label": "Shared both ways",
+            "sub": "Queried in place, not copied",
+            "icon": "tile/arrow_left_right:navy",
+            "span": 4
+          }
         ]
       }
     }
   ],
   "trust": {
     "label": "Trust layer",
+    "about": "Protects AI calls",
+    "title": "Einstein Trust Layer",
+    "sub": "Between your data and any AI model",
+    "icon": "tile/shield_check:navy",
+    "items": [
+      {
+        "label": "Secure grounding",
+        "sub": "Respects user access",
+        "icon": "tile/key_round:navy"
+      },
+      {
+        "label": "Prompt defense",
+        "sub": "Limits unsafe output",
+        "icon": "tile/shield_check:navy"
+      },
+      {
+        "label": "Zero data retention",
+        "sub": "Models keep nothing",
+        "icon": "tile/archive:navy"
+      },
+      {
+        "label": "Toxicity detection",
+        "sub": "Flags harmful answers",
+        "icon": "tile/siren:navy"
+      },
+      {
+        "label": "Audit trail",
+        "sub": "Prompts and replies",
+        "icon": "tile/clipboard_list:navy"
+      }
+    ],
+    "side": {
+      "title": "Any model",
+      "icons": [
+        {
+          "label": "Your own model",
+          "sub": "Connect it with your own account",
+          "icon": "tile/cpu:navy",
+          "span": 4
+        }
+      ]
+    },
     "models": [
       {
         "label": "OpenAI",
-        "logo": "openai_wordmark",
+        "logo": "brand/openai_wordmark",
         "logoHeight": 24
       },
       {
         "label": "Anthropic",
-        "logo": "anthropic_wordmark",
+        "logo": "brand/anthropic_wordmark",
         "logoHeight": 18
       },
       {
         "label": "Gemini",
-        "logo": "gemini",
+        "logo": "brand/gemini",
         "logoHeight": 30
       },
       {
         "label": "Llama by Meta",
-        "logo": "llama",
+        "logo": "brand/llama",
         "logoHeight": 32
       },
       {
         "label": "Mistral AI",
-        "logo": "mistral",
+        "logo": "brand/mistral",
         "logoHeight": 30
-      },
-      {
-        "label": "Open source"
       }
     ]
   }

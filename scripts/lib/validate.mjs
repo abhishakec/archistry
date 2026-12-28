@@ -143,7 +143,8 @@ export function validatePage(page, findings, pageLabel) {
     if (vt.a.x > hx0 + 1 && vt.a.x < hx1 - 1 && hz.a.y > vy0 + 1 && hz.a.y < vy1 - 1) crossings++;
   }
   if (crossings > 14) add('WARNING', 'many-crossings', `${crossings} connector crossings — regroup zones or split the diagram`);
-  if (content.length > 60) add('WARNING', 'too-dense', `${content.length} boxes on one page — split into several diagrams (aim for 25 or fewer primary elements)`);
+  const boxes = content.filter((c) => c.style.sfdPlate !== '1').length; // a logo on its plate is a picture, not a box to read
+  if (boxes > 60) add('WARNING', 'too-dense', `${boxes} boxes on one page — split into several diagrams (aim for 25 or fewer primary elements)`);
   return { nodes: content.length, edges: edgeCount, crossings };
 }
 
