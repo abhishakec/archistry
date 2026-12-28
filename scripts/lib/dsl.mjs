@@ -402,7 +402,7 @@ const SYSTEM_COLORS = {
   sap: '#706e6b', 'sap s/4hana': '#706e6b', 'billing system': '#ea001e', 'other system': '#b0adab', 'other systems': '#b0adab',
 };
 export const productColor = (label) => SYSTEM_COLORS[String(label || '').trim().toLowerCase()];
-const SYSTEM_SPARE = ['#8b5e3c', '#ca8501', '#396547', '#7f2b82', '#00857d', '#b0adab'];
+const SYSTEM_SPARE = ['purple', 'orange', 'teal', 'navy', 'pink', 'green', 'indigo', 'blue']; // a tile colour of its own for every system that has no logo
 const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 // Every system has an icon: its own logo, else a generic one that says what the system does, else a tile in its colour.
 const SYSTEM_ICONS = {
@@ -432,7 +432,7 @@ export function systemList(d, spec, cards) {
   const raw = spec.systems || [], out = new Map();
   const add = (id, label, color, icon) => {
     const key = slug(id), known = SYSTEM_COLORS[String(label).toLowerCase()];
-    if (!out.has(key)) out.set(key, { id: key, label: String(label), color: String(color || known || SYSTEM_SPARE[[...out.values()].filter((s) => s.spare).length % SYSTEM_SPARE.length]).toLowerCase(), spare: !color && !known });
+    if (!out.has(key)) out.set(key, { id: key, label: String(label), color: String(color || known || TILE_COLORS[SYSTEM_SPARE[[...out.values()].filter((s) => s.spare).length % SYSTEM_SPARE.length]]).toLowerCase(), spare: !color && !known });
     const s = out.get(key);
     if (s.icon) return;
     if (icon && !resolveIcon(icon)) d.warnings.push(`icon not found: ${icon}`);
@@ -452,9 +452,15 @@ export function systemList(d, spec, cards) {
 }
 export function drawSystems(d, cell, box, list, all) {
   const row = all.filter((s) => list.includes(s)); if (!row.length) return;
-  const top = box.h - SYS.band; let x = SYS.inset;
+  const top = box.h - SYS.band;
   d.node({ id: d.uid(cell.id + '_rule'), x: SYS.inset, y: top, w: box.w - 2 * SYS.inset, h: 1, value: '', parent: cell.id, connectable: '0', style: { shape: 'line', strokeColor: mixHex(isHex(cell.style.strokeColor) ? cell.style.strokeColor : LOOK.greyline, 0.4), strokeWidth: 1, whiteSpace: undefined, sfdSysRule: '1', part: '1' } });
-  for (const s of row) { d.node({ id: d.uid(cell.id + '_sys'), x, y: top + Math.round((SYS.band - SYS.size) / 2), w: s.w, h: SYS.size, value: '', parent: cell.id, connectable: '0', tooltip: s.label, style: sysStyle(s) }); x += s.w + SYS.gap; }
+  const icons = row.map((s) => d.node({ id: d.uid(cell.id + '_sys'), x: 0, y: top + Math.round((SYS.band - SYS.size) / 2), w: s.w, h: SYS.size, value: '', parent: cell.id, connectable: '0', tooltip: s.label, style: sysStyle(s) }));
+  spaceIcons(icons, box.w);
+}
+// from the left with an even gap; many icons move closer together, so they stay on the card
+function spaceIcons(icons, w) {
+  const gap = Math.min(SYS.gap, (w - 2 * SYS.inset - icons.reduce((a, c) => a + c.geo.w, 0)) / Math.max(1, icons.length - 1)); let x = SYS.inset;
+  for (const c of icons) { c.geo.x = +x.toFixed(2); x += c.geo.w + gap; }
 }
 export function drawCard(d, c, box, parent = '1', o = {}) {
   const st = cardStyle(d, c, o);
@@ -664,12 +670,13 @@ function stretchX(d, x0, s) {
     const p = byId.get(c.parent), top = !p, g = c.geo;
     if (c.edge) { for (const pt of [...(g.points || []), g.sourcePoint, g.targetPoint]) if (pt) pt.x = at(pt.x, top); continue; }
     if (g.relative) continue;
-    if (c.style.sfdDot && p && !/^key_/.test(c.id)) continue; // system icons stay together at the card's left end
+    if ((c.style.sfdDot || c.style.sfdSysRule) && p && !/^key_/.test(c.id)) continue; // laid out again below, in the new width
     if (+c.style.spacingRight > g.w / 2) c.style.spacingRight = Math.round(c.style.spacingRight * s); // a lane's title column grows with the lane
     if (!fixed(c)) { const l = at(g.x, top); g.w = at(g.x + g.w, top) - l; g.x = l; }
     else if (top) g.x = Math.round(x0 + (g.x + g.w / 2 - x0) * s - g.w / 2);
     else { const pw = old.get(p.id), mid = g.x + g.w / 2; if (mid > pw * 0.6) g.x += p.geo.w - pw; else if (mid >= pw * 0.4) g.x += Math.round((p.geo.w - pw) / 2); } // icons stay by their edge
   }
+  for (const r of d.cells) if (r.style.sfdSysRule) { const w = byId.get(r.parent).geo.w; r.geo.w = w - 2 * SYS.inset; spaceIcons(d.cells.filter((c) => c.parent === r.parent && c.style.sfdDot), w); }
 }
 
 // The description in a header takes at most this many lines, so it always stays inside the card.

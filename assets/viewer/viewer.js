@@ -805,7 +805,8 @@
     if (!r) { r = { id: newId(card.id + '_rule'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'line', strokeColor: lighter(c, 0.4), strokeWidth: '1', sfdSysRule: '1', part: '1' }, geo: { x: 0, y: 0, w: 0, h: 1, relative: false } }; cs.splice(cs.indexOf(ds[0]), 0, r); }
     r.geo.x = 12; r.geo.y = top; r.geo.w = g.w - 24; r.geo.h = 1;
     ds.sort(function (a, b) { return order.indexOf(a.style.sfdDot) - order.indexOf(b.style.sfdDot); });
-    ds.forEach(function (k) { k.geo.x = x; k.geo.h = 20; k.geo.y = top + (bandOf(card) - 20) / 2; x += k.geo.w + 10; });
+    var gap = ds.length > 1 ? Math.min(10, (g.w - 24 - ds.reduce(function (a, k) { return a + k.geo.w; }, 0)) / (ds.length - 1)) : 0; // many icons move closer together
+    ds.forEach(function (k) { k.geo.x = x; k.geo.h = 20; k.geo.y = top + (bandOf(card) - 20) / 2; x += k.geo.w + gap; });
   }
   function lighter(hex, t) { var n = parseInt(hex.slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(function (v) { return ('0' + Math.round(255 - (255 - v) * t).toString(16)).slice(-2); }).join(''); }
   // a card that changed size takes its dots along
