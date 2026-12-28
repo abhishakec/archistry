@@ -7,7 +7,7 @@
     {
       "label": "Executive Sponsor",
       "sub": "Chief Customer Officer",
-      "icon": "generic/user",
+      "icon": "tile/landmark:blue",
       "id": "sponsor",
       "group": "Client team",
       "kind": "salesforce",
@@ -15,45 +15,45 @@
         {
           "label": "Product Owner",
           "sub": "Priorities and sign-off",
-          "icon": "generic/user",
+          "icon": "tile/lightbulb:blue",
           "children": [
             {
               "label": "Process Owners & SMEs",
               "sub": "Sales and service leads",
-              "icon": "generic/users"
+              "icon": "tile/workflow:blue"
             },
             {
               "label": "Super Users",
               "sub": "8 champions, run UAT",
-              "icon": "generic/users"
+              "icon": "tile/badge_check:blue"
             },
             {
               "label": "Change & Training Lead",
               "sub": "Communications, learning",
-              "icon": "generic/user"
+              "icon": "tile/graduation_cap:blue"
             }
           ]
         },
         {
           "label": "Project Manager",
           "sub": "Client PMO",
-          "icon": "generic/user",
+          "icon": "tile/clipboard_list:blue",
           "id": "client_pm",
           "children": [
             {
               "label": "Salesforce Admin",
               "sub": "Owns the org after go-live",
-              "icon": "generic/user"
+              "icon": "tile/settings:blue"
             },
             {
               "label": "IT & Security",
               "sub": "Access, integration",
-              "icon": "generic/user"
+              "icon": "tile/shield_check:blue"
             },
             {
               "label": "Data Owner",
               "sub": "Quality, migration sign-off",
-              "icon": "utility/database"
+              "icon": "tile/database:blue"
             }
           ]
         }
@@ -62,7 +62,7 @@
     {
       "label": "Engagement Director",
       "sub": "Partner accountability",
-      "icon": "generic/user",
+      "icon": "tile/handshake:teal",
       "id": "director",
       "group": "Implementation partner",
       "kind": "integration",
@@ -70,40 +70,40 @@
         {
           "label": "Project Manager",
           "sub": "Plan, risks, budget",
-          "icon": "generic/user",
+          "icon": "tile/clipboard_list:teal",
           "id": "partner_pm",
           "children": [
             {
               "label": "Business Analysts",
               "sub": "Discovery, user stories",
-              "icon": "generic/users"
+              "icon": "tile/file_search:teal"
             },
             {
               "label": "QA Lead",
               "sub": "Test plan, UAT support",
-              "icon": "generic/list_checks"
+              "icon": "tile/list_checks:teal"
             },
             {
               "label": "Change Consultant",
               "sub": "Adoption plan",
-              "icon": "generic/user"
+              "icon": "tile/megaphone:teal"
             }
           ]
         },
         {
           "label": "Solution Architect",
           "sub": "Design authority",
-          "icon": "generic/user",
+          "icon": "tile/puzzle:teal",
           "children": [
             {
               "label": "Technical Architect",
               "sub": "Integration, security",
-              "icon": "generic/user"
+              "icon": "tile/network:teal"
             },
             {
               "label": "Consultants & Developers",
               "sub": "Flows, Apex, setup",
-              "icon": "generic/users"
+              "icon": "tile/code:teal"
             },
             {
               "label": "Agentforce Specialist",
@@ -113,7 +113,7 @@
             {
               "label": "Data Architect",
               "sub": "Data 360, migration",
-              "icon": "utility/database"
+              "icon": "tile/layers:teal"
             }
           ]
         }

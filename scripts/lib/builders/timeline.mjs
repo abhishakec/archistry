@@ -16,6 +16,16 @@ const svg = (body) => styleImage('data:image/svg+xml;base64,' + Buffer.from(`<sv
 const statusMark = (s) => svg(`<circle cx="12" cy="12" r="11.5" fill="${solid(STATUS_LOOK[s], 4.5)}"/><g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${STATUS_MARK[s]}</g>`);
 const LINE_ICON = { flag: '<path d="M5 21V4M5 4.5c5-3 8 3 14 0v9c-6 3-9-3-14 0"/>', undo: '<path d="M8 4L3.5 8.5 8 13M4 8.5h10a6 6 0 0 1 0 12h-4"/>', pause: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>' };
 const lineIcon = (n) => svg(`<g fill="none" stroke="#5c5c5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LINE_ICON[n]}</g>`);
+// going live is the milestone a plan is about: a solid orange badge with a rocket, on its date ("badge" turns it on or off)
+const LIVE = '#c64f00', LIVE_H = 26, TODAY = '#0b5cab';
+const isLive = (m) => (m.badge === undefined ? /\bgo[- ]?live\b|\blive$/i.test(String(m.label || '').trim()) : !!m.badge);
+const whiteIcon = (key, fill) => {
+  const r = resolveIcon(/\//.test(key) ? key : 'generic/' + key), s = r && Buffer.from(String(r.entry.uri).split(',')[1] || '', 'base64').toString('utf8');
+  if (!r || !/^generic\//.test(r.key)) return r ? styleImage(r.entry.uri) : null;
+  const body = s.slice(s.indexOf('>', s.indexOf('<svg')) + 1, s.lastIndexOf('</svg>')).replace(/\s*\n\s*/g, '');
+  const g = `fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
+  return svg(fill ? `<rect width="24" height="24" rx="6" fill="${fill}"/><g transform="translate(4.5 4.5) scale(0.625)" ${g}>${body}</g>` : `<g ${g}>${body}</g>`);
+};
 // arrow colours: a plan with statuses keeps blue, green, amber and red for them
 const PHASE = ['#0176d3', '#5a1ba9', '#0b827c', '#dd5a1b', '#3a49da', '#2e844a'], PHASE_S = ['#5a1ba9', '#0b827c', '#3a49da', '#8a2f7b', '#032d60'];
 // a line icon for the usual lanes; a lane can name its own, a Salesforce product gets its product icon
@@ -171,7 +181,7 @@ export function build(spec, ctx) {
   const valueOf = (b, lines) => `<b>${h(b.label || '')}</b>` + (lines.length ? '<br>' + small(lines.map(h).join('<br>')) : '');
   const wrapStyle = (size) => ({ fontFamily: sans, fontSize: size, align: 'left', whiteSpace: 'wrap' });
   const barCells = new Map(), allBars = [], labelCells = [], statuses = new Set(), feet = [];
-  let holds = false, diamonds = false;
+  let holds = false, diamonds = false, live = null;
   const PADX = 10;
   for (const ln of lanes) {
     const subs = [], items = [], ms = [];
@@ -192,6 +202,12 @@ export function build(spec, ctx) {
       items.push({ b, x0, x1, r, mode, lw, st, value, hh, marked });
     }
     for (const m of ln.milestones || []) {
+      if (isLive(m)) {
+        const mx = X.point(m.date !== undefined ? m.date : m.at), w = up10(textWidth(m.label || '', 12, true) * 1.03 + 44), x0 = clamp(mx - w / 2, 2, totalW - w - 6);
+        ms.push({ m, mx, live: true, x0, w, r: put(m.row, x0 - 6, x0 + w + 6) });
+        live = live || m;
+        continue;
+      }
       const mx = X.point(m.date !== undefined ? m.date : m.at), lw = Math.max(textWidth(m.label || '', 11, true), textWidth(m.sub || '', 10)) * 1.03 + 4;
       const left = m.side === 'left' || (mx + 14 + lw > totalW && mx - 14 - lw >= 0);
       ms.push({ m, mx, left, lw, r: put(m.row, left ? mx - 14 - lw : mx - 12, left ? mx + 12 : mx + 14 + lw) });
@@ -228,6 +244,15 @@ export function build(spec, ctx) {
     }
     for (const it of ms) {
       const m = it.m, mk = m.kind && d.kind(m.kind, false), col = mk ? mk.strong || mk.stroke : lk ? lk.strong || lk.stroke : NAVY, by = y0 + rowY[it.r], bh = rowH[it.r];
+      if (it.live) {
+        const fill = mk ? solid(mk.strong || mk.stroke, 4.5) : LIVE, top = by + (bh - LIVE_H) / 2, img = m.icon === false ? null : whiteIcon(m.icon || 'rocket');
+        const c = d.node({ id: d.uid(m.id || 'ms_' + (m.label || '')), x: LW + it.x0, y: top, w: it.w, h: LIVE_H, value: `<b>${h(m.label || '')}</b>`, tooltip: m.note, style: { rounded: '1', arcSize: LIVE_H, absoluteArcSize: '1', fillColor: fill, strokeColor: 'none', fontFamily: sans, fontSize: 12, fontColor: '#ffffff', align: 'left', verticalAlign: 'middle', spacingLeft: img ? 30 : 12, whiteSpace: undefined, container: '1', collapsible: '0' } });
+        if (img) d.node({ id: d.uid('ico'), x: 10, y: (LIVE_H - 16) / 2, w: 16, h: 16, value: '', parent: c.id, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: img, part: '1', pointerEvents: '0' } });
+        if (m.id) barCells.set(m.id, c);
+        allBars.push(c);
+        if (m.line) feet.push({ x: it.mx, from: top + LIVE_H, color: fill, dashed: true, tag: m.tag, of: c.id });
+        continue;
+      }
       const c = d.node({ id: d.uid(m.id || 'ms_' + (m.label || '')), x: LW + it.mx - 9, y: by + bh / 2 - 9, w: 18, h: 18, value: '', style: { rhombus: '', rounded: '1', arcSize: 3, absoluteArcSize: '1', fillColor: solid(col), strokeColor: 'none' }, tooltip: m.note });
       if (m.id) barCells.set(m.id, c);
       allBars.push(c);
@@ -238,15 +263,15 @@ export function build(spec, ctx) {
   }
   const bottom = y;
 
-  // ---- grid lines, under the bars
+  // ---- grid lines, under the bars; a milestone or today line right beside a column line takes its place
   const groups = new Set(headerRows.slice(0, -1).flatMap((r) => r.map((c) => Math.round(c.x))));
   headerRows.forEach((row, ri) => row.forEach((c) => { if (c.x > 1 && ri < headerRows.length - 1) line(hair, LW + c.x, top + 2 + ri * HROW, LW + c.x, top + 2 + (ri + 1) * HROW, GRID2); }));
-  for (const c of headerRows[headerRows.length - 1] || []) line(hair, LW + c.x, c.x < 1 ? top : top + 2 + (headerRows.length - 1) * HROW, LW + c.x, bottom, c.x < 1 || groups.has(Math.round(c.x)) ? GRID2 : GRID);
+  for (const c of headerRows[headerRows.length - 1] || []) line(hair, LW + c.x, c.x < 1 ? top : top + 2 + (headerRows.length - 1) * HROW, LW + c.x, c.x > 1 && guardX.some((g) => Math.abs(g - c.x) < 14) ? gridTop : bottom, c.x < 1 || groups.has(Math.round(c.x)) ? GRID2 : GRID);
   for (const l of hair) l.style.sfdOf = strip.id; // the column lines are part of the calendar, not connectors
 
   // ---- lines through all lanes: programme milestones, decisions and today, their tags under the chart
   for (const m of spec.milestones || []) { const k = d.kind(m.kind || 'external', false); feet.push({ x: X.point(m.date !== undefined ? m.date : m.at), from: gridTop, color: solid(k.strong || k.stroke), dashed: true, tag: m.label || '' }); }
-  if (spec.today) feet.push({ x: X.point(spec.today), from: gridTop, color: '#c2410c', tag: spec.todayLabel || 'Today' });
+  if (spec.today) feet.push({ x: X.point(spec.today), from: gridTop, color: TODAY, tag: spec.todayLabel || 'Today' });
   const placed = [];
   for (const f of feet.sort((a, b) => a.x - b.x)) {
     const w = f.tag ? up10(textWidth(String(f.tag), 10, true) + 24) : 0, tx = clamp(LW + f.x - w / 2, 0, W - w);
@@ -294,6 +319,8 @@ export function build(spec, ctx) {
   if (heavy) d.legendExtra.push({ line: 'x', style: { strokeColor: NAVY, strokeWidth: 2.4, endArrow: 'block', endFill: '1', endSize: 4 }, label: 'Critical path' });
   if (heavy && deps.some((x) => x.style.strokeWidth < 2)) d.legendExtra.push({ line: 'y', style: { strokeColor: PLANNED, strokeWidth: 1.2, endArrow: 'block', endFill: '1', endSize: 5 }, label: 'Dependency' });
   if (diamonds) swatch(spec.milestoneLabel || (spec.type === 'cutover-plan' ? 'Checkpoint' : 'Milestone'), { rhombus: '', rounded: '0', fillColor: NAVY, strokeColor: NAVY, strokeWidth: 1.2 });
+
+  if (live) d.legendExtra.push({ swatch: { style: { shape: 'image', html: '1', aspect: 'fixed', imageAspect: '1', image: whiteIcon(live.icon || 'rocket', LIVE), strokeColor: 'none' } }, label: spec.goLiveLabel || 'Go-live' });
 
   // lanes at the back, then the grid, the lines through the chart, and everything that stands on them
   stackLanes(laneCells);

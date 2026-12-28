@@ -58,6 +58,9 @@ Rules:
   developers, QA). Give each group its own `kind`, name the colours with
   `legendLabels`, and link the counterparts (sponsor to director, project
   manager to project manager). `examples/org-chart.json` is the pattern.
+  Give every box the icon of what it does, not a person: `tile/shield_check` for
+  security, `tile/code` for developers, `tile/graduation_cap` for training, in
+  one tile colour per group.
 - **role-hierarchy:** one node per role, named as in Setup. Say in the subtitle
   what the organization-wide default is, because that is what makes the
   hierarchy matter. Keep it to roles; permissions belong in a

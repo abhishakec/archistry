@@ -64,7 +64,7 @@ the critical path in a heavier line. `"cards": true` or `false` overrides this.
 | `phases`                    | Solid arrows above the calendar: `{ label, start, end, kind }`                                                   |
 | `lanes`                     | Workstreams: `{ label, sub, icon, kind, bars, milestones }`                                                    |
 | bar                         | `{ id, label, start, end, status, kind, progress, note, row }`. `end` is inclusive. `progress` is 0 to 1 |
-| lane milestone              | `{ id, label, date, kind }` — a diamond in the lane                                                      |
+| lane milestone              | `{ id, label, date, kind }`: a diamond in the lane. A go-live is an orange badge with a rocket           |
 | `milestones`                | Programme-level: a dashed vertical line across all lanes with a tag                                      |
 | `dependencies`              | `{ from, to }` bar or milestone ids, drawn finish → start and routed around other bars                   |
 | `laneWidth`, `pixelsPerDay` | Layout overrides                                                                                         |
@@ -78,6 +78,10 @@ More fields:
   all lanes; `tag` names it under the chart. `side: "left"` moves its label.
 - `icon` on a lane: any icon key, or `flag`, `undo`, `pause`; `false` for none.
   Usual lane names and Salesforce products get their icon by themselves.
+- A lane milestone whose label says go-live ("Go-live", "Release 1 live") is a
+  solid orange badge with a rocket, centred on its date. `"badge": true` or
+  `false` sets it by hand, `icon` changes the rocket, `goLiveLabel` its name in
+  the key.
 - `phaseLabel`, `laneLabel`, `milestoneLabel`, `holdLabel` rename the captions.
 
 Bar `status` colours: `done` / `complete` green, `in progress` / `active` blue,
