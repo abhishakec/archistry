@@ -1025,7 +1025,9 @@ diagrams or design assets were copied from them. With thanks to:
 
 Icons are not original to this project and remain their owners' work:
 
-- **Salesforce product, platform, industry and document-type icons** from the
+- **Salesforce product and industry icons** © Salesforce, from the public pages of
+  [salesforce.com](https://www.salesforce.com/products/), made smaller for embedding.
+- **Platform, document-type and older product icons** from the
   community [drawIo-Salesforce](https://github.com/ehsky/drawIo-Salesforce)
   library by [@ehsky](https://github.com/ehsky), included so diagrams render
   without installing a shape library.

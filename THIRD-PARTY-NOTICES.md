@@ -7,7 +7,7 @@ copyright and terms.
 
 | Component                                                      | Where in this repo                        | Owner                                                                                                                                                               | Terms                                                                                                                                                                           |
 | -------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Salesforce product, platform, industry and document-type icons | embedded in `assets/icons/catalog.json`   | Community [drawIo-Salesforce](https://github.com/ehsky/drawIo-Salesforce) library by [@ehsky](https://github.com/ehsky); the artwork depicts Salesforce, Inc. marks | No licence file is published upstream. Included with attribution; see the note below                                                                                            |
+| Platform and document-type icons, and older product and industry icons | embedded in `assets/icons/catalog.json`   | Community [drawIo-Salesforce](https://github.com/ehsky/drawIo-Salesforce) library by [@ehsky](https://github.com/ehsky); the artwork depicts Salesforce, Inc. marks | No licence file is published upstream. Included with attribution; see the note below                                                                                            |
 | SLDS icons (standard, utility)                                 | embedded in `assets/icons/catalog.json`   | Salesforce, Inc.                                                                                                                                                    | [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/), text in [`assets/icons/LICENSE-SLDS-icons.txt`](assets/icons/LICENSE-SLDS-icons.txt). Redistributed unmodified |
 | Sora font                                                      | `docs/brand/fonts/` (wordmark and banner) | The Sora Project Authors                                                                                                                                            | [SIL Open Font License 1.1](docs/brand/fonts/OFL-Sora.txt)                                                                                                                      |
 | Inter font                                                     | `docs/brand/fonts/` (banner)              | The Inter Project Authors                                                                                                                                           | [SIL Open Font License 1.1](docs/brand/fonts/OFL-Inter.txt)                                                                                                                     |
@@ -20,11 +20,27 @@ copyright and terms.
 © Lucide Contributors). The logos remain trademarks of their owners and appear only to name the product in a diagram.
 To keep the catalogue to Salesforce icons only, delete the `brand/` and `generic/` entries.
 
+## Product and industry icons from salesforce.com
+
+Entries whose `source` begins "salesforce.com product icon" (most of `product/` and `industry/`, and the `cloud/` names
+that point to the same products) are the SVG icons that Salesforce shows on its public website
+([products](https://www.salesforce.com/products/)). The `source` field names the original file.
+
+**Ownership.** The artwork belongs to Salesforce, Inc. It is publicly available, but it is not owned by the author of
+Archistry, and no licence to it is granted here. It is not covered by the MIT License.
+
+**Changes.** The files were only made smaller (shorter path data, styles written as attributes) and their empty margin
+was trimmed. In the dark theme the viewer draws a thin light rim around an icon so that its dark parts stay visible.
+
+**Use and removal.** The same terms as in the next section apply: the icons only identify the products in a diagram,
+they imply no affiliation or endorsement, anyone using Archistry must follow the
+[Salesforce brand and trademark terms](https://www.salesforce.com/company/legal/), and the owner can
+ask for removal by opening an issue.
+
 ## Icons cropped from the Salesforce "Agentic Enterprise" slide
 
 Entries whose `source` reads "Salesforce Agentic Enterprise slide (2025), cropped" (for example
-`product/slack`, `product/agentforce`, `product/data_360`, the `product/`, `cloud/` and `industry/`
-tiles for the Customer 360 clouds and industries, and `brand/` logos such as `brand/workday`,
+`product/ccaas` and `product/supply_chain`, and `brand/` logos such as `brand/workday`,
 `brand/microsoft_teams`, `brand/gemini` and `brand/mistral`) are small crops of a publicly
 available Salesforce marketing slide, with the background made transparent.
 

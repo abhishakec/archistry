@@ -464,6 +464,10 @@ export const THEMES = {
   light: { name: 'light', canvas: '#ffffff', ink: '#000000' },
   dark: { name: 'dark', canvas: '#141416', ink: '#ececef' },
 };
+// The Salesforce product icons (their SVG starts the same way in the catalogue) have very dark parts, made for a light page:
+// in the dark theme they get a thin light rim. The picture itself is not changed.
+const PRODUCT_ART = 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NyIgaGVpZ2h0PSI1NyIgdm';
+const RIM = '<filter id="sfd-rim" x="-6%" y="-6%" width="112%" height="112%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5"/><feGaussianBlur stdDeviation="0.7"/><feComponentTransfer result="a"><feFuncA type="linear" slope="0.85"/></feComponentTransfer><feFlood flood-color="#dbe4f0"/><feComposite in2="a" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
 // Dark theme: mirror lightness so light tints become deep charcoal tints and dark ink becomes light.
 // Charcoal, not navy: fills keep only a hint of their hue, near-black ink turns near-white.
 export function themeColor(c, theme, role) {
@@ -817,7 +821,11 @@ export function renderSvg(page, opts = {}) {
         if (uri) {
           const stretch = st.imageAspect === '0' && false;
           let id = imgIds.get(uri);
-          if (!id) { id = 'i' + (imgIds.size + 1); imgIds.set(uri, id); defs.push(`<image id="${id}" width="100" height="100" href="${escXml(uri)}"${stretch ? ' preserveAspectRatio="none"' : ''}/>`); }
+          if (!id) { id = 'i' + (imgIds.size + 1); imgIds.set(uri, id); 
+            const rim = theme === 'dark' && uri.includes(PRODUCT_ART);
+            if (rim && !defs.includes(RIM)) defs.push(RIM);
+            defs.push(`<image id="${id}" width="100" height="100" href="${escXml(uri)}"${stretch ? ' preserveAspectRatio="none"' : ''}${rim ? ' filter="url(#sfd-rim)"' : ''}/>`);
+          }
           // the image sits centred in its 100x100 box at its own proportions; fit that content (not the box) into w x h,
           // so a wide wordmark in a wide cell fills it instead of shrinking to a square
           const ar = imageAspectRatio(uri), cw = ar >= 1 ? 100 : 100 * ar, ch = ar >= 1 ? 100 / ar : 100;

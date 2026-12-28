@@ -87,17 +87,17 @@ A kind may also be an object:
 
 ## Icons
 
-`"icon": "<category>/<name>"`. Around 200 icons ship with the skill and are
+`"icon": "<category>/<name>"`. Around 420 icons ship with the skill and are
 embedded in the output, so they render anywhere with nothing to install.
 
 | Category    | Contents                                         | Examples                                                                                                                                                                                |
 | ----------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `product/`  | Salesforce product logos (2025 artwork)          | `product/agentforce`, `product/data_360`, `product/slack`, `product/sales_cloud`, `product/service_cloud`, `product/supply_chain`, `product/revenue_mgmt`, `product/mulesoft`               |
-| `cloud/`    | Product icons                                    | `cloud/field_service`, `cloud/heroku`, `cloud/analytics`, `cloud/loyalty`                                                                                                               |
+| `product/`  | Product icons from salesforce.com (SVG)          | `product/agentforce`, `product/data_360`, `product/slack`, `product/sales_cloud`, `product/service_cloud`, `product/supply_chain`, `product/revenue_mgmt`, `product/mulesoft`, `product/field_service`, `product/heroku`, `product/customer_360`, `product/net_zero`, `product/small_business`               |
+| `cloud/`    | Older names for the product icons, and a few more | `cloud/loyalty`, `cloud/inbox`, `cloud/iot`                                                                                                               |
 | `standard/` | SLDS object icons                                | `standard/account`, `standard/case`, `standard/flow`, `standard/apex`, `standard/prompt_builder`, `standard/knowledge` (prefer `product/` for Agentforce, Data 360, Slack) |
 | `utility/`  | Monochrome glyphs                                | `utility/user`, `utility/database`, `utility/integration`, `utility/lock`, `utility/event`, `utility/desktop`                                                                           |
 | `platform/` | Architecture kit: experience, intelligence, data | `platform/web`, `platform/apps_mobile`, `platform/channel`, `platform/automation`, `platform/data`                                                                                      |
-| `industry/` | Industry icons                                   | `industry/financial_services`, `industry/health`, `industry/retail`                                                                                                                     |
+| `industry/` | Industry icons from salesforce.com (SVG)         | `industry/financial_services`, `industry/health`, `industry/life_sciences`, `industry/technology`, `industry/travel`, `industry/retail`                                                                                                                     |
 | `doctype/`  | File types                                       | `doctype/csv`, `doctype/pdf`, `doctype/excel`                                                                                                                                           |
 
 ```bash
