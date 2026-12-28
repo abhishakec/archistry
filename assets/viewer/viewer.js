@@ -118,7 +118,7 @@
   var uidN = 0;
   function newId(prefix) { var id; do { id = (prefix || 'u') + '_' + Date.now().toString(36) + (uidN++).toString(36); } while (cellById(id)); return id; }
   function pushUndo() { S.undo.push(MX.serializeMxfile(file)); if (S.undo.length > 80) S.undo.shift(); S.redo = []; S.dirty = true; }
-  function restore(xml) { var was = file; file = MX.parseMxfile(xml); file.pages.forEach(function (p) { was.pages.forEach(function (q) { if (q.id === p.id) p.shown = q.shown; }); }); if (S.page >= file.pages.length) S.page = 0; S.sel.clear(); render(); }
+  function restore(xml) { TBL_W = {}; var was = file; file = MX.parseMxfile(xml); file.pages.forEach(function (p) { was.pages.forEach(function (q) { if (q.id === p.id) p.shown = q.shown; }); }); if (S.page >= file.pages.length) S.page = 0; S.sel.clear(); render(); }
   function undo() { if (!S.undo.length) return; S.redo.push(MX.serializeMxfile(file)); restore(S.undo.pop()); S.dirty = true; }
   function redo() { if (!S.redo.length) return; S.undo.push(MX.serializeMxfile(file)); restore(S.redo.pop()); S.dirty = true; }
 
@@ -801,10 +801,12 @@
   function placeSys(card, ds, order) {
     var r = ruleOf(card), cs = page().cells, g = card.geo, x = 12;
     if (!ds.length) { if (r) cs.splice(cs.indexOf(r), 1); return; }
+    var cap = isCap(card), side = cap ? 1 : 12;
+    if (!bandOf(card) && cap) { fitTbl(card, function () { card.style.sfdBand = '38'; }); return; } // comes back here through capGrow
     if (!bandOf(card)) { card.style.sfdBand = '38'; card.style.spacingBottom = String((parseFloat(card.style.spacingBottom) || 0) + 38); g.h += 38; makeRoom(card, 38); }
     var top = g.h - bandOf(card), c = MX.normColor(card.style.strokeColor) || '#969492';
     if (!r) { r = { id: newId(card.id + '_rule'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'line', strokeColor: lighter(c, 0.4), strokeWidth: '1', sfdSysRule: '1', part: '1' }, geo: { x: 0, y: 0, w: 0, h: 1, relative: false } }; cs.splice(cs.indexOf(ds[0]), 0, r); }
-    r.geo.x = 12; r.geo.y = top; r.geo.w = g.w - 24; r.geo.h = 1;
+    r.geo.x = side; r.geo.y = top; r.geo.w = g.w - 2 * side; r.geo.h = 1;
     ds.sort(function (a, b) { return order.indexOf(a.style.sfdDot) - order.indexOf(b.style.sfdDot); });
     var gap = ds.length > 1 ? Math.min(10, (g.w - 24 - ds.reduce(function (a, k) { return a + k.geo.w; }, 0)) / (ds.length - 1)) : 0; // many icons move closer together
     ds.forEach(function (k) { k.geo.x = x; k.geo.h = 20; k.geo.y = top + (bandOf(card) - 20) / 2; x += k.geo.w + gap; });
@@ -868,7 +870,7 @@
     p.same = {}; cs.forEach(function (c) { p.same[c.id] = now[c.id] === undefined ? c.value : now[c.id]; });
   }
   function dotSync() {
-    pillSync(); sameSync();
+    pillSync(); sameSync(); tblSync();
     var byId = {}, done = {}; page().cells.forEach(function (c) { byId[c.id] = c; });
     page().cells.forEach(function (k) {
       if (!isDot(k) || isKeyDot(k) || done[k.parent]) return; done[k.parent] = 1;
@@ -1110,12 +1112,12 @@
       return '<div class="vw-p' + (p.mono ? ' mono' : '') + (p.bold ? ' bold' : '') + (p.size >= 12.5 ? ' big' : '') + (p.size <= 9 ? ' small' : '') + '">' + p.html + '</div>';
     }).join('') + '</div>';
     var list = function (t, rows, marks) {
-      if (rows.length) h += lab(t) + '<div class="vw-f' + (marks ? ' m' : '') + '">' + rows.map(function (v) {
+      if (rows.length) h += lab(t) + '<div class="vw-f' + (marks ? ' m' : '') + (isCap(c) ? ' words' : '') + '">' + rows.map(function (v) {
         var m = marks && marks.filter(function (x) { return x[0] === v.mark; })[0];
         return v.more ? '<span class="more">' + esc(v.more) + '</span>' : (marks ? '<i' + (m && m[0] ? ' title="' + m[1] + '"' : '') + '>' + esc(v.mark) + '</i>' : '') + '<b>' + esc(v.name) + '</b><span>' + esc(v.type) + '</span>';
       }).join('') + '</div>';
     };
-    if (isTbl(c)) [['f', 'Fields'], ['m', 'Methods']].forEach(function (x) {
+    if (isTbl(c)) [['f', isCap(c) ? 'Capabilities' : 'Fields'], ['m', 'Methods']].forEach(function (x) {
       list(x[1], tblRows(c).filter(function (r) { return r.sec === x[0]; }).map(function (r) { return r.more ? { more: tblText(r.more) } : tblData(c, r); }), TBL_MARKS[c.style.sfdTbl] || TBL_MARKS.data);
     });
     else list('Fields', fieldRows(c).map(function (r) { return rowParts(r.value); }));
@@ -1688,7 +1690,7 @@
     on('i-w', 'change', change(function (c, v) { if (c.vertex && +v >= 10) c.geo.w = +v; }));
     on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { var ls = labelSnap(); var d = +v - c.geo.h; c.geo.h = +v; if (c.style.sfdHeader === undefined) makeRoom(c, d); labelFix(ls); } }));
     on('i-link', 'change', change(function (c, v) { var t = linkTagOf(c); if (v) { c.link = v; if (t) t.link = v; } else delete c.link; }));
-    inspector.querySelectorAll('.sw').forEach(function (sw) { sw.onclick = function () { var k = KINDS[+sw.getAttribute('data-kind')]; pushUndo(); cells.forEach(function (c) { if (!c.vertex) return; if (isLane(c)) softLane(c, k[1]); else { c.style.fillColor = k[0]; c.style.strokeColor = k[1]; } }); render(); }; });
+    inspector.querySelectorAll('.sw').forEach(function (sw) { sw.onclick = function () { var k = KINDS[+sw.getAttribute('data-kind')]; pushUndo(); cells.forEach(function (c) { if (!c.vertex) return; if (isLane(c)) softLane(c, k[1]); else if (isTbl(c)) tblTone(c, k[0], k[1]); else { c.style.fillColor = k[0]; c.style.strokeColor = k[1]; } }); render(); }; });
     on('i-reroute', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge && c.style.curved === '1') { c.geo.points = []; return; } if (c.edge) { c.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete c.style[k]; }); if (!c.style.edgeStyle || c.style.edgeStyle === 'none') c.style.edgeStyle = 'orthogonalEdgeStyle'; } }); render(); });
     on('i-flip', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge) { var t = c.source; c.source = c.target; c.target = t; c.geo.points = (c.geo.points || []).slice().reverse(); var s = c.style, ex = [s.exitX, s.exitY], en = [s.entryX, s.entryY]; if (en[0] !== undefined) { s.exitX = en[0]; s.exitY = en[1]; } else { delete s.exitX; delete s.exitY; } if (ex[0] !== undefined) { s.entryX = ex[0]; s.entryY = ex[1]; } else { delete s.entryX; delete s.entryY; } } }); render(); });
     on('i-jump', 'change', change(function (c, v) { if (c.edge) c.style.jumpStyle = v; }));
@@ -2231,7 +2233,8 @@
   // A box of a class diagram or a data model (sfdTbl) draws each field as loose parts: a mark, a name, a type and a required
   // star that share one sfdRow (f1, f2 ... for fields, m1, m2 ... for methods). Everything is laid out again after a change.
   // The numbers are those of scripts/lib/builders/tables.mjs.
-  var TBL_ROW = 15, TBL_MARKS = { 'class': [['+', 'Public'], ['-', 'Private'], ['#', 'Protected'], ['~', 'Package'], ['', 'No mark']], data: [['\u2022', 'Field'], ['#', 'Key field'], ['\u2022*', 'Required field'], ['#*', 'Required key field']] };
+  var CAP_ROW = 18, TBL_ROW = 15, TBL_MARKS = { 'class': [['+', 'Public'], ['-', 'Private'], ['#', 'Protected'], ['~', 'Package'], ['', 'No mark']], data: [['\u2022', 'Field'], ['#', 'Key field'], ['\u2022*', 'Required field'], ['#*', 'Required key field']], cap: [['\u2022', '']] };
+  function isCap(c) { return !!(c && c.style.sfdTbl === 'cap'); } // a card of a capability map: a bullet and a name in each row, then the systems
   function isTbl(c) { return !!(c && c.vertex && c.style.sfdTbl && tblPart(c, 'title')); }
   function tblPart(c, tp) { return page().cells.filter(function (k) { return k.parent === c.id && k.style.sfdTp === tp; })[0] || null; }
   function tblK(c) { var hd = tblPart(c, 'head'); return hd && hd.geo.x > 0.5 && hd.geo.x < 3 ? hd.geo.x : 1; } // a diagram stretched to the width of its header has its parts spread by this factor
@@ -2254,10 +2257,21 @@
     while (t.length > n) { m = /^[\s\S]*[_.,( ]/.exec(t.slice(0, n)); var at = m && m[0].length > n / 3 ? m[0].length : n; out.push(t.slice(0, at)); t = t.slice(at); }
     out.push(t); return out;
   }
+  // a long capability goes on over more lines, between words where it can
+  function capCut(text, room) {
+    var wide = function (t) { return MX.textWidth(t, 11, false, 'Inter') > room; }, out = [], cur = '';
+    String(text).split(/\s+/).forEach(function (w) {
+      if (cur && wide(cur + ' ' + w)) { out.push(cur); cur = ''; }
+      cur += (cur ? ' ' : '') + w;
+      while (cur.length > 1 && wide(cur)) { var n = cur.length - 1; while (n > 1 && wide(cur.slice(0, n))) n--; out.push(cur.slice(0, n)); cur = cur.slice(n); }
+    });
+    out.push(cur); return out;
+  }
   function tblSet(c, r, v) {
-    var cs = page().cells, data = c.style.sfdTbl === 'data', mark = v.mark.replace('*', '') || (data ? '\u2022' : ''), key = data && mark === '#', req = data && /\*/.test(v.mark);
+    var cs = page().cells, data = isCap(c) || c.style.sfdTbl === 'data', mark = v.mark.replace('*', '') || (data ? '\u2022' : ''), key = data && mark === '#', req = data && /\*/.test(v.mark);
     var make = function (fld, st) {
       var k = { id: newId(c.id + '_' + fld), vertex: true, connectable: '0', parent: c.id, value: '', geo: { x: 0, y: 0, w: 11, h: TBL_ROW, relative: false }, style: Object.assign({ html: '1', fontFamily: 'JetBrains Mono', fillColor: 'none', strokeColor: 'none', part: '1', spacingLeft: '0', spacingRight: '0', align: 'left', verticalAlign: 'middle' }, st, { sfdRow: r.id, sfdFld: fld }) };
+      if (isCap(c)) { k.geo.h = CAP_ROW; k.style.fontFamily = 'Inter'; k.style.fontSize = '11'; }
       var at = cs.indexOf(c); cs.forEach(function (o, i) { if (o.parent === c.id) at = Math.max(at, i); });
       cs.splice(at + 1, 0, k); return r[fld] = k;
     };
@@ -2265,10 +2279,14 @@
     var chip = { fontFamily: 'Inter', fontSize: '9', align: 'center' };
     if (!!r.mark !== !!mark || (r.mark && tblText(r.mark) !== mark)) {
       drop('mark');
-      if (mark) { make('mark', Object.assign({}, chip, key ? { rounded: '1', arcSize: '2', absoluteArcSize: '1', fillColor: (tblPart(c, 'head') || c).style.fillColor, sfdTint: '1', strokeColor: c.style.strokeColor, strokeWidth: '0.8', fontColor: '#032d60' } : { fontColor: '#5c5c5c' })); r.mark.value = key ? '<b>#</b>' : esc(mark); }
+      if (mark) { make('mark', Object.assign({}, isCap(c) ? { align: 'center' } : chip, key ? { rounded: '1', arcSize: '2', absoluteArcSize: '1', fillColor: (tblPart(c, 'head') || c).style.fillColor, sfdTint: '1', strokeColor: c.style.strokeColor, strokeWidth: '0.8', fontColor: '#032d60' } : { fontColor: '#5c5c5c' })); r.mark.value = key ? '<b>#</b>' : esc(mark); }
     }
     if (!!r.req !== req) { drop('req'); if (req) { make('req', Object.assign({}, chip, { rounded: '1', arcSize: '2', absoluteArcSize: '1', fillColor: '#fef1ee', strokeColor: '#ba0517', strokeWidth: '0.8', fontColor: '#ba0517' })); r.req.value = '<b>*</b>'; } }
-    if (!r.name) make('name', { fontSize: '9.5', fontColor: '#032d60' });
+    if (!r.name) make('name', { fontSize: isCap(c) ? '11' : '9.5', fontColor: '#032d60' });
+    if (isCap(c)) {
+      var S0 = tblK(c), full = c.geo.w - 36 * S0, parts = capCut(v.name, full); r.name.value = parts.map(esc).join('<br>');
+      Object.assign(r.name.geo, { x: 26 * S0, w: full, h: CAP_ROW + 14 * (parts.length - 1) }); return;
+    }
     if (v.type && !r.type) make('type', { fontSize: '9', fontColor: '#5c5c5c' });
     if (!v.type && r.type) drop('type');
     // the name, then the type beside it, or under it where the two do not fit on one line
@@ -2284,11 +2302,20 @@
     }
   }
   function tblRowH(r) { return Math.max(TBL_ROW, (r.name || r.more).geo.h + (r.type && r.type.style.sfdUnder ? r.type.geo.h : 0)); }
+  // a colour of the palette: the border, the lines and the head take it, the list stays white
+  function tblTone(c, fill, line) {
+    c.style.strokeColor = line;
+    page().cells.forEach(function (k) {
+      if (k.parent !== c.id) return; var t = k.style.sfdTp;
+      if (t === 'head' || t === 'square') k.style.fillColor = fill; else if (t === 'rule' || t === 'sep') k.style.fillColor = lighter(line, 0.4);
+      else if (k.style.sfdSysRule) k.style.strokeColor = lighter(line, 0.4); else if (k.style.sfdFld === 'mark' && k.style.rounded === '1') { k.style.strokeColor = line; k.style.fillColor = fill; }
+    });
+  }
   // header, rows and rule in their places; gives the height the box needs
   function tblPlace(c, dry) {
-    var W = c.geo.w, K = tblK(c), t = tblPart(c, 'title'), ico = page().cells.filter(function (k) { return k.parent === c.id && k.style.shape === 'image' && !k.style.sfdRow; })[0], side = ico ? c.style.sfdIco : 'hidden', set = function (k, g) { if (k && !dry) Object.assign(k.geo, g); };
+    var W = c.geo.w, K = tblK(c), t = tblPart(c, 'title'), ico = page().cells.filter(function (k) { return k.parent === c.id && k.style.shape === 'image' && !k.style.sfdRow && !isDot(k); })[0], side = ico ? c.style.sfdIco : 'hidden', set = function (k, g) { if (k && !dry) Object.assign(k.geo, g); };
     if (!dry) { t.geo.x = (side ? 14 : 20 + ico.geo.w) * K; t.geo.w = Math.max(40, W - t.geo.x - (side === 'right' ? 20 + ico.geo.w : 8) * K); delete t.style.whiteSpace; if (tblWide(t) - 4 > t.geo.w) t.style.whiteSpace = 'wrap'; }
-    var lines = tmSplit(t.value).segs.filter(function (s) { return !tmBlank(s); }).length, hh = Math.max(lines > 1 ? 56 : 48, Math.ceil(tmNeed(t)) + (t.style.whiteSpace === 'wrap' ? 16 : 0));
+    var lines = tmSplit(t.value).segs.filter(function (s) { return !tmBlank(s); }).length, hh = Math.max(lines > 1 || isCap(c) ? 56 : 48, Math.ceil(tmNeed(t)) + (t.style.whiteSpace === 'wrap' ? 16 : 0));
     set(t, { h: hh }); set(tblPart(c, 'head'), { w: W - 2 * K, h: hh - 1 }); set(tblPart(c, 'square'), { y: Math.round(hh / 2), w: W - 2 * K, h: hh - Math.round(hh / 2) }); set(tblPart(c, 'rule'), { y: hh, w: W - 2 * K });
     set(ico, { x: side === 'right' ? W - 10 - (ico && ico.geo.w) : 10, y: Math.round((hh - (ico ? ico.geo.h : 0)) / 2) });
     var rows = tblRows(c), y = hh, sep = tblPart(c, 'sep'), F = rows.filter(function (r) { return r.sec === 'f'; }), M = rows.filter(function (r) { return r.sec === 'm'; });
@@ -2311,6 +2338,7 @@
         set(sep, { y: Math.min.apply(null, M.map(function (r) { return (r.name || r.more).geo.y; })) - 3, w: W - 2 * K });
       } else if (sep) cs.splice(cs.indexOf(sep), 1);
     }
+    if (isCap(c)) return (rows.length ? y : bandOf(c) ? hh : hh + 16) + bandOf(c);
     return !rows.length ? hh + 6 : F.length && M.length ? y + 6 : y;
   }
   // The connectors on the left and the right side of a box, each with its distance from the top.
@@ -2327,7 +2355,7 @@
   function tblGrow(c, nh, ports) {
     var cs = page().cells, h0 = c.geo.h, g = c.geo;
     ports = ports || tblPorts(c, cs);
-    var sibs = cs.filter(function (o) { return o.vertex && o.parent === c.parent && o.geo && !o.geo.relative && o.style.sfdHeader === undefined && !keyOf(o); });
+    var sibs = cs.filter(function (o) { return o.vertex && o.parent === c.parent && o.geo && !o.geo.relative && o.style.sfdHeader === undefined && !keyOf(o); }), keys = cs.filter(function (o) { return o.vertex && o.parent === c.parent && o.style.sfdHeader === 'key'; }), all0 = Math.max.apply(null, sibs.map(function (o) { return o.geo.y + o.geo.h; }));
     var row = sibs.filter(function (o) { return o.style.sfdTbl && Math.abs(o.geo.y - g.y) < 2; }), low = function () { return Math.max.apply(null, row.map(function (o) { return o.geo.y + o.geo.h; })); };
     var holds = function (z) { return !z.style.sfdTbl && z.geo.x <= g.x + 1 && z.geo.x + z.geo.w >= g.x + g.w - 1 && z.geo.y <= g.y + 1; }, inZ = function (z) { return sibs.filter(function (o) { return o.style.sfdTbl && o.geo.x >= z.geo.x - 1 && o.geo.x + o.geo.w <= z.geo.x + z.geo.w + 1 && o.geo.y >= z.geo.y - 1 && o.geo.y + o.geo.h <= z.geo.y + z.geo.h + 1; }); };
     var foot = function (l) { return Math.max.apply(null, l.map(function (o) { return o.geo.y + o.geo.h; })); };
@@ -2343,6 +2371,8 @@
       }
       frames.forEach(function (f) { f.z.geo.h = foot(f.l) + f.pad - f.z.geo.y; });
     }
+    // the key under the diagram keeps its distance from the lowest box
+    keys.forEach(function (o) { o.geo.y += Math.max.apply(null, sibs.map(function (b) { return b.geo.y + b.geo.h; })) - all0; });
     [0, 1].forEach(function (x) {
       var side = ports.filter(function (p) { return p.x === x; }).sort(function (a, b) { return a.off - b.off; }), spread = side.some(function (p) { return p.off > nh - 8; });
       side.forEach(function (p, i) {
@@ -2357,24 +2387,63 @@
       });
     });
   }
-  function tblSpare(c) { return Math.max(0, c.geo.h - tblPlace(c, true)); } // a box made taller by hand stays that much taller
+  // Capability cards: the cards of a row share one height, the one their longest list needs, and never less than the cards of
+  // the other rows have. The zone around them grows with them, and what stands below moves.
+  function capAll() { return page().cells.filter(function (o) { return o.vertex && isCap(o) && isTbl(o); }); }
+  function capRow(c) { return capAll().filter(function (o) { return o.parent === c.parent && Math.abs(o.geo.y - c.geo.y) < 2; }); }
+  function capNeed(c) { return Math.max.apply(null, capRow(c).map(function (o) { return tblPlace(o, true); })); }
+  function capFloor(c) { var row = capRow(c), l = capAll().filter(function (o) { return row.indexOf(o) < 0; }); return l.length ? Math.min.apply(null, l.map(function (o) { return o.geo.h; })) : 0; }
+  function capGrow(c, nh) {
+    var cs = page().cells, row = capRow(c), h0 = c.geo.h, y0 = c.geo.y, z = cellById(c.parent), d = nh - h0;
+    row.forEach(function (o) { o.geo.h = nh; placeDots(o); });
+    if (Math.abs(d) < 0.01) return;
+    var abs = function (o) { var y = o.geo.y, p = o; while ((p = cellById(p.parent)) && p.geo) y += p.geo.y; return y; };
+    var bends = function (from, dy) { cs.forEach(function (e) { if (e.edge && e.geo) (e.geo.points || []).forEach(function (q) { if (q.y >= from - 2) q.y += dy; }); }); };
+    var under = function (o, list, bottom, dy) { cs.forEach(function (k) { if (k.vertex && k.parent === o.parent && k.geo && !k.geo.relative && list.indexOf(k) < 0 && k.style.sfdHeader !== 'top' && k.geo.y >= bottom - 2) k.geo.y += dy; }); };
+    if (!z || !z.vertex || !z.geo) { bends(abs(c) + h0, d); under(c, row, y0 + h0, d); return; }
+    // zones side by side keep one height too
+    var zs = cs.filter(function (o) { return o === z || o.vertex && o.parent === z.parent && o.geo && isZone(o) && Math.abs(o.geo.y - z.geo.y) < 2 && Math.abs(o.geo.h - z.geo.h) < 2; });
+    var foot = function (o) { return Math.max.apply(null, cs.filter(function (k) { return k.parent === o.id && k.vertex && k.geo && !k.geo.relative; }).map(function (k) { return k.geo.y + k.geo.h; }).concat(0)); }, feet = function () { return Math.max.apply(null, zs.map(foot)); };
+    row.forEach(function (o) { o.geo.h = h0; }); var pad = z.geo.h - feet(); row.forEach(function (o) { o.geo.h = nh; });
+    under(c, row, y0 + h0, d);
+    var zh = z.geo.h, dz = feet() + pad - zh;
+    if (dz) { bends(abs(z) + zh, dz); zs.forEach(function (o) { o.geo.h += dz; }); under(z, zs, z.geo.y + zh, dz); }
+  }
+  // A new width (dragged, typed, or set by a tool): the head, the lines and the words are laid out again in it.
+  var TBL_W = {};
+  function tblSync() {
+    page().cells.forEach(function (c) {
+      if (!c.vertex || !c.style.sfdTbl) return;
+      var id = S.page + '/' + c.id, w = TBL_W[id]; TBL_W[id] = c.geo.w; if (w === undefined || Math.abs(w - c.geo.w) < 0.01 || !isTbl(c)) return;
+      var bd = badgeOf(c); if (bd && bd.geo.x + bd.geo.w / 2 > w / 2) bd.geo.x += c.geo.w - w; // a badge stays in its corner
+      tblRows(c).forEach(function (r) { if (r.name) tblSet(c, r, tblData(c, r)); });
+      c.geo.h = Math.max(c.geo.h, tblPlace(c)); if (isCap(c)) placeDots(c);
+    });
+  }
+  // for a capability card this is the height it keeps, when it was made taller by hand
+  function tblSpare(c) { if (isCap(c)) return c.geo.h > capNeed(c) + 0.5 && c.geo.h > capFloor(c) + 0.5 ? c.geo.h : 0; return Math.max(0, c.geo.h - tblPlace(c, true)); } // a box made taller by hand stays that much taller
   function fitTbl(c, fn, spare) {
     var ls = labelSnap(); if (spare === undefined) spare = tblSpare(c);
     if (fn) fn();
-    tblGrow(c, tblPlace(c) + spare); labelFix(ls);
+    if (isCap(c)) { tblPlace(c); capGrow(c, Math.max(capNeed(c), spare || Math.min(capFloor(c), c.geo.h))); }
+    else tblGrow(c, tblPlace(c) + spare);
+    labelFix(ls);
   }
   function tblAdd(c, sec) {
     var rows = tblRows(c), same = rows.filter(function (r) { return r.sec === sec && !r.more; }), last = same[same.length - 1], n = 1, data = c.style.sfdTbl === 'data';
     rows.forEach(function (r) { n = Math.max(n, 1 + (+r.id.slice(1) || 0)); });
     var r = { id: sec + n, sec: sec }, mark = data ? '\u2022' : last && !last.mark ? '' : '+';
-    fitTbl(c, function () { tblSet(c, r, { mark: mark, name: data ? 'New_Field__c' : sec === 'm' ? 'newMethod()' : 'newField', type: data ? 'Text' : sec === 'm' ? 'void' : 'String' }); r.name.geo.y = last ? last.y + 1 : 0; });
+    fitTbl(c, function () { tblSet(c, r, { mark: isCap(c) ? '\u2022' : mark, name: isCap(c) ? 'New capability' : data ? 'New_Field__c' : sec === 'm' ? 'newMethod()' : 'newField', type: isCap(c) ? '' : data ? 'Text' : sec === 'm' ? 'void' : 'String' }); r.name.geo.y = last ? last.y + 1 : 0; });
     return r.id;
   }
   function tblReset(c, op, oc) {
-    var cs = page().cells, mine = {}; kidsIn(page(), c.id).forEach(function (k) { mine[k.id] = 1; });
+    var keep = function (k) { return !isCap(c) || !isDot(k) && !k.style.sfdSysRule; }; // the systems of a card are not text
+    var cs = page().cells, mine = {}; kidsIn(page(), c.id).forEach(function (k) { if (keep(k)) mine[k.id] = 1; });
     var ls = labelSnap(), at; page().cells = cs = cs.filter(function (k) { return !mine[k.id]; }); at = cs.indexOf(c) + 1;
-    Array.prototype.splice.apply(cs, [at, 0].concat(kidsIn(op, c.id).map(copyOf)));
-    c.geo.w = oc.geo.w; tblGrow(c, oc.geo.h, tblPorts(oc, op.cells));
+    Array.prototype.splice.apply(cs, [at, 0].concat(kidsIn(op, c.id).filter(keep).map(copyOf)));
+    c.geo.w = TBL_W[S.page + '/' + c.id] = oc.geo.w;
+    if (isCap(c)) { fitTbl(c, null, 0); return; }
+    tblGrow(c, oc.geo.h, tblPorts(oc, op.cells));
     op.cells.forEach(function (oe) { // places that differ from the original by rounding only become exactly the original ones
       var e = oe.edge && (oe.source === c.id || oe.target === c.id) && cellById(oe.id); if (!e) return;
       ['exitY', 'entryY'].forEach(function (k) { if (Math.abs(e.style[k] - oe.style[k]) < 0.005) e.style[k] = oe.style[k]; });
@@ -2391,6 +2460,9 @@
           '<input type="text" value="' + esc(v.name) + '" title="' + esc(v.name) + '" placeholder="' + one + ' name" aria-label="' + one + ' name" spellcheck="false"><input type="text" class="fx-t" value="' + esc(v.type) + '" title="' + esc(v.type) + '" placeholder="' + (sec === 'm' ? 'Returns' : 'Type') + '" aria-label="' + (sec === 'm' ? 'Return type' : 'Field type') + '" spellcheck="false"><button type="button" class="rt-x" title="Remove this ' + one.toLowerCase() + '" aria-label="Remove ' + esc(v.name) + '">' + ic('trash') + '</button></div>';
       }).join('') + '</div><div class="stack">' + ibtn('fx-add-' + sec, 'plus', 'Add a ' + one.toLowerCase(), 'Add a ' + one.toLowerCase() + ' at the end of this list') + '</div>';
     };
+    if (kind === 'cap') return '<div class="rt-lab">Capabilities</div><div class="fx">' + rows.map(function (r) {
+      var v = tblText(r.name); return '<div class="fx-r fx-c fx-1" data-fx="' + esc(c.id + '|' + r.id) + '" data-row="' + esc(r.id) + '"><span class="fx-b" aria-hidden="true">\u2022</span><input type="text" value="' + esc(v) + '" title="' + esc(v) + '" placeholder="Capability" aria-label="Capability" spellcheck="true"><button type="button" class="rt-x" title="Remove this capability" aria-label="Remove ' + esc(v) + '">' + ic('trash') + '</button></div>';
+    }).join('') + '</div><div class="stack">' + ibtn('fx-add-f', 'plus', 'Add a capability', 'Add a capability at the end of this list') + '</div>';
     return list('f', 'Fields', 'Field') + (kind === 'class' ? list('m', 'Methods', 'Method') : '');
   }
   function bindTbl(c) {
@@ -2401,11 +2473,11 @@
       var id = el.getAttribute('data-row'), ins = el.querySelectorAll('input'), sel = el.querySelector('select');
       var save = function () {
         var r = tblRows(c).filter(function (x) { return x.id === id; })[0]; if (!r) return;
-        begin(); fitTbl(c, function () { tblSet(c, r, { mark: sel.value, name: ins[0].value.trim(), type: ins[1].value.trim() }); });
-        el.querySelector('.fx-m span').textContent = sel.value || '\u2013'; ins.forEach(function (i) { i.title = i.value; }); softRender();
+        begin(); fitTbl(c, function () { tblSet(c, r, { mark: sel ? sel.value : '\u2022', name: ins[0].value.trim(), type: ins[1] ? ins[1].value.trim() : '' }); });
+        if (sel) el.querySelector('.fx-m span').textContent = sel.value || '\u2013'; ins.forEach(function (i) { i.title = i.value; }); softRender();
       };
       ins.forEach(function (i) { i.addEventListener('input', save); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); more(id.charAt(0)); } }); });
-      sel.addEventListener('change', save);
+      if (sel) sel.addEventListener('change', save);
       el.querySelector('.rt-x').onclick = function () { pushUndo(); fitTbl(c, function () { page().cells = page().cells.filter(function (k) { return !(k.parent === c.id && k.style.sfdRow === id); }); }); render(); };
     });
   }

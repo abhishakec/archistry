@@ -96,7 +96,7 @@ export const ASKS = {
   'stakeholder-map': 'Map our stakeholders on a power / interest grid for the Service Cloud programme.',
   'org-chart': 'Draw the project org chart: our client team and the implementation partner team, and who pairs with whom.',
   'raci': 'Create a RACI for discovery, design, build, test and release across the project roles.',
-  'capability-map': 'Build a Lead to Cash capability map: colour it by live, in scope and gap, and show with dots which system delivers each capability.',
+  'capability-map': 'Build a Lead to Cash capability map: colour it by live, in scope and gap, and show with icons which system delivers each capability.',
   'business-process-overview': 'Give the steering group a one-page Lead to Cash overview: the main stages, who owns them, and a link to the Quote to Order detail.',
   'business-process-detail': 'Diagram the to-be quote-to-order process as swimlanes with the discount approval path.',
   'customer-journey': 'Create an as-is customer journey map for a broadband fault, with pain points and opportunities.',

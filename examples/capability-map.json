@@ -24,7 +24,8 @@
       "children": [
         {
           "label": "Campaign management",
-          "lines": [
+          "sub": "Plan, run and measure",
+          "capabilities": [
             "Campaign planning",
             "Performance tracking"
           ],
@@ -36,7 +37,8 @@
         },
         {
           "label": "Consent management",
-          "lines": [
+          "sub": "Respect customer choices",
+          "capabilities": [
             "Consent capture",
             "Preference management"
           ],
@@ -48,7 +50,8 @@
         },
         {
           "label": "Customer segmentation",
-          "lines": [
+          "sub": "Group customers by behavior",
+          "capabilities": [
             "Profile unification",
             "Audience building"
           ],
@@ -61,7 +64,8 @@
         },
         {
           "label": "Lead generation",
-          "lines": [
+          "sub": "Attract and capture interest",
+          "capabilities": [
             "Web forms",
             "Events and webinars"
           ],
@@ -74,7 +78,8 @@
         },
         {
           "label": "Lead scoring",
-          "lines": [
+          "sub": "Rank leads by fit",
+          "capabilities": [
             "Fit scoring",
             "Engagement scoring"
           ],
@@ -94,7 +99,8 @@
       "children": [
         {
           "label": "Lead management",
-          "lines": [
+          "sub": "Qualify and convert leads",
+          "capabilities": [
             "Lead capture",
             "Lead conversion"
           ],
@@ -106,7 +112,8 @@
         },
         {
           "label": "Account management",
-          "lines": [
+          "sub": "Know and grow accounts",
+          "capabilities": [
             "Account planning",
             "Account hierarchy"
           ],
@@ -118,7 +125,8 @@
         },
         {
           "label": "Opportunity management",
-          "lines": [
+          "sub": "Move deals to close",
+          "capabilities": [
             "Pipeline management",
             "Stakeholder management"
           ],
@@ -130,7 +138,8 @@
         },
         {
           "label": "Sales forecasting",
-          "lines": [
+          "sub": "Predict sales results",
+          "capabilities": [
             "Forecast review",
             "Quota tracking"
           ],
@@ -142,7 +151,8 @@
         },
         {
           "label": "Partner sales",
-          "lines": [
+          "sub": "Sell through partners",
+          "capabilities": [
             "Deal registration",
             "Lead distribution"
           ],
@@ -163,7 +173,8 @@
       "children": [
         {
           "label": "Product catalog",
-          "lines": [
+          "sub": "Define what is sold",
+          "capabilities": [
             "Product bundles",
             "Product variants"
           ],
@@ -176,7 +187,8 @@
         },
         {
           "label": "Price management",
-          "lines": [
+          "sub": "Set and adjust prices",
+          "capabilities": [
             "Price lists",
             "Price adjustments"
           ],
@@ -189,7 +201,8 @@
         },
         {
           "label": "Quote management",
-          "lines": [
+          "sub": "Configure, price and quote",
+          "capabilities": [
             "Product configuration",
             "Quote documents"
           ],
@@ -201,7 +214,8 @@
         },
         {
           "label": "Discount approval",
-          "lines": [
+          "sub": "Protect the margin",
+          "capabilities": [
             "Discount limits",
             "Approval routing"
           ],
@@ -213,7 +227,8 @@
         },
         {
           "label": "Contract management",
-          "lines": [
+          "sub": "Agree and track terms",
+          "capabilities": [
             "Contract negotiation",
             "Obligation tracking"
           ],
@@ -233,7 +248,8 @@
       "children": [
         {
           "label": "Order management",
-          "lines": [
+          "sub": "Take orders to fulfillment",
+          "capabilities": [
             "Order capture",
             "Fulfillment planning"
           ],
@@ -246,7 +262,8 @@
         },
         {
           "label": "Credit management",
-          "lines": [
+          "sub": "Check customer risk",
+          "capabilities": [
             "Credit scoring",
             "Credit limits"
           ],
@@ -258,7 +275,8 @@
         },
         {
           "label": "Stock availability",
-          "lines": [
+          "sub": "Promise what is in stock",
+          "capabilities": [
             "Order promising",
             "Backorder handling"
           ],
@@ -270,7 +288,8 @@
         },
         {
           "label": "Delivery management",
-          "lines": [
+          "sub": "Ship goods on time",
+          "capabilities": [
             "Picking and shipping",
             "Returns handling"
           ],
@@ -282,7 +301,8 @@
         },
         {
           "label": "Installation scheduling",
-          "lines": [
+          "sub": "Install at the customer",
+          "capabilities": [
             "Appointment booking",
             "Technician dispatch"
           ],
@@ -302,7 +322,8 @@
       "children": [
         {
           "label": "Customer invoicing",
-          "lines": [
+          "sub": "Bill what was delivered",
+          "capabilities": [
             "Invoice creation",
             "Credit memos"
           ],
@@ -314,7 +335,8 @@
         },
         {
           "label": "Subscription billing",
-          "lines": [
+          "sub": "Bill on a schedule",
+          "capabilities": [
             "Recurring invoices",
             "Usage metering"
           ],
@@ -326,7 +348,8 @@
         },
         {
           "label": "Payment collection",
-          "lines": [
+          "sub": "Turn invoices into cash",
+          "capabilities": [
             "Cash application",
             "Payment reminders"
           ],
@@ -338,7 +361,8 @@
         },
         {
           "label": "Dispute management",
-          "lines": [
+          "sub": "Settle billing disputes",
+          "capabilities": [
             "Dispute logging",
             "Dispute resolution"
           ],
@@ -351,7 +375,8 @@
         },
         {
           "label": "Revenue recognition",
-          "lines": [
+          "sub": "Book revenue by the rules",
+          "capabilities": [
             "Event-based recognition",
             "Accounting compliance"
           ],

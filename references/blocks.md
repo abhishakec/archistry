@@ -66,14 +66,20 @@ Domains as zones, capabilities as cards with `status` and an icon, five to a
 row. No links. Name what the business does ("Credit management"), not how or
 with which tool.
 
-**Sub-capabilities.** Give each card one to three in `lines`, one per line
-(`"lines": ["Lead capture", "Lead conversion"]`). Name each capability once on the
-map: a sub-capability does not repeat another card. The zone border is thin and
-light in this type, so the cards stand out.
+**The card.** Each card has a tinted head with `icon`, `label` and a short `sub`
+(about 26 characters: what the capability is for, `"Plan, run and measure"`), then
+a white list of `capabilities`, then a divider and the icons of its `systems`.
+
+**Capabilities.** Give each card one to three in `capabilities`, each a short name
+(`"capabilities": ["Lead capture", "Lead conversion"]`; `lines` means the same).
+Name each capability once on the map: a sub-capability does not repeat another
+card. All cards of a map have one width and one height. In the HTML editor, select
+a card and use **Content > Capabilities** to add, change or remove them; the row,
+its zone and what stands below grow and shrink with the list.
 
 **Which system delivers it.** List the products and systems in `systems` on the
 spec, and name one or more on each card. The card shows their icons under a
-divider, below its lines, and the key shows each icon with its name. Works on any
+divider, below its list, and the key shows each icon with its name. Works on any
 card of a `blocks` diagram.
 
 ```json
@@ -83,7 +89,7 @@ card of a `blocks` diagram.
     {
       "zone": "Sell",
       "children": [
-        { "label": "Opportunity management", "status": "live", "systems": ["Sales Cloud"] },
+        { "label": "Opportunity management", "sub": "Move deals to close", "status": "live", "capabilities": ["Pipeline management"], "systems": ["Sales Cloud"] },
         { "label": "Price management", "status": "in scope", "systems": ["Sales Cloud", "erp"] }
       ]
     }

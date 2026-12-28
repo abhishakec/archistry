@@ -2,7 +2,7 @@
 // Powers: capability-map, sharing-model.
 // Spec: top-level `children` are zones ({ zone, sub, kind, icon, layout, columns, children: cards });
 // the top level is laid out as a row, a column or a grid (`layout`, `columns`).
-import { Diagram, finishPage, measureCard, drawCard, lineStyle, h, up10, resolveIcon, textWidth, wrapPlain, LOOK, tint, systemList, drawSystems, SYS } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, lineStyle, h, up10, resolveIcon, textWidth, wrapPlain, LOOK, tint, systemList, drawSystems, SYS, measureCap, capBody, drawCap } from '../dsl.mjs';
 
 const STATUS_KIND = {
   live: 'success', existing: 'success', done: 'success', 'in scope': 'salesforce', 'in-scope': 'salesforce', mvp: 'salesforce', 'phase 1': 'salesforce', new: 'salesforce',
@@ -30,11 +30,16 @@ export function build(spec, ctx) {
   }
   const systems = systemList(d, spec, cards);
   const quiet = spec.type === 'capability-map'; // thin, light zone borders, so the capability cards stand out
-  const sizes = cards.map((c) => measureCard(d, c, cardOpts));
+  let sizes;
+  if (quiet) { // capability cards: a head and a list; one width, then the height that the longest list needs at that width
+    const wide = Math.max(...cards.map((c) => measureCap(d, c, Object.assign({}, cardOpts, { maxW: (spec.card || {}).maxW }))));
+    sizes = cards.map((c) => ({ w: wide, h: Math.max(cardOpts.minH, capBody(d, c, c.width ? up10(c.width) : wide).h) }));
+    if (!systems.all.length && !cards.some((c) => capBody(d, c, wide).rows.length)) for (const m of sizes) m.h += 16; // nothing under the head: room for the round corners
+  } else sizes = cards.map((c) => measureCard(d, c, cardOpts));
   const cardW = Math.max(...sizes.map((m) => m.w)), cardH = Math.max(...sizes.map((m) => m.h));
   // a conflict card keeps room for its marker chip inside the card (24px band at the bottom)
   const band = systems.all.length ? SYS.band : 0; // the same room on every card, so rows stay even and a system can be added to any of them
-  cards.forEach((c, i) => { c._w = c.width ? up10(c.width) : cardW; c._h = (c.height ? up10(c.height) : cardH) + band + (c.kind === 'warning' && c.badge ? 24 : 0); });
+  cards.forEach((c, i) => { c._w = c.width ? up10(c.width) : cardW; c._h = (c.height ? (quiet ? Math.max(up10(c.height), sizes[i].h) : up10(c.height)) : cardH) + band + (!quiet && c.kind === 'warning' && c.badge ? 24 : 0); });
 
   // ---- measure zones
   for (const z of zones) {
@@ -56,7 +61,7 @@ export function build(spec, ctx) {
   const colW = Array.from({ length: rootCols }, (_, c) => Math.max(...zones.filter((_z, i) => i % rootCols === c).map((z) => z._w)));
   for (const z of zones) {
     z._sub = z.sub ? wrapPlain(z.sub, colW[zones.indexOf(z) % rootCols] - 2 * PAD, 11) : [];
-    z._head = (z._sub.length ? TITLE_H - 14 + SUB_LINE * z._sub.length + 8 : TITLE_H) + (z.children.some((c) => c.badge) ? 8 : 0);
+    z._head = (z._sub.length ? TITLE_H - 14 + SUB_LINE * z._sub.length + 8 : TITLE_H) + (!quiet && z.children.some((c) => c.badge) ? 8 : 0);
     z._h = z._head + z._rowH.reduce((s, v) => s + v, 0) + GAP * (z._rows - 1) + PAD;
   }
   const rowH = Array.from({ length: rootRows }, (_, r) => Math.max(...zones.slice(r * rootCols, (r + 1) * rootCols).map((z) => z._h)));
@@ -81,12 +86,13 @@ export function build(spec, ctx) {
     z.children.forEach((c, i) => {
       const cc = i % z._cols, rr = Math.floor(i / z._cols);
       const cx = gx + z._colW.slice(0, cc).reduce((s, v) => s + v + GAP, 0) + Math.round((z._colW[cc] - c._w) / 2);
-      const conflict = c.kind === 'warning' && c.badge;
+      const conflict = !quiet && c.kind === 'warning' && c.badge;
       // the conflict card gets a terracotta hairline and a small white chip inside it (not a pill on the border)
-      const cell = drawCard(d, conflict ? Object.assign({}, c, { badge: undefined }) : c, { x: cx, y: yy[rr] + Math.round((z._rowH[rr] - c._h) / 2), w: c._w, h: c._h }, zc.id, Object.assign({}, cardOpts, z.kind && !c.kind ? { kind: z.kind } : {}, conflict ? { style: { strokeColor: T.accent } } : {}));
+      const cell = (quiet ? drawCap : drawCard)(d, conflict ? Object.assign({}, c, { badge: undefined }) : c, { x: cx, y: yy[rr] + Math.round((z._rowH[rr] - c._h) / 2), w: c._w, h: c._h }, zc.id, Object.assign({}, cardOpts, z.kind && !c.kind ? { kind: z.kind } : {}, conflict ? { style: { strokeColor: T.accent } } : {}));
       if (band) {
-        cell.style.spacingBottom = band; cell.style.sfdBand = band; // icon and text keep their place in the part above the divider
-        for (const k of d.cells) if (k.parent === cell.id && k.style.shape === 'image') k.geo.y -= band / 2;
+        cell.style.sfdBand = band;
+        if (!quiet) cell.style.spacingBottom = band; // icon and text keep their place in the part above the divider
+        if (!quiet) for (const k of d.cells) if (k.parent === cell.id && k.style.shape === 'image') k.geo.y -= band / 2;
         drawSystems(d, cell, { w: c._w, h: c._h }, systems.of(c), systems.all);
       }
       if (conflict) {

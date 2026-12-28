@@ -302,6 +302,7 @@ body.editing #inspector.open { padding: 0; }
 #inspector .vw-body + .rt-lab, #inspector .vw-f + .rt-lab { margin-top: 14px; }
 #inspector .vw-f { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; font: 12px/1.5 "JetBrains Mono", ui-monospace, Consolas, monospace; }
 #inspector .vw-f.m { grid-template-columns: 14px auto minmax(0, 1fr); gap: 5px 8px; }
+#inspector .vw-f.words { font-family: inherit; }
 #inspector .vw-f i { font-style: normal; color: var(--sub); text-align: center; }
 #inspector .vw-f b { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
 #inspector .vw-f span { color: var(--sub); overflow-wrap: anywhere; }
@@ -512,6 +513,9 @@ body.editing #inspector.open { padding: 0; }
 #inspector .fx-r .rt-x { width: 26px; height: 26px; }
 #inspector .fx-c { grid-template-columns: 26px 1.25fr 1fr 26px; gap: 5px; }
 #inspector .fx-c input { padding: 0 7px; font-size: 11.5px; }
+#inspector .fx-1 { grid-template-columns: 14px 1fr 26px; }
+#inspector .fx-1 input { font: 12.5px Inter, sans-serif; padding: 0 9px; }
+#inspector .fx-b { text-align: center; color: var(--sub); }
 #inspector .fx-m { position: relative; display: grid; place-items: center; height: 32px; border: 1px solid var(--line); border-radius: 8px; font: 600 12px 'JetBrains Mono', monospace; cursor: pointer; }
 #inspector .fx-m:hover { border-color: var(--accent); }
 #inspector .fx-m:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }

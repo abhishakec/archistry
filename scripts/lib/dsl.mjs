@@ -453,7 +453,8 @@ export function systemList(d, spec, cards) {
 export function drawSystems(d, cell, box, list, all) {
   const row = all.filter((s) => list.includes(s)); if (!row.length) return;
   const top = box.h - SYS.band;
-  d.node({ id: d.uid(cell.id + '_rule'), x: SYS.inset, y: top, w: box.w - 2 * SYS.inset, h: 1, value: '', parent: cell.id, connectable: '0', style: { shape: 'line', strokeColor: mixHex(isHex(cell.style.strokeColor) ? cell.style.strokeColor : LOOK.greyline, 0.4), strokeWidth: 1, whiteSpace: undefined, sfdSysRule: '1', part: '1' } });
+  const full = cell.style.sfdTbl === 'cap', side = full ? 1 : SYS.inset; // from edge to edge, like the line under the head
+  d.node({ id: d.uid(cell.id + '_rule'), x: side, y: top, w: box.w - 2 * side, h: 1, value: '', parent: cell.id, connectable: '0', style: { shape: 'line', strokeColor: mixHex(isHex(cell.style.strokeColor) ? cell.style.strokeColor : LOOK.greyline, 0.4), strokeWidth: 1, whiteSpace: undefined, sfdSysRule: '1', part: '1' } });
   const icons = row.map((s) => d.node({ id: d.uid(cell.id + '_sys'), x: 0, y: top + Math.round((SYS.band - SYS.size) / 2), w: s.w, h: SYS.size, value: '', parent: cell.id, connectable: '0', tooltip: s.label, style: sysStyle(s) }));
   spaceIcons(icons, box.w);
 }
@@ -461,6 +462,56 @@ export function drawSystems(d, cell, box, list, all) {
 function spaceIcons(icons, w) {
   const gap = Math.min(SYS.gap, (w - 2 * SYS.inset - icons.reduce((a, c) => a + c.geo.w, 0)) / Math.max(1, icons.length - 1)); let x = SYS.inset;
   for (const c of icons) { c.geo.x = +x.toFixed(2); x += c.geo.w + gap; }
+}
+function cardBadge(d, c, cell, box) {
+  if (!c.badge) return;
+  const bk = d.kind(c.badgeKind || (c.kind ? c.kind : 'salesforce'), false), col = bk.strong || bk.stroke, bw = cardBadgeW(d, c);
+  // a small white chip in the kind colour, inside the card's top-right corner
+  d.node({ id: d.uid(cell.id + '_badge'), x: box.w - bw - 6, y: 6, w: bw, h: 16, value: `<b>${h(String(c.badge).toUpperCase())}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: col, strokeWidth: 1.2, fontFamily: d.skin.sans, fontSize: 9, fontColor: col, whiteSpace: undefined, part: '1' } });
+}
+// A capability card, drawn like a box of a class diagram: a tinted head with icon, title and subtitle, then a white body
+// with one bullet for each capability. The HTML editor lays it out with the same numbers (tblPlace in viewer.js).
+export const CAP = { head: 56, row: 18, wrap: 14, gap: 6, mark: 10, text: 26 };
+export const capRows = (c) => [].concat(c.capabilities || (Array.isArray(c.lines) ? c.lines : []), c.items || []).map((t) => String(t && t.label !== undefined ? t.label : t));
+export function measureCap(d, c, o = {}) {
+  const W = (t, size, bold) => textWidth(String(t || ''), size, bold, d.skin.sans), l = c.icon && resolveIcon(c.icon) ? 52 : 14;
+  const titleW = W(c.label || c.id, LOOK.title, true) * 1.04 + l + 12 + (c.badge ? cardBadgeW(d, c) + 6 : 0), full = Math.max(titleW, W(c.sub, LOOK.detail) + l + 14, ...capRows(c).map((t) => W(t, LOOK.detail) + CAP.text + 14));
+  return up10(clamp(full, o.minW || 160, Math.max(o.maxW || 320, titleW, W(c.sub, LOOK.detail) + l + 14))); // title and subtitle stay on one line each; a long capability wraps
+}
+function capWrap(d, text, room) {
+  const wide = (t) => textWidth(t, LOOK.detail, false, d.skin.sans) > room, out = [];
+  let cur = '';
+  for (const w of text.split(/\s+/)) {
+    if (cur && wide(cur + ' ' + w)) { out.push(cur); cur = ''; }
+    cur += (cur ? ' ' : '') + w;
+    while (cur.length > 1 && wide(cur)) { let n = cur.length - 1; while (n > 1 && wide(cur.slice(0, n))) n--; out.push(cur.slice(0, n)); cur = cur.slice(n); }
+  }
+  return [...out, cur];
+}
+export function capBody(d, c, w) {
+  const hh = CAP.head, rows = capRows(c).map((t) => { const lines = capWrap(d, t, w - CAP.text - 10); return { lines, h: CAP.row + CAP.wrap * (lines.length - 1) }; });
+  return { hh, rows, h: hh + (rows.length ? rows.reduce((a, r) => a + r.h, 0) + 2 * CAP.gap : 0) };
+}
+export function drawCap(d, c, box, parent = '1', o = {}) {
+  const st = cardStyle(d, c, o), iconR = c.icon ? resolveIcon(c.icon) : null, m = capBody(d, c, box.w), strong = isHex(st.stroke) ? st.stroke : LOOK.greyline;
+  if (c.icon && !iconR && !d.warnings.includes(`icon not found: ${c.icon}`)) d.warnings.push(`icon not found: ${c.icon}`);
+  const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: '', parent, link: c.link, tooltip: c.tooltip || c.note, style: Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: strong, strokeWidth: st.w, container: '1', collapsible: '0', recursiveResize: '0', sfdTbl: 'cap' }, c.dashed ? { dashed: '1' } : {}, o.style || {}, c.style || {}) });
+  const put = (id, x, y, w, hh, value, style) => d.node({ id: d.uid(cell.id + id), x, y, w, h: hh, value, parent: cell.id, connectable: '0', style: Object.assign({ fillColor: 'none', strokeColor: 'none', part: '1', whiteSpace: undefined, spacingLeft: 0, spacingRight: 0 }, style) });
+  const words = { fontFamily: d.skin.sans, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle' }, half = Math.round(m.hh / 2), tx = iconR ? 52 : 14;
+  put('_head', 1, 1, box.w - 2, m.hh - 1, '', { rounded: '1', arcSize: LOOK.cardArc - 1, absoluteArcSize: '1', fillColor: wash(strong), sfdTint: '1', sfdTp: 'head' });
+  put('_head_sq', 1, half, box.w - 2, m.hh - half, '', { fillColor: wash(strong), sfdTint: '1', sfdTp: 'square' });
+  put('_rule', 1, m.hh, box.w - 2, 1, '', { fillColor: mixHex(strong, 0.4), sfdTp: 'rule' });
+  if (iconR) d.icon(iconR.key, 10, Math.round((m.hh - LOOK.icon) / 2), LOOK.icon, cell.id);
+  put('_title', tx, 0, box.w - tx - 8, m.hh, tileValue({ label: c.label || c.id || '', sub: c.sub || '' }), Object.assign({}, words, { fontSize: LOOK.title, sfdTp: 'title' }));
+  let y = m.hh + CAP.gap;
+  m.rows.forEach((r, i) => {
+    const own = (fld) => ({ sfdRow: 'f' + (i + 1), sfdFld: fld, fontSize: LOOK.detail });
+    put('_mk', CAP.mark, y, 11, CAP.row, '•', Object.assign({}, words, own('mark'), { align: 'center', fontColor: LOOK.sub }));
+    put('_f', CAP.text, y, box.w - CAP.text - 10, r.h, r.lines.map((t) => h(t)).join('<br>'), Object.assign({}, words, own('name')));
+    y += r.h;
+  });
+  cardBadge(d, c, cell, box);
+  return cell;
 }
 export function drawCard(d, c, box, parent = '1', o = {}) {
   const st = cardStyle(d, c, o);
@@ -471,11 +522,7 @@ export function drawCard(d, c, box, parent = '1', o = {}) {
   const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: cardValue(d, c), parent, style, link: c.link, tooltip: c.tooltip || c.note });
   if (iconR && o.pill) d.icon(iconR.key, PILL.x, Math.round((box.h - PILL.icon) / 2), PILL.icon, cell.id, undefined, true);
   else if (iconR) d.icon(iconR.key, 10, Math.round((box.h - LOOK.icon) / 2), LOOK.icon, cell.id);
-  if (c.badge) {
-    const bk = d.kind(c.badgeKind || (c.kind ? c.kind : 'salesforce'), false), col = bk.strong || bk.stroke, bw = cardBadgeW(d, c);
-    // a small white chip in the kind colour, inside the card's top-right corner
-    d.node({ id: d.uid(cell.id + '_badge'), x: box.w - bw - 6, y: 6, w: bw, h: 16, value: `<b>${h(String(c.badge).toUpperCase())}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: col, strokeWidth: 1.2, fontFamily: d.skin.sans, fontSize: 9, fontColor: col, whiteSpace: undefined, part: '1' } });
-  }
+  cardBadge(d, c, cell, box);
   return cell;
 }
 
@@ -677,7 +724,7 @@ function stretchX(d, x0, s) {
     else if (top) g.x = Math.round(x0 + (g.x + g.w / 2 - x0) * s - g.w / 2);
     else { const pw = old.get(p.id), mid = g.x + g.w / 2; if (mid > pw * 0.6) g.x += p.geo.w - pw; else if (mid >= pw * 0.4) g.x += Math.round((p.geo.w - pw) / 2); } // icons stay by their edge
   }
-  for (const r of d.cells) if (r.style.sfdSysRule) { const w = byId.get(r.parent).geo.w; r.geo.w = w - 2 * SYS.inset; spaceIcons(d.cells.filter((c) => c.parent === r.parent && c.style.sfdDot), w); }
+  for (const r of d.cells) if (r.style.sfdSysRule) { const w = byId.get(r.parent).geo.w; r.geo.w = w - 2 * r.geo.x; spaceIcons(d.cells.filter((c) => c.parent === r.parent && c.style.sfdDot), w); }
 }
 
 // The description in a header takes at most this many lines, so it always stays inside the card.
@@ -906,7 +953,7 @@ function liftBoxes(d) {
   const own = zones.filter((b) => sameHue(b.c.style.strokeColor, b.on.style.strokeColor)).length;
   const white = !isPlan && !d.gridLook && !held.some((b) => b.c.style.sfdTint === '1') && zones.length > 0 && (isAgent || zones.some((b) => b.on.style.sfdLane === '1') || own >= zones.length * 0.8);
   const painted = []; // boxes, whose fill the key repeats
-  const paint = (c, tinted) => { if (tinted) Object.assign(c.style, { fillColor: wash(c.style.strokeColor), sfdTint: '1' }); else { c.style.fillColor = '#ffffff'; delete c.style.sfdTint; } painted.push(c); };
+  const paint = (c, tinted) => { if (tinted || c.style.sfdTbl === 'cap') Object.assign(c.style, { fillColor: wash(c.style.strokeColor), sfdTint: '1' }); else { c.style.fillColor = '#ffffff'; delete c.style.sfdTint; } painted.push(c); };
   const ons = new Set(zones.map((b) => b.on)), looks = new Set([...ons].map(look));
   // empty containers of the same look change with the ones that hold boxes
   for (const b of boxes) if (!held.includes(b) && looks.has(look(b.c)) && b.c.style.sfdTint !== '1') ons.add(b.c);
@@ -931,6 +978,7 @@ function liftBoxes(d) {
     }
   }
   const tone = new Map(painted.filter((c) => isHex(c.style.strokeColor)).map((c) => [c.style.strokeColor.toLowerCase(), c.style.fillColor]));
+  for (const c of painted) if (c.style.sfdTbl === 'cap') { c.style.fillColor = '#ffffff'; delete c.style.sfdTint; } // its head carries the tint (and so the key does); the body is white
   const grey = [...tone.keys()].find(isGrey);
   d.tinted = { get: (hex) => (isHex(hex) ? tone.get(hex.toLowerCase()) || (isGrey(hex) && grey ? tone.get(grey) : undefined) : undefined) }; // two greys mean the same: an outside or neutral box
 }
