@@ -1153,7 +1153,7 @@
     if (st.sfdIcoBase) { var b = st.sfdIcoBase.split(','); b[2] = st.spacingLeft; b[3] = st.spacingRight; st.sfdIcoBase = b.join(','); }
   }
   function addIcon(card, uri) {
-    var st = card.style, pill = isOval(card), sz = (st.sfdIcoBase && +st.sfdIcoBase.split(',')[6]) || (pill ? 24 : 22); uri = tileShape(uri, pill);
+    var st = card.style, pill = isOval(card), sz = (st.sfdIcoBase && +st.sfdIcoBase.split(',')[6]) || (pill ? 24 : isTbl(card) ? 32 : 22); uri = tileShape(uri, pill);
     if (isZone(card)) { // a 38px tile in the top left corner; the header text starts beside it
       zoneMark(card);
       var zi = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 16, y: 16, w: 38, h: 38, relative: false } };
@@ -1164,7 +1164,8 @@
     }
     var ico = { id: newId(card.id + '_ico'), vertex: true, parent: card.id, connectable: '0', value: '', style: { html: '1', shape: 'image', aspect: 'fixed', imageAspect: '1', image: uri, part: '1' }, geo: { x: 8, y: Math.round((card.geo.h - bandOf(card) - sz) / 2), w: sz, h: sz, relative: false } };
     var cs = page().cells, at = cs.indexOf(card), after = at; cs.forEach(function (k, i) { if (k.parent === card.id) after = Math.max(after, i); });
-    cs.splice(after + 1, 0, ico);
+    var spare = isTbl(card) ? tblSpare(card) : 0; cs.splice(after + 1, 0, ico);
+    if (isTbl(card)) { delete st.sfdIco; fitTbl(card, null, spare); return ico; }
     if (st.sfdIcoBase) { placeIcon(card, 'default'); pillGap(card); return ico; }
     if (pill && plain(card.value)) pillGap(card);
     else if (plain(card.value)) { var L = parseFloat(st.spacingLeft) || 0; if (L < 8 + sz + 8) st.spacingLeft = String(8 + sz + 8); }
@@ -1205,6 +1206,7 @@
   function icoKids(card) { return page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k.geo && !k.geo.relative && isTextPart(k); }); }
   function placeIcon(card, pos) {
     var ico = iconOf(card); if (!ico) return;
+    if (isTbl(card)) { fitTbl(card, function () { delete card.style.sfdIco; delete ico.style.opacity; if (pos !== 'default' && pos !== 'left') card.style.sfdIco = pos; if (pos === 'hidden') ico.style.opacity = '0'; }); return; }
     var st = card.style, g = card.geo, s = ico.geo.w, sh = ico.geo.h, own = !!plain(card.value), kids = own ? [] : icoKids(card);
     var spv = parseFloat(st.spacing); if (!isFinite(spv)) spv = 2;
     var getSp = function (k) { return st[k] === undefined ? '' : st[k]; };
@@ -1500,7 +1502,7 @@
         '<label class="rt-btn rt-colour" title="Colour of the selected words">' + ic('letter') + '<span class="rt-swatch" style="background:#032d60"></span><input type="color" id="rt-color" value="#032d60" aria-label="Text colour"></label>' +
         tbtn('clear', 'eraser', 'Clear formatting') +
         abtn('left', 'alignLeft', 'Align left') + abtn('center', 'alignCenter', 'Centre') + abtn('right', 'alignRight', 'Align right') +
-        vbtn('top', 'vTop', 'Top of the box') + vbtn('middle', 'vMiddle', 'Middle of the box') + vbtn('bottom', 'vBottom', 'Bottom of the box') +
+        (cells.length === 1 && isTbl(c) ? '' : vbtn('top', 'vTop', 'Top of the box') + vbtn('middle', 'vMiddle', 'Middle of the box') + vbtn('bottom', 'vBottom', 'Bottom of the box')) +
         '<button type="button" class="rt-btn" id="rt-space" title="Space before and after the lines you are in" aria-label="Line spacing" aria-expanded="false">' + ic('spacing') + '</button>' +
         '<div class="rt-size" id="rt-sizewrap"><button type="button" class="rt-sizebtn" id="rt-sizebtn" title="Text size: of the selected words, or of the whole box when nothing is selected" aria-haspopup="listbox" aria-expanded="false"><span id="rt-sizeval">12</span>' + ic('chevron') + '</button>' +
           '<div class="rt-sizepop" id="rt-sizepop" role="listbox" aria-label="Text size" hidden><label class="rt-sizecustom"><span>Size</span><input type="number" id="rt-sizein" min="4" max="200" step="1" aria-label="Custom size in pixels"><i>px</i></label>' +
@@ -1567,7 +1569,7 @@
           '<span class="fl">Position</span>' + segBtns('data-lpos', [['l', 'bBL', 'Bottom left'], ['c', 'bBC', 'Bottom centre'], ['r', 'bBR', 'Bottom right']], linkPos(c, lt)) +
           '<span class="fl">Colours</span><div class="cgrid" data-lk>' + bRow('l-fill', lt, 'fillColor', 'Fill', '#ffffff', true) + bRow('l-stroke', lt, 'strokeColor', 'Border', '#0176d3', true) + bRow('l-font', lt, 'fontColor', 'Text', '#0176d3', false) + '</div>' : '<div class="stack">' + ibtn('i-ladd', 'plus', 'Show a link tag', 'Add a tag on the shape for this link') + '</div>') + '<p class="ip-hint">A web address, or data:page/id, then a page id to open another page of this file.</p></section>';
         if (cells.length === 1 && !isImg && !iconOf(c) && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (!holdsShapes(c) || isZone(c)) && c.geo && c.geo.w >= 80 && c.geo.h >= 36) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
-        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + (isZone(c) ? '' : segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']], iconPos(c))) + '</section>';
+        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4><button type="button" class="h4-act danger" id="i-icodel" title="Remove the icon; the text gets its room back">' + ic('trash') + '<span>Remove</span></button>' + (isZone(c) ? '' : segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']].filter(function (b) { return !isTbl(c) || /default|right|hidden/.test(b[0]); }), iconPos(c))) + '</section>';
       }
       h += '<section class="ip-sec"><h4>Arrange</h4><div class="grid2">' + ibtn('i-front', 'front', 'Bring to front', 'Draw it above the shapes it overlaps') + ibtn('i-back', 'back', 'Send to back', 'Draw it behind the shapes it overlaps') + '</div></section>' +
         '<section class="ip-sec"><h4>Actions</h4><div class="grid2">' + ibtn('i-dup', 'copy', 'Duplicate', 'Ctrl+D') + ibtn('i-del', 'trash', 'Delete', 'Del', 'danger') + '</div></section>';
@@ -2030,7 +2032,8 @@
     c.value = oc.value; ['html', 'fontSize', 'fontColor', 'fontStyle', 'fontFamily'].forEach(function (k) { if (oc.style[k] === undefined) delete c.style[k]; else c.style[k] = oc.style[k]; });
     if (isPill(c)) c.geo = copy(oc.geo); else if (isMock(c) && RT_CARD !== c) fitText(c);
     if (fieldRows(c).length) resetRows(c, op, oc);
-    if (RT_CARD === c) {
+    if (isTbl(c)) tblReset(c, op, oc);
+    else if (RT_CARD === c) {
       var cells = page().cells, cur = kidsIn(page(), c.id), at = cells.indexOf(c) + 1;
       cur.forEach(function (k) { var i = cells.indexOf(k); if (i >= 0) cells.splice(i, 1); });
       Array.prototype.splice.apply(cells, [at, 0].concat(kidsIn(op, c.id).map(copy)));
@@ -2166,6 +2169,7 @@
     S.sel = new Set([e.id]); render();
   }
   function fieldsHtml(c) {
+    if (isTbl(c)) return tblHtml(c);
     var rows = fieldRows(c); if (!rows.length) return '';
     return '<div class="rt-lab">Fields</div><div class="fx">' + rows.map(function (r) {
       var p = rowParts(r.value);
@@ -2174,6 +2178,7 @@
   }
   function fieldFocus(id) { var i = inspector.querySelector('[data-fx="' + cssEsc(id) + '"] input'); if (i) { i.focus(); i.select(); } }
   function bindFields(c) {
+    if (isTbl(c)) { bindTbl(c); return; }
     var add = $('#fx-add'); if (!add) return;
     var once = false, more = function () { pushUndo(); var r = addRow(c); render(); fieldFocus(r.id); };
     add.onclick = more;
@@ -2198,6 +2203,188 @@
       dropCells([]); page().cells = page().cells.filter(function (e) { return !e.edge || !((e.source && !cellById(e.source)) || (e.target && !cellById(e.target))); });
     });
     c.geo.w = oc.geo.w;
+  }
+  /* ------------------------------------ fields of a class or an object box -- */
+  // A box of a class diagram or a data model (sfdTbl) draws each field as loose parts: a mark, a name, a type and a required
+  // star that share one sfdRow (f1, f2 ... for fields, m1, m2 ... for methods). Everything is laid out again after a change.
+  // The numbers are those of scripts/lib/builders/tables.mjs.
+  var TBL_ROW = 15, TBL_MARKS = { 'class': [['+', 'Public'], ['-', 'Private'], ['#', 'Protected'], ['~', 'Package'], ['', 'No mark']], data: [['\u2022', 'Field'], ['#', 'Key field'], ['\u2022*', 'Required field'], ['#*', 'Required key field']] };
+  function isTbl(c) { return !!(c && c.vertex && c.style.sfdTbl && tblPart(c, 'title')); }
+  function tblPart(c, tp) { return page().cells.filter(function (k) { return k.parent === c.id && k.style.sfdTp === tp; })[0] || null; }
+  function tblK(c) { var hd = tblPart(c, 'head'); return hd && hd.geo.x > 0.5 && hd.geo.x < 3 ? hd.geo.x : 1; } // a diagram stretched to the width of its header has its parts spread by this factor
+  function tblText(k) { return k ? plain(String(k.value || '').replace(/<br\s*\/?>/gi, '')) : ''; }
+  function tblRows(c) {
+    var by = {}, out = [];
+    page().cells.forEach(function (k) {
+      var id = k.parent === c.id && k.style.sfdRow; if (!id) return;
+      if (!by[id]) out.push(by[id] = { id: id, sec: id.charAt(0), y: Infinity });
+      by[id][k.style.sfdFld] = k; if (/^(name|more)$/.test(k.style.sfdFld)) by[id].y = k.geo.y;
+    });
+    // fields before methods, "+3 more" after the fields it stands for
+    return out.sort(function (a, b) { return a.sec < b.sec ? -1 : a.sec > b.sec ? 1 : (a.more ? 1 : 0) - (b.more ? 1 : 0) || a.y - b.y; });
+  }
+  function tblData(c, r) { return { mark: tblText(r.mark) + (r.req && c.style.sfdTbl === 'data' ? '*' : ''), name: tblText(r.name), type: tblText(r.type) }; }
+  function tblWide(k) { try { return Math.ceil(MX.measureLabel(k.value, Object.assign({}, k.style, { whiteSpace: '' }), 0).w) + 4; } catch (e) { return 0; } }
+  // Words too long for the box go on over more lines, after an underscore, a dot, a bracket or a space where there is one.
+  function tblCut(text, room, size) {
+    var n = Math.max(6, Math.floor((room - 4) / (size * 0.6))), out = [], t = text, m;
+    while (t.length > n) { m = /^[\s\S]*[_.,( ]/.exec(t.slice(0, n)); var at = m && m[0].length > n / 3 ? m[0].length : n; out.push(t.slice(0, at)); t = t.slice(at); }
+    out.push(t); return out;
+  }
+  function tblSet(c, r, v) {
+    var cs = page().cells, data = c.style.sfdTbl === 'data', mark = v.mark.replace('*', '') || (data ? '\u2022' : ''), key = data && mark === '#', req = data && /\*/.test(v.mark);
+    var make = function (fld, st) {
+      var k = { id: newId(c.id + '_' + fld), vertex: true, connectable: '0', parent: c.id, value: '', geo: { x: 0, y: 0, w: 11, h: TBL_ROW, relative: false }, style: Object.assign({ html: '1', fontFamily: 'JetBrains Mono', fillColor: 'none', strokeColor: 'none', part: '1', spacingLeft: '0', spacingRight: '0', align: 'left', verticalAlign: 'middle' }, st, { sfdRow: r.id, sfdFld: fld }) };
+      var at = cs.indexOf(c); cs.forEach(function (o, i) { if (o.parent === c.id) at = Math.max(at, i); });
+      cs.splice(at + 1, 0, k); return r[fld] = k;
+    };
+    var drop = function (fld) { var i = cs.indexOf(r[fld]); if (i >= 0) cs.splice(i, 1); r[fld] = null; };
+    var chip = { fontFamily: 'Inter', fontSize: '9', align: 'center' };
+    if (!!r.mark !== !!mark || (r.mark && tblText(r.mark) !== mark)) {
+      drop('mark');
+      if (mark) { make('mark', Object.assign({}, chip, key ? { rounded: '1', arcSize: '2', absoluteArcSize: '1', fillColor: (tblPart(c, 'head') || c).style.fillColor, sfdTint: '1', strokeColor: c.style.strokeColor, strokeWidth: '0.8', fontColor: '#032d60' } : { fontColor: '#5c5c5c' })); r.mark.value = key ? '<b>#</b>' : esc(mark); }
+    }
+    if (!!r.req !== req) { drop('req'); if (req) { make('req', Object.assign({}, chip, { rounded: '1', arcSize: '2', absoluteArcSize: '1', fillColor: '#fef1ee', strokeColor: '#ba0517', strokeWidth: '0.8', fontColor: '#ba0517' })); r.req.value = '<b>*</b>'; } }
+    if (!r.name) make('name', { fontSize: '9.5', fontColor: '#032d60' });
+    if (v.type && !r.type) make('type', { fontSize: '9', fontColor: '#5c5c5c' });
+    if (!v.type && r.type) drop('type');
+    // the name, then the type beside it, or under it where the two do not fit on one line
+    var K = tblK(c), x = (r.mark ? 26 : 12) * K, room = c.geo.w - x - (r.req ? 24 : 10) * K, wrap = function (a, pre, post) { return a.map(function (t) { return pre + esc(t) + post; }).join('<br>'); };
+    var B = key ? ['<b>', '</b>'] : ['', ''], T = ['<font style="font-size:9px" color="#5c5c5c">', '</font>'];
+    r.name.value = wrap([v.name], B[0], B[1]); var nw = tblWide(r.name) * K, cut = [v.name];
+    if (nw > room) { cut = tblCut(v.name, room, key ? 10 : 9.5); r.name.value = wrap(cut, B[0], B[1]); nw = room; }
+    r.name.geo.x = x; r.name.geo.w = Math.max(20, nw); r.name.geo.h = TBL_ROW * cut.length;
+    if (r.type) {
+      var one = [v.type]; r.type.value = wrap(one, T[0], T[1]); var tw = tblWide(r.type), under = cut.length > 1 || nw + 6 * K + tw > room;
+      if (under && tw > room) { one = tblCut(v.type, room, 9); r.type.value = wrap(one, T[0], T[1]); }
+      r.type.geo.x = under ? x : x + nw + 6 * K; r.type.geo.w = under ? room : Math.max(20, room - nw - 6 * K); r.type.geo.h = TBL_ROW * one.length; r.type.style.sfdUnder = under ? '1' : undefined; if (!under) delete r.type.style.sfdUnder;
+    }
+  }
+  function tblRowH(r) { return Math.max(TBL_ROW, (r.name || r.more).geo.h + (r.type && r.type.style.sfdUnder ? r.type.geo.h : 0)); }
+  // header, rows and rule in their places; gives the height the box needs
+  function tblPlace(c, dry) {
+    var W = c.geo.w, K = tblK(c), t = tblPart(c, 'title'), ico = page().cells.filter(function (k) { return k.parent === c.id && k.style.shape === 'image' && !k.style.sfdRow; })[0], side = ico ? c.style.sfdIco : 'hidden', set = function (k, g) { if (k && !dry) Object.assign(k.geo, g); };
+    if (!dry) { t.geo.x = (side ? 14 : 20 + ico.geo.w) * K; t.geo.w = Math.max(40, W - t.geo.x - (side === 'right' ? 20 + ico.geo.w : 8) * K); delete t.style.whiteSpace; if (tblWide(t) - 4 > t.geo.w) t.style.whiteSpace = 'wrap'; }
+    var lines = tmSplit(t.value).segs.filter(function (s) { return !tmBlank(s); }).length, hh = Math.max(lines > 1 ? 56 : 48, Math.ceil(tmNeed(t)) + (t.style.whiteSpace === 'wrap' ? 16 : 0));
+    set(t, { h: hh }); set(tblPart(c, 'head'), { w: W - 2 * K, h: hh - 1 }); set(tblPart(c, 'square'), { y: Math.round(hh / 2), w: W - 2 * K, h: hh - Math.round(hh / 2) }); set(tblPart(c, 'rule'), { y: hh, w: W - 2 * K });
+    set(ico, { x: side === 'right' ? W - 10 - (ico && ico.geo.w) : 10, y: Math.round((hh - (ico ? ico.geo.h : 0)) / 2) });
+    var rows = tblRows(c), y = hh, sep = tblPart(c, 'sep'), F = rows.filter(function (r) { return r.sec === 'f'; }), M = rows.filter(function (r) { return r.sec === 'm'; });
+    [F, M].forEach(function (list) {
+      if (!list.length) return; y += 6;
+      list.forEach(function (r) {
+        var n = r.name || r.more; set(n, { y: y });
+        if (r.mark) set(r.mark, { x: 10, y: y + (r.mark.style.rounded === '1' ? 2 : 0) });
+        if (r.mark && r.mark.style.rounded === '1') set(r.mark, { h: 11 });
+        if (r.req) set(r.req, { x: W - 22 * K, y: y + 3, w: 12, h: 10 });
+        if (r.type) set(r.type, { y: y + (r.type.style.sfdUnder ? n.geo.h : 0) });
+        y += tblRowH(r);
+      });
+      if (list === M || !M.length) y += 6; // the gap between fields and methods is 6 in all, as the engine draws it
+    });
+    if (!dry) {
+      var cs = page().cells;
+      if (F.length && M.length) {
+        if (!sep) { sep = copyOf(tblPart(c, 'rule')); sep.id = newId(c.id + '_sep'); sep.style.sfdTp = 'sep'; cs.splice(cs.indexOf(tblPart(c, 'rule')) + 1, 0, sep); }
+        set(sep, { y: Math.min.apply(null, M.map(function (r) { return (r.name || r.more).geo.y; })) - 3, w: W - 2 * K });
+      } else if (sep) cs.splice(cs.indexOf(sep), 1);
+    }
+    return !rows.length ? hh + 6 : F.length && M.length ? y + 6 : y;
+  }
+  // The connectors on the left and the right side of a box, each with its distance from the top.
+  function tblPorts(c, cells) {
+    var out = [];
+    cells.forEach(function (e) {
+      if (!e.edge || !e.geo) return;
+      [['source', 'exit'], ['target', 'entry']].forEach(function (s) { var x = +e.style[s[1] + 'X'], y = +e.style[s[1] + 'Y']; if (e[s[0]] === c.id && (x === 0 || x === 1) && y > 0 && y < 1) out.push({ id: e.id, end: s[1], x: x, off: y * c.geo.h }); });
+    });
+    return out;
+  }
+  // The box gets its new height. Its connectors stay where they are, so a straight one stays straight; what stands below the
+  // row of boxes moves by what the row as a whole grew or shrank, so boxes side by side stay side by side.
+  function tblGrow(c, nh, ports) {
+    var cs = page().cells, h0 = c.geo.h, g = c.geo;
+    ports = ports || tblPorts(c, cs);
+    var sibs = cs.filter(function (o) { return o.vertex && o.parent === c.parent && o.geo && !o.geo.relative && o.style.sfdHeader === undefined && !keyOf(o); });
+    var row = sibs.filter(function (o) { return o.style.sfdTbl && Math.abs(o.geo.y - g.y) < 2; }), low = function () { return Math.max.apply(null, row.map(function (o) { return o.geo.y + o.geo.h; })); };
+    var holds = function (z) { return !z.style.sfdTbl && z.geo.x <= g.x + 1 && z.geo.x + z.geo.w >= g.x + g.w - 1 && z.geo.y <= g.y + 1; }, inZ = function (z) { return sibs.filter(function (o) { return o.style.sfdTbl && o.geo.x >= z.geo.x - 1 && o.geo.x + o.geo.w <= z.geo.x + z.geo.w + 1 && o.geo.y >= z.geo.y - 1 && o.geo.y + o.geo.h <= z.geo.y + z.geo.h + 1; }); };
+    var foot = function (l) { return Math.max.apply(null, l.map(function (o) { return o.geo.y + o.geo.h; })); };
+    var frames = sibs.filter(function (z) { return !z.style.sfdTbl; }).map(function (z) { var l = inZ(z); return l.length ? { z: z, l: l, pad: z.geo.y + z.geo.h - foot(l) } : null; }).filter(Boolean);
+    var B0 = low(), off = sibs.some(function (o) { return o !== c && !holds(o) && o.geo.x < g.x + g.w - 1 && g.x < o.geo.x + o.geo.w - 1 && o.geo.y >= g.y + h0 - 2 && o.geo.y < B0 - 2; });
+    g.h = nh;
+    if (off) makeRoom(c, nh - h0); // boxes moved by hand, not in rows any more
+    else {
+      var d = low() - B0;
+      if (d) {
+        sibs.forEach(function (o) { if (row.indexOf(o) < 0 && o.geo.y >= B0 - 2) o.geo.y += d; });
+        cs.forEach(function (e) { if (e.edge && e.geo && e.parent === c.parent) (e.geo.points || []).forEach(function (q) { if (q.y >= B0 - 2) q.y += d; }); });
+      }
+      frames.forEach(function (f) { f.z.geo.h = foot(f.l) + f.pad - f.z.geo.y; });
+    }
+    [0, 1].forEach(function (x) {
+      var side = ports.filter(function (p) { return p.x === x; }).sort(function (a, b) { return a.off - b.off; }), spread = side.some(function (p) { return p.off > nh - 8; });
+      side.forEach(function (p, i) {
+        var e = cellById(p.id); if (!e) return;
+        var to = spread ? nh * (i + 1) / (side.length + 1) : p.off, was = +e.style[p.end + 'Y'] * h0, y0 = g.y + was, y1 = g.y + to;
+        e.style[p.end + 'Y'] = String(Math.round(to / nh * 1e5) / 1e5);
+        if (Math.abs(y1 - y0) < 0.5) return;
+        var pts = e.geo.points || [], q = p.end === 'exit' ? pts[0] : pts[pts.length - 1];
+        if (q) { if (Math.abs(q.y - y0) < 1) q.y = y1; return; }
+        var o = cellById(p.end === 'exit' ? e.target : e.source), k = (p.end === 'exit' ? 'entry' : 'exit') + 'Y', oy = o && o.geo.y + o.geo.h * +e.style[k]; // a straight line: the other end follows
+        if (o && o.parent === c.parent && Math.abs(oy - y0) < 1 && y1 > o.geo.y + 8 && y1 < o.geo.y + o.geo.h - 8) e.style[k] = String(Math.round((y1 - o.geo.y) / o.geo.h * 1e5) / 1e5);
+      });
+    });
+  }
+  function tblSpare(c) { return Math.max(0, c.geo.h - tblPlace(c, true)); } // a box made taller by hand stays that much taller
+  function fitTbl(c, fn, spare) {
+    var ls = labelSnap(); if (spare === undefined) spare = tblSpare(c);
+    if (fn) fn();
+    tblGrow(c, tblPlace(c) + spare); labelFix(ls);
+  }
+  function tblAdd(c, sec) {
+    var rows = tblRows(c), same = rows.filter(function (r) { return r.sec === sec && !r.more; }), last = same[same.length - 1], n = 1, data = c.style.sfdTbl === 'data';
+    rows.forEach(function (r) { n = Math.max(n, 1 + (+r.id.slice(1) || 0)); });
+    var r = { id: sec + n, sec: sec }, mark = data ? '\u2022' : last && !last.mark ? '' : '+';
+    fitTbl(c, function () { tblSet(c, r, { mark: mark, name: data ? 'New_Field__c' : sec === 'm' ? 'newMethod()' : 'newField', type: data ? 'Text' : sec === 'm' ? 'void' : 'String' }); r.name.geo.y = last ? last.y + 1 : 0; });
+    return r.id;
+  }
+  function tblReset(c, op, oc) {
+    var cs = page().cells, mine = {}; kidsIn(page(), c.id).forEach(function (k) { mine[k.id] = 1; });
+    var ls = labelSnap(), at; page().cells = cs = cs.filter(function (k) { return !mine[k.id]; }); at = cs.indexOf(c) + 1;
+    Array.prototype.splice.apply(cs, [at, 0].concat(kidsIn(op, c.id).map(copyOf)));
+    c.geo.w = oc.geo.w; tblGrow(c, oc.geo.h, tblPorts(oc, op.cells));
+    op.cells.forEach(function (oe) { // places that differ from the original by rounding only become exactly the original ones
+      var e = oe.edge && (oe.source === c.id || oe.target === c.id) && cellById(oe.id); if (!e) return;
+      ['exitY', 'entryY'].forEach(function (k) { if (Math.abs(e.style[k] - oe.style[k]) < 0.005) e.style[k] = oe.style[k]; });
+      (e.geo.points || []).forEach(function (q, i) { var o = (oe.geo.points || [])[i]; if (o && Math.abs(q.y - o.y) < 0.5) q.y = o.y; });
+    });
+    labelFix(ls);
+  }
+  function tblHtml(c) {
+    var kind = c.style.sfdTbl, rows = tblRows(c), marks = TBL_MARKS[kind] || TBL_MARKS.data;
+    var list = function (sec, head, one) {
+      return '<div class="rt-lab">' + head + '</div><div class="fx">' + rows.filter(function (r) { return r.sec === sec && !r.more; }).map(function (r) {
+        var v = tblData(c, r), opt = marks.some(function (m) { return m[0] === v.mark; }) ? marks : marks.concat([[v.mark, v.mark]]);
+        return '<div class="fx-r fx-c" data-fx="' + esc(c.id + '|' + r.id) + '" data-row="' + esc(r.id) + '"><label class="fx-m" title="' + (kind === 'data' ? 'Kind of field' : 'Visibility') + '"><span>' + esc(v.mark || '\u2013') + '</span><select aria-label="' + (kind === 'data' ? 'Kind of field' : 'Visibility') + '">' + opt.map(function (m) { return '<option value="' + esc(m[0]) + '"' + (m[0] === v.mark ? ' selected' : '') + '>' + esc((m[0] ? m[0] + '  ' : '') + (m[1] === m[0] ? '' : m[1])) + '</option>'; }).join('') + '</select></label>' +
+          '<input type="text" value="' + esc(v.name) + '" title="' + esc(v.name) + '" placeholder="' + one + ' name" aria-label="' + one + ' name" spellcheck="false"><input type="text" class="fx-t" value="' + esc(v.type) + '" title="' + esc(v.type) + '" placeholder="' + (sec === 'm' ? 'Returns' : 'Type') + '" aria-label="' + (sec === 'm' ? 'Return type' : 'Field type') + '" spellcheck="false"><button type="button" class="rt-x" title="Remove this ' + one.toLowerCase() + '" aria-label="Remove ' + esc(v.name) + '">' + ic('trash') + '</button></div>';
+      }).join('') + '</div><div class="stack">' + ibtn('fx-add-' + sec, 'plus', 'Add a ' + one.toLowerCase(), 'Add a ' + one.toLowerCase() + ' at the end of this list') + '</div>';
+    };
+    return list('f', 'Fields', 'Field') + (kind === 'class' ? list('m', 'Methods', 'Method') : '');
+  }
+  function bindTbl(c) {
+    var once = false, begin = function () { if (!once) { pushUndo(); once = true; } };
+    var more = function (sec) { pushUndo(); var id = tblAdd(c, sec); render(); fieldFocus(c.id + '|' + id); };
+    ['f', 'm'].forEach(function (sec) { var b = $('#fx-add-' + sec); if (b) b.onclick = function () { more(sec); }; });
+    inspector.querySelectorAll('.fx-c').forEach(function (el) {
+      var id = el.getAttribute('data-row'), ins = el.querySelectorAll('input'), sel = el.querySelector('select');
+      var save = function () {
+        var r = tblRows(c).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+        begin(); fitTbl(c, function () { tblSet(c, r, { mark: sel.value, name: ins[0].value.trim(), type: ins[1].value.trim() }); });
+        el.querySelector('.fx-m span').textContent = sel.value || '\u2013'; ins.forEach(function (i) { i.title = i.value; }); softRender();
+      };
+      ins.forEach(function (i) { i.addEventListener('input', save); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); more(id.charAt(0)); } }); });
+      sel.addEventListener('change', save);
+      el.querySelector('.rt-x').onclick = function () { pushUndo(); fitTbl(c, function () { page().cells = page().cells.filter(function (k) { return !(k.parent === c.id && k.style.sfdRow === id); }); }); render(); };
+    });
   }
   /* ----------------------------------------- text model: Eyebrow, Title, Body -- */
   var TM_SP12 = '<font style="font-size:12px"> </font>', TM_SP4 = '<font style="font-size:4px"> </font>';
@@ -2282,18 +2469,20 @@
     return boxes.filter(function (b) { return b.kind !== 'eyebrow' || b.n > 0 || hdr; });
   }
   function tmBuild(c, noBody) {
-    var kids = c.vertex && !plain(c.value) ? ownTexts(c) : [];
-    var M = { c: c, srcs: kids.length ? kids : [c], hdr: c.style.sfdHeader === 'top', zone: !kids.length && isZone(c), noBody: !!noBody || isPill(c), h0: {}, need0: {} };
+    var tbl = isTbl(c), kids = tbl ? [tblPart(c, 'title')] : c.vertex && !plain(c.value) ? ownTexts(c) : []; // a class or object box: its fields have a list of their own
+    var M = { c: c, srcs: kids.length ? kids : [c], hdr: c.style.sfdHeader === 'top', zone: !kids.length && isZone(c), tbl: tbl, noBody: !!noBody || isPill(c), h0: {}, need0: {} };
     if (M.zone) zoneMark(c);
+    if (tbl) M.spare = tblSpare(c);
     M.multi = M.srcs.length > 1; M.part = M.srcs[0] !== c;
     var E = tmEntries(M);
     M.boxes = tmClassify(E, M.hdr || M.zone);
     if (M.noBody) M.boxes = M.boxes.filter(function (b) { return b.kind !== 'body' || b.n > 0; });
     var st0 = M.srcs[0].style, fsz = parseFloat(st0.fontSize) || 12;
     M.boxes.forEach(function (b) {
-    b.label = { eyebrow: 'Eyebrow', title: 'Title', body: M.hdr || M.zone || fieldRows(c).length || tablesIn(c).length ? 'Subtitle' : 'Body' }[b.kind]; b.ph = 'Add ' + b.label.toLowerCase();
+    b.label = { eyebrow: 'Eyebrow', title: 'Title', body: M.hdr || M.zone || M.tbl || fieldRows(c).length || tablesIn(c).length ? 'Subtitle' : 'Body' }[b.kind]; b.ph = 'Add ' + b.label.toLowerCase();
     var raw = tmRaw(E, b.a, b.n); b.cur = cleanRich(raw);
-    if (b.n === 0 && (!M.part || M.hdr)) {
+    if (M.tbl) b.defWrap = b.kind === 'title' ? ['<b>', '</b>'] : ['<font style="font-size:11px" color="#5c5c5c">', '</font>'];
+    else if (b.n === 0 && (!M.part || M.hdr)) {
     if (M.zone) b.defWrap = b.kind === 'title' ? ['<b>', '</b>'] : b.kind === 'eyebrow' ? ['<font style="font-size:10px" color="#5c5c5c">', '</font>'] : ['<font style="font-size:11px" color="' + (MX.normColor(st0.fontColor) || '#032d60') + '">', '</font>'];
     else if (M.hdr && b.kind === 'eyebrow') b.defWrap = ['<font style="font-family:JetBrains Mono;font-size:11px" color="#5c5c5c">', '</font>'];
     else if (M.hdr && b.kind === 'body') b.defWrap = ['<font style="font-size:15px" color="' + (MX.normColor(st0.fontColor) || '#032d60') + '">', '</font>'];
@@ -2395,11 +2584,12 @@
     var c = at(bx, Math.max(0, keep)), z = document.createRange(); z.setStart(c[0], c[1]); z.collapse(true); sel.removeAllRanges(); sel.addRange(z);
     toast('The header is full: shorten the text to add more');
   }
-  function tmFit(M) { if (M.part) tmFitParts(M); else { fitText(M.c); if (M.zone) zoneFit(M.c); } }
+  function tmFit(M) { if (M.tbl) fitTbl(M.c, null, M.spare); else if (M.part) tmFitParts(M); else { fitText(M.c); if (M.zone) zoneFit(M.c); } }
   function tmWrite(M, bi, html) {
     var box = M.boxes[bi];
     var blank = tmBlank(html);
-    if (!blank && box.defWrap && !/<font/i.test(html)) html = box.defWrap[0] + html + box.defWrap[1];
+    if (!blank && box.n === 0) box.bare = true; // typed into an empty box: no formatting of its own yet
+    if (!blank && box.defWrap && !/<font/i.test(html) && (!M.tbl || (box.bare && !/<b>/i.test(html)))) html = box.defWrap[0] + html + box.defWrap[1];
     var neu = blank ? { segs: [], seps: [] } : tmSplit(html), E = tmEntries(M), R = E.slice(box.a, box.a + box.n), after = function (delta) { M.boxes.forEach(function (b, j) { if (j > bi) b.a += delta; }); };
     if (box.n > 0) {
     var cellsIn = []; R.forEach(function (e) { if (cellsIn.indexOf(e.cell) < 0) cellsIn.push(e.cell); });
@@ -2415,7 +2605,7 @@
     after(neu.segs.length - R.length); box.n = neu.segs.length;
     } else if (!blank) {
     var segs = neu.segs.slice(), seps = neu.seps.slice(), lead = 0, k;
-    if (!M.part || M.hdr) {
+    if (!M.part || M.hdr || M.tbl) {
     k = M.srcs[0];
     if (M.hdr && box.kind === 'eyebrow' && !(E[box.a] && E[box.a].look.blank)) { segs.push(TM_SP12); seps.push('<br>'); }
     if (M.hdr && box.kind === 'body' && !(box.a > 0 && E[box.a - 1] && E[box.a - 1].look.blank)) { segs.unshift(TM_SP4); seps.unshift('<br>'); lead = 1; }
@@ -3170,6 +3360,8 @@
     if (!S.editing) { setEditing(true); }
     S.ipTab = 'text';
     S.sel = new Set([c.id]); drawOverlay(); renderInspector();
+    var tb = isTbl(c) && S.last.bounds.get(c.id), tr = tb && press.pt && tblRows(c).filter(function (r) { var y = press.pt.y - tb.y - r.y; return r.name && y >= 0 && y < tblRowH(r); })[0];
+    if (tr) { fieldFocus(c.id + '|' + tr.id); return; } // a field of a class or object box
     var rw = rowAt(hit);
     if (rw && rw.parent === c.id) { fieldFocus(rw.id); return; } // a field: straight to its name
     var ta = Array.from(inspector.querySelectorAll('.rt-box')).filter(function (x) { return x.textContent.trim(); })[0] || inspector.querySelector('.rt-box'); if (ta) { ta.focus(); var r = document.createRange(); r.selectNodeContents(ta); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }

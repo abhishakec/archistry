@@ -261,35 +261,36 @@ export function build(spec, ctx) {
     const p = place.get(e.id);
     const k = d.kind(e._ek.kind, false), strong = k.strong || k.stroke;
     const stroke = e._lic ? e._lic.stroke : strong, headFill = e._lic ? e._lic.head : wash(strong), ruleC = e._lic ? '#c9c7c5' : k.stroke;
-    const cell = d.node({ id: d.uid(e.id), x: p.x, y: p.y, w: e._w, h: e._h, value: '', style: Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: stroke, strokeWidth: LOOK.stroke, container: '1', collapsible: '0', recursiveResize: '0' }, e._mod ? e._mod.style : {}), link: e.link, tooltip: e.description || e.tooltip });
+    const cell = d.node({ id: d.uid(e.id), x: p.x, y: p.y, w: e._w, h: e._h, value: '', style: Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: stroke, strokeWidth: LOOK.stroke, container: '1', collapsible: '0', recursiveResize: '0', sfdTbl: isClass ? 'class' : 'data' }, e._mod ? e._mod.style : {}), link: e.link, tooltip: e.description || e.tooltip });
     // header: soft wash of the kind with the icon beside the title
-    d.node({ id: d.uid(e.id + '_head'), x: 1, y: 1, w: e._w - 2, h: e._hh - 1, value: '', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: LOOK.cardArc - 1, absoluteArcSize: '1', fillColor: headFill, sfdTint: '1' }) });
+    d.node({ id: d.uid(e.id + '_head'), x: 1, y: 1, w: e._w - 2, h: e._hh - 1, value: '', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: LOOK.cardArc - 1, absoluteArcSize: '1', fillColor: headFill, sfdTint: '1', sfdTp: 'head' }) });
     const half = Math.round(e._hh / 2);
-    d.node({ id: d.uid(e.id + '_head_sq'), x: 1, y: half, w: e._w - 2, h: e._hh - half, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: headFill, sfdTint: '1' }) });
-    d.node({ id: d.uid(e.id + '_rule'), x: 1, y: e._hh, w: e._w - 2, h: 1, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: ruleC }) });
+    d.node({ id: d.uid(e.id + '_head_sq'), x: 1, y: half, w: e._w - 2, h: e._hh - half, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: headFill, sfdTint: '1', sfdTp: 'square' }) });
+    d.node({ id: d.uid(e.id + '_rule'), x: 1, y: e._hh, w: e._w - 2, h: 1, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: ruleC, sfdTp: 'rule' }) });
     const sub = e._stereo ? '«' + e._stereo + '»' : e._api;
     const tx = e._icon ? 10 + HEAD_ICON + 10 : 14;
     if (e._icon) d.icon(e._icon.key, 10, Math.round((e._hh - HEAD_ICON) / 2), HEAD_ICON, cell.id);
-    d.node({ id: d.uid(e.id + '_title'), x: tx, y: 0, w: e._w - tx - 8, h: e._hh, value: tileValue({ label: e.label, sub: sub || '' }), parent: cell.id, connectable: '0', style: part({ fontFamily: SANS, fontSize: LOOK.title, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle' }) });
+    d.node({ id: d.uid(e.id + '_title'), x: tx, y: 0, w: e._w - tx - 8, h: e._hh, value: tileValue({ label: e.label, sub: sub || '' }), parent: cell.id, connectable: '0', style: part({ fontFamily: SANS, fontSize: LOOK.title, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', sfdTp: 'title' }) });
     // field rows: mono (allowed exception: code identifiers), type in the secondary colour, key and required markers as tiny chips
     let ry = e._hh + 6;
-    const drawRows = (rows) => {
-      for (const r of rows) {
+    const drawRows = (rows, sec) => {
+      for (const [ri, r] of rows.entries()) {
+        const own = (fld) => ({ sfdRow: sec + (ri + 1), sfdFld: fld }); // the HTML editor lists the rows by these marks
         let nx = 12;
-        if (r.markType === 'key') d.node({ id: d.uid(e.id + '_key'), x: 10, y: ry + 2, w: 11, h: 11, value: '<b>#</b>', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: 2, absoluteArcSize: '1', fillColor: k.fill, strokeColor: strong, strokeWidth: 0.8, fontFamily: SANS, fontSize: 9, fontColor: d.ink.text, align: 'center', verticalAlign: 'middle' }) });
-        else if (r.markType) d.node({ id: d.uid(e.id + '_mk'), x: 10, y: ry, w: 11, h: ROW_H, value: h(r.mark), parent: cell.id, connectable: '0', style: part({ fontFamily: SANS, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle' }) });
+        if (r.markType === 'key') d.node({ id: d.uid(e.id + '_key'), x: 10, y: ry + 2, w: 11, h: 11, value: '<b>#</b>', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: 2, absoluteArcSize: '1', fillColor: k.fill, strokeColor: strong, strokeWidth: 0.8, fontFamily: SANS, fontSize: 9, fontColor: d.ink.text, align: 'center', verticalAlign: 'middle', ...own('mark') }) });
+        else if (r.markType) d.node({ id: d.uid(e.id + '_mk'), x: 10, y: ry, w: 11, h: ROW_H, value: h(r.mark), parent: cell.id, connectable: '0', style: part({ fontFamily: SANS, fontSize: 9, fontColor: d.ink.sub, align: 'center', verticalAlign: 'middle', ...own('mark') }) });
         if (r.markType) nx = 26;
         const nw = Math.ceil(textWidth(r.name, MONO_SZ, !!r.bold, MONO)) + 4;
-        d.node({ id: d.uid(e.id + '_f'), x: nx, y: ry, w: nw, h: ROW_H, value: r.bold ? `<b>${h(r.name)}</b>` : h(r.name), parent: cell.id, connectable: '0', style: part({ fontFamily: MONO, fontSize: MONO_SZ, fontColor: r.muted ? d.ink.sub : d.ink.text, align: 'left', verticalAlign: 'middle' }) });
-        if (r.type) { const tx2 = nx + nw + 6; d.node({ id: d.uid(e.id + '_t'), x: tx2, y: ry, w: Math.max(20, e._w - tx2 - (r.req ? 24 : 10)), h: ROW_H, value: small(h(r.type), d.ink.sub, 9), parent: cell.id, connectable: '0', style: part({ fontFamily: MONO, fontSize: 9, fontColor: d.ink.sub, align: 'left', verticalAlign: 'middle' }) }); }
-        if (r.req) { const dk = d.kind('danger', false); d.node({ id: d.uid(e.id + '_req'), x: e._w - 22, y: ry + 3, w: 12, h: 10, value: '<b>*</b>', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: 2, absoluteArcSize: '1', fillColor: dk.fill, strokeColor: dk.strong, strokeWidth: 0.8, fontFamily: SANS, fontSize: 9, fontColor: dk.strong, align: 'center', verticalAlign: 'middle' }) }); }
+        d.node({ id: d.uid(e.id + '_f'), x: nx, y: ry, w: nw, h: ROW_H, value: r.bold ? `<b>${h(r.name)}</b>` : h(r.name), parent: cell.id, connectable: '0', style: part({ fontFamily: MONO, fontSize: MONO_SZ, fontColor: r.muted ? d.ink.sub : d.ink.text, align: 'left', verticalAlign: 'middle', ...own(r.muted ? 'more' : 'name') }) });
+        if (r.type) { const tx2 = nx + nw + 6; d.node({ id: d.uid(e.id + '_t'), x: tx2, y: ry, w: Math.max(20, e._w - tx2 - (r.req ? 24 : 10)), h: ROW_H, value: small(h(r.type), d.ink.sub, 9), parent: cell.id, connectable: '0', style: part({ fontFamily: MONO, fontSize: 9, fontColor: d.ink.sub, align: 'left', verticalAlign: 'middle', ...own('type') }) }); }
+        if (r.req) { const dk = d.kind('danger', false); d.node({ id: d.uid(e.id + '_req'), x: e._w - 22, y: ry + 3, w: 12, h: 10, value: '<b>*</b>', parent: cell.id, connectable: '0', style: part({ rounded: '1', arcSize: 2, absoluteArcSize: '1', fillColor: dk.fill, strokeColor: dk.strong, strokeWidth: 0.8, fontFamily: SANS, fontSize: 9, fontColor: dk.strong, align: 'center', verticalAlign: 'middle', ...own('req') }) }); }
         ry += ROW_H;
       }
     };
-    drawRows(e._rows);
+    drawRows(e._rows, 'f');
     if (e._methods.length) {
-      if (e._rows.length) { ry += 6; d.node({ id: d.uid(e.id + '_sep'), x: 1, y: ry - 3, w: e._w - 2, h: 1, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: ruleC }) }); }
-      drawRows(e._methods);
+      if (e._rows.length) { ry += 6; d.node({ id: d.uid(e.id + '_sep'), x: 1, y: ry - 3, w: e._w - 2, h: 1, value: '', parent: cell.id, connectable: '0', style: part({ fillColor: ruleC, sfdTp: 'sep' }) }); }
+      drawRows(e._methods, 'm');
     }
     cells.set(e.id, cell);
   }

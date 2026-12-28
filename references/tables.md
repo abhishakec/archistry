@@ -113,6 +113,12 @@ From the Salesforce Architects Data Model Notation guide:
   deletion, roll-up summaries): draw what is built, not what looks tidy.
 - Up to about 12 entities per page.
 
+In the HTML editor, an object has a Title, a Subtitle (the API name) and its
+Fields: rename a field, change its type, switch its mark (field, key, required),
+add or remove fields there. A class has a Title, a Subtitle (the stereotype),
+Fields and Methods, each with its visibility (`+` `-` `#` `~`). The box grows or
+shrinks with its list, and the boxes below move with it.
+
 ## class-diagram
 
 ```json
