@@ -3130,6 +3130,9 @@
     return out.join('') + fieldsHtml(c) + partHtml(c) + (axisOf(c) ? axisHtml(c) : '');
   }
   var AUTO_H = {}, RT_V0 = {};
+  // The height a box began with, plus what rows beside it added to it (kept per height, so undo finds the right one).
+  function baseH(c) { var A = AUTO_H[c.id]; return A ? A.h + (A.over && A.over[c.geo.h] || 0) : c.geo.h; }
+  function setOver(c, h, d) { var A = AUTO_H[c.id]; if (A) (A.over = A.over || {})[h] = d; }
   // The height a box needs for its text: at least the height it had, plus whatever its text grew by since.
   function wantH(c) {
     var st = c.style, sp = parseFloat(st.spacing); if (!isFinite(sp)) sp = 2;
@@ -3138,11 +3141,11 @@
     if (c.value) { try { m = MX.measureLabel(c.value, st, ww); } catch (e) { m = null; } }
     // the first time: the height the box had, and how much room its text took then (some boxes were drawn snug)
     if (!AUTO_H[c.id]) { var m0 = null; try { m0 = c.value ? MX.measureLabel(RT_V0[c.id] !== undefined ? RT_V0[c.id] : c.value, st, ww) : null; } catch (e) { m0 = null; } AUTO_H[c.id] = { h: c.geo.h, extra: Math.min(0, c.geo.h - pt - pb - (m0 ? m0.h : 0)) }; }
-    var A = AUTO_H[c.id];
-    if (!m || !isFinite(m.h)) return A.h;
-    if (isMock(c) && m.h <= A.h) return A.h;
+    var A = AUTO_H[c.id], h0 = baseH(c);
+    if (!m || !isFinite(m.h)) return h0;
+    if (isMock(c) && m.h <= h0) return h0;
     // a box drawn snug (its text a little taller than the room) keeps that; otherwise the text plus its padding must fit
-    return Math.max(A.h, Math.ceil(m.h + pt + pb + (/^(above|below)$/.test(iconPos(c)) && !isMock(c) ? 0 : A.extra)));
+    return Math.max(h0, Math.ceil(m.h + pt + pb + (/^(above|below)$/.test(iconPos(c)) && !isMock(c) ? 0 : A.extra)));
   }
   // Boxes in one row (same parent, same top, same height, side by side) keep one height, so the row stays even.
   function rowMates(c) {
@@ -3150,7 +3153,7 @@
     return page().cells.filter(function (o) {
       if (o === c) return true;
       if (!o.vertex || o.parent !== c.parent || !o.geo || o.geo.relative || o.style.part === '1' || o.style.sfdHeader !== undefined || o.style.sfdLabelOf || ('text' in o.style) || o.style.shape === 'image' || 'ellipse' in o.style) return false;
-      var base = AUTO_H[o.id] ? AUTO_H[o.id].h : o.geo.h, cb = AUTO_H[c.id] ? AUTO_H[c.id].h : g.h;
+      var base = baseH(o), cb = baseH(c);
       if (Math.abs(o.geo.y - g.y) > 3 || Math.abs(base - cb) > 3) return false;
       return o.geo.x >= g.x + g.w - 1 || o.geo.x + o.geo.w <= g.x + 1;
     });
@@ -3227,10 +3230,21 @@
   // A row became dy taller: the page opens by dy at the foot of that row, all the way across. What is below moves down, zones, side bars
   // and boxes that span the row grow, what stood on its middle stays on it, and the bends of connectors follow, so rows stay level and straight
   // lines stay straight. Not for a page whose boxes do not line up at that height (false: only what is under the row moves, see makeRoom).
+  function topOf(c) { var y = 0; while (c && c.vertex && c.geo) { y += c.geo.y; c = cellById(c.parent); } return y; }
+  function treePage() { return page().cells.some(function (c) { return c.style && c.style.sfdTree; }); }
+  // cards at the same height in other zones: they keep one height with the row
+  function farMates(c, row) {
+    if (isMock(c) || treePage()) return [];
+    var y = topOf(c), base = baseH;
+    return page().cells.filter(function (o) {
+      return o.vertex && o.parent !== c.parent && row.indexOf(o) < 0 && o.geo && !o.geo.relative && plain(o.value) && Math.abs(base(o) - base(c)) <= 3 && Math.abs(o.geo.h - c.geo.h) <= 3 && !isTextPart(o) && !isBadge(o) && !isTbl(o) && !isSec(o) && !isZone(o) && !inHeader(o) && !keyOf(o) &&
+        !o.style.sfdLabelOf && o.style.sfdHeader === undefined && o.style.shape !== 'image' && !('ellipse' in o.style) && !('rhombus' in o.style) && Math.abs(topOf(o) - y) <= 3;
+    });
+  }
   function openRow(row, dy) {
-    var cells = page().cells, sum = function (c) { var y = 0; while (c && c.vertex && c.geo) { y += c.geo.y; c = cellById(c.parent); } return y; };
-    if (isMock(row[0]) || cells.some(function (c) { return c.style && c.style.sfdTree; })) return false;
-    var top = sum(row[0]), Y = top + row[0].geo.h, mid = (top + Y) / 2, own = {}, up = {}, todo = [], ok = true;
+    var cells = page().cells;
+    if (isMock(row[0]) || treePage()) return false;
+    var top = topOf(row[0]), Y = top + row[0].geo.h, mid = (top + Y) / 2, own = {}, up = {}, todo = [], ok = true;
     row.forEach(function (o) { own[o.id] = 1; for (var p = cellById(o.parent); p && p.vertex; p = cellById(p.parent)) up[p.id] = 1; });
     var by = {}; cells.forEach(function (c) { (by[c.parent] = by[c.parent] || []).push(c); });
     var walk = function (id, off) {
@@ -3241,7 +3255,7 @@
         var t = off + g.y, b = t + g.h, move = function (d) { todo.push(function () { g.y += d; }); };
         if (t >= Y - 2) move(dy);
         else if (b <= top + 2) return;
-        else if (up[c.id] || t <= top + 3 && b >= Y - 2 && c.style.shape !== 'image' && !('ellipse' in c.style)) { var z = up[c.id] || isZone(c); todo.push(function () { g.h += dy; if (!z) keepPlace(c, dy); }); if (z) walk(c.id, t); }
+        else if (up[c.id] || t <= top + 3 && b >= Y - 2 && c.style.shape !== 'image' && !('ellipse' in c.style)) { var z = up[c.id] || isZone(c); todo.push(function () { if (!z && plain(c.value)) { wantH(c); setOver(c, g.h + dy, baseH(c) - AUTO_H[c.id].h + dy); } g.h += dy; if (!z) keepPlace(c, dy); }); if (z) walk(c.id, t); }
         else if (Math.abs((t + b) / 2 - mid) <= 4) move(dy / 2);
         else if (b > Y + 2 && !c.style.sfdLabelOf) ok = false;
       });
@@ -3255,11 +3269,13 @@
     if (isPill(c)) { fitPill(c); return; }
     if (!c || !c.vertex || !c.geo || c.geo.relative || !c.value || c.style.sfdHeader !== undefined || c.style.part === '1' || isZone(c)) return; // a zone's height follows its contents (zoneFit)
     if (isMock(c)) fitWide(c);
-    var row = isMock(c) ? [c] : rowMates(c);
-    var H = 0; row.forEach(function (o) { H = Math.max(H, wantH(o)); });
-    if (row.every(function (o) { return Math.abs(H - o.geo.h) < 1; })) return;
-    var ls = labelSnap(), moved = {}, d0 = H - row[0].geo.h, open = row.every(function (o) { return Math.abs(H - o.geo.h - d0) < 1; }) && openRow(row, d0);
-    var grow = row.map(function (o) { var d = H - o.geo.h; o.geo.h = H; if (d && !isMock(o)) keepPlace(o, d); return [o, d]; });
+    var near = isMock(c) ? [c] : rowMates(c), row = near.concat(farMates(c, near)), H, open = false, ls = null, moved = {}, high = function (o) { H = Math.max(H, wantH(o)); };
+    var even = function () { return row.every(function (o) { return Math.abs(H - o.geo.h) < 1; }); };
+    H = 0; row.forEach(high); if (even()) return;
+    ls = labelSnap(); var d0 = H - row[0].geo.h;
+    open = row.every(function (o) { return Math.abs(H - o.geo.h - d0) < 1; }) && openRow(row, d0);
+    if (!open && row.length > near.length) { row = near; H = 0; row.forEach(high); if (even()) return; d0 = H - row[0].geo.h; open = row.every(function (o) { return Math.abs(H - o.geo.h - d0) < 1; }) && openRow(row, d0); }
+    var grow = row.map(function (o) { var d = H - o.geo.h, A = AUTO_H[o.id]; if (A && A.over) setOver(o, H, baseH(o) - A.h); o.geo.h = H; if (d && !isMock(o)) keepPlace(o, d); return [o, d]; });
     grow.forEach(function (x) { moved[x[0].id] = 1; });
     if (!open) grow.forEach(function (x) { if (Math.abs(x[1]) >= 1) { delete moved[x[0].id]; makeRoom(x[0], x[1], moved); } });
     labelFix(ls);

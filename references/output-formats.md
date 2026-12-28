@@ -62,8 +62,8 @@ A single offline file. No server, no network, no dependencies.
 **Icons:** select an icon, or a card with an icon, and the Content tab shows the
 picture in use, with a picker to change it and Remove to take it away. The words
 beside a removed icon move into the free space. **Icon position** puts it left,
-right, above or below the words; a position the shape has no room for is not
-offered.
+right, above or below the words; a position that
+does not suit the shape is left out or greyed out.
 
 **Badges:** a badge on a card has its own Badge section, apart from the body.
 
