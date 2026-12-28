@@ -482,7 +482,7 @@ function capWrap(d, text, room) {
   const wide = (t) => textWidth(t, LOOK.detail, false, d.skin.sans) > room, out = [];
   let cur = '';
   for (const w of text.split(/\s+/)) {
-    if (cur && wide(cur + ' ' + w)) { out.push(cur); cur = ''; }
+    if (cur && wide(cur + ' ' + w)) { out.push(cur + ' '); cur = ''; } // the space stays: the editor reads the lines as one text
     cur += (cur ? ' ' : '') + w;
     while (cur.length > 1 && wide(cur)) { let n = cur.length - 1; while (n > 1 && wide(cur.slice(0, n))) n--; out.push(cur.slice(0, n)); cur = cur.slice(n); }
   }
@@ -711,7 +711,7 @@ function headerWidth(d, width, metaLine) {
 // Widens a drawing sideways to `s` times its width: boxes and routes scale, text and small fixed shapes keep their size.
 function stretchX(d, x0, s) {
   const byId = new Map(d.cells.map((c) => [c.id, c])), old = new Map(d.cells.filter((c) => c.geo).map((c) => [c.id, c.geo.w]));
-  const fixed = (c) => c.style.aspect === 'fixed' || c.style.shape === 'image' || c.style.rhombus !== undefined || c.style.ellipse !== undefined || /rhombus|ellipse/.test(c.style.shape || '') || (c.geo.w <= 48 && c.geo.h <= 48);
+  const fixed = (c) => c.style.aspect === 'fixed' || c.style.shape === 'image' || c.style.rhombus !== undefined || c.style.ellipse !== undefined || /rhombus|ellipse/.test(c.style.shape || '') || (c.geo.w <= 48 && c.geo.h <= 48 && !/^(name|type|more)$/.test(c.style.sfdFld || '')); // a short field name keeps in line with the long ones
   const at = (x, top) => +(top ? x0 + (x - x0) * s : x * s).toFixed(2); // no whole-pixel rounding: centres must stay in line
   for (const c of d.cells) {
     if (!c.geo) continue;

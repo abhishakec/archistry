@@ -727,6 +727,7 @@
   }
   // The card's own text keeps clear of a badge inside its top right corner only; anywhere else the text gets the room back.
   function badgeRoom(card) {
+    if (isTbl(card)) { fitTbl(card); return; }
     var st = card.style; if (!plain(card.value)) return;
     var b = badgeOf(card), needs = b && !badgeOnEdge(b) && badgePos(b) === 'tr';
     var R = parseFloat(st.spacingRight);
@@ -2261,7 +2262,7 @@
   function capCut(text, room) {
     var wide = function (t) { return MX.textWidth(t, 11, false, 'Inter') > room; }, out = [], cur = '';
     String(text).split(/\s+/).forEach(function (w) {
-      if (cur && wide(cur + ' ' + w)) { out.push(cur); cur = ''; }
+      if (cur && wide(cur + ' ' + w)) { out.push(cur + ' '); cur = ''; } // the space stays, so the lines read back as one text
       cur += (cur ? ' ' : '') + w;
       while (cur.length > 1 && wide(cur)) { var n = cur.length - 1; while (n > 1 && wide(cur.slice(0, n))) n--; out.push(cur.slice(0, n)); cur = cur.slice(n); }
     });
@@ -2314,7 +2315,10 @@
   // header, rows and rule in their places; gives the height the box needs
   function tblPlace(c, dry) {
     var W = c.geo.w, K = tblK(c), t = tblPart(c, 'title'), ico = page().cells.filter(function (k) { return k.parent === c.id && k.style.shape === 'image' && !k.style.sfdRow && !isDot(k); })[0], side = ico ? c.style.sfdIco : 'hidden', set = function (k, g) { if (k && !dry) Object.assign(k.geo, g); };
-    if (!dry) { t.geo.x = (side ? 14 : 20 + ico.geo.w) * K; t.geo.w = Math.max(40, W - t.geo.x - (side === 'right' ? 20 + ico.geo.w : 8) * K); delete t.style.whiteSpace; if (tblWide(t) - 4 > t.geo.w) t.style.whiteSpace = 'wrap'; }
+    if (!dry) { t.geo.x = (side ? 14 : 20 + ico.geo.w) * K; t.geo.w = Math.max(40, W - t.geo.x - (side === 'right' ? 20 + ico.geo.w : 8) * K); delete t.style.whiteSpace;
+      var bd = badgeOf(c), end = bd && bd.geo.y < 20 && bd.geo.x > W / 2 ? bd.geo.x - 4 : 0, one = tmSplit(t.value).segs.filter(function (s) { return !tmBlank(s); })[0]; // a title that would run under the badge wraps before it
+      if (end && one && t.geo.x + MX.measureLabel(one, Object.assign({}, t.style, { whiteSpace: '' }), 0).w > end) { t.geo.w = Math.max(40, end - t.geo.x); t.style.whiteSpace = 'wrap'; }
+      else if (tblWide(t) - 4 > t.geo.w) t.style.whiteSpace = 'wrap'; }
     var lines = tmSplit(t.value).segs.filter(function (s) { return !tmBlank(s); }).length, hh = Math.max(lines > 1 || isCap(c) ? 56 : 48, Math.ceil(tmNeed(t)) + (t.style.whiteSpace === 'wrap' ? 16 : 0));
     set(t, { h: hh }); set(tblPart(c, 'head'), { w: W - 2 * K, h: hh - 1 }); set(tblPart(c, 'square'), { y: Math.round(hh / 2), w: W - 2 * K, h: hh - Math.round(hh / 2) }); set(tblPart(c, 'rule'), { y: hh, w: W - 2 * K });
     set(ico, { x: side === 'right' ? W - 10 - (ico && ico.geo.w) : 10, y: Math.round((hh - (ico ? ico.geo.h : 0)) / 2) });
@@ -2414,10 +2418,14 @@
   function tblSync() {
     page().cells.forEach(function (c) {
       if (!c.vertex || !c.style.sfdTbl) return;
-      var id = S.page + '/' + c.id, w = TBL_W[id]; TBL_W[id] = c.geo.w; if (w === undefined || Math.abs(w - c.geo.w) < 0.01 || !isTbl(c)) return;
+      var id = S.page + '/' + c.id, was = TBL_W[id], w = was && was.w, own = was && Math.abs(was.h - c.geo.h) > 0.01; // own: the height is being set by hand too
+      if (!was || Math.abs(w - c.geo.w) < 0.01 || !isTbl(c)) { if (own && isCap(c)) placeDots(c); TBL_W[id] = { w: c.geo.w, h: c.geo.h }; return; }
+      var spare = tblSpare(c);
       var bd = badgeOf(c); if (bd && bd.geo.x + bd.geo.w / 2 > w / 2) bd.geo.x += c.geo.w - w; // a badge stays in its corner
       tblRows(c).forEach(function (r) { if (r.name) tblSet(c, r, tblData(c, r)); });
-      c.geo.h = Math.max(c.geo.h, tblPlace(c)); if (isCap(c)) placeDots(c);
+      if (own) c.geo.h = Math.max(c.geo.h, tblPlace(c)); else fitTbl(c, null, spare); // its row, its zone and what stands below follow
+      if (isCap(c)) placeDots(c);
+      TBL_W[id] = { w: c.geo.w, h: c.geo.h };
     });
   }
   // for a capability card this is the height it keeps, when it was made taller by hand
@@ -2441,7 +2449,7 @@
     var cs = page().cells, mine = {}; kidsIn(page(), c.id).forEach(function (k) { if (keep(k)) mine[k.id] = 1; });
     var ls = labelSnap(), at; page().cells = cs = cs.filter(function (k) { return !mine[k.id]; }); at = cs.indexOf(c) + 1;
     Array.prototype.splice.apply(cs, [at, 0].concat(kidsIn(op, c.id).filter(keep).map(copyOf)));
-    c.geo.w = TBL_W[S.page + '/' + c.id] = oc.geo.w;
+    c.geo.w = oc.geo.w; delete TBL_W[S.page + '/' + c.id];
     if (isCap(c)) { fitTbl(c, null, 0); return; }
     tblGrow(c, oc.geo.h, tblPorts(oc, op.cells));
     op.cells.forEach(function (oe) { // places that differ from the original by rounding only become exactly the original ones
@@ -3379,7 +3387,7 @@
   stage.addEventListener('pointercancel', endDrag);
   function isFocusable(c) { return c.vertex; }
   var raf = 0;
-  function frame() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; pillSync(); var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); if (S.live) svg.classList.add('live'); applyView(); drawOverlay(); if (mockFrame()) applyHighlight(); }); }
+  function frame() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; pillSync(); tblSync(); var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); if (S.live) svg.classList.add('live'); applyView(); drawOverlay(); if (mockFrame()) applyHighlight(); }); }
   // a mapping line is a curve, and stays one however it is edited (files saved earlier may hold a plain or elbow line)
   function asCurve(e) { if (e.style.curved === '1') return; e.style.edgeStyle = 'entityRelationEdgeStyle'; e.style.curved = '1'; e.style.segment = '70'; delete e.style.rounded; delete e.style.arcSize; }
   // A message of a sequence diagram slides up and down its two lifelines; an activation bar that starts or ends there follows.
