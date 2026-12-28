@@ -1,98 +1,42 @@
 {
   "type": "sequence",
   "title": "Order Submission",
-  "subtitle": "Synchronous credit check, then asynchronous hand-off to ERP with a callback",
+  "subtitle": "The rep gets an answer on credit straight away, then the order goes to SAP in the background",
   "illustrative": true,
+  "autonumber": true,
   "participants": [
-    {
-      "id": "rep",
-      "label": "Sales Rep",
-      "kind": "user",
-      "icon": "generic/user"
-    },
-    {
-      "id": "sf",
-      "label": "Salesforce",
-      "sub": "Order + Flow",
-      "kind": "salesforce",
-      "icon": "product/sales_cloud"
-    },
-    {
-      "id": "mule",
-      "label": "MuleSoft",
-      "sub": "order-papi",
-      "kind": "integration",
-      "icon": "product/mulesoft"
-    },
-    {
-      "id": "credit",
-      "label": "Credit Service",
-      "kind": "external",
-      "icon": "generic/credit_card"
-    },
-    {
-      "id": "sap",
-      "label": "SAP S/4HANA",
-      "kind": "external",
-      "icon": "brand/sap_logo"
-    }
+    { "id": "rep", "label": "Sales Rep", "sub": "Lightning Experience", "kind": "user", "icon": "tile/user:navy" },
+    { "id": "sf", "label": "Sales Cloud", "sub": "Order screen flow", "kind": "salesforce", "icon": "product/sales_cloud" },
+    { "id": "mule", "label": "MuleSoft", "sub": "Order process API", "kind": "integration", "icon": "product/mulesoft" },
+    { "id": "credit", "label": "Credit Service", "sub": "Customer limits", "color": "#dd7a01", "icon": "tile/credit_card:orange" },
+    { "id": "sap", "label": "SAP S/4HANA", "sub": "Sales orders", "kind": "external", "icon": "brand/sap_logo" }
   ],
   "messages": [
-    { "from": "rep", "to": "sf", "label": "Activate order" },
-    { "from": "sf", "to": "mule", "label": "POST /credit-checks (callout)" },
+    { "divider": "Credit check", "sub": "the rep waits" },
+    { "from": "rep", "to": "sf", "label": "Submit order" },
+    { "from": "sf", "to": "mule", "label": "POST /credit-checks" },
     { "from": "mule", "to": "credit", "label": "GET /customers/{id}/limit" },
-    {
-      "from": "credit",
-      "to": "mule",
-      "label": "200 limit and exposure",
-      "kind": "reply"
-    },
-    {
-      "from": "mule",
-      "to": "sf",
-      "label": "200 approved | declined",
-      "kind": "reply"
-    },
+    { "from": "credit", "to": "mule", "label": "Limit and exposure", "kind": "reply" },
+    { "from": "mule", "to": "sf", "label": "Approved or declined", "kind": "reply" },
     {
       "fragment": "alt",
-      "label": "credit approved",
+      "label": "Credit approved",
       "messages": [
-        { "from": "sf", "to": "sf", "label": "Set Status = Activated" },
-        {
-          "from": "sf",
-          "to": "mule",
-          "label": "Publish Order_Activated__e",
-          "kind": "async"
-        },
-        {
-          "from": "mule",
-          "to": "sap",
-          "label": "Create sales order (IDoc)",
-          "kind": "async"
-        },
-        {
-          "from": "sap",
-          "to": "mule",
-          "label": "Order confirmation",
-          "kind": "async"
-        },
-        {
-          "from": "mule",
-          "to": "sf",
-          "label": "PATCH Order: ERP number (Composite API)"
-        },
-        { "from": "sf", "to": "rep", "label": "Order confirmed", "kind": "reply" }
+        { "from": "sf", "to": "sf", "label": "Set Status to Activated" },
+        { "from": "sf", "to": "rep", "label": "Order activated", "kind": "reply" },
+        { "divider": "Hand-off to SAP", "sub": "in the background, the rep can carry on" },
+        { "from": "sf", "to": "mule", "label": "Order_Activated__e, published after commit", "kind": "async" },
+        { "from": "mule", "to": "sap", "label": "POST /A_SalesOrder" },
+        { "from": "sap", "to": "mule", "label": "SAP order number", "kind": "reply" },
+        { "from": "mule", "to": "sf", "label": "PATCH Order: SAP order number" },
+        { "from": "sf", "to": "mule", "label": "204 updated", "kind": "reply" },
+        { "from": "sf", "to": "rep", "label": "Notification: SAP order number", "kind": "async" }
       ],
       "else": [
         {
-          "label": "credit declined",
+          "label": "Credit declined",
           "messages": [
-            {
-              "from": "sf",
-              "to": "rep",
-              "label": "Show reason and next steps",
-              "kind": "error"
-            }
+            { "from": "sf", "to": "rep", "label": "Reason and next steps, order stays in Draft", "kind": "error" }
           ]
         }
       ]

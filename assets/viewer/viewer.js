@@ -99,7 +99,7 @@
   function isPill(c) { return !!(c && c.vertex && c.style.sfdPill === '1'); }
   function resolveUnit(id) {
     var c = cellById(id), guard = 0;
-    while (c && c.vertex && c.style.part === '1' && !isPanelPart(c) && !(S.editing && (isPill(c) || (c.style.shape === 'image' && isMock(c)))) && guard++ < 10) { var p = cellById(c.parent); if (!p || !p.vertex) break; c = p; }
+    while (c && c.vertex && c.style.part === '1' && !isPanelPart(c) && !(S.editing && (isPill(c) || (c.style.shape === 'image' && isMock(c)))) && guard++ < 10) { var p = cellById(c.parent); if (p && p.edge) return p; if (!p || !p.vertex) break; c = p; } // a number on a connector stands for the connector
     return c;
   }
   function descendants(id, out) { out = out || []; page().cells.forEach(function (c) { if (c.parent === id) { out.push(c); descendants(c.id, out); } }); return out; }
@@ -785,7 +785,20 @@
   // a card that changed size takes its dots along
   var DOT_WH = {};
   // the rings of a pill sit on its two ends and take its colour
+  // a lifeline starts under its card, in the middle; when the card changes size the messages keep their height
+  function lifeSync() {
+    page().cells.forEach(function (k) {
+      var p = isLife(k) && cellById(k.parent); if (!p || !p.geo) return;
+      var dy = p.geo.h - k.geo.y, dx = (p.geo.w - k.geo.w) / 2 - k.geo.x, h0 = k.geo.h; if (Math.abs(dy) < 0.6 && Math.abs(dx) < 0.6) return;
+      page().cells.forEach(function (o) {
+        if (o.vertex && o.parent === p.id && o !== k && o.style.part === '1' && Math.abs(o.geo.x - k.geo.x) < 0.6 && o.geo.w === k.geo.w) o.geo.x += dx;
+        if (o.edge) [['source', 'exitY'], ['target', 'entryY']].forEach(function (q) { if (o[q[0]] === k.id && o.style[q[1]] !== undefined) o.style[q[1]] = String(+((o.style[q[1]] * h0 - dy) / (h0 - dy)).toFixed(5)); });
+      });
+      k.geo.x += dx; k.geo.y += dy; k.geo.h -= dy;
+    });
+  }
   function pillSync() {
+    lifeSync();
     page().cells.forEach(function (k) {
       var p = k.vertex && 'ellipse' in k.style && k.style.part === '1' && cellById(k.parent); if (!isPill(p)) return;
       k.geo.x = (k.geo.x + k.geo.w / 2 > p.geo.w / 3 ? p.geo.w : 0) - k.geo.w / 2; k.geo.y = (p.geo.h - k.geo.h) / 2; k.style.strokeColor = p.style.strokeColor;
@@ -2917,7 +2930,7 @@
     if (e.button === 2) return;
     // (in a mockup that is being tried out every press is a click of its own)
     var tried = !S.editing && mockFrame(), went = tried && press && e.timeStamp - press.t < 600 && (press.went || !!linkAt(press.id));
-    if (!press || tried || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id'), pt: toDiagram(e) }; press.hit = pg && mockFrame() ? mockHit(pg, press.pt) : press.id; press.went = went; }
+    if (!press || tried || e.timeStamp - press.t > 600 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { var pg = e.target.closest('.sfd-cell'); press = { t: e.timeStamp, x: e.clientX, y: e.clientY, id: pg && pg.getAttribute('data-id'), pt: toDiagram(e), label: !!e.target.closest('.sfd-elabel') }; press.hit = pg && mockFrame() ? mockHit(pg, press.pt) : press.id; press.went = went; }
     closeMenus();
     var pt = toDiagram(e);
     // the second press of a double-click on a box means its text, whatever handle has come under the pointer; moving on makes it a drag
@@ -2957,6 +2970,8 @@
       if (!drag.moved) { if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < 4) return; drag.moved = true; beginMove(); }
       var snap = e.altKey ? 1 : 10;
       var ddx = Math.round((pt.x - drag.start.x) / snap) * snap, ddy = Math.round((pt.y - drag.start.y) / snap) * snap;
+      if (drag.msg) slideMsg(drag.msg, ddy);
+      if (drag.flat) ddy = 0;
       drag.items.forEach(function (it) { it.c.geo.x = it.x + ddx; it.c.geo.y = it.y + ddy; });
       drag.edges.forEach(function (it) { var g = it.c.geo; if (it.pts) g.points = it.pts.map(function (q) { return { x: q.x + ddx, y: q.y + ddy }; }); if (it.sp) g.sourcePoint = { x: it.sp.x + ddx, y: it.sp.y + ddy }; if (it.tp) g.targetPoint = { x: it.tp.x + ddx, y: it.tp.y + ddy }; });
       labelFix(drag.lsnap);
@@ -3018,12 +3033,36 @@
   function frame() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; pillSync(); var r = MX.renderSvg(page(), { theme: S.theme, background: 'transparent', padding: 0 }); S.last = r; stage.innerHTML = r.svg; svg = stage.firstElementChild; svg.removeAttribute('width'); svg.removeAttribute('height'); var ov = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ov.setAttribute('id', 'ov'); svg.appendChild(ov); if (S.live) svg.classList.add('live'); applyView(); drawOverlay(); if (mockFrame()) applyHighlight(); }); }
   // a mapping line is a curve, and stays one however it is edited (files saved earlier may hold a plain or elbow line)
   function asCurve(e) { if (e.style.curved === '1') return; e.style.edgeStyle = 'entityRelationEdgeStyle'; e.style.curved = '1'; e.style.segment = '70'; delete e.style.rounded; delete e.style.arcSize; }
+  // A message of a sequence diagram slides up and down its two lifelines; an activation bar that starts or ends there follows.
+  function isLife(c) { return !!(c && c.vertex && c.style.sfdLife === '1'); }
+  function msgOf(e) {
+    var a = e && e.edge && cellById(e.source), b = e && e.edge && cellById(e.target); if (!isLife(a) || !isLife(b)) return null;
+    var at = function (k, c) { return (parseFloat(e.style[k]) || 0) * c.geo.h; }, y0 = at('exitY', a), y1 = at('entryY', b), bars = [];
+    page().cells.forEach(function (k) {
+      if (!k.vertex || isLife(k) || k.style.part !== '1' || k.style.shape === 'image' || (k.parent !== a.parent && k.parent !== b.parent)) return;
+      var life = k.parent === a.parent ? a : b, top = k.geo.y - life.geo.y, end = top + k.geo.h, hit = function (y) { return Math.abs(y - y0) < 1.5 || Math.abs(y - y1) < 1.5; };
+      if (hit(top) || hit(end)) bars.push({ c: k, y: k.geo.y, h: k.geo.h, top: hit(top), end: hit(end) });
+    });
+    return { e: e, a: a, b: b, y0: y0, y1: y1, pts: (e.geo.points || []).map(function (q) { return { x: q.x, y: q.y }; }), bars: bars };
+  }
+  function slideMsg(m, dy) {
+    dy = Math.max(6 - Math.min(m.y0, m.y1), Math.min(Math.min(m.a.geo.h, m.b.geo.h) - 6 - Math.max(m.y0, m.y1), dy));
+    m.bars.forEach(function (k) { if (k.top && !k.end) dy = Math.min(dy, k.h - 10); if (k.end && !k.top) dy = Math.max(dy, 10 - k.h); });
+    m.e.style.exitY = String(+((m.y0 + dy) / m.a.geo.h).toFixed(5)); m.e.style.entryY = String(+((m.y1 + dy) / m.b.geo.h).toFixed(5));
+    m.e.geo.points = m.pts.map(function (q) { return { x: q.x, y: q.y + dy }; });
+    m.bars.forEach(function (k) { if (k.top) k.c.geo.y = k.y + dy; k.c.geo.h = k.h + (k.end ? dy : 0) - (k.top ? dy : 0); });
+  }
   function beginMove() {
     pushUndo();
     if (drag) drag.lsnap = labelSnap();
     var tops = topSelected(), carry = [];
     tops.filter(isLane).forEach(function (l) { carry = carry.concat(inLane(l)); });
     carry.forEach(function (o) { if (o.vertex && tops.indexOf(o) < 0) tops.push(o); });
+    var held = {}; tops.forEach(function (c) { held[c.id] = 1; descendants(c.id).forEach(function (k) { held[k.id] = 1; }); });
+    page().cells.forEach(function (o) { if (o.vertex && held[o.style.sfdOf] && !held[o.id]) tops.push(o); }); // the title of a branch goes with its panel
+    // one participant of a sequence moves sideways only, so its messages stay level
+    var lives = page().cells.filter(isLife); drag.flat = lives.some(function (k) { return held[k.id]; }) && !lives.every(function (k) { return held[k.id]; });
+    drag.msg = S.sel.size === 1 ? msgOf(cellById(Array.from(S.sel)[0])) : null;
     drag.lane = tops.some(isLane);
     var moved = new Set();
     tops.forEach(function (c) { if (c.vertex) { moved.add(c.id); descendants(c.id).forEach(function (k) { moved.add(k.id); }); } });
@@ -3052,7 +3091,7 @@
     var hit = press && press.hit;
     var c = hit ? resolveUnit(hit) : null;
     if (!c) return;
-    if (S.editing && c.edge && c.style.curved !== '1') {
+    if (S.editing && c.edge && c.style.curved !== '1' && !press.label) {
       var pts = S.last.edges.get(c.id), pt = press.pt;
       if (pts && pts.length > 1) {
         var best = 0, bd = Infinity;
@@ -3154,6 +3193,7 @@
   function bodyBox(pg, ids) {
     var t = Infinity, b = -Infinity;
     pg.cells.forEach(function (c) {
+      if (c.style && c.style.sfdLife) { var lc = cellById(c.parent); if (lc) b = Math.max(b, lc.geo.y + c.geo.y + c.geo.h); } // a lifeline hangs below its card
       if (c.parent !== '1' || ids[c.id] || !c.geo) return;
       if (c.vertex) { t = Math.min(t, c.geo.y || 0); b = Math.max(b, (c.geo.y || 0) + (c.geo.h || 0)); }
       if (c.edge) [].concat(c.geo.points || [], [c.geo.sourcePoint, c.geo.targetPoint]).forEach(function (p) { if (p) { t = Math.min(t, p.y); b = Math.max(b, p.y); } });
@@ -3274,7 +3314,7 @@
         if (S.editing && S.sel.size) {
           e.preventDefault(); pushUndo();
           var st = e.shiftKey ? 1 : 10, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
-          drag = { items: [], edges: [] }; beginMoveNoUndo(); drag.items.forEach(function (it) { it.c.geo.x = it.x + dx; it.c.geo.y = it.y + dy; }); drag.edges.forEach(function (it) { var g = it.c.geo; if (it.pts) g.points = it.pts.map(function (q) { return { x: q.x + dx, y: q.y + dy }; }); if (it.sp) g.sourcePoint = { x: it.sp.x + dx, y: it.sp.y + dy }; if (it.tp) g.targetPoint = { x: it.tp.x + dx, y: it.tp.y + dy }; }); drag = null; render();
+          drag = { items: [], edges: [] }; beginMoveNoUndo(); if (drag.msg) slideMsg(drag.msg, dy); if (drag.flat) dy = 0; drag.items.forEach(function (it) { it.c.geo.x = it.x + dx; it.c.geo.y = it.y + dy; }); drag.edges.forEach(function (it) { var g = it.c.geo; if (it.pts) g.points = it.pts.map(function (q) { return { x: q.x + dx, y: q.y + dy }; }); if (it.sp) g.sourcePoint = { x: it.sp.x + dx, y: it.sp.y + dy }; if (it.tp) g.targetPoint = { x: it.tp.x + dx, y: it.tp.y + dy }; }); drag = null; render();
         } else { var s2 = 60 / S.view.k; S.view.x += e.key === 'ArrowLeft' ? -s2 : e.key === 'ArrowRight' ? s2 : 0; S.view.y += e.key === 'ArrowUp' ? -s2 : e.key === 'ArrowDown' ? s2 : 0; applyView(); }
         break;
     }

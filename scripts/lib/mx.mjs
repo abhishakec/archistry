@@ -1085,7 +1085,8 @@ export function renderSvg(page, opts = {}) {
     const st = c.style;
     let w = c.geo.w, h = c.geo.h;
     if (!w || !h) { const lay = layoutLabel(c.value || '', st, 0); w = w || lay.w + 12; h = h || lay.h + 6; }
-    return { x: p.x + off.x - w / 2, y: p.y + off.y - h / 2 + -p.dx * 0 + num(c.geo.y, 0) * 0, w, h };
+    // draw.io puts the top left corner of a sized shape on the point, and centres a label without a size
+    return { x: p.x + off.x - (c.geo.w ? 0 : w / 2), y: p.y + off.y - (c.geo.h ? 0 : h / 2), w, h };
   }
 
   const body = [];

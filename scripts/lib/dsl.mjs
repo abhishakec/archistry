@@ -469,6 +469,7 @@ function contentBBox(d) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const c of d.cells) {
     if (c.vertex && c.parent === '1') { x0 = Math.min(x0, c.geo.x); y0 = Math.min(y0, c.geo.y); x1 = Math.max(x1, c.geo.x + c.geo.w); y1 = Math.max(y1, c.geo.y + c.geo.h); }
+    if (c.style.sfdLife) y1 = Math.max(y1, d.abs(c).y + c.geo.h); // a lifeline hangs below its card
     if (c.edge) for (const p of [...(c.geo.points || []), c.geo.sourcePoint, c.geo.targetPoint]) if (p) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
   }
   if (!Number.isFinite(x0)) return { x0: 0, y0: 0, x1: 400, y1: 200 };

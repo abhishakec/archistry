@@ -6,25 +6,26 @@ Types: `sequence` (integration call order, agent conversations) and
 ```json
 {
   "type": "sequence",
-  "title": "Order Submission — Integration Sequence",
+  "title": "Order Submission",
+  "autonumber": true,
   "participants": [
     {
       "id": "rep",
       "label": "Sales Rep",
       "kind": "user",
-      "icon": "utility/user"
+      "icon": "tile/user:navy"
     },
     {
       "id": "sf",
       "label": "Salesforce",
-      "sub": "Order + Flow",
+      "sub": "Order screen flow",
       "kind": "salesforce",
       "icon": "product/sales_cloud"
     },
     {
       "id": "mule",
       "label": "MuleSoft",
-      "sub": "order-papi",
+      "sub": "Order process API",
       "kind": "integration",
       "icon": "product/mulesoft"
     }
@@ -59,7 +60,7 @@ Types: `sequence` (integration call order, agent conversations) and
         }
       ]
     },
-    { "divider": "Fulfilment" },
+    { "divider": "Fulfilment", "sub": "in the background" },
     { "note": "Retries use the same idempotency key.", "over": ["mule"] }
   ]
 }
@@ -67,24 +68,27 @@ Types: `sequence` (integration call order, agent conversations) and
 
 ## Fields
 
-| Field          | Meaning                                                                                                                            |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `participants` | Left to right in the order written: `{ id, label, sub, kind, icon }`. Put the initiator first and keep the main path flowing right |
-| `messages`     | Top to bottom in the order written                                                                                                 |
-| `autonumber`   | Default `true`; set `false` to hide step numbers                                                                                   |
+| Field          | Meaning |
+| -------------- | ------- |
+| `participants` | Left to right in the order written: `{ id, label, sub, kind, color, icon }`. Put the initiator first and keep the main path flowing right. `kind` or `color` (a hex colour) sets the card, lifeline and activation bar |
+| `messages`     | Top to bottom in the order written |
+| `autonumber`   | `true` puts a numbered circle on the start of every arrow. Off by default; use it when people will talk about the steps |
+
+All participant cards have one size and stand at one distance. The key explains
+the arrows only, because every participant carries its own name.
 
 Message entries:
 
 | Entry                                 | Meaning                                                                                                                            |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `{ from, to, label, kind }`           | A message. `from` = `to` draws a self-call                                                                                         |
-| `kind: "sync"` (default)              | Solid line, filled arrow: the caller waits. Opens an activation bar on the receiver                                                |
+| `kind: "sync"` (default)              | Blue solid line, filled arrow: the caller waits. Opens an activation bar on the receiver                                                |
 | `kind: "reply"`                       | Dashed line, open arrow: the response. Closes the activation bar                                                                   |
-| `kind: "async"`                       | Solid line, open arrow: event, queue, platform event, fire-and-forget                                                              |
+| `kind: "async"`                       | Purple solid line, open arrow: event, queue, platform event, notification. The sender does not wait; the receiver is active for as long as it takes part                                                              |
 | `kind: "error"`                       | Red dashed reply                                                                                                                   |
 | `kind: "create"`                      | Dotted: creates the participant                                                                                                    |
-| `{ fragment, label, messages, else }` | A frame. `fragment` is `alt`, `opt`, `loop`, `par` or `break`; `label` is the condition; `else` is a list of `{ label, messages }` |
-| `{ divider }`                         | A labelled horizontal break between phases                                                                                         |
+| `{ fragment, label, messages, else }` | A frame. `fragment` is `alt`, `opt`, `loop`, `par` or `break`; `label` is the condition; `else` is a list of `{ label, messages }`. Every branch is a panel: red when it holds an `error`, green next to one, else blue; `kind` on a branch sets it |
+| `{ divider }`                         | A band across the diagram that opens a phase; `sub` adds a few words on it                                                                                         |
 | `{ note, over }`                      | A note over one participant or spanning several                                                                                    |
 
 ## Rules
@@ -95,6 +99,10 @@ Message entries:
   `POST /services/oauth2/token`, `Publish Order_Activated__e`,
   `Bulk API 2.0 upsert`.
 - Pair every `sync` with a `reply` (or an `error`).
+- An answer to the user comes before the background work, not after it: reply
+  first, publish the event, and tell the user the outcome with an `async` message.
+- A callout from Salesforce comes before the record is saved in the same
+  transaction.
 - Six participants or fewer; fifteen messages or fewer. Split by phase with a
   second diagram rather than shrinking the first.
 - Only `alt` / `opt` / `loop` where the branch matters to the reader.
