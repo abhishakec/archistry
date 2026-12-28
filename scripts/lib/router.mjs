@@ -305,10 +305,12 @@ export function route({ nodes, edges, soft = [], pad = 60, bendCost = 14, bounds
       if (horiz || vert) {
         const k = horiz ? 'y' : 'x', lo = (n) => (horiz ? n.y : n.x) + 12, hi = (n) => (horiz ? n.y + n.h : n.x + n.w) - 12, mid = (n) => (horiz ? n.y + n.h / 2 : n.x + n.w / 2);
         const off = Math.abs(p0[k] - p3[k]);
+        // a long slide (30px or more) needs a side with no other link on it, or two links would share a line
+        const lone = (n, side) => off < 30 || edges.filter((o) => (o.from === n.id && (fixedPort.get(o.id + '|from') || {}).side === side) || (o.to === n.id && (fixedPort.get(o.id + '|to') || {}).side === side)).length < 2;
         if (off > 0.5 && off < slide) {
           let q0 = null, q3 = null;
-          if (Math.abs(p0[k] - mid(a)) < 1 && p3[k] >= lo(a) && p3[k] <= hi(a)) { q0 = Object.assign({}, p0, { [k]: p3[k] }); q3 = p3; }
-          else if (Math.abs(p3[k] - mid(b)) < 1 && p0[k] >= lo(b) && p0[k] <= hi(b)) { q0 = p0; q3 = Object.assign({}, p3, { [k]: p0[k] }); }
+          if (lone(a, ss) && Math.abs(p0[k] - mid(a)) < 1 && p3[k] >= lo(a) && p3[k] <= hi(a)) { q0 = Object.assign({}, p0, { [k]: p3[k] }); q3 = p3; }
+          else if (lone(b, gs) && Math.abs(p3[k] - mid(b)) < 1 && p0[k] >= lo(b) && p0[k] <= hi(b)) { q0 = p0; q3 = Object.assign({}, p3, { [k]: p0[k] }); }
           if (q0 && clear({ x0: Math.min(q0.x, q3.x), x1: Math.max(q0.x, q3.x), y0: Math.min(q0.y, q3.y) - 1, y1: Math.max(q0.y, q3.y) + 1 })) path = [q0, q3];
           else if (path.length > 4 || diag) { // neither end may slide: one clean bend halfway, no small steps
             const m = Math.round(((horiz ? p0.x : p0.y) + (horiz ? p3.x : p3.y)) / 2);

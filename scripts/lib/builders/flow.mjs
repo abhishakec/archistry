@@ -602,7 +602,7 @@ export function drawAid(d, spec) {
   if (io.length) panels.push({ v: block(cap('CONTEXT'), false, true) + sections(io), w: 300, kind: 'data', icon: 'product/data_360' });
   if (panels.length) {
     const span = x1 - x0;
-    if (span > 600) { const pw = Math.max(280, Math.min(560, Math.floor((span - 24 * (panels.length - 1)) / panels.length))); for (const p of panels) p.w = pw; }
+    if (span > 600) { const pw = Math.max(280, Math.min(panels.length > 1 ? Infinity : 560, Math.floor((span - 2 * (snap10(x0) - x0) - 24 * (panels.length - 1)) / panels.length))); for (const p of panels) p.w = pw; }
     let px = snap10(x0);
     // the last panel reaches the right edge of the lanes, inset as much as the first one (user's edit, 2026-12-02)
     const last = panels[panels.length - 1], used = panels.reduce((s, p) => s + p.w + 24, -24);
