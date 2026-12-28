@@ -88,7 +88,7 @@ works. Choosing the direction that is already on tidies the tree.
 
 A child without a `kind` takes its parent's. A `generic/...` icon becomes a white
 picture on a tile in the colour of its branch. Give the cards one, but not a
-branch drawn as a box around its cards. Name the
+branch drawn as a box around its cards, unless that branch is a product. Name the
 colours with `legendLabels`. A vertical tree wider than about 2,200 px gives a
 warning: use `LR`, or split it.
 

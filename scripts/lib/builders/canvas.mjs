@@ -7,7 +7,7 @@
 //     cards: [{ id, zone, col, row, rows?, label, lines?, icon, kind?, role?, status?, badge?, w?, h? }],
 //     links: [{ from, to, label, role?: data | main | api | dashed, exit?, entry?, fromAt?, toAt?, mid? }],
 //     lineLabels: { main: "Main journey", ... }, columnGaps: { "<col>": px } }
-import { Diagram, finishPage, h, drawCard, resolveIcon, wash, solid, mixHex, zoneBox, tint, measureCard, cardLines, productColor, LOOK, PILL } from '../dsl.mjs';
+import { Diagram, finishPage, h, drawCard, resolveIcon, productIcon, groupIconNote, wash, solid, mixHex, zoneBox, tint, measureCard, cardLines, productColor, LOOK, PILL } from '../dsl.mjs';
 import { textWidth } from '../mx.mjs';
 import { layoutGrid, autoPlace } from './grid.mjs';
 import { routeAll, placeLabels } from './canvas-route.mjs';
@@ -59,7 +59,8 @@ export function build(spec, ctx) {
   const roleOf = (c) => { const r = String(c.role || 'card').toLowerCase(); return ROLES.has(r) ? r : ROLE_ALIAS[r] || 'card'; };
   const linkRoleOf = (l) => { const r = String(l.role || 'data').toLowerCase(); return LINKS[r] ? r : LINK_ALIAS[r] || 'data'; };
   const usedLinkRoles = new Set();
-  const zoneTitleW = (z) => Math.ceil(textWidth(String(z.label), LOOK.title, true, T.sans) + 2);
+  const zoneIcon = (z) => { const k = z.icon === undefined && !spec.flowSpec ? productIcon(z.label) : z.icon, r = k && z.label ? resolveIcon(k) : null; return r ? r.key : null; }; // a zone that is a product shows which one
+  const zoneTitleW = (z) => Math.ceil(textWidth(String(z.label), LOOK.title, true, T.sans) + 2) + (zoneIcon(z) ? 24 : 0);
   const titleRect = (z) => ({ x: z.x + 14, y: z.y + 9, w: zoneTitleW(z), h: 18 });
 
   if (!(spec.cards || []).length) throw new Error('layout "canvas" needs "cards": [{ id, zone, col, row, label }]');
@@ -250,7 +251,10 @@ export function build(spec, ctx) {
   // ---- zones: the house zone box (bold sentence-case title, tint wash, strong border)
   for (const z of zones) {
     const zt = tint(d, z.kind || 'neutral'), neutral = !z.kind || d.palette.kindKey(z.kind) === 'neutral';
-    mark(blocks.zones, () => { zoneBox(d, z.id || 'zone_' + (z.label || ''), z.x, z.y, z.w, z.h, z.label || '', neutral ? '#ffffff' : zt[0], neutral ? LOOK.greyline : zt[1]); });
+    const zi = zoneIcon(z);
+    if (z.icon && !zi && z.label) d.warnings.push(`icon not found: ${z.icon}`);
+    groupIconNote(d, z.label, zi);
+    mark(blocks.zones, () => { const zc = zoneBox(d, z.id || 'zone_' + (z.label || ''), z.x, z.y, z.w, z.h, z.label || '', neutral ? '#ffffff' : zt[0], neutral ? LOOK.greyline : zt[1], zi ? { spacingLeft: 38 } : {}); if (zi) d.icon(zi, 14, 8, 18, zc.id); });
   }
 
   // ---- cards (shared helpers: the same drawing every golden engine uses)

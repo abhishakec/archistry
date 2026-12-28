@@ -32,6 +32,9 @@ diagram, simplified: data enters at the bottom and is used at the top.
 - **Card:** `col` (0 to 23, fractions allowed), `span`, `row`, `rows` (height in
   rows), `icon`, `sub`, `chips` (small named items, `chipCols` per line) or
   `cards` (a container with a 24-column grid of its own).
+- **Container icon:** a container is a product or an org, so give it that
+  product's icon (`product/data_360` on "Data 360 home org"). Left out, a known
+  name gets its own; another name gives a NOTE. `false` means no icon.
 - **Links are straight.** Two linked cards need columns, or a row, in common;
   the line runs through the middle of what they share, or at column `at`. A
   WARNING names a card that a line would cross: leave a gap there.

@@ -253,10 +253,15 @@ only what the workshop needs.
 - **Icons.** `"icon": "product/sales_cloud"`. Find keys with
   `archistry icons search <text>`. If nothing fits, omit the icon; a wrong icon
   is worse than none.
-- **Not too many icons.** They belong on the items that matter, not on the box
-  around them: no icon on a main container (a quadrant such as "Quick wins", a
-  branch box) when the cards inside have icons, and none on the people in a
-  stakeholder map. Too many icons take the spotlight from the important items.
+- **Container icons: ask what the container stands for.** A container that is a
+  Salesforce product, module, org or other system (Slack or Data 360 on a
+  `system-landscape`, the Data 360 home org on a `data-cloud-architecture`)
+  keeps its icon: it shows which product is used, so it is important. A container
+  that only groups things (a quadrant such as "Quick wins", a branch, a stage, a
+  theme) has none, and neither do the people in a stakeholder map: too many icons
+  take the spotlight from the important items. The engine fills in the icon of a
+  product container it knows by name, and prints a NOTE when one is missing or
+  when a grouping container has one.
 - **Short labels.** Card titles of 1 to 4 words, a `sub` line for detail, link
   labels of 1 to 4 words. Long text belongs in `sub`, `items`, `note` or the
   surrounding document.

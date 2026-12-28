@@ -1,7 +1,7 @@
 // matrix.mjs — grids in the house look: table (RACI, fit-gap, traceability, permission matrix, test strategy, persona map,
 // workshop plan), quadrant (prioritisation, stakeholder map), heat grid (risk matrix) and board (story map, MoSCoW, SWOT).
 // Tables are one panel on hairlines, the other modes white cards on tinted panels; values and badges are solid chips with white text.
-import { Diagram, finishPage, measure, h, small, up10, clamp, textWidth, mixHex, bodyGap, LOOK, stackLanes, resolveIcon, styleImage, solid, band as headBand } from '../dsl.mjs';
+import { Diagram, finishPage, measure, h, small, up10, clamp, textWidth, mixHex, bodyGap, LOOK, stackLanes, resolveIcon, groupIconNote, styleImage, solid, band as headBand } from '../dsl.mjs';
 
 const VALUE_PRESETS = {
   raci: { kinds: { R: 'salesforce', A: 'danger', C: 'warning', I: 'external', S: 'purple' }, labels: { R: 'Responsible', A: 'Accountable', C: 'Consulted', I: 'Informed', S: 'Supports' }, solid: true },
@@ -297,6 +297,8 @@ function buildQuadrant(d, spec, targetW = 0) {
   const sans = d.skin.sans, INK = d.ink.text, people = spec.type === 'stakeholder-map', ranked = spec.type === 'prioritization-matrix';
   const xa = spec.xAxis || {}, ya = spec.yAxis || {}, axis = (a) => ({ label: a.label, low: a.low || (a.labels || [])[0], high: a.high || (a.labels || [])[1] });
   const zones = [0, 1, 2, 3].map((i) => { const q = (spec.quadrants || [])[i], o = typeof q === 'string' ? { label: q } : Object.assign({}, q); o.col = qColor(d, o.kind || ['warning', 'success', 'muted', 'salesforce'][i]); o.items = []; return o; }); // no icon on a quadrant by itself: the cards are what counts (user, 2026-12-28)
+  for (const z of zones) groupIconNote(d, z.label, z.icon);
+  if (people && (spec.items || []).some((it) => it.icon)) d.warnings.push('leave the icons off the people in a stakeholder map: names and stance come first');
   const CWID = spec.cellWidth ? Math.max(people ? 480 : 240, spec.cellWidth - Q_GAP) : Math.floor((Math.max(QUAD_MIN_W, targetW) - Q_AX - Q_GAP) / 2);
   const PAD = 14, RAIL = people ? 180 : 0, inner = CWID - PAD * 2 - (RAIL ? RAIL + PAD : 0), cols = clamp(Math.floor((inner + Q_GAP) / (190 + Q_GAP)), 1, people ? 2 : 3), BW = Math.floor((inner - Q_GAP * (cols - 1)) / cols);
 

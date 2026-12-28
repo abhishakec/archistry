@@ -2,7 +2,7 @@
 // Powers: capability-map, sharing-model.
 // Spec: top-level `children` are zones ({ zone, sub, kind, icon, layout, columns, children: cards });
 // the top level is laid out as a row, a column or a grid (`layout`, `columns`).
-import { Diagram, finishPage, measureCard, drawCard, lineStyle, h, up10, resolveIcon, textWidth, wrapPlain, LOOK, tint, systemList, drawSystems, SYS, measureCap, capBody, drawCap } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, lineStyle, h, up10, resolveIcon, productIcon, groupIconNote, textWidth, wrapPlain, LOOK, tint, systemList, drawSystems, SYS, measureCap, capBody, drawCap } from '../dsl.mjs';
 
 const STATUS_KIND = {
   live: 'success', existing: 'success', done: 'success', 'in scope': 'salesforce', 'in-scope': 'salesforce', mvp: 'salesforce', 'phase 1': 'salesforce', new: 'salesforce',
@@ -51,6 +51,8 @@ export function build(spec, ctx) {
     z._colW = Array.from({ length: z._cols }, (_, c) => Math.max(...z.children.filter((_k, i) => i % z._cols === c).map((k) => k._w)));
     z._rowH = Array.from({ length: z._rows }, (_, r) => Math.max(...z.children.slice(r * z._cols, (r + 1) * z._cols).map((k) => k._h)));
     z._cw = z._colW.reduce((s, v) => s + v, 0) + GAP * (z._cols - 1);
+    if (z.icon === undefined) z.icon = productIcon(z._label); // a zone that is a product shows which one
+    groupIconNote(d, z._label, z.icon);
     z._titleW = textWidth(z._label, LOOK.title, true, T.sans) * 1.04 + 14 - PAD + (z.icon ? 24 : 0);
     z._w = Math.max(z._cw, z._titleW) + 2 * PAD;
   }

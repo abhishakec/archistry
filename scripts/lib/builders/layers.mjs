@@ -8,7 +8,7 @@
 //                side?: { title, sub?, icons?: [key | { label, icon?, sub?, span? }] } }],
 //     trust: { label, about?, title?, sub?, icon?, items?: [as above], side?: as above, models?: [{ label, icon? | logo?, logoHeight? }] },
 //     icons?: { name: "catalog/key" } }  (an icon value may be a name from this map or a catalogue key)
-import { Diagram, finishPage, h, resolveIcon as resolveKey, styleImage, measure, textWidth, tile, tileH, wash, solid, mixHex, LOOK } from '../dsl.mjs';
+import { Diagram, finishPage, h, resolveIcon as resolveKey, productIcon, styleImage, measure, textWidth, tile, tileH, wash, solid, mixHex, LOOK } from '../dsl.mjs';
 
 const NAME_W = 150, GAP = 10, PAD = 14, HEAD = 30, BAND_GAP = 16;
 const COLS = 5, CARD_W = 192, MAIN_W = COLS * CARD_W + (COLS - 1) * GAP + 2 * PAD;
@@ -97,7 +97,10 @@ export function build(spec, ctx) {
       d.node({ id: d.uid('head'), x: tx, y: PAD - 3, w: x + w - PAD - tx, h: 24, value: `<b>${h(L2.title)}</b>` + (L2.sub ? '&nbsp;&nbsp; ' + small(L2.sub, LOOK.sub) : ''), parent, connectable: '0', style: { fillColor: 'none', strokeColor: 'none', fontFamily: sans, fontSize: 14, fontColor: ink, align: 'left', verticalAlign: 'middle', spacing: 0, whiteSpace: 'wrap', part: '1' } });
     };
     const main = b.bare ? null : panel('panel_' + (L.id || 'trust'), NAME_W + PAD, MAIN_W + (L.side ? 0 : PAD + SIDE_W));
-    if (main) header(0, main.geo.w, L, main.id, iconOf(L.icon));
+    // the panel is a product (Slack, Data 360), so its icon says which one
+    const own = L.icon === undefined ? productIcon(L.title, true) : L.icon;
+    if (main && L.title && own === undefined && !b.trust) d.warnings.push(`panel "${L.title}" has no icon: give it the icon of its product (icon: false if it is not a product)`);
+    if (main) header(0, main.geo.w, L, main.id, iconOf(own));
     let ry = top;
     for (const row of b.rows) {
       (row.cards || []).forEach((c, i) => {

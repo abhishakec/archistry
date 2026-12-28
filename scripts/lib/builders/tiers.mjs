@@ -3,7 +3,7 @@
 // left; white cards on a 24-column grid; every connector is one straight line, so linked cards must share columns (or a row).
 // Spec: { layers: [{ label, sub, cards: [{ id, label, sub, icon, kind, col, span, row, rows, chips: [name | { label, icon }], chipCols,
 //   cards: [...] (a container with a grid of its own) }] }], links: [{ from, to, label, role: "copy" | "live" | "out", both, at }] }
-import { Diagram, finishPage, h, measure, resolveIcon, wash, solid, LOOK } from '../dsl.mjs';
+import { Diagram, finishPage, h, measure, resolveIcon, productIcon, wash, solid, LOOK } from '../dsl.mjs';
 
 const U = 54, COLS = 24, LABEL_W = 176, GAP = 14, PAD = 16, LINK_GAP = 50, BLOCK = '#4f46c8', DETAIL = '#36425c';
 const LINES = {
@@ -23,6 +23,13 @@ export function build(spec, ctx) {
   const chipsOf = (c) => (c.chips || []).map((x) => (typeof x === 'string' ? { label: x } : x)).map((x) => ({ ...x, ic: resolveIcon(x.icon || x.label) }));
   const linked = (a, b) => links.some((l) => (a.has(l.from) && b.has(l.to)) || (a.has(l.to) && b.has(l.from)));
 
+  // a container is a product or an org, so its icon says which one
+  const named = (list) => list.map((c) => {
+    if (!c.cards) return c;
+    const icon = c.icon === undefined ? productIcon(c.label, true) : c.icon;
+    if (icon === undefined) d.warnings.push(`container "${c.label || c.id}" has no icon: give it the icon of its product (icon: false if it is not a product)`);
+    return { ...c, icon, cards: named(c.cards) };
+  });
   // a grid of cards: the box of every card for a given width, rows as tall as their tallest card
   const plan = (cards, unit) => {
     const n = Math.max(1, ...cards.map((c) => (c.row || 0) + (c.rows || 1)));
@@ -62,7 +69,7 @@ export function build(spec, ctx) {
 
   let y = 0;
   for (const L of layers) {
-    const g = plan(L.cards || [], U), bh = Math.max(g.h + 2 * PAD, 76);
+    const g = plan(named(L.cards || []), U), bh = Math.max(g.h + 2 * PAD, 76);
     d.node({ id: d.uid('layer'), x: 0, y, w: W, h: bh, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#f3f3fd', sfdTint: '2', strokeColor: '#d9d7f3', strokeWidth: 1 } });
     d.node({ id: d.uid('layer_name'), x: 0, y, w: LABEL_W, h: bh, value: `<b>${h(L.label || '')}</b>` + (L.sub ? `<br><font style="font-size:11px" color="#ffffff">${h(L.sub)}</font>` : ''), connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: solid(BLOCK), strokeColor: 'none', fontFamily: sans, fontSize: 15, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', spacingLeft: 12, spacingRight: 12, whiteSpace: 'wrap' } });
     draw(g, LABEL_W + PAD, y + Math.round((bh - g.h) / 2), undefined, false);

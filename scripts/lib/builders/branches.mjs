@@ -1,6 +1,6 @@
 // branches.mjs — trees that read top-down or left to right: process-hierarchy, discovery-mind-map, role-hierarchy, territory-model.
 // This file draws the cards; treeFlip in mx.mjs gives every card and line its place, here and when the editor flips the diagram.
-import { Diagram, finishPage, measureCard, drawCard, cardLines, mixHex, wash, solid, nearTile, resolveIcon, textWidth, h, LOOK } from '../dsl.mjs';
+import { Diagram, finishPage, measureCard, drawCard, cardLines, mixHex, wash, solid, nearTile, resolveIcon, groupIconNote, textWidth, h, LOOK } from '../dsl.mjs';
 import { treeFlip } from '../mx.mjs';
 
 const UP = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg>').toString('base64');
@@ -59,6 +59,7 @@ export function build(spec, ctx) {
     const inside = a.up && a.up.box, n = Object.assign({}, a.n, { kind, badge: undefined, icon: tiled(a.n.icon, hue) });
     if (n.id && d.ids.has(n.id)) d.warnings.push(`two cards have the id "${n.id}"`);
     const style = { fillColor: a.box ? mixHex(hue, 0.075) : top || !a.leaf ? wash(hue) : '#ffffff', strokeColor: a.box ? mixHex(hue, 0.45) : inside ? mixHex(hue, 0.7) : hue, strokeWidth: top ? 2 : a.box ? 1 : 1.4, spacingRight: marks ? LW + 12 : 8 };
+    if (a.box) groupIconNote(d, a.n.label, a.n.icon);
     if (a.box) Object.assign(style, { arcSize: LOOK.zoneArc, verticalAlign: 'top', spacingLeft: n.icon ? 12 + LOOK.icon + 10 : 14, sfdBox: '1' });
     if (!inside) Object.assign(style, { sfdTree: dir, sfdUp: a.up ? a.up.cell.id : '0' });
     a.cell = drawCard(d, n, { x: 0, y: 0, w: a.hang ? W - STEM : W, h: H }, inside ? a.up.cell.id : '1', { style });

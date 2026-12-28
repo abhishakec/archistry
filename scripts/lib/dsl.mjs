@@ -411,6 +411,18 @@ const SYSTEM_ICONS = {
   'field service': 'product/field_service', 'commerce cloud': 'product/commerce_cloud', 'data 360': 'product/data_360', 'data cloud': 'product/data_360', agentforce: 'product/agentforce', mulesoft: 'product/mulesoft', tableau: 'product/tableau', slack: 'product/slack',
   'salesforce platform': 'product/platform', platform: 'product/platform', heroku: 'product/heroku', 'net zero cloud': 'product/net_zero', 'customer 360': 'product/customer_360', trailhead: 'product/trailhead', workday: 'brand/workday', 'microsoft teams': 'brand/microsoft_teams', 'microsoft dynamics': 'brand/dynamics',
 };
+/** The icon of a container that is a product or system ("Slack", "Data 360"), else undefined: never a guess. `loose` also takes
+ *  a name that starts with the product ("Data 360 home org"), for containers that always stand for a product. */
+export function productIcon(label, loose) {
+  const n = String(label || '').trim().toLowerCase();
+  const key = SYSTEM_ICONS[n] || (loose && (Object.entries(SYSTEM_ICONS).find(([k]) => k !== 'platform' && n.startsWith(k + ' ')) || [])[1]);
+  return key && resolveIcon(key) ? key : undefined;
+}
+/** The user's rule (2026-12-28): a container that is a product, module or org shows its icon; one that only groups things has none. */
+export function groupIconNote(d, label, icon) {
+  const r = icon && resolveIcon(icon);
+  if (r && !/^(product|cloud|brand)\//.test(r.key)) d.warnings.push(`"${label}" only groups the boxes inside it, so leave its icon out: a container has an icon when it is a product or system`);
+}
 const SYSTEM_WORDS = [[/^sap\b/, 'brand/sap_logo'], [/bill|invoic/, 'receipt'], [/pay|card|bank|treasur/, 'credit_card'], [/tax|pric|account|ledger|financ/, 'calculator'], [/telephon|contact cent|call/, 'headset'], [/warehouse|logistic|ship|inventor/, 'truck'], [/data|lake|\bdb\b/, 'database'], [/mail/, 'mail'], [/document|contract|sign/, 'file_text'], [/identit|sso|security/, 'shield_check'], [/web|site|portal/, 'globe']];
 /** The tile colour closest to a colour; a grey one gives slate (never for the icon of a system: plain). */
 export function nearTile(color, plain) {

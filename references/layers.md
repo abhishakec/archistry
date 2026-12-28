@@ -31,6 +31,8 @@ per row) and a side panel with the other vendors that plug in. Each band has its
 
 - `layers[]`: `system` is the word after "System of", `about` a few words under it. `kind` is the band colour;
   without it the bands take teal, indigo, blue and purple in turn.
+- `icon`: always give the main panel its product icon. The panel says which product the layer runs on, so the icon
+  matters here. Left out, a known name (Slack, Agentforce, Data 360) gets its own; another name gives a NOTE.
 - `items`: cards, five per row. A plain text or `{ label, sub?, icon?, kind? }`. Fill the rows: use 5 or 10.
   A card named "Service Cloud" is pink, as in every diagram.
 - `tiles`: rows of up to ten small tiles (an icon over a name) under the cards, for example the industries.
