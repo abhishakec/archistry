@@ -74,6 +74,8 @@ body.editing #tabs .pg-menu { display: inline-flex; }
 body.editing #stage { cursor: default; }
 #stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #stage text { pointer-events: none; }
+/* a header or a key without a fill is still picked anywhere on it */
+#stage [data-id^="hdr"] > .sfd-shape > * { pointer-events: all; }
 /* the words on a connector belong to it: a click on them picks the connector, a double click edits them */
 #stage .sfd-elabel { pointer-events: bounding-box; }
 #stage .sfd-elabel text { pointer-events: all; }

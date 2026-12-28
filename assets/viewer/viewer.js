@@ -3484,15 +3484,60 @@
     if (pg) pg.cells.forEach(function (c) { if (c.style && c.style.sfdHeader === 'top') m = c.style.sfdMode || 'card'; });
     return m;
   }
+  // What was changed in the header and the key goes along to the next style: `o` holds the cells now, `b` those of the build.
+  var HDR_FULL = {}; // a text that had to be shortened for a card comes back whole where there is room
+  function hdrHold(cells) {
+    var top = cells.filter(function (c) { return c.style && c.style.sfdHeader === 'top'; })[0], m = cells.filter(function (c) { return /^key_(sw|line)/.test(c.id); })[0];
+    return { top: top, t: top && cells.filter(function (c) { return c.parent === top.id && c.value; })[0], key: m && cells.filter(function (c) { return c.id === m.parent; })[0], cells: cells };
+  }
+  function keyHold(o) { // read while its cells are the page
+    if (!o.key) return null;
+    var P = keyParts(o.key);
+    return { items: P.items, title: P.title && P.title.value, sig: JSON.stringify([P.title && plain(P.title.value), P.items.map(function (it) { var s = it.mark.style; return [it.text && plain(it.text.value), s.strokeColor, s.fillColor, s.image, s.dashed, plain(it.mark.value)]; })]) };
+  }
+  function hdrCarry(pg, i, o, b, n) {
+    if (o.t && b.t && n.t && o.t.value !== b.t.value) {
+      var f = HDR_FULL[i]; n.t.value = f && f.cut === o.t.value ? f.full : o.t.value;
+      var full = n.t.value, M = tmBuild(n.top), over = function () { var s = hdrState(M); return s.n > 0 || s.h > 0.5; };
+      ['body', 'title'].forEach(function (kind) {
+        var bi = M.boxes.findIndex(function (x) { return x.kind === kind; }); if (bi < 0 || !M.boxes[bi].n || !over()) return;
+        var d = document.createElement('div'); d.innerHTML = M.boxes[bi].cur;
+        for (var g = 0; g < 400 && over(); g++) { // one word less at a time
+          var w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), x, last = null; while ((x = w.nextNode())) if (x.nodeValue.trim()) last = x;
+          var t = last && last.nodeValue.replace(/\.\.\.$/, '').replace(/[\s.,;:]*\S+\s*$/, ''); if (!t || !t.trim()) break;
+          last.nodeValue = t + '...'; tmWrite(M, bi, cleanRich(d.innerHTML));
+        }
+      });
+      if (n.t.value !== full) { HDR_FULL[i] = { cut: n.t.value, full: full }; toast('The header text was shortened to fit this style'); }
+    }
+    [['top', ['fillColor', 'strokeColor']], ['t', ['fontColor', 'fillColor', 'align']]].forEach(function (x) { if (o[x[0]] && b[x[0]] && n[x[0]]) x[1].forEach(function (k) { if (o[x[0]].style[k] !== b[x[0]].style[k]) n[x[0]].style[k] = o[x[0]].style[k]; }); });
+    if (!o.k || !b.k || !n.key || o.k.sig === b.k.sig) return;
+    var P = keyParts(n.key), x0 = P.left !== null ? P.left : 16, tall = o.k.items.some(function (it) { return isSysIcon(it.mark); }), row = tall ? 22 : 18;
+    if (P.title && o.k.title) P.title.value = o.k.title;
+    var out = []; P.items.forEach(function (it) { out.push(it.mark, it.text); });
+    pg.cells = pg.cells.filter(function (c) { return out.indexOf(c) < 0; });
+    var at = pg.cells.indexOf(n.key) + 1; pg.cells.forEach(function (c, k) { if (c.parent === n.key.id) at = k + 1; });
+    o.k.items.forEach(function (it, j) { // one under the other, in their order; relayoutKey makes the rows
+      var y = P.top + j * row, m = it.mark, sys = isSysIcon(m);
+      if (it.line) { m.geo.sourcePoint = { x: x0, y: y + row / 2 }; m.geo.targetPoint = { x: x0 + 26, y: y + row / 2 }; } else { m.geo.x = x0 + (tall && !sys ? 6 : 0); m.geo.y = y + (sys ? 3 : (row - 11) / 2); }
+      if (it.text) { it.text.geo.x = x0 + (it.line ? 32 : 28); it.text.geo.y = y + (row - 18) / 2; }
+      [m, it.text].forEach(function (c) { if (!c) return; if (cellById(c.id)) c.id = newId(/^key_/.test(c.id) ? c.id.replace(/_\d+$/, '') : 'keyt'); c.parent = n.key.id; pg.cells.splice(at++, 0, c); });
+    });
+    relayoutKey(n.key);
+  }
   function setHeaderMode(mode) {
     if (!HV || !HV.pages) return;
     pushUndo();
+    var from = currentHeaderMode(), shown = S.page;
     var sys = sysList(); // of the page in view
     file.pages.forEach(function (pg, i) {
       var v = HV.pages[i] && HV.pages[i][mode];
       if (!v) return;
       var ids = hdrIds(pg), bb = bodyBox(pg, ids);
       if (!isFinite(bb.t)) return;
+      S.page = i; // the helpers below read the page in view
+      var o = hdrHold(pg.cells), b = { t: null }, v0 = HV.pages[i][from], own = pg.cells; o.k = keyHold(o);
+      if (v0) { b = hdrHold(MX.parseMxfile(v0.xml).pages[0].cells); pg.cells = b.cells; b.k = keyHold(b); pg.cells = own; }
       pg.cells = pg.cells.filter(function (c) { return !ids[c.id]; });
       var dy = v.bodyTop - bb.t;
       pg.cells.forEach(function (c) {
@@ -3503,14 +3548,16 @@
       var add = MX.parseMxfile(v.xml).pages[0].cells.filter(function (c) { return c.id !== '0' && c.id !== '1'; });
       var key = add.filter(function (c) { return c.style && c.style.sfdHeader === 'key'; })[0];
       var bottom = bb.b + dy;
-      if (key && v.keyGap !== null) key.geo.y = bottom + v.keyGap;
       var at = 0; pg.cells.forEach(function (c, k) { if (c.id === '1') at = k + 1; });
       Array.prototype.splice.apply(pg.cells, [at, 0].concat(add));
+      hdrCarry(pg, i, o, b, hdrHold(add));
+      bottom = bodyBox(pg, hdrIds(pg)).b; // a key with more rows may have made the header taller
+      if (key && v.keyGap !== null) key.geo.y = bottom + v.keyGap;
       pg.attrs = pg.attrs || {};
       pg.attrs.pageHeight = String(Math.ceil(((key ? key.geo.y + key.geo.h : bottom) + 40) / 10) * 10);
       if (v.pageW) pg.attrs.pageWidth = v.pageW;
     });
-    S.sel.clear();
+    S.page = shown; S.sel.clear();
     keepSys(sys);
     render();
     fit();
