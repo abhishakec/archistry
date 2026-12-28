@@ -1309,13 +1309,42 @@
     var H = lay(tmJoin(P.segs, P.seps)).h, preH = lay(tmJoin(P.segs.slice(0, i0), P.seps.slice(0, Math.max(0, i0 - 1)))).h, T = lay(tmJoin(P.segs.slice(i0, i1 + 1), P.seps.slice(i0, i1)));
     if (!T.lines.length) return null;
     var va = st.verticalAlign || 'middle', ty0 = va === 'top' ? padT : va === 'bottom' ? g.h - padB - H : padT + (g.h - padT - padB - H) / 2;
+    var A = lay(tmJoin(P.segs, P.seps)), ax = function (w) { return al === 'left' ? padL : al === 'right' ? g.w - padR - w : padL + (avail - w) / 2; };
     var pt0 = T.lines[0].pt || 0, pbN = T.lines[T.lines.length - 1].pb || 0, al = st.align || 'center';
     var x = al === 'left' ? padL : al === 'right' ? g.w - padR - T.w : padL + (avail - T.w) / 2;
     var ox = own ? 0 : g.x, oy = own ? 0 : g.y;
-    return { x: x + ox, y: ty0 + preH + pt0 + oy, w: T.w, h: Math.max(8, T.h - pt0 - pbN), top: ty0 + oy, bottom: ty0 + H + oy };
+    return { x: x + ox, y: ty0 + preH + pt0 + oy, w: T.w, h: Math.max(8, T.h - pt0 - pbN), top: ty0 + oy, bottom: ty0 + H + oy, bx: ax(A.w) + ox, bw: A.w };
   }
   function icoKids(card) { return page().cells.filter(function (k) { return k.vertex && k.parent === card.id && k.geo && !k.geo.relative && isTextPart(k); }); }
-  function placeIcon(card, pos) {
+  function solidKid(k) { return !!k.style.fillColor && k.style.fillColor !== 'none' && k.style.sfdSp !== 'rule' && k.geo.h > 3; } // a pill, a number in a circle, a box
+  // which places make sense for the icon of this shape: none in a container of a mockup or on an upright bar, only beside the words in a small field or a head
+  function icoPlaces(c) {
+    var all = ['default', 'left', 'right', 'above', 'below', 'hidden'], ks = page().cells.filter(function (k) { return k.vertex && k.parent === c.id && k.geo && !k.geo.relative && k.style.shape !== 'image'; });
+    if (c.style.horizontal === '0' || (isMock(c) && !plain(c.value))) return ['default', 'hidden'];
+    if (isTbl(c)) return ['default', 'right', 'hidden'];
+    if (isMock(c) || c.style.sfdMini || c.connectable === '0' && c.geo.h <= 24 || 'swimlane' in c.style || ks.some(function (k) { return (plain(c.value) && 'text' in k.style && plain(k.value)) || (solidKid(k) && !isBadge(k) && !k.style.sfdLevel && k.geo.w >= c.geo.w / 3); }) || ks.filter(function (k) { return solidKid(k) && !isBadge(k) && !k.style.sfdLevel; }).length > 1) return ['default', 'left', 'right', 'hidden'];
+    return all;
+  }
+  // free room at the right of a card at this height: a badge, a level chip or a number there keeps its place
+  function rightEnd(card, ico, y, h) {
+    var end = card.geo.w;
+    page().cells.forEach(function (k) { if (k !== ico && k.vertex && k.parent === card.id && k.geo && !k.geo.relative && k.style.opacity !== '0' && k.geo.w < card.geo.w / 2 && (isBadge(k) || k.style.sfdLevel || !isTextPart(k) || solidKid(k)) && k.geo.x + k.geo.w / 2 > card.geo.w / 2 && k.geo.y < y + h + 2 && k.geo.y + k.geo.h > y - 2) end = Math.min(end, k.geo.x); });
+    return end;
+  }
+  // is there room for the icon beside the longest word?
+  function sideRoom(c) {
+    var ico = iconOf(c), w = 0; if (!ico || !plain(c.value) || isTbl(c) || isMock(c) || c.style.sfdMini || /^(left|right)$/.test(iconPos(c))) return true;
+    tmParseCell(c).segs.forEach(function (ln) { var o = tmLook(ln, c.style); String(o.text || '').split(/\s+/).forEach(function (x) { if (x) try { w = Math.max(w, MX.measureLabel(o.bold ? '<b>' + esc(x) + '</b>' : esc(x), Object.assign({}, c.style, { fontSize: o.size || c.style.fontSize }), 0).w); } catch (e) { /* not measured */ } }); });
+    return ico.geo.w + 24 + w <= c.geo.w;
+  }
+  // `fresh`: the place was just chosen, so words under or over an icon are centred with it; later their own alignment counts
+  // The page before an icon was moved: with nothing else changed since, the next place starts from there, so "As drawn" gives back exactly what was drawn.
+  var ICO_BACK = null;
+  function icoState(set) {
+    var cs = page().cells; if (!set) return JSON.stringify(cs.map(function (c) { return [c.id, c.value, c.style, c.geo]; }));
+    var m = {}; JSON.parse(set).forEach(function (q) { m[q[0]] = q; }); cs.forEach(function (c) { var q = m[c.id]; if (q) { c.style = q[2]; c.geo = q[3]; } });
+  }
+  function placeIcon(card, pos, fresh) {
     var ico = iconOf(card); if (!ico) return;
     if (isTbl(card)) { fitTbl(card, function () { delete card.style.sfdIco; delete ico.style.opacity; if (pos !== 'default' && pos !== 'left') card.style.sfdIco = pos; if (pos === 'hidden') ico.style.opacity = '0'; }); return; }
     var st = card.style, g = card.geo, s = ico.geo.w, sh = ico.geo.h, own = !!plain(card.value), kids = own ? [] : icoKids(card);
@@ -1331,6 +1360,11 @@
     var setSp = function (k, v) { if (v === null || v === undefined) delete st[k]; else st[k] = String(Math.round(v)); };
     setSp('spacingLeft', L); setSp('spacingRight', R); setSp('spacingTop', T); setSp('spacingBottom', B);
     if (st.sfdIcoV) { st.verticalAlign = st.sfdIcoV; delete st.sfdIcoV; }
+    var stack = pos === 'above' || pos === 'below', edge = own && !isOval(card) && !isMock(card) && !st.sfdMini;
+    var over = own && (st.align || 'center') === 'center' && Math.abs(ix + s / 2 - g.w / 2) < 8 && (st.verticalAlign === 'bottom' ? iy + sh / 2 < g.h / 2 : (T || 0) > iy + sh / 2); // drawn as a picture with words under it
+    if (st.sfdIcoA && (fresh || !stack)) { if (st.sfdIcoA === 'center') delete st.align; else st.align = st.sfdIcoA; delete st.sfdIcoA; }
+    kids.forEach(function (k) { if (k.style.sfdIcoA) { if (k.style.sfdIcoA === 'center') delete k.style.align; else k.style.align = k.style.sfdIcoA; delete k.style.sfdIcoA; } });
+    if (own && stack && fresh && (st.align || 'center') !== 'center') { st.sfdIcoA = st.align; st.align = 'center'; }
     delete ico.style.opacity; delete st.sfdIco;
     ico.geo.x = ix; ico.geo.y = iy;
     if (!own && st.sfdIcoG) {
@@ -1342,13 +1376,14 @@
     }
     if (pos === 'default') return;
     st.sfdIco = pos;
+    if (over && pos === 'above') return;
+    if (over && pos !== 'hidden' && !isMock(card)) { st.sfdIcoV = st.verticalAlign || 'middle'; st.verticalAlign = 'middle'; T = B = null; setSp('spacingTop', 0); setSp('spacingBottom', bandOf(card)); }
     var M = tmBuild(card, false), E = tmEntries(M), tb = M.boxes.filter(function (x) { return x.kind === 'title'; })[0];
     var frame = tb && tb.n ? E[tb.a].cell : null, rect;
-    var leftBase = ix + s / 2 <= g.w / 2, F = leftBase ? R : L, lr = pos === 'left' || pos === 'right';
+    var leftBase = ix + s / 2 <= g.w / 2, F0 = leftBase ? R : L, bare = 'text' in st || ((!st.fillColor || st.fillColor === 'none') && (!st.strokeColor || st.strokeColor === 'none')), F = bare ? F0 : Math.max(F0 || 0, 8 - spv), lr = pos === 'left' || pos === 'right';
     var clampX = function (x) { return Math.round(Math.max(6, Math.min(g.w - s - 6, x))); };
     if (pos === 'hidden') {
     if (own) {
-      var over = st.align === 'center' && Math.abs(ix + s / 2 - g.w / 2) < 8 && (st.verticalAlign === 'bottom' ? iy + sh / 2 < g.h / 2 : (T || 0) > iy + sh / 2);
       if (over) { st.sfdIcoV = st.verticalAlign || 'middle'; st.verticalAlign = 'middle'; setSp('spacingTop', 0); setSp('spacingBottom', 0); } // words under a picture move to the middle
       else if (leftBase && st.align === 'left') setSp('spacingLeft', Math.min(ix, F === null ? ix : F)); // a badge or a chip on the right keeps its own room
       else { setSp('spacingLeft', F); setSp('spacingRight', F); }
@@ -1366,17 +1401,42 @@
     }
     ico.style.opacity = '0'; return;
     }
+    if (edge && !stack && (st.align || 'center') !== 'center') {
+    // beside words that start at one side: the icon stands at the end of the card, at the margin and the height it was drawn with
+    var mg = Math.max(8, Math.min(16, leftBase ? ix : g.w - ix - s)), y0 = iy, tx = Math.max(0, mg - spv);
+    if (T !== null && T > iy + sh / 2) { setSp('spacingTop', null); y0 = (g.h - bandOf(card) - sh) / 2; }
+    if (pos === 'left' && leftBase && (L || 0) + spv >= ix + s) return;
+    if (pos === 'left') { ico.geo.x = mg; setSp('spacingLeft', mg + s + 10 - spv); setSp('spacingRight', Math.max(leftBase ? R || 0 : 0, tx)); }
+    else { var end = rightEnd(card, ico, y0, sh); ico.geo.x = Math.round(end - (end < g.w ? 8 : mg) - s); setSp('spacingRight', Math.max(R || 0, g.w - ico.geo.x + 8 - spv)); setSp('spacingLeft', leftBase ? tx : Math.max(L || 0, tx)); }
+    page().cells.forEach(function (k) { if (pos === 'left' && k !== ico && k.vertex && k.parent === card.id && k.geo && solidKid(k) && k.geo.x < ico.geo.x + s + 2 && k.geo.x + k.geo.w > ico.geo.x && k.geo.y < y0 + sh && k.geo.y + k.geo.h > y0) y0 = Math.max(8, k.geo.y - 6 - sh); });
+    ico.geo.y = Math.round(y0 * 2) / 2; return;
+    }
     if (own) {
     // the text makes room through its own padding, then the icon sits off the laid-out title
     var need = s + 16 - spv, vg = 10 + s - spv;
     setSp('spacingLeft', pos === 'left' ? Math.max(F || 0, need) : F); setSp('spacingRight', pos === 'right' ? Math.max(F || 0, need) : F);
+    if (stack && !isMock(card)) { // the same margin over and under the two, and at both sides
+      var mv = isOval(card) ? 6 : 8, far = bandOf(card); vg = mv + sh + 6 - spv;
+      setSp('spacingTop', pos === 'above' ? vg : mv - spv); setSp('spacingBottom', far + (pos === 'below' ? vg : mv - spv));
+      if (!isOval(card)) { var mx = Math.max(6, Math.min(F || 0, 14)); setSp('spacingLeft', mx); setSp('spacingRight', mx); }
+    } else {
     if (pos === 'above') setSp('spacingTop', Math.max(T || 0, vg));
     if (pos === 'below') setSp('spacingBottom', bandOf(card) + Math.max((B || 0) - bandOf(card), vg));
+    }
     rect = frame && tb.n ? tmTitleRect(M, tmEntries(M), tb, frame) : null;
     if (!rect) rect = { x: pos === 'left' ? 16 + s : pos === 'right' ? g.w - s - 16 : g.w / 2, y: iy + sh / 2, w: 0, h: 0, top: 10 + s, bottom: g.h - s - 10 };
+    if (!isMock(card) && rect.bw) { rect = { x: rect.bx, w: rect.bw, y: rect.top, h: rect.bottom - rect.top, top: rect.top - 2, bottom: rect.bottom + 2 }; if (stack && st.align === 'left') rect.w = s; else if (stack && st.align === 'right') { rect.x += rect.w - s; rect.w = s; var e2 = rightEnd(card, ico, pos === 'above' ? 8 : g.h - bandOf(card) - 8 - sh, sh); if (e2 < g.w) rect.x = Math.min(rect.x, e2 - 8 - s); } }
     } else {
     // child boxes: move the title (or the boxes around it) aside, growing the card when needed
     if (!frame) return;
+    var side = kids.filter(function (k) { return k.geo.y < iy + sh && k.geo.y + k.geo.h > iy; });
+    if (stack && !isMock(card)) kids.forEach(function (k) { if ((k.style.align || 'center') === 'center' && Math.abs(k.geo.x + k.geo.w / 2 - g.w / 2) < 3) return; k.style.sfdIcoA = k.style.align || 'center'; k.style.align = 'center'; k.geo.x = 8; k.geo.w = g.w - 16; });
+    else if (pos === 'right' && leftBase && !isMock(card) && side.length && frame.style.align === 'left' && Math.min.apply(null, side.map(function (k) { return k.geo.x; })) >= ix + s - 2) {
+      var e1 = rightEnd(card, ico, iy, sh), kx = Math.min.apply(null, side.map(function (k) { return k.geo.x; }));
+      ico.geo.x = Math.round(e1 - (e1 < g.w ? 8 : Math.max(8, Math.min(16, ix))) - s);
+      kids.forEach(function (k) { if (Math.abs(k.geo.x - kx) > 4 && side.indexOf(k) < 0) return; k.geo.x -= kx - ix; k.geo.w = Math.max(20, Math.min(k.geo.w + kx - ix, (side.indexOf(k) >= 0 ? ico.geo.x - 8 : g.w - 8) - k.geo.x)); });
+      return;
+    } else if (pos === 'left' && leftBase && !isMock(card) && side.length) return;
     rect = tmTitleRect(M, E, tb, frame);
     var low = function (v) { kids.forEach(function (k) { v = Math.max(v, k.geo.y + k.geo.h); }); return v; };
     var grow = function (v) { var dh = Math.max(0, Math.ceil(v + 8 - g.h)); if (dh > 0) { g.h += dh; makeRoom(card, dh); } };
@@ -1395,7 +1455,7 @@
     }
     }
     ico.geo.x = clampX(lr ? (pos === 'left' ? rect.x - 8 - s : rect.x + rect.w + 8) : rect.x + rect.w / 2 - s / 2);
-    ico.geo.y = Math.round(lr ? rect.y + rect.h / 2 - sh / 2 : pos === 'above' ? rect.top - 4 - s : rect.bottom + 4);
+    ico.geo.y = Math.round(lr ? rect.y + rect.h / 2 - sh / 2 : pos === 'above' ? rect.top - 4 - sh : rect.bottom + 4);
   }
   /* ------------------------------------------------ connector label place -- */
   function labelCellOf(e) { return page().cells.filter(function (v) { return v.vertex && v.style && v.style.sfdLabelOf === e.id; })[0] || null; }
@@ -1702,7 +1762,7 @@
           '<span class="fl">Colours</span><div class="cgrid" data-lk>' + bRow('l-fill', lt, 'fillColor', 'Fill', '#ffffff', true) + bRow('l-stroke', lt, 'strokeColor', 'Border', '#0176d3', true) + bRow('l-font', lt, 'fontColor', 'Text', '#0176d3', false) + '</div>' : '<div class="stack">' + ibtn('i-ladd', 'plus', 'Show a link tag', 'Add a tag on the shape for this link') + '</div>') + '<p class="ip-hint">A web address, or data:page/id, then a page id to open another page of this file.</p></section>';
         if (cells.length === 1 && laneIcon(c) && !iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + iconNow(laneIcon(c), 'Remove the icon of this row') + '<details class="ico-more"><summary>Change the icon</summary><div></div></details></section>';
         else if (cells.length === 1 && !isImg && !iconOf(c) && c.vertex && !isBadge(c) && !keyOf(c) && !inHeader(c) && (!holdsShapes(c) || isZone(c)) && c.geo && (c.style.sfdMini || (c.geo.w >= 80 && c.geo.h >= 36))) h += '<section class="ip-sec"><h4>Icon</h4>' + iconPicker() + '</section>';
-        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + iconNow(iconOf(c), 'Remove the icon; the text gets its room back') + (isZone(c) || isSec(c) ? '' : segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']].filter(function (b) { return !isTbl(c) || /default|right|hidden/.test(b[0]); }), iconPos(c))) + '<details class="ico-more"><summary>Change the icon</summary><div></div></details></section>';
+        if (cells.length === 1 && iconOf(c)) h += '<section class="ip-sec"><h4>Icon</h4>' + iconNow(iconOf(c), 'Remove the icon; the text gets its room back') + (isZone(c) || isSec(c) ? '' : segBtns('data-ico', [['default', 'icoDefault', 'As drawn', 'Put the icon back where it was drawn'], ['left', 'icoLeft', 'Left of title', 'Beside the title, on its left'], ['right', 'icoRight', 'Right of title', 'Beside the title, on its right'], ['above', 'icoAbove', 'Above title', 'Centred above the title'], ['below', 'icoBelow', 'Below title', 'Centred below the title'], ['hidden', 'icoHide', 'Hide', 'Keep the icon but do not show it']].filter(function (b) { return icoPlaces(c).indexOf(b[0]) >= 0; }), iconPos(c))) + '<details class="ico-more"><summary>Change the icon</summary><div></div></details></section>';
       }
       if (cells.length === 1 && !isEdge) h += linesHtml(c);
       if (MX.treeDir(page().cells)) h += '<section class="ip-sec"><h4>Diagram direction</h4>' + segBtns('data-flip', [['TB', 'flipTB', 'Vertical', 'The whole tree from top to bottom'], ['LR', 'flipLR', 'Horizontal', 'The whole tree from left to right']], MX.treeDir(page().cells)) + '<p class="ip-hint">Turns the whole diagram. Your texts, colours and sizes stay, and every card gets a tidy place.</p></section>';
@@ -1867,7 +1927,8 @@
       delete card.style.sfdIco; if ((zn || isSec(card)) && !plain(card.value)) closeGap(room0, card.id, card);
       labelFix(ls); render(); toast('Icon removed');
     });
-    inspector.querySelectorAll('[data-ico]').forEach(function (b) { b.onclick = function () { pushUndo(); var ls = labelSnap(), card = cells[0], pos = b.getAttribute('data-ico'); wantH(card); placeIcon(card, pos); if (plain(card.value)) { fitText(card); placeIcon(card, pos); } labelFix(ls); render(); }; });
+    if (cells.length === 1 && inspector.querySelector('[data-ico]') && !sideRoom(cells[0])) inspector.querySelectorAll('[data-ico="left"],[data-ico="right"]').forEach(function (b) { b.disabled = true; b.title = 'No room beside the words: make the shape wider first'; });
+    inspector.querySelectorAll('[data-ico]').forEach(function (b) { b.onclick = function () { pushUndo(); var ls = labelSnap(), card = cells[0], pos = b.getAttribute('data-ico'), first = iconPos(card) === 'default', st0 = icoState(); if (ICO_BACK && ICO_BACK.id === card.id && ICO_BACK.now === st0) { icoState(ICO_BACK.was); first = true; st0 = ICO_BACK.was; render(); if (pos === 'default') { ICO_BACK = null; return; } ls = labelSnap(); card = cellById(card.id); } wantH(card); placeIcon(card, pos, true); if (plain(card.value)) { fitText(card); placeIcon(card, pos); } labelFix(ls); ICO_BACK = first ? { id: card.id, was: st0, now: icoState() } : null; render(); }; });
     var kb = cells.length === 1 ? keyOf(cells[0]) : null;
     if (kb) {
       var kOnce = false, kUndo = function () { if (!kOnce) { pushUndo(); kOnce = true; } };
@@ -2040,6 +2101,19 @@
     p.geo.h = B.last = h;
     if (d) makeRoom(p, d, moved);
   }
+  // A box above a level row of boxes it is joined to (the top of a tree): the row, and all that its lines lead to, moves as one.
+  function ledTo(cell, sibs, bottom) {
+    var pg = page(), at = {}, out = {}, list = [cell], first = null;
+    sibs.concat([cell]).forEach(function (o) { at[o.id] = o; kidsIn(pg, o.id).forEach(function (k) { at[k.id] = o; }); });
+    var next = function (o) { return pg.cells.filter(function (e) { return e.edge && at[e.source] === o && at[e.target] && at[e.target] !== o && at[e.target].geo.y >= bottom - 2; }).map(function (e) { return at[e.target]; }); };
+    first = next(cell); if (first.length < 2 || first.some(function (o) { return Math.abs(o.geo.y - first[0].geo.y) > 2; })) return out;
+    while (list.length) {
+      var o = list.pop(), g = o.geo;
+      next(o).concat(o === cell ? [] : sibs.filter(function (k) { return k.geo.y >= g.y + g.h - 2 && k.geo.x < g.x + g.w - 1 && g.x < k.geo.x + k.geo.w - 1; })).forEach(function (k) { if (!out[k.id] && k !== cell) { out[k.id] = 1; list.push(k); } });
+    }
+    return out;
+  }
+  var ROOM_H = {}; // the height a container had before a card in it grew
   function makeRoom(cell, dy, moved) {
     moved = moved || {};
     moved[cell.id] = 1;
@@ -2053,18 +2127,20 @@
     // a zone drawn as a separate box around the card (same parent): it grows or shrinks with the card
     var around = isMock(cell) ? [] : sibs.filter(function (o) { return o.geo.x <= g.x + 1 && o.geo.x + o.geo.w >= g.x + g.w - 1 && o.geo.y <= g.y + 1 && o.geo.y + o.geo.h >= oldBottom - 1; });
     // what sits below the card: moves with it
-    var now = [];
+    var now = [], led = isMock(cell) ? {} : ledTo(cell, sibs, oldBottom);
     sibs.forEach(function (o) {
       if (around.indexOf(o) >= 0) return;
-      if (o.geo.y >= oldBottom - 2 && overlapX(o)) { o.geo.y += dy; moved[o.id] = 1; now.push(o); shiftEdgesOf(o, dy); }
+      if (o.style.sfdAxis && o.geo.h > o.geo.w && o.geo.y < oldBottom && o.geo.y + o.geo.h >= oldBottom) { o.geo.h += dy; moved[o.id] = 1; return; } // the arrow beside the levels
+      if (o.geo.y >= oldBottom - 2 && (led[o.id] || overlapX(o))) { o.geo.y += dy; moved[o.id] = 1; now.push(o); shiftEdgesOf(o, dy); }
     });
     // connectors with one end on a box that just moved: their bends below the old edge move too (labels follow)
     if (now.length) {
-      var fam = {}; now.forEach(function (o) { fam[o.id] = 1; kidsIn(page(), o.id).forEach(function (k) { fam[k.id] = 1; }); });
+      var fam = {}; now.forEach(function (o) { fam[o.id] = o.id; kidsIn(page(), o.id).forEach(function (k) { fam[k.id] = o.id; }); });
       cells.forEach(function (e) {
         if (!e.edge || !e.geo || !e.geo.points || !e.geo.points.length || moved['e:' + e.id]) return;
-        if (!(fam[e.source] || fam[e.target]) || (fam[e.source] && fam[e.target])) return;
-        e.geo.points.forEach(function (q) { if (q.y >= oldBottom - 2) q.y += dy; });
+        if (!fam[e.source] && !fam[e.target]) return;
+        var both = fam[e.source] && fam[e.target]; if (both && fam[e.source] === fam[e.target]) return; // inside one box: moved with it
+        e.geo.points.forEach(function (q) { if (both || q.y >= oldBottom - 2) q.y += dy; });
         moved['e:' + e.id] = 1;
       });
     }
@@ -2075,7 +2151,10 @@
     if (p && p.vertex && p.geo && !moved[p.id]) {
       var need = 0; cells.forEach(function (k) { if (k.parent === p.id && k.vertex && k.geo && !k.geo.relative) need = Math.max(need, k.geo.y + k.geo.h); });
       var pad = 16, nh = Math.max(need + pad, 20);
-      if (dy > 0 && nh > p.geo.h) { var d1 = nh - p.geo.h; p.geo.h = nh; makeRoom(p, d1, moved); }
+      var was = ROOM_H[p.id]; if (was && was.last !== p.geo.h) was = null;
+      if (dy > 0 && nh > p.geo.h) { var d1 = nh - p.geo.h; ROOM_H[p.id] = { h: was ? was.h : p.geo.h, last: nh }; p.geo.h = nh; makeRoom(p, d1, moved); }
+      else if (dy < 0 && was) { var bh = need + 4 <= was.h ? was.h : Math.min(p.geo.h, nh), d2 = bh - p.geo.h; p.geo.h = was.last = bh; makeRoom(p, d2, moved); }
+      else if (dy > 0) { if (!was) ROOM_H[p.id] = { h: p.geo.h, last: p.geo.h }; }
       else if (dy < 0 && p.geo.h + dy >= need + pad - 0.5) { p.geo.h += dy; makeRoom(p, dy, moved); }
     }
     page().attrs = page().attrs || {};
@@ -3063,14 +3142,14 @@
     if (!m || !isFinite(m.h)) return A.h;
     if (isMock(c) && m.h <= A.h) return A.h;
     // a box drawn snug (its text a little taller than the room) keeps that; otherwise the text plus its padding must fit
-    return Math.max(A.h, Math.ceil(m.h + pt + pb + A.extra));
+    return Math.max(A.h, Math.ceil(m.h + pt + pb + (/^(above|below)$/.test(iconPos(c)) && !isMock(c) ? 0 : A.extra)));
   }
   // Boxes in one row (same parent, same top, same height, side by side) keep one height, so the row stays even.
   function rowMates(c) {
     var g = c.geo;
     return page().cells.filter(function (o) {
       if (o === c) return true;
-      if (!o.vertex || o.parent !== c.parent || !o.geo || o.geo.relative || o.style.part === '1' || o.style.sfdHeader !== undefined || o.style.sfdLabelOf || ('text' in o.style)) return false;
+      if (!o.vertex || o.parent !== c.parent || !o.geo || o.geo.relative || o.style.part === '1' || o.style.sfdHeader !== undefined || o.style.sfdLabelOf || ('text' in o.style) || o.style.shape === 'image' || 'ellipse' in o.style) return false;
       var base = AUTO_H[o.id] ? AUTO_H[o.id].h : o.geo.h, cb = AUTO_H[c.id] ? AUTO_H[c.id].h : g.h;
       if (Math.abs(o.geo.y - g.y) > 3 || Math.abs(base - cb) > 3) return false;
       return o.geo.x >= g.x + g.w - 1 || o.geo.x + o.geo.w <= g.x + 1;
@@ -3136,6 +3215,42 @@
   }
   // A box whose text no longer fits (more lines, bigger text, space added) grows at the bottom and makes room below,
   // and the boxes beside it in its row grow with it; when the text gets shorter they all go back, never below where they began.
+  // A box became d taller: what stood in its middle stays in the middle, what stood at its foot stays at the foot.
+  function keepPlace(o, d) {
+    if (isTbl(o) || isSec(o) || !plain(o.value) || o.style.verticalAlign === 'top') return;
+    var h0 = o.geo.h - d - bandOf(o), ico = iconOf(o), go = function (y, h) { return Math.abs(y + h / 2 - h0 / 2) < 5 ? y + d / 2 : y + h / 2 > h0 / 2 ? y + d : y; };
+    page().cells.forEach(function (k) { if (k !== ico && k.vertex && k.parent === o.id && k.geo && !k.geo.relative && !isTextPart(k)) k.geo.y = go(k.geo.y, k.geo.h); });
+    if (!ico) return;
+    if (o.style.sfdIcoBase) { var b = o.style.sfdIcoBase.split(','); b[1] = go(+b[1], ico.geo.h); o.style.sfdIcoBase = b.join(','); }
+    var p = iconPos(o); if (p === 'default' || p === 'hidden') ico.geo.y = go(ico.geo.y, ico.geo.h); else placeIcon(o, p);
+  }
+  // A row became dy taller: the page opens by dy at the foot of that row, all the way across. What is below moves down, zones, side bars
+  // and boxes that span the row grow, what stood on its middle stays on it, and the bends of connectors follow, so rows stay level and straight
+  // lines stay straight. Not for a page whose boxes do not line up at that height (false: only what is under the row moves, see makeRoom).
+  function openRow(row, dy) {
+    var cells = page().cells, sum = function (c) { var y = 0; while (c && c.vertex && c.geo) { y += c.geo.y; c = cellById(c.parent); } return y; };
+    if (isMock(row[0]) || cells.some(function (c) { return c.style && c.style.sfdTree; })) return false;
+    var top = sum(row[0]), Y = top + row[0].geo.h, mid = (top + Y) / 2, own = {}, up = {}, todo = [], ok = true;
+    row.forEach(function (o) { own[o.id] = 1; for (var p = cellById(o.parent); p && p.vertex; p = cellById(p.parent)) up[p.id] = 1; });
+    var by = {}; cells.forEach(function (c) { (by[c.parent] = by[c.parent] || []).push(c); });
+    var walk = function (id, off) {
+      (by[id] || []).forEach(function (c) {
+        var g = c.geo; if (!c.vertex && !c.edge) { walk(c.id, off); return; } if (!g) return;
+        if (c.edge) { (g.points || []).concat(g.sourcePoint || [], g.targetPoint || []).forEach(function (q) { var a = off + q.y, d = a >= Y - 2 ? dy : Math.abs(a - mid) <= 3 ? dy / 2 : 0; if (d) todo.push(function () { q.y += d; }); }); return; }
+        if (g.relative || own[c.id]) return;
+        var t = off + g.y, b = t + g.h, move = function (d) { todo.push(function () { g.y += d; }); };
+        if (t >= Y - 2) move(dy);
+        else if (b <= top + 2) return;
+        else if (up[c.id] || t <= top + 3 && b >= Y - 2 && c.style.shape !== 'image' && !('ellipse' in c.style)) { var z = up[c.id] || isZone(c); todo.push(function () { g.h += dy; if (!z) keepPlace(c, dy); }); if (z) walk(c.id, t); }
+        else if (Math.abs((t + b) / 2 - mid) <= 4) move(dy / 2);
+        else if (b > Y + 2 && !c.style.sfdLabelOf) ok = false;
+      });
+    };
+    cells.forEach(function (c) { if (!c.parent || !cellById(c.parent)) by.top = (by.top || []).concat(c); }); walk('top', 0);
+    if (!ok) return false;
+    todo.forEach(function (f) { f(); });
+    return true;
+  }
   function fitText(c) {
     if (isPill(c)) { fitPill(c); return; }
     if (!c || !c.vertex || !c.geo || c.geo.relative || !c.value || c.style.sfdHeader !== undefined || c.style.part === '1' || isZone(c)) return; // a zone's height follows its contents (zoneFit)
@@ -3143,10 +3258,10 @@
     var row = isMock(c) ? [c] : rowMates(c);
     var H = 0; row.forEach(function (o) { H = Math.max(H, wantH(o)); });
     if (row.every(function (o) { return Math.abs(H - o.geo.h) < 1; })) return;
-    var ls = labelSnap(), moved = {};
-    var grow = row.map(function (o) { var d = H - o.geo.h; o.geo.h = H; return [o, d]; });
+    var ls = labelSnap(), moved = {}, d0 = H - row[0].geo.h, open = row.every(function (o) { return Math.abs(H - o.geo.h - d0) < 1; }) && openRow(row, d0);
+    var grow = row.map(function (o) { var d = H - o.geo.h; o.geo.h = H; if (d && !isMock(o)) keepPlace(o, d); return [o, d]; });
     grow.forEach(function (x) { moved[x[0].id] = 1; });
-    grow.forEach(function (x) { if (Math.abs(x[1]) >= 1) { delete moved[x[0].id]; makeRoom(x[0], x[1], moved); } });
+    if (!open) grow.forEach(function (x) { if (Math.abs(x[1]) >= 1) { delete moved[x[0].id]; makeRoom(x[0], x[1], moved); } });
     labelFix(ls);
   }
   function richFrom(c) { return c.style.html === '1' ? cleanRich(c.value) : esc(c.value || '').replace(/\n/g, '<br>'); }
@@ -3209,7 +3324,7 @@
         all.forEach(function (c) {
           if (v === 'center') delete c.style.align; else c.style.align = v;
           // in a pill, an icon set beside, above or below the text follows it, and the text keeps clear of an icon at the end
-          var p = iconPos(c); if (isOval(c) && iconOf(c) && plain(c.value) && /^(left|right|above|below)$/.test(p)) placeIcon(c, p); else pillGap(c);
+          var p = iconPos(c); if (iconOf(c) && plain(c.value) && /^(left|right|above|below)$/.test(p)) placeIcon(c, p); else pillGap(c);
         });
         inspector.querySelectorAll('.rt-box').forEach(function (bx) { var tt = RT_TARGETS[+bx.getAttribute('data-rt-i')] || []; if (tt[0]) bx.style.textAlign = tt[0].style.align || 'center'; });
         alignState(i); softRender();
@@ -4070,11 +4185,14 @@
   $('#search').addEventListener('keydown', function (e) { if (e.key === 'Enter' && S.matches.length) { centerOn(S.matches[S.matchAt % S.matches.length]); S.matchAt++; } if (e.key === 'Escape') { e.target.value = ''; runSearch(''); e.target.blur(); } });
   function present() { var on = !document.body.classList.contains('present'); document.body.classList.toggle('present', on); try { if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); else if (!on && document.fullscreenElement) document.exitFullscreen(); } catch (err) { /* fullscreen optional */ } setTimeout(fit, 250); if (on) toast('Press Esc or P to leave presentation'); }
   document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && document.body.classList.contains('present')) { document.body.classList.remove('present'); setTimeout(fit, 100); } });
+  var typedIn = false; inspector.addEventListener('focusin', function () { typedIn = false; }); inspector.addEventListener('input', function () { typedIn = true; });
   document.addEventListener('keydown', function (e) {
     var tag = (e.target.tagName || '').toLowerCase();
     var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || !!(e.target.isContentEditable);
     var mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); doExport('html'); return; }
+    // in a field of the panel: Esc leaves the field, and Ctrl+Z before anything is typed there takes back the last change on the diagram
+    if (typing && S.editing && inspector.contains(e.target) && !e.defaultPrevented) { if (e.key === 'Escape') { e.target.blur(); return; } if (mod && !typedIn && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); e.target.blur(); undo(); return; } }
     if (typing) return;
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }

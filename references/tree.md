@@ -82,7 +82,7 @@ works. Choosing the direction that is already on tidies the tree.
 | `levels`               | A name for each level, top first. `role-hierarchy` shows them as level bands, `process-hierarchy` beside L0, L1, L2 in the Key; `false` leaves the bands or level chips out |
 | `axis`                 | `role-hierarchy`, `territory-model`: the words on the arrow bar ("Record access rolls up"); `false` leaves it out                |
 | `nodeWidth`            | Fixed card width in px                                                                                                          |
-| `badge` + `badgeKind`  | On a node: a filled badge ("Release 2") and the kind that colours it                                                            |
+| `badge` + `badgeKind`  | On a node: a badge ("Release 2") and the kind that colours it; a light tint in a process-hierarchy, solid in the others                                                            |
 | `dotted`, `edgeLabel`  | On a child: a dashed line, or words on the line, to its parent                                                                  |
 | `links`, `arrows`      | As above                                                                                                                        |
 

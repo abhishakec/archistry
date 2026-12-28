@@ -64,8 +64,8 @@ export function build(spec, ctx) {
     a.cell = drawCard(d, n, { x: 0, y: 0, w: a.hang ? W - STEM : W, h: H }, inside ? a.up.cell.id : '1', { style });
     if (marks) d.node({ id: d.uid(a.cell.id + '_level'), x: a.cell.geo.w - LW - 8, y: 8, w: LW, h: 18, value: `<b>L${a.depth}</b>`, parent: a.cell.id, connectable: '0', style: lvl(a.depth) });
     if (a.n.badge) {
-      const w = chipW(a.n), c = a.cell.geo, fill = solid(d.kind(a.n.badgeKind || kind, false).strong || hue);
-      d.node({ id: d.uid(a.cell.id + '_badge'), x: c.w - w - 8, y: look.low ? c.h - 24 : 8, w, h: 16, value: `<b>${h(String(a.n.badge))}</b>`, parent: a.cell.id, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: fill, strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 10, fontColor: '#ffffff', whiteSpace: undefined, part: '1' }, look.low ? { sfdBadgePos: 'br' } : {}) });
+      const w = chipW(a.n), c = a.cell.geo, tone = solid(d.kind(a.n.badgeKind || kind, false).strong || hue), grey = /^#(..)\1\1$/.test(tone), fill = look.low ? mixHex(tone, grey ? 0.16 : 0.1) : tone; // under a level chip the badge stays quiet, the words of the card come first (user, 2026-12-28)
+      d.node({ id: d.uid(a.cell.id + '_badge'), x: c.w - w - 8, y: look.low ? c.h - 24 : 8, w, h: 16, value: `<b>${h(String(a.n.badge))}</b>`, parent: a.cell.id, connectable: '0', style: Object.assign({ rounded: '1', arcSize: 8, absoluteArcSize: '1', fillColor: fill, strokeColor: 'none', fontFamily: d.skin.sans, fontSize: 10, fontColor: look.low ? '#5c5c5c' : '#ffffff', whiteSpace: undefined, part: '1' }, look.low ? { sfdBadgePos: 'br', sfdTint: '1' } : {}) });
     }
   }
   for (const a of all) if (a.up && !a.up.box) d.edge({ id: d.uid('t'), source: a.up.cell.id, target: a.cell.id, value: a.n.edgeLabel ? h(a.n.edgeLabel) : '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', endArrow: spec.arrows ? 'block' : 'none', strokeColor: d.ink.line, strokeWidth: 1.2, rounded: '0', labelBackgroundColor: 'none', sfdTl: '1' }, a.n.dotted ? { dashed: '1', dashPattern: '4 3' } : {}) });
