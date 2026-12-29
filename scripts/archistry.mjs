@@ -190,10 +190,11 @@ function printFindings(res, { json, quiet } = {}) {
 const commands = {
   build(pos, opt) {
     const specPath = pos[0];
-    if (!specPath) fail('usage: archistry build <spec.json> [-o <output base>] [--format drawio,html,png,jpg,svg] [--theme light|dark] [--scale 2] [--highlight] [--animate]');
-    const formats = String(opt.format || 'drawio,html').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean).flatMap((f) => (f === 'all' ? ['drawio', 'html', 'png', 'svg'] : f === 'both' ? ['drawio', 'html'] : [f]));
+    if (!specPath) fail('usage: archistry build <spec.json> [-o <output base>] [--format html,drawio,png,jpg,svg] [--theme light|dark] [--scale 2] [--highlight] [--animate]');
+    // HTML only unless asked: the page exports draw.io, PNG, JPG and SVG itself, and convert / export make them later
+    const formats = String(opt.format || 'html').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean).flatMap((f) => (f === 'all' ? ['drawio', 'html', 'png', 'svg'] : f === 'both' ? ['drawio', 'html'] : [f]));
     const odd = formats.find((f) => !['drawio', 'html', 'png', 'jpg', 'jpeg', 'svg'].includes(f));
-    if (odd || !formats.length) fail(`unknown format "${odd || opt.format}": use drawio, html, png, jpg or svg (comma between them)`);
+    if (odd || !formats.length) fail(`unknown format "${odd || opt.format}": use html, drawio, png, jpg or svg (comma between them)`);
     const spec = readSpec(specPath);
     let built;
     try { built = buildOutputs(spec, { cwd: specDir(specPath), theme: opt.theme, highlight: opt.highlight, animate: opt.animate, html: formats.includes('html') }); } catch (e) { const t = resolveType(spec && spec.type); if (t) { showLessons(t.name, console.error); console.error(`HINT  a working spec: archistry init ${t.name}  ·  every field: ${referenceOf(t)}`); console.error(NEXT(t.name)); } fail(e.message, 2); }
@@ -217,11 +218,15 @@ const commands = {
     if (imgs.length) { try { files.push(...writeImages(built.model, base, imgs, { theme: opt.theme, scale: +opt.scale || 2, transparent: !!opt.transparent, pages: 'all' })); } catch (e) { imgError = e.message; } }
     const summary = { ok: res.ok && !imgError, type: built.type.name, engine: built.type.engine, pages: built.model.pages.length, files: files.map((f) => path.resolve(f)), stats: res.stats, errors: res.errors, warnings: res.warnings, findings: res.findings, notes: built.warnings, brand: built.brand || null, imageError: imgError };
     const next = res.errors || res.warnings || flawed(built.warnings) ? NEXT(built.type.name) : null;
+    // files of an earlier build that this one did not write now show an older diagram
+    const older = ['drawio', 'png', 'jpg', 'svg'].map((x) => base + '.' + x).filter((f) => !files.includes(f) && fs.existsSync(f));
+    if (older.length) summary.older = older.map((f) => path.resolve(f));
     if (opt.json) { const l = lessonsFor(built.type.name); if (l.problem) console.error('note: ' + l.problem); if (l.lessons.length) summary.lessons = l.lessons.slice(0, 5).map((x) => x.text); if (next) summary.next = next.slice(6); console.log(JSON.stringify(summary, null, 2)); }
     else {
       console.log(`${res.ok ? 'OK' : 'FAILED'}  ${built.type.name}  ·  ${built.model.pages.length} page${built.model.pages.length > 1 ? 's' : ''}  ·  ${res.stats.map((s) => `${s.nodes} boxes, ${s.edges} connectors, ${s.crossings} crossings`).join(' | ')}${built.brand ? '  ·  brand: ' + built.brand : ''}`);
       showLessons(built.type.name, console.log);
       for (const f of files) console.log('  wrote ' + rel(f));
+      if (older.length) console.log(`  older ${older.map(rel).join(', ')}: not written by this build. Still needed? Add --format`);
       for (const w of built.warnings) console.log('  NOTE    ' + w);
       printFindings(res, opt);
       if (imgError) console.log('  ERROR   image export: ' + imgError);
@@ -455,7 +460,8 @@ const commands = {
 
   archistry types [--stage discover|architect|design|agentforce|build|test|release] [--json]
   archistry init <type> [-o spec.json]                 starter spec for a diagram type
-  archistry build <spec.json> [-o base] [--format drawio,html,png,jpg,svg] [--theme dark] [--scale 2] [--highlight] [--animate] [--json] [--strict]
+  archistry build <spec.json> [-o base] [--format html,drawio,png,jpg,svg] [--theme dark] [--scale 2] [--highlight] [--animate] [--json] [--strict]
+                                           writes the HTML page only, unless --format asks for more
   archistry validate <file.drawio|file.html|spec.json> [--json] [--strict]
   archistry convert <in.drawio|in.html> -o <out.html|out.drawio> [--highlight] [--animate]
   archistry export <in.drawio|in.html|spec.json> -o out.png|out.jpg|out.svg [--scale 2] [--theme dark] [--page N] [--transparent]

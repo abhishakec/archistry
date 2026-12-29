@@ -4,6 +4,16 @@ All notable changes to Archistry. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **A build writes only the HTML page by default.** draw.io, PNG, JPG and SVG
+  files are written when you ask for them (`--format html,drawio,png`), or later
+  with Export in the page, `archistry export` or `archistry convert`. The agent
+  no longer makes a picture to check its own work, which saves tokens. When a
+  file from an earlier build is left behind, the build names it.
+
 ## [2.0.0] - 2026-12-29
 
 All 50 diagram types were redrawn, the HTML page became a full editor, and the

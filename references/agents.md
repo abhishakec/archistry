@@ -41,23 +41,23 @@ node "<skill folder>/scripts/archistry.mjs" <command> ...
 
 ## When something is missing
 
-| Missing              | What to do                                                                                                                                                                                               |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A shell**          | Write the spec file, give the user the exact build command, and say that it has not been built or checked. Do not write the HTML or draw.io file by hand instead                                         |
-| **Node.js 18+**      | `node --version` tells. Ask the user to install it; do not install software yourself                                                                                                                     |
-| **A browser**        | `.drawio`, `.html` and `.svg` still work. Use `--format drawio,html,svg`, and tell the user that Export > PNG in the HTML page makes the image                                                           |
-| **Image viewing**    | Build with `--json`, clear every error, warning and note, check that labels are short and that linked cards share rows. Then say that nobody has looked at the picture and ask the user to open the HTML |
-| **The error stream** | `init` prints lessons there. Run `archistry lessons --type <type>`                                                                                                                                       |
-| **Web access**       | Building never needs it. Only product facts do: say which ones you could not check                                                                                                                       |
-| **A user to ask**    | Use plausible placeholders, set `"illustrative": true`, and list them in the reply                                                                                                                       |
+| Missing              | What to do                                                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **A shell**          | Write the spec file, give the user the exact build command, and say that it has not been built or checked. Do not write the HTML or draw.io file by hand instead               |
+| **Node.js 18+**      | `node --version` tells. Ask the user to install it; do not install software yourself                                                                                           |
+| **A browser**        | `.html`, `.drawio` and `.svg` still work. When an image is wanted, use `--format html,svg`, and tell the user that Export > PNG in the HTML page makes the image               |
+| **Image viewing**    | You do not need it. Build with `--json`, clear every error, warning and note, check that labels are short and that linked cards share rows. Then ask the user to open the HTML |
+| **The error stream** | `init` prints lessons there. Run `archistry lessons --type <type>`                                                                                                             |
+| **Web access**       | Building never needs it. Only product facts do: say which ones you could not check                                                                                             |
+| **A user to ask**    | Use plausible placeholders, set `"illustrative": true`, and list them in the reply                                                                                             |
 
 **A sandbox that blocks programs.** PNG and JPG start a browser and use the
 system's temporary folder; a sandbox can block either one. The build then prints
 `ERROR image export` and still writes the other files. A blocked browser is
-given up after about a minute. So build `drawio,html` first and ask for the
-image in a command of its own, last. Try SVG first. If the user needs a PNG, ask
-your harness for permission to run that one command outside the sandbox. Do not
-turn the sandbox off.
+given up after about a minute. So build the HTML first and, when the user wants
+an image, ask for it in a command of its own, last. Try SVG first. If the user
+needs a PNG, ask your harness for permission to run that one command outside the
+sandbox. Do not turn the sandbox off.
 
 ## Small context: what to read, in this order
 
@@ -73,7 +73,7 @@ turn the sandbox off.
 
 Never load `examples/*.html`, `examples/*.drawio`, `assets/` or `scripts/`: one
 example page is over 500 KB, and nothing in it helps to write a spec. Do not
-print an SVG or HTML output either; look at the PNG.
+print an SVG or HTML output either: the build output tells you what to fix.
 
 ## Agents
 

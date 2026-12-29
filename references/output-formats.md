@@ -12,8 +12,9 @@ spec.json ──build──▶ name.drawio  ◀──convert──▶  name.html
 ## Commands
 
 ```bash
-archistry build spec.json                                  # name.drawio + name.html
-archistry build spec.json --format drawio,html,png         # also an image
+archistry build spec.json                                  # name.html only (the default)
+archistry build spec.json --format html,drawio             # also the draw.io file, when asked for
+archistry build spec.json --format html,png                # also an image, when asked for
 archistry build spec.json --format all -o out/order-flow   # drawio + html + png + svg under another base name
 archistry build spec.json --theme dark --scale 3           # dark HTML and images, 3x pixel density
 
@@ -32,6 +33,14 @@ archistry validate name.drawio                             # lint: also accepts 
 `build` exits 0 when the diagram passed, 2 when it failed, and 3 with `--strict`
 when warnings remain. `--json` prints a machine-readable receipt (files, stats,
 findings).
+
+**Only the HTML is written unless you ask for more.** The page holds the whole
+draw.io model, so nothing is lost: its Export menu, `archistry export` and
+`archistry convert` make the other files at any time. When a `.drawio` or an
+image from an earlier build lies beside the spec and this build did not write
+it, the output names it on a line that starts with `older`: it still shows the
+earlier diagram. Write it again only if the user still needs it, and not over a
+`.drawio` they edited by hand.
 
 ## draw.io file
 

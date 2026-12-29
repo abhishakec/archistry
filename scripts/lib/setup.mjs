@@ -74,7 +74,7 @@ export function blockText(harness, skill) {
       ? '- Invoke the `archistry` skill first (or read `' + skill + '/SKILL.md`) and follow its workflow.'
       : `- Read \`${skill}/SKILL.md\` first and follow its workflow.`,
     `- Build every diagram from a JSON spec: \`${cli} build diagrams/<name>.json\``,
-    '  (writes `.drawio` and `.html`; add `--format drawio,html,png` for images).',
+    '  (writes `.html` only; add `--format html,drawio,png` only when the user asks for those files).',
     '- Every diagram carries the Salesforce header card: a `title` and a',
     '  `subtitle` that states purpose, scope and message.',
     '- Keep specs and outputs in `diagrams/`.',

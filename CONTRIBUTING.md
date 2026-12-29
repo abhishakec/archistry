@@ -109,7 +109,7 @@ existing engine (`canvas`, `flow`, `flowbuilder`, `tree`, `matrix`, `timeline`,
    illustrative (see the authoring rules in `SKILL.md`).
 3. **Build it clean:** `node scripts/archistry.mjs build examples/<type>.json`
    must print `OK` with no `WARNING` lines, and
-   `archistry validate examples/<type>.drawio` must pass.
+   `archistry validate examples/<type>.html` must pass.
 4. **Document it** in the matching `references/<engine>.md`: when to use it, the
    fields that matter, a compact example.
 5. **List it** in the `SKILL.md` catalogue table and, if it belongs in a typical

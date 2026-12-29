@@ -36,8 +36,9 @@
 
 **Archistry** is an AI-agent skill that draws the diagrams a Salesforce project
 needs, from the first discovery workshop to the go-live weekend. Ask your agent
-in plain language; you get a **draw.io file** and an **interactive HTML page**
-you can both keep editing, plus **PNG, JPG or SVG** images for your documents.
+in plain language. **By default you get one file: an interactive HTML diagram**
+you can edit in the browser. **draw.io and image files (PNG, JPG, SVG) are made
+only when you explicitly ask for them**, or when you export them from the page.
 
 <img alt="Note" src="https://img.shields.io/badge/NOTE-5B47C9?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi40Ii8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSI3LjIiIHI9IjEuNSIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxMC44IiB5PSIxMCIgd2lkdGg9IjIuNCIgaGVpZ2h0PSI4IiByeD0iMS4yIiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg%3D%3D">
 
@@ -239,18 +240,26 @@ files, write files and run `node`. Notes per agent are in
 
 ### 3. Open the result
 
-You get `diagrams/<name>.drawio` and `diagrams/<name>.html`, plus any images you
-asked for.
+**The interactive HTML diagram is the default, and the only file you get**:
+`diagrams/<name>.html`. This saves time and tokens. For any other file, ask for
+it explicitly:
+
+| Add this to your request          | You also get           |
+| --------------------------------- | ---------------------- |
+| _"Give me a PNG too"_             | An image (or JPG, SVG) |
+| _"I need it in draw.io"_          | A `.drawio` file       |
+| _"HTML, draw.io and PNG, please"_ | All three              |
 
 - **Open the HTML** in any browser to explore it. Press <kbd>E</kbd> to edit.
-- **Open the .drawio** in draw.io desktop,
+- **Forgot to ask?** Use **Export** in the page for draw.io, PNG, JPG or SVG, or
+  ask your agent later. It makes the file from the HTML, without a new diagram.
+- **Open a .drawio** in draw.io desktop,
   [app.diagrams.net](https://app.diagrams.net/) or VS Code.
 
 <img alt="Tip" src="https://img.shields.io/badge/TIP-No%20agent%3F-1A7F37?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZD0iTTEyIDIuNWE2LjUgNi41IDAgMCAwLTMuOCAxMS44Yy41LjQuOCAxIC44IDEuNlYxN2g2di0xLjFjMC0uNi4zLTEuMi44LTEuNkE2LjUgNi41IDAgMCAwIDEyIDIuNXoiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPHJlY3QgeD0iOSIgeT0iMTkiIHdpZHRoPSI2IiBoZWlnaHQ9IjIuNCIgcng9IjEuMiIgZmlsbD0id2hpdGUiLz48L3N2Zz4%3D&labelColor=5B47C9">
 
 > No agent? Run it by hand: `archistry init solution-architecture -o arch.json`,
-> edit the JSON, then `archistry build arch.json --format drawio,html,png`. See
-> [Commands](#-commands).
+> edit the JSON, then `archistry build arch.json`. See [Commands](#-commands).
 
 ## 📚 Diagram types
 
@@ -731,8 +740,13 @@ Start any of them from a complete example: `archistry init <type>`.
 
 ## ✏️ Edit in draw.io or in the browser
 
-Both files come from the same model, and each converts to the other without
-loss.
+The HTML page is made every time, the draw.io file when you ask for it. Both
+hold the same model, and each converts to the other without loss.
+
+<p align="center">
+  <a href="https://archistry.dev/examples/customer-journey.html?edit"><img src="docs/editor.png" alt="The Archistry editor in a browser: a customer journey with the Diagnose stage selected, the toolbar above it and the Content, Style and Layout panel on the right" width="100%"></a>
+  <br><sub>The editor is part of every HTML page. Click to try it live, or press <kbd>E</kbd> in any diagram.</sub>
+</p>
 
 |               | `diagram.drawio`                                     | `diagram.html`                                                  |
 | ------------- | ---------------------------------------------------- | --------------------------------------------------------------- |
@@ -790,15 +804,15 @@ archistry convert diagram.drawio -o diagram.html     # after editing in draw.io
 
 ## 📷 Images for your documents
 
-| I want                        | Command                                                      |
-| ----------------------------- | ------------------------------------------------------------ |
-| A PNG for Word or Confluence  | `archistry export diagram.drawio -o diagram.png`             |
-| A JPG of my browser edits     | `archistry export diagram.html -o diagram.jpg`               |
-| PNG, JPG and SVG at once      | `archistry export diagram.drawio --format png,jpg,svg`       |
-| A dark-theme image            | `archistry export diagram.drawio -o dark.png --theme dark`   |
-| One page of a multi-page file | `archistry export diagram.drawio -o p2.png --page 2`         |
-| A transparent background      | `archistry export diagram.drawio -o clear.png --transparent` |
-| Print resolution              | `archistry export diagram.drawio -o big.png --scale 4`       |
+| I want                        | Command                                                    |
+| ----------------------------- | ---------------------------------------------------------- |
+| A PNG for Word or Confluence  | `archistry export diagram.html -o diagram.png`             |
+| A JPG of my browser edits     | `archistry export diagram.html -o diagram.jpg`             |
+| PNG, JPG and SVG at once      | `archistry export diagram.html --format png,jpg,svg`       |
+| A dark-theme image            | `archistry export diagram.html -o dark.png --theme dark`   |
+| One page of a multi-page file | `archistry export diagram.html -o p2.png --page 2`         |
+| A transparent background      | `archistry export diagram.html -o clear.png --transparent` |
+| Print resolution              | `archistry export diagram.html -o big.png --scale 4`       |
 
 SVG needs only Node. PNG and JPG use your local Chrome, Edge, Chromium or Brave
 in headless mode (set `ARCHISTRY_BROWSER` to pick one; see
@@ -849,7 +863,7 @@ Each writes a spec you can trim and retitle before `archistry build`.
 ## ⚙️ How it works
 
 <p align="center">
-  <a href="docs/how-it-works.html"><img src="docs/how-it-works.png" alt="How Archistry works: you ask, the agent writes a spec, the engine lays out, applies notation and validates, then writes draw.io, HTML and images" width="100%"></a>
+  <a href="https://archistry.dev/how-it-works.html"><img src="docs/how-it-works.png" alt="How Archistry works in six steps: you ask, the agent picks one of 50 types and writes a spec, the engine lays it out and validates it, then writes an HTML page, which gives you a draw.io file or an image when you want one. Your feedback and failed checks become lessons for the next spec" width="100%"></a>
   <br><sub>Drawn by Archistry itself from <a href="docs/how-it-works.json">this spec</a>. Click to open the interactive version.</sub>
 </p>
 
@@ -941,7 +955,7 @@ alias archistry="node ~/.claude/skills/archistry/scripts/archistry.mjs"
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `archistry types`                                                     | List all 50 diagram types (`--stage architect` to filter)                                                        |
 | `archistry init <type>`                                               | Write a complete starter spec for a type                                                                         |
-| `archistry build <spec.json>`                                         | Build the diagram (`--format drawio,html,png,jpg,svg` or `all`; `--highlight`, `--animate` for the HTML)         |
+| `archistry build <spec.json>`                                         | Build the diagram as HTML (more with `--format html,drawio,png,jpg,svg` or `all`; `--highlight`, `--animate`)    |
 | `archistry validate <file>`                                           | Check a `.drawio`, `.html` or spec for layout and notation problems                                              |
 | `archistry convert <in> -o <out>`                                     | Convert `.drawio` ⇄ `.html`                                                                                      |
 | `archistry export <in> -o <out>`                                      | Save as PNG, JPG or SVG ([options](#-images-for-your-documents))                                                 |
@@ -961,7 +975,7 @@ Say what is wrong with a diagram ("the boxes are uneven", "that arrow points the
 wrong way"). The agent then:
 
 1. fixes the spec and rebuilds, instead of patching the picture;
-2. looks at the new picture to check that the issue is gone;
+2. checks the build output and asks you to look at the new page;
 3. writes a short lesson to `.archistry/lessons.json` in **your project**;
 4. sees that lesson before it draws the next diagram of that type.
 

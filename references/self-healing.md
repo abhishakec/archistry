@@ -7,11 +7,11 @@ folder and nothing leaves the machine.
 
 ## What counts as an issue
 
-| Who notices | Examples                                                                                                                 | `--by`  |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------ | ------- |
-| The user    | "This looks wrong", "too long", "don't do that", "why is this grey?", a corrected name, a hand-edited file sent back     | `user`  |
-| You         | The exported picture shows a cut-off word, uneven boxes, an empty area, a line through a card, a wrong icon or Key entry | `agent` |
-| The tool    | `FAILED`, `ERROR`, `WARNING` or `NOTE` from the CLI, a failed test, an error from the harness                            | `tool`  |
+| Who notices | Examples                                                                                                                                        | `--by`  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| The user    | "This looks wrong", "too long", "don't do that", "why is this grey?", a corrected name, a hand-edited file sent back                            | `user`  |
+| You         | A picture you were asked to make or look at shows a cut-off word, uneven boxes, an empty area, a line through a card, a wrong icon or Key entry | `agent` |
+| The tool    | `FAILED`, `ERROR`, `WARNING` or `NOTE` from the CLI, a failed test, an error from the harness                                                   | `tool`  |
 
 Not an issue: new content ("add the billing system") or a one-off choice ("make
 this one blue"). Do it and move on.
@@ -22,8 +22,10 @@ this one blue"). Do it and move on.
 2. **Fix the spec and rebuild.** Do not edit the `.html` or `.drawio` to hide
    the issue. The exception is a file the user edited by hand and wants to keep:
    work from their file and do not rebuild over it.
-3. **Check.** Export a PNG and look at it. If you cannot view images, read the
-   build output, and say that nobody has looked at the picture yet.
+3. **Check.** Read the build output: every error, warning and note about this
+   issue must be gone. Do not export a PNG for this, because reading a picture
+   costs many tokens. Ask the user to look at the HTML. If they send you a
+   picture or ask you to look yourself, do that.
 4. **Record** the lesson once the fix works. Use the canonical type name.
 5. **Apply it** to the other diagrams of this task that have the same issue.
 6. If it is still wrong after two rounds, stop: keep the version that reads
@@ -161,15 +163,15 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) to send the fix back.
 three boxes, and keep it short from now on."
 
 ```bash
-archistry build diagrams/partner-portal.json --format drawio,html,png
+archistry build diagrams/partner-portal.json
 archistry learn "Keep system-context short: at most four rows, only systems with an arrow" --type system-context --issue "Too tall" --by user
 ```
 
 The three boxes are a one-off; "from now on" is the lesson.
 
-**You see it in the picture.** The build says `OK`, but in the PNG a card title
-breaks inside a word. Shorten the title, move the rest to `sub`, rebuild, look
-again, then:
+**You see it in a picture the user asked for.** The build says `OK`, but in the
+PNG a card title breaks inside a word. Shorten the title, move the rest to
+`sub`, build the PNG again, look, then:
 
 ```bash
 archistry learn "Card titles: no word longer than 14 letters on a tall block" --type solution-architecture --issue "Title broke inside a word" --by agent

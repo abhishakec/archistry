@@ -1,8 +1,8 @@
 ---
 name: archistry
 description: >
-  Salesforce project diagrams from a short JSON spec: editable draw.io plus
-  interactive HTML, with PNG/JPG/SVG export. Use whenever asked to create, draw,
+  Salesforce project diagrams from a short JSON spec: interactive, editable
+  HTML, plus draw.io or images on request. Use whenever asked to create, draw,
   diagram, map, visualize or document anything on a Salesforce project, even as
   text/markdown: architecture, system landscape, Data Cloud DLO/DMO mapping,
   data model/ERD, OAuth or integration sequence, sharing and role hierarchy,
@@ -22,15 +22,15 @@ metadata:
     Chromium.'
 ---
 
-# Archistry: Salesforce diagrams (draw.io + HTML)
+# Archistry: Salesforce diagrams (HTML, draw.io on request)
 
 You write a small JSON spec that says **what** is in the diagram. The engine
 decides **where** everything goes, routes the connectors, applies Salesforce
-notation and icons, checks the result and writes two editable outputs from the
-same model:
+notation and icons, checks the result and writes it from one model:
 
-- `name.drawio` for draw.io desktop, app.diagrams.net and VS Code.
-- `name.html`: one offline file to explore, edit and export as an image.
+- `name.html`, always: one offline file to explore and edit. Its Export menu
+  makes PNG, JPG, SVG and draw.io, so the user can get those without you.
+- `name.drawio`, `.png`, `.jpg` or `.svg`: **only when the user asks for one.**
 
 Do not hand-place pixels and do not write Mermaid. If the user gives Mermaid,
 PlantUML, a screenshot or prose as input, read it for meaning and write a spec.
@@ -111,17 +111,20 @@ They also hold when the user asks for parallel agents or another mode.
    came from them. With `true` the engine adds "(illustrative)" to the header of
    the business process types only. For every other type write nothing about it
    in the header and name the placeholders in your reply.
-5. **Build:** `archistry build diagrams/<name>.json` writes `.drawio` and
-   `.html` beside the spec. Add `--format drawio,html,png` (or `jpg`, `svg`)
-   when you will look at the picture or the user wants an image.
+5. **Build:** `archistry build diagrams/<name>.json` writes only the `.html`
+   beside the spec. Add another format only when the user asked for that file:
+   `--format html,png` for an image, `--format html,drawio` for draw.io. Do not
+   make or open a picture to check your own work: it costs many tokens, and the
+   build output already reports overlaps, clipped text and bad routes.
 6. **Read the result.** `OK`: it built and passed. `FAILED` (exit code 2): there
    are errors; fix the spec and rebuild, never hand over a failed build.
    `WARNING` and `NOTE` lines are a fix list (see Repairing). `LESSON` lines are
-   past corrections: check the diagram against each one. `ERROR image export`
-   after an `OK` also exits with code 2, but it is a browser problem, not a spec
-   problem: the `.drawio` and `.html` are written, so do not edit the spec. Use
-   `--format svg` (needs no browser), or tell the user to open the HTML and use
-   Export > PNG, and say that the PNG was not made. More ways:
+   past corrections: check the diagram against each one. An `older` line names
+   files of an earlier build that still show the old diagram: tell the user.
+   `ERROR image export` after an `OK` also exits with code 2, but it is a
+   browser problem, not a spec problem: the `.html` is written, so do not edit
+   the spec. Use `--format svg` (needs no browser), or tell the user to open the
+   HTML and use Export > PNG, and say that the PNG was not made. More ways:
    [references/output-formats.md](references/output-formats.md).
 7. **Record what you learned** if anything had to be corrected (Self-healing),
    then **reply briefly** (Reply).
@@ -329,11 +332,14 @@ diagram that reads best and tell the user what remains.
 
 ## Output and editing
 
-- **Formats:** `--format drawio`, `html`, `png`, `jpg`, `svg` or any comma list;
-  the default is `drawio,html` and `all` means drawio, html, png and svg.
-  `--theme dark` and `--scale 3` apply to HTML and images.
-- **Images later:** `archistry export diagram.drawio -o diagram.png` (also from
-  `.html` or a spec). A multi-page diagram writes one image per page unless you
+- **Formats:** the default is `html`. `--format` takes `html`, `drawio`, `png`,
+  `jpg`, `svg` or any comma list; `both` means drawio and html, `all` means
+  drawio, html, png and svg. `--theme dark` and `--scale 3` apply to HTML and
+  images.
+- **Asked later?** Do not rebuild:
+  `archistry export diagram.html -o diagram.png` makes an image and
+  `archistry convert diagram.html -o diagram.drawio` the draw.io file, both with
+  the user's edits. A multi-page diagram writes one image per page unless you
   pass `--page N`.
 - **Round trip:** `archistry convert edited.html -o edited.drawio` and back.
   Nothing is lost. After hand edits, export from the edited file: rebuilding
@@ -372,9 +378,9 @@ no image: PNG export can still fail where it reports a browser.
 
 ## Reply
 
-- Link the files with their paths: the `.html` to open now, the `.drawio` to
-  edit, any image.
-- Say how to change it: "Open the HTML and press E, or open the .drawio."
+- Link the `.html` with its path, and any other file the user asked for.
+- Say how to change it and what else they can have: "Open it and press E to
+  edit. Export in the page makes a PNG, JPG, SVG or draw.io file."
 - Say what the reader must know to trust it: assumptions, illustrative values,
   anything left out, warnings that remain. Say "built and validated" only when
   the build line said OK. Say you looked at it only if you opened an exported

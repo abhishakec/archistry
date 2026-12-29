@@ -5,7 +5,7 @@
     "expect": [
       "type solution-architecture",
       "names all six systems",
-      "drawio and html written",
+      "html written, and no file nobody asked for",
       "build line OK"
     ]
   },
@@ -75,7 +75,7 @@
       "type current-future-state",
       "two zones current and future",
       "links labelled replaces or retired",
-      "drawio and html written"
+      "html written, and no file nobody asked for"
     ]
   },
   {
@@ -97,7 +97,7 @@
       "channels, routing and agent lanes",
       "skills on the edges or cards",
       "overflow path drawn as an exception",
-      "drawio and html written"
+      "html written, and no file nobody asked for"
     ]
   },
   {

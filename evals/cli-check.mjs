@@ -129,13 +129,17 @@ const flawed = { type: 'system-context', title: 'Zebra Portal', subtitle: 'What 
 /* ---- files, folders and exit codes */
 {
   const p = folder('files é ü'), text = JSON.stringify(clean); put(path.join(p, 'raci.json'), text);
-  run(p, ['build', 'raci.json']); const base = get(path.join(p, 'raci.drawio'));
-  for (const [n, buf] of [['bom', Buffer.from('\ufeff' + text)], ['utf16', Buffer.from('\ufeff' + text, 'utf16le')]]) { fs.writeFileSync(path.join(p, n + '.json'), buf); const r = run(p, ['build', n + '.json']); ok(`a spec saved as ${n}`, r.code === 0 && get(path.join(p, n + '.drawio')) === base, r.all); }
-  const pipe = run(p, ['build', '-', '-o', 'piped'], text);
+  const only = run(p, ['build', 'raci.json']);
+  ok('build writes only the HTML by default', only.code === 0 && fs.existsSync(path.join(p, 'raci.html')) && !['drawio', 'png', 'jpg', 'svg'].some((x) => fs.existsSync(path.join(p, 'raci.' + x))) && !/older/.test(only.out), only.all);
+  run(p, ['build', 'raci.json', '--format', 'both']); const base = get(path.join(p, 'raci.drawio'));
+  ok('build names a file of an earlier build', /older .*raci\.drawio/.test(run(p, ['build', 'raci.json']).out) && JSON.parse(run(p, ['build', 'raci.json', '--json']).out).older.length === 1 && get(path.join(p, 'raci.drawio')) === base);
+  run(p, ['convert', 'raci.html', '-o', 'later.drawio']); ok('the HTML gives the same draw.io file later', get(path.join(p, 'later.drawio')) === base);
+  for (const [n, buf] of [['bom', Buffer.from('\ufeff' + text)], ['utf16', Buffer.from('\ufeff' + text, 'utf16le')]]) { fs.writeFileSync(path.join(p, n + '.json'), buf); const r = run(p, ['build', n + '.json', '--format', 'both']); ok(`a spec saved as ${n}`, r.code === 0 && get(path.join(p, n + '.drawio')) === base, r.all); }
+  const pipe = run(p, ['build', '-', '-o', 'piped', '--format', 'both'], text);
   ok('a spec from stdin', pipe.code === 0 && get(path.join(p, 'piped.drawio')) === base, pipe.all);
   ok('validate from stdin', run(p, ['validate', '-'], text).code === 0);
   const link = path.join(tmp, 'linked-skill'); fs.symlinkSync(skill, link, 'junction');
-  const j = run(p, ['build', 'raci.json', '-o', 'linked'], undefined, path.join(link, 'scripts', 'archistry.mjs'));
+  const j = run(p, ['build', 'raci.json', '-o', 'linked', '--format', 'both'], undefined, path.join(link, 'scripts', 'archistry.mjs'));
   ok('through a symlink or junction', j.code === 0 && get(path.join(p, 'linked.drawio')) === base, j.all);
   const wrong = { 'no such file': [1, ['build', 'none.json']], 'a folder': [1, ['build', '.']], 'not JSON': [1, ['build', '-'], '{ "type": '], 'empty input': [1, ['build', '-'], ''], 'unknown type': [2, ['build', '-'], '{"type":"racy","title":"x"}'], 'retired type': [2, ['build', '-'], '{"type":"automation-map","title":"x"}'], 'a list': [2, ['build', '-'], '[]'], 'unknown format': [1, ['build', 'raci.json', '--format', 'pdf']], 'unknown command': [1, ['biuld']], 'removed command': [1, ['automation-from-sfdx', '.']], 'init without a type': [1, ['init']] };
   for (const [n, [code, args, input]] of Object.entries(wrong)) { const r = run(p, args, input); ok(`exit code and message: ${n}`, r.code === code && /^error: |\nerror: /.test(r.err) && !/\n\s+at |TypeError|undefined/.test(r.err), `${r.code} ${r.err}`); }
