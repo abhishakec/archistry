@@ -5,94 +5,121 @@
   "illustrative": true,
   "layout": "canvas",
   "lineLabels": {
-    "main": "Main user journey",
-    "api": "System interface",
-    "dashed": "Batch return",
-    "data": "Use / read",
+    "main": "Main journey: a deal is registered",
+    "api": "System connection",
     "focal": false
   },
   "legendLabels": {
     "user": "Person",
-    "salesforce": "Salesforce",
-    "security": "Identity",
-    "external": "Other system",
-    "engagement": "Marketing",
-    "data": "Data 360"
+    "salesforce": "Salesforce product",
+    "external": "Other system"
   },
   "zones": [
-    { "id": "people", "label": "People", "kind": "user" },
-    { "id": "scope", "label": "In scope", "kind": "salesforce" },
-    { "id": "ext", "label": "Depends on", "kind": "external" }
+    {
+      "id": "partner",
+      "label": "Partner company",
+      "kind": "user"
+    },
+    {
+      "id": "ours",
+      "label": "Our company",
+      "kind": "user"
+    },
+    {
+      "id": "scope",
+      "label": "System in scope",
+      "kind": "salesforce"
+    },
+    {
+      "id": "sf",
+      "label": "Salesforce platform",
+      "kind": "salesforce"
+    },
+    {
+      "id": "other",
+      "label": "Other systems",
+      "kind": "external"
+    }
   ],
   "cards": [
     {
       "id": "rep",
-      "zone": "people",
+      "zone": "partner",
       "col": 0,
       "row": 0,
       "label": "Partner sales rep",
-      "lines": ["Registers deals"],
-      "icon": "tile/briefcase:blue",
+      "lines": ["Sells to end customers"],
+      "icon": "avatar/short_dark",
       "role": "channel"
     },
     {
       "id": "mkt",
-      "zone": "people",
+      "zone": "partner",
       "col": 0,
       "row": 1,
       "label": "Partner marketer",
-      "lines": ["Requests market funds"],
-      "icon": "tile/megaphone:orange",
+      "lines": ["Runs local campaigns"],
+      "icon": "avatar/ponytail_blonde",
       "role": "channel"
     },
     {
       "id": "learn",
-      "zone": "people",
+      "zone": "partner",
       "col": 0,
       "row": 2,
       "label": "Partner learner",
-      "lines": ["Takes courses"],
-      "icon": "tile/graduation_cap:purple",
-      "role": "channel"
-    },
-    {
-      "id": "pam",
-      "zone": "people",
-      "col": 0,
-      "row": 3,
-      "label": "Account manager",
-      "lines": ["Approves deals and funds"],
-      "icon": "tile/handshake:green",
-      "role": "channel"
-    },
-    {
-      "id": "ops",
-      "zone": "people",
-      "col": 0,
-      "row": 4,
-      "label": "Channel operations",
-      "lines": ["Onboards partners"],
-      "icon": "tile/users:teal",
-      "role": "channel"
-    },
-    {
-      "id": "sup",
-      "zone": "people",
-      "col": 0,
-      "row": 5,
-      "label": "Support agent",
-      "lines": ["Answers partner cases"],
-      "icon": "tile/headset:pink",
+      "lines": ["Earns certifications"],
+      "icon": "avatar/curly_dark",
       "role": "channel"
     },
     {
       "id": "dist",
-      "zone": "people",
+      "zone": "partner",
       "col": 0,
-      "row": 6,
+      "row": 3,
       "label": "Distributor admin",
       "lines": ["Manages sub-partners"],
-      "icon": "tile/building_2:navy",
+      "icon": "avatar/grey_short",
+      "role": "channel"
+    },
+    {
+      "id": "pam",
+      "zone": "ours",
+      "col": 0,
+      "row": 4,
+      "label": "Channel manager",
+      "lines": ["Owns partner accounts"],
+      "icon": "avatar/beard_glasses",
+      "role": "channel"
+    },
+    {
+      "id": "cmm",
+      "zone": "ours",
+      "col": 0,
+      "row": 5,
+      "label": "Channel marketer",
+      "lines": ["Owns the fund budget"],
+      "icon": "avatar/bob_black",
+      "role": "channel"
+    },
+    {
+      "id": "ops",
+      "zone": "ours",
+      "col": 0,
+      "row": 6,
+      "label": "Channel operations",
+      "lines": ["Onboards partners"],
+      "icon": "avatar/headscarf",
+      "role": "channel"
+    },
+    {
+      "id": "sup",
+      "zone": "ours",
+      "col": 0,
+      "row": 7,
+      "label": "Support agent",
+      "lines": ["Answers partner cases"],
+      "icon": "avatar/agent_headset",
       "role": "channel"
     },
     {
@@ -100,91 +127,106 @@
       "zone": "scope",
       "col": 1,
       "row": 0,
+      "rows": 8,
       "label": "Partner Portal",
       "lines": [
-        "Experience Cloud",
+        "Experience Cloud site",
         "Deal registration",
         "Lead distribution",
-        "Development funds",
-        "Training"
+        "Marketing funds",
+        "Training",
+        "Case support"
       ],
       "icon": "product/experience_cloud",
-      "rows": 7,
       "role": "focal"
     },
     {
       "id": "crm",
-      "zone": "ext",
+      "zone": "sf",
       "col": 2,
       "row": 0,
       "label": "Sales Cloud",
-      "lines": ["Accounts, opportunities"],
+      "lines": ["Accounts, leads, deals"],
       "icon": "product/sales_cloud",
       "role": "external",
       "kind": "salesforce"
     },
     {
       "id": "mc",
-      "zone": "ext",
+      "zone": "sf",
       "col": 2,
       "row": 1,
       "label": "Marketing Cloud",
-      "lines": ["Partner communications"],
+      "lines": ["Partner campaigns"],
       "icon": "product/marketing_cloud",
       "role": "external",
-      "kind": "engagement"
+      "kind": "salesforce"
     },
     {
-      "id": "lms",
-      "zone": "ext",
+      "id": "svc",
+      "zone": "sf",
       "col": 2,
       "row": 2,
-      "label": "Learning platform",
-      "lines": ["Courses, certifications"],
-      "icon": "tile/book_open:purple",
-      "role": "external"
-    },
-    {
-      "id": "erp",
-      "zone": "ext",
-      "col": 2,
-      "row": 3,
-      "label": "SAP ERP",
-      "lines": ["Pricing, orders, rebates"],
-      "icon": "brand/sap_logo",
-      "role": "external"
-    },
-    {
-      "id": "sign",
-      "zone": "ext",
-      "col": 2,
-      "row": 4,
-      "label": "E-signature",
-      "lines": ["Partner agreements"],
-      "icon": "tile/file_check:orange",
-      "role": "external"
-    },
-    {
-      "id": "idp",
-      "zone": "ext",
-      "col": 2,
-      "row": 5,
-      "label": "Identity provider",
-      "lines": ["Okta, SAML SSO"],
-      "icon": "brand/okta",
+      "label": "Service Cloud",
+      "lines": ["Cases and knowledge"],
+      "icon": "product/service_cloud",
       "role": "external",
-      "kind": "security"
+      "kind": "salesforce"
     },
     {
       "id": "dc",
-      "zone": "ext",
+      "zone": "sf",
       "col": 2,
-      "row": 6,
+      "row": 3,
       "label": "Data 360",
       "lines": ["Partner activity profile"],
       "icon": "product/data_360",
       "role": "external",
-      "kind": "data"
+      "kind": "salesforce"
+    },
+    {
+      "id": "lms",
+      "zone": "other",
+      "col": 2,
+      "row": 4,
+      "label": "Learning platform",
+      "lines": ["Courses, certifications"],
+      "icon": "tile/book_open:purple",
+      "role": "external",
+      "kind": "external"
+    },
+    {
+      "id": "erp",
+      "zone": "other",
+      "col": 2,
+      "row": 5,
+      "label": "SAP ERP",
+      "lines": ["Prices, orders, rebates"],
+      "icon": "brand/sap_logo",
+      "role": "external",
+      "kind": "external"
+    },
+    {
+      "id": "sign",
+      "zone": "other",
+      "col": 2,
+      "row": 6,
+      "label": "E-signature",
+      "lines": ["Partner agreements"],
+      "icon": "tile/file_check:orange",
+      "role": "external",
+      "kind": "external"
+    },
+    {
+      "id": "idp",
+      "zone": "other",
+      "col": 2,
+      "row": 7,
+      "label": "Identity provider",
+      "lines": ["Partner sign-in"],
+      "icon": "brand/okta",
+      "role": "external",
+      "kind": "external"
     }
   ],
   "links": [
@@ -194,18 +236,88 @@
       "label": "Registers deals",
       "role": "main"
     },
-    { "from": "mkt", "to": "portal", "label": "Requests funds" },
-    { "from": "learn", "to": "portal", "label": "Learns" },
-    { "from": "pam", "to": "portal", "label": "Approves" },
-    { "from": "ops", "to": "portal", "label": "Administers" },
-    { "from": "sup", "to": "portal", "label": "Supports" },
-    { "from": "dist", "to": "portal", "label": "Manages" },
-    { "from": "portal", "to": "crm", "label": "Shares records" },
-    { "from": "portal", "to": "mc", "label": "Notifications", "role": "api" },
-    { "from": "lms", "to": "portal", "label": "Completions", "role": "dashed" },
-    { "from": "portal", "to": "erp", "label": "Price lookup", "role": "api" },
-    { "from": "portal", "to": "sign", "label": "Agreements", "role": "api" },
-    { "from": "portal", "to": "idp", "label": "Authenticates", "role": "api" },
-    { "from": "portal", "to": "dc", "label": "Activity events", "role": "api" }
+    {
+      "from": "mkt",
+      "to": "portal",
+      "label": "Requests campaign funds"
+    },
+    {
+      "from": "learn",
+      "to": "portal",
+      "label": "Takes courses"
+    },
+    {
+      "from": "dist",
+      "to": "portal",
+      "label": "Adds partner users"
+    },
+    {
+      "from": "pam",
+      "to": "portal",
+      "label": "Approves deals"
+    },
+    {
+      "from": "cmm",
+      "to": "portal",
+      "label": "Approves fund requests"
+    },
+    {
+      "from": "ops",
+      "to": "portal",
+      "label": "Sets up new partners"
+    },
+    {
+      "from": "sup",
+      "to": "portal",
+      "label": "Replies to cases"
+    },
+    {
+      "from": "portal",
+      "to": "crm",
+      "label": "Creates opportunities",
+      "role": "main"
+    },
+    {
+      "from": "portal",
+      "to": "mc",
+      "label": "Triggers partner emails",
+      "role": "api"
+    },
+    {
+      "from": "portal",
+      "to": "svc",
+      "label": "Opens support cases",
+      "role": "api"
+    },
+    {
+      "from": "portal",
+      "to": "dc",
+      "label": "Sends activity data",
+      "role": "api"
+    },
+    {
+      "from": "lms",
+      "to": "portal",
+      "label": "Returns course results",
+      "role": "api"
+    },
+    {
+      "from": "portal",
+      "to": "erp",
+      "label": "Looks up prices",
+      "role": "api"
+    },
+    {
+      "from": "portal",
+      "to": "sign",
+      "label": "Sends agreements",
+      "role": "api"
+    },
+    {
+      "from": "portal",
+      "to": "idp",
+      "label": "Verifies sign-in",
+      "role": "api"
+    }
   ]
 }

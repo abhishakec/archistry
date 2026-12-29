@@ -3,7 +3,7 @@
 // can run and what grounds them. Topics that carry "steps" get their own Agent Instruction Diagram page,
 // linked from the topic box (drill-down). Approach inspired by Elements.cloud's AIM / AID diagrams.
 // Golden look: soft mono-caps zones for people, the agent and data & systems; hairline cards with icons; grey connectors.
-import { band as bandTint, Diagram, finishPage, measure, measureCard, drawCard, cardStyle, h, small, up10, up20, snap10, textWidth, wrapPlain, GOLDEN, bodyGap, LOOK, zoneBox, tile, tileH, tint } from '../dsl.mjs';
+import { band as bandTint, Diagram, finishPage, measure, measureCard, drawCard, cardStyle, h, small, up10, up20, snap10, textWidth, wrapPlain, GOLDEN, bodyGap, LOOK, zoneBox, zoneLine, tile, tileH, tint } from '../dsl.mjs';
 import { drawAid } from './flow.mjs';
 
 const ACTION_KINDS = {
@@ -24,7 +24,7 @@ const wrapChars = (text, n) => { const out = []; let cur = ''; for (const w of S
 // zones with a bold sentence-case label. This page was its reference.
 const SUB = LOOK.sub, GREYLINE = LOOK.greyline;
 const lbl = (t) => h(String(t));
-const zone = zoneBox;
+const zone = (d, id, x, y, w, hh, label, fill, stroke, o = {}) => zoneBox(d, id, x, y, w, hh, label, fill, zoneLine(stroke), Object.assign({}, o, { strokeWidth: 1 }));
 
 export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);

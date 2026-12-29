@@ -3,7 +3,7 @@
 // left; white cards on a 24-column grid; every connector is one straight line, so linked cards must share columns (or a row).
 // Spec: { layers: [{ label, sub, cards: [{ id, label, sub, icon, kind, col, span, row, rows, chips: [name | { label, icon }], chipCols,
 //   cards: [...] (a container with a grid of its own) }] }], links: [{ from, to, label, role: "copy" | "live" | "out", both, at }] }
-import { Diagram, finishPage, h, measure, resolveIcon, productIcon, wash, solid, LOOK } from '../dsl.mjs';
+import { Diagram, finishPage, h, measure, resolveIcon, productIcon, wash, solid, LOOK, zoneLine } from '../dsl.mjs';
 
 const U = 54, COLS = 24, LABEL_W = 176, GAP = 14, PAD = 16, LINK_GAP = 50, BLOCK = '#4f46c8', DETAIL = '#36425c';
 const LINES = {
@@ -51,7 +51,7 @@ export function build(spec, ctx) {
     for (const i of g.items) {
       const c = i.c, col = kindOf(c), box = !!i.in, x = ox + i.x, y = oy + i.y;
       const chips = i.chips && i.chips.length, open = box || chips;
-      const cell = d.node({ id: d.uid(c.id || 'card'), x, y, w: i.w, h: i.bh, value: text(c), parent, tooltip: c.tooltip, link: c.link, style: Object.assign({ rounded: '1', arcSize: 16, absoluteArcSize: '1', strokeColor: col, strokeWidth: box ? 2 : LOOK.stroke, fontFamily: sans, fontSize: 13, fontColor: INK, align: 'left', verticalAlign: open ? 'top' : 'middle', spacingTop: open ? 9 : 0, spacingLeft: c.icon ? 50 : 14, spacingRight: 8, whiteSpace: 'wrap', container: '1', collapsible: '0', recursiveResize: '0' }, inner ? { fillColor: wash(col), sfdTint: '1' } : { fillColor: '#ffffff' }) });
+      const cell = d.node({ id: d.uid(c.id || 'card'), x, y, w: i.w, h: i.bh, value: text(c), parent, tooltip: c.tooltip, link: c.link, style: Object.assign({ rounded: '1', arcSize: 16, absoluteArcSize: '1', strokeColor: box ? zoneLine(col) : col, strokeWidth: box ? 1 : LOOK.stroke, fontFamily: sans, fontSize: 13, fontColor: INK, align: 'left', verticalAlign: open ? 'top' : 'middle', spacingTop: open ? 9 : 0, spacingLeft: c.icon ? 50 : 14, spacingRight: 8, whiteSpace: 'wrap', container: '1', collapsible: '0', recursiveResize: '0' }, inner ? { fillColor: wash(col), sfdTint: '1' } : { fillColor: '#ffffff' }) });
       if (c.icon) d.icon(resolveIcon(c.icon) ? c.icon : 'generic/' + c.icon, 12, open ? 11 + Math.round((i.head - 28) / 2) : Math.round((i.bh - 28) / 2), 28, cell.id);
       if (box) draw(i.in, 14, 12 + i.head + 10, cell.id, true);
       else if (chips) {

@@ -84,6 +84,7 @@ export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps =
   const maxRow = Math.max(0, ...rowSet);
   const extra = new Array(maxRow + 2).fill(0); // extra[k]: added before integer row k
   const yOf = (r) => { const k = Math.floor(r); let y = 0; for (let i = 1; i <= k; i++) y += pitch + extra[i]; return y + (r - k) * pitch; };
+  const endOf = (r) => { const k = Math.floor(r + 1e-6); return k >= 1 && r - k < 1e-6 ? yOf(k - 1) + pitch : yOf(r); }; // where a span ends: the extra room before the next row is not part of it
   const zoneExtent = (z) => {
     const m = cs.filter((c) => c.zone === z.id);
     if (!m.length) return null;
@@ -111,14 +112,14 @@ export function layoutGrid({ zones = [], cards = [], links = [], T, columnGaps =
       if (a === b) continue;
       const ea = ext.get(a.id), eb = ext.get(b.id);
       if (!ea || !eb || ea.r1 > eb.r0 + 1e-6 || ea.c1 < eb.c0 || eb.c1 < ea.c0) continue; // not stacked in overlapping columns
-      const bottomA = yOf(ea.r1) - rg, topB = yOf(eb.r0);
+      const bottomA = endOf(ea.r1) - rg, topB = yOf(eb.r0);
       const dist = topB - bottomA;
       if (dist < NEED - 0.5) { extra[Math.max(1, Math.floor(eb.r0 + 1e-6))] += NEED - dist; changed = true; }
     }
     if (!changed) break;
   }
   const slotTop = (c) => yOf(c.row);
-  const slotH = (c) => (fitSpans ? yOf(c.row + c.rows) - yOf(c.row) - rg : c.rows * slot + (c.rows - 1) * rg); // fitSpans: a spanning card also covers any extra gap opened inside its span
+  const slotH = (c) => (fitSpans ? endOf(c.row + c.rows) - yOf(c.row) - rg : c.rows * slot + (c.rows - 1) * rg); // fitSpans: a spanning card also covers any extra gap opened inside its span
   for (const c of cs) {
     const colx = colX.get(c.col), cw = colW.get(c.col);
     c.w = c.w || cw;

@@ -1,6 +1,6 @@
 // tables.mjs — golden card-tables + notated relationships.
 // Powers: data-model (Salesforce ERD notation) and class-diagram (UML, for Apex).
-import { Diagram, finishPage, h, small, snap10, clamp, textWidth, resolveIcon, GOLDEN, LOOK, zoneBox, tileValue, wash } from '../dsl.mjs';
+import { Diagram, finishPage, h, small, snap10, clamp, textWidth, resolveIcon, GOLDEN, LOOK, zoneBox, zoneLine, tileValue, wash } from '../dsl.mjs';
 
 const MONO = GOLDEN.mono, SANS = GOLDEN.sans;
 const up4 = (v) => Math.ceil(v / 4 - 1e-9) * 4;
@@ -253,7 +253,7 @@ export function build(spec, ctx) {
   // ---- draw
   const zk = d.kind('external', false);
   for (const z of zoneFrames) {
-    zoneBox(d, 'domain_' + z.label, z.x, z.y, z.w, z.h, z.label, zk.fill, zk.strong || zk.stroke);
+    zoneBox(d, 'domain_' + z.label, z.x, z.y, z.w, z.h, z.label, zk.fill, zoneLine(zk.strong || zk.stroke), { strokeWidth: 1 });
     d.soft.push({ x: z.x, y: z.y, w: Math.min(z.w, 200), h: 34, cost: 14 });
   }
   const part = (extra) => Object.assign({ fillColor: 'none', strokeColor: 'none', part: '1', whiteSpace: undefined, spacingLeft: 0, spacingRight: 0 }, extra);

@@ -102,8 +102,8 @@ embedded in the output, so they render anywhere with nothing to install.
 | `doctype/`  | File types                                       | `doctype/csv`, `doctype/pdf`, `doctype/excel`                                                                                                                                           |
 | `avatar/`   | People for personas: 16 round faces, own artwork (MIT) | `avatar/long_dark`, `avatar/grey_beard`, `avatar/agent_headset`, `avatar/technician_cap` |
 
-Use an `avatar/` for a persona only (`customer-journey`, `service-blueprint`,
-`persona-map`), not for teams or departments. Pick the face that suits the
+Use an `avatar/` for a person only (`customer-journey`, `service-blueprint`,
+`persona-map`, the people in a `system-context`), not for teams or departments. Pick the face that suits the
 person described; ask or choose freely when nothing is known. A diagram with an
 avatar offers all of them in the editor's icon picker. To add one, put a round
 100 x 100 SVG in `assets/icons/avatars/`: its file name is its key.

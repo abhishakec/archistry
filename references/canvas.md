@@ -66,7 +66,8 @@ Every type on this page follows the same rules; you do not set sizes for them.
 - A connector between two boxes on the same row runs straight. Put a supporting
   chain (quality checks, security, data, release tools) in one zone under the
   main band, one box per column, so its links to the band run straight up.
-- A hub (`"role": "focal"`) over three rows or more gets a large icon and title.
+- A card over two rows or more is a tall block: large icon on top, title and
+  lines centred under it (see Tall blocks).
   Keep the longest word of its title short.
 - `lineLabels.focal: false` leaves the hub out of the key.
 - Icons are in colour: product, `standard/` and `brand/` icons, and
@@ -89,7 +90,7 @@ the hub, then the connected systems and the gaps.
   pink) as border and fill. Containers have a hairline border; every status box
   stands clear of its zone in light and dark mode, and its badge is solid with
   white text. The hub takes `"role": "focal"` and `rows` over all the rows it
-  serves; from three rows up it gets a large icon and title.
+  serves, and is drawn as a tall block.
 - The gaps between the zones are all equal: the longest label on a connector
   between two zones sets them. Keep those labels to two or three words.
 - Use colour icons: product and `standard/` icons for Salesforce, `brand/` for
@@ -197,3 +198,28 @@ and repeat until none remain. Do not hand over a diagram with geometry NOTEs.
 
 Two links between the same pair of cards (a call and its return) can crowd each
 other; prefer one link, or put the return on a different card.
+
+## Tall blocks
+
+A card with `rows` of 2 or more and an icon is drawn as a tall block, not as a
+common card: a large icon on top, then the title and the detail lines, centred
+in the block. Use it for the one system the others connect to. Keep its `lines`
+short, three to six.
+
+## Containers
+
+Zone borders are 1px and lighter than the borders of the cards inside, so the
+cards come first. Two zones may stand directly under each other in one column:
+the gap between them is made for you.
+
+## System context
+
+- Only the system in scope, its people and the systems it connects to directly.
+  No protocols or products behind them: someone outside IT should follow it.
+- Group people and systems by who owns them (partner company, our company;
+  Salesforce platform, other systems).
+- People get a face (`avatar/<name>`), systems a product or tile icon, so the
+  two are told apart at a glance.
+- One arrow, one direction, one short phrase that says what happens
+  (`Registers deals`, `Looks up prices`), never `Uses` or a single noun.
+- Every card says in one line what the person or system does.

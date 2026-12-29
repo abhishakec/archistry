@@ -390,6 +390,8 @@ export function measureCard(d, c, o = {}) {
 // line, tinted fills and rounder corners; zones and lanes carry a bold sentence-case label at the top left.
 export const LOOK = { sub: '#5c5c5c', greyline: '#969492', title: 13, detail: 11, icon: 32, cardArc: 16, zoneArc: 20, stroke: 1.5 };
 const lookLbl = (t) => h(String(t));
+/** The border of a container: 1px and lighter than the boxes inside, so those come first. */
+export const zoneLine = (hex) => mixHex(hex, 0.5);
 export function zoneBox(d, id, x, y, w, hh, label, fill, stroke, o = {}) {
   return d.node({ id: d.uid(id), x, y, w, h: hh, value: label ? `<b>${lookLbl(label)}</b>` : '', connectable: '0', style: Object.assign({ rounded: '1', arcSize: LOOK.zoneArc, absoluteArcSize: '1', fillColor: fill, strokeColor: stroke, strokeWidth: LOOK.stroke, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'top', spacingLeft: 14, spacingTop: 9, container: '1', collapsible: '0', recursiveResize: '0' }, o) });
 }
@@ -563,7 +565,7 @@ export function drawCard(d, c, box, parent = '1', o = {}) {
   const style = Object.assign({ rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: st.fill, strokeColor: st.stroke, strokeWidth: st.w, fontFamily: d.skin.sans, fontColor: d.ink.text, fontSize: LOOK.title, align: 'left', verticalAlign: 'middle', spacingLeft: P.l, spacingRight: P.r, container: '1', collapsible: '0', recursiveResize: '0' }, c.dashed ? { dashed: '1' } : {}, o.style || {}, c.style || {});
   const cell = d.node({ id: c.id ? d.uid(c.id) : d.uid('card'), x: box.x, y: box.y, w: box.w, h: box.h, value: cardValue(d, c), parent, style, link: c.link, tooltip: c.tooltip || c.note });
   if (iconR && o.pill) d.icon(iconR.key, PILL.x, Math.round((box.h - PILL.icon) / 2), PILL.icon, cell.id, undefined, true);
-  else if (iconR) d.icon(iconR.key, 10, Math.round((box.h - LOOK.icon) / 2), LOOK.icon, cell.id);
+  else if (iconR) { const S = iconR.entry.category === 'avatar' ? 38 : LOOK.icon; d.icon(iconR.key, S === 38 ? 7 : 10, Math.round((box.h - S) / 2), S, cell.id); }
   cardBadge(d, c, cell, box);
   return cell;
 }

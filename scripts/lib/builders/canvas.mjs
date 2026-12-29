@@ -7,7 +7,7 @@
 //     cards: [{ id, zone, col, row, rows?, label, lines?, icon, kind?, role?, status?, badge?, w?, h? }],
 //     links: [{ from, to, label, role?: data | main | api | dashed, exit?, entry?, fromAt?, toAt?, mid? }],
 //     lineLabels: { main: "Main journey", ... }, columnGaps: { "<col>": px } }
-import { Diagram, finishPage, h, drawCard, resolveIcon, productIcon, groupIconNote, wash, solid, mixHex, zoneBox, tint, measureCard, cardLines, productColor, LOOK, PILL } from '../dsl.mjs';
+import { Diagram, finishPage, h, drawCard, resolveIcon, productIcon, groupIconNote, wash, solid, mixHex, zoneBox, zoneLine, measure, tint, measureCard, cardLines, productColor, LOOK, PILL } from '../dsl.mjs';
 import { textWidth } from '../mx.mjs';
 import { layoutGrid, autoPlace } from './grid.mjs';
 import { routeAll, placeLabels } from './canvas-route.mjs';
@@ -77,10 +77,11 @@ export function build(spec, ctx) {
   // the width a card's title and detail lines need, with room for its icon and badge
   const needW = (c) => {
     const badge = badgeOf(c), side = (c.icon ? 52 : 14) + (badge ? chipW(badge) + 12 : 8);
-    return Math.max(Math.ceil(textWidth(String(c.label || c.id), LOOK.title, true, T.sans) * 1.04) + 2 + side + 4, Math.max(0, ...cardLines(c).map((l) => textWidth(l, LOOK.detail, false, T.sans))) + side + 8);
+    return Math.max(Math.ceil(textWidth(String(c.label || c.id), LOOK.title, true, T.sans) * 1.04) + 2 + (tall(c) ? 24 : side) + 4, Math.max(0, ...cardLines(c).map((l) => textWidth(l, LOOK.detail, false, T.sans))) + (tall(c) ? 24 : side) + 8);
   };
-  const tall = (c) => String(c.role || '').toLowerCase() === 'focal' && (c.rows || 1) >= 3 && c.icon; // drawn with a large icon and title
-  const hubW = (c) => (tall(c) ? up4(Math.max(...String(c.label || c.id).split(/\s+/).map((x) => textWidth(x, 16, true, T.sans))) * 1.06 + 102) : 0); // no word of its title breaks
+  // a block over several rows is not a common card: large icon on top, then title and detail, all centred in the block
+  const tall = (c) => (c.rows || 1) >= 2 && c.icon && resolveIcon(c.icon) && !terminal(c), HUB = 14, hubIcon = (c) => (c.rows >= 3 ? 64 : 44);
+  const hubW = (c) => (tall(c) ? up4(Math.max(...String(c.label || c.id).split(/\s+/).map((x) => textWidth(x, 16, true, T.sans))) * 1.06 + 32) : 0); // no word of its title breaks
   if (level) { const w = Math.max(120, ...sized.filter((c) => !terminal(c)).map((c) => Math.max(c.w || 0, up4(Math.min(needW(c), 300)), hubW(c)))); for (let i = 0; i < sized.length; i++) if (!terminal(sized[i])) sized[i] = Object.assign({}, sized[i], { w }); }
   const g = layoutGrid({ zones: spec.zones || [], cards: autoPlace({ maxCols: spec.flowSpec ? 7 : 3, zones: spec.zones || [], cards: sized, links: links0 }), links: links0, T, columnGaps: spec.columnGaps || {}, fitSpans: level || sized.some((c) => /^(terminal|decision)$/i.test(c.role || '')), rowGap: level ? 44 : undefined });
   const zones = g.zones.filter((z) => typeof z.x === 'number'), cards = g.cards;
@@ -251,10 +252,11 @@ export function build(spec, ctx) {
   // ---- zones: the house zone box (bold sentence-case title, tint wash, strong border)
   for (const z of zones) {
     const zt = tint(d, z.kind || 'neutral'), neutral = !z.kind || d.palette.kindKey(z.kind) === 'neutral';
+    const zs = neutral ? LOOK.greyline : zt[1], ownLine = (spec.typeName || spec.type) === 'current-future-state'; // that type has the user's own hairline (typeLook)
     const zi = zoneIcon(z);
     if (z.icon && !zi && z.label) d.warnings.push(`icon not found: ${z.icon}`);
     groupIconNote(d, z.label, zi);
-    mark(blocks.zones, () => { const zc = zoneBox(d, z.id || 'zone_' + (z.label || ''), z.x, z.y, z.w, z.h, z.label || '', neutral ? '#ffffff' : zt[0], neutral ? LOOK.greyline : zt[1], zi ? { spacingLeft: 38 } : {}); if (zi) d.icon(zi, 14, 8, 18, zc.id); });
+    mark(blocks.zones, () => { const zc = zoneBox(d, z.id || 'zone_' + (z.label || ''), z.x, z.y, z.w, z.h, z.label || '', neutral ? '#ffffff' : zt[0], ownLine ? zs : zoneLine(zs), Object.assign(ownLine ? {} : { strokeWidth: 1 }, zi ? { spacingLeft: 38 } : {})); if (zi) d.icon(zi, 14, 8, 18, zc.id); });
   }
 
   // ---- cards (shared helpers: the same drawing every golden engine uses)
@@ -282,9 +284,13 @@ export function build(spec, ctx) {
       }
       const pink = level && !st && /^service cloud$/i.test(String(c.label || '')) && productColor(c.label); // Service Cloud wears its own colour
       if (pink) { Object.assign(cell.style, { fillColor: wash(pink), strokeColor: pink, sfdTint: '1' }); ownKey = pink; }
-      if (level && role === 'focal' && (c.rows || 1) >= 3 && c.icon) { // the tall hub: a large icon and title, so it reads as the centre of the picture
-        const ic = d.cells.find((k) => k.parent === cell.id && k.style && k.style.shape === 'image');
-        if (ic) { const n = 56, gap = 14; ic.geo.x = 16; ic.geo.y = Math.round((c.h - n) / 2); ic.geo.w = ic.geo.h = n; Object.assign(cell.style, { fontSize: 16, spacingLeft: 16 + n + gap, spacingRight: 12 }); }
+      if (tall(c)) { // the editor's "Above title" place (sfdIco), with the side layout as its base; sfdHub keeps the wider gap
+        const ic = d.cells.find((k) => k.parent === cell.id && k.style && k.style.shape === 'image'), n = hubIcon(c);
+        if (ic) {
+          Object.assign(cell.style, { fontSize: c.rows >= 3 ? 16 : LOOK.title, align: 'center', spacingLeft: 8, spacingRight: 8, spacingTop: 8 + n + HUB - 2, spacingBottom: 6, sfdHub: '1', sfdIco: 'above', sfdIcoA: 'left', sfdIcoBase: [16, Math.round((c.h - n) / 2), 16 + n + HUB, 12, '', '', n].join(',') });
+          const th = measure(cell.value, cell.style, c.w - 20).h;
+          Object.assign(ic.geo, { x: Math.round((c.w - n) / 2), y: Math.round((c.h - n - HUB - th) / 2), w: n, h: n });
+        }
       }
       if (badge) d.node({ id: d.uid(cell.id + '_badge'), x: c.w - bw - 8, y: 8, w: bw, h: 18, value: `<b>${h(String(badge).toUpperCase())}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: level ? solid(bcol) : '#ffffff', strokeColor: level ? 'none' : bcol, strokeWidth: level ? undefined : 1.2, fontFamily: T.sans, fontSize: 10, fontColor: level ? '#ffffff' : bcol, align: 'center', verticalAlign: 'middle', whiteSpace: undefined, part: '1' } });
     });

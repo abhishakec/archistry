@@ -1325,6 +1325,7 @@
   // which places make sense for the icon of this shape: none in a container of a mockup or on an upright bar, only beside the words in a small field or a head
   function icoPlaces(c) {
     var all = ['default', 'left', 'right', 'above', 'below', 'hidden'], ks = page().cells.filter(function (k) { return k.vertex && k.parent === c.id && k.geo && !k.geo.relative && k.style.shape !== 'image'; });
+    if (c.style.sfdHub) return all.slice(1); // its icon is drawn above the title
     if (c.style.horizontal === '0' || (isMock(c) && !plain(c.value))) return ['default', 'hidden'];
     if (isTbl(c)) return ['default', 'right', 'hidden'];
     if (isMock(c) || c.style.sfdMini || c.connectable === '0' && c.geo.h <= 24 || 'swimlane' in c.style || ks.some(function (k) { return (plain(c.value) && 'text' in k.style && plain(k.value)) || (solidKid(k) && !isBadge(k) && !k.style.sfdLevel && k.geo.w >= c.geo.w / 3); }) || ks.filter(function (k) { return solidKid(k) && !isBadge(k) && !k.style.sfdLevel; }).length > 1) return ['default', 'left', 'right', 'hidden'];
@@ -1352,7 +1353,8 @@
   function placeIcon(card, pos, fresh) {
     var ico = iconOf(card); if (!ico) return;
     if (isTbl(card)) { fitTbl(card, function () { delete card.style.sfdIco; delete ico.style.opacity; if (pos !== 'default' && pos !== 'left') card.style.sfdIco = pos; if (pos === 'hidden') ico.style.opacity = '0'; }); return; }
-    var st = card.style, g = card.geo, s = ico.geo.w, sh = ico.geo.h, own = !!plain(card.value), kids = own ? [] : icoKids(card);
+    if (card.style.sfdHub && pos === 'default') pos = 'above'; // a tall block is drawn with its icon on top
+    var st = card.style, g = card.geo, s = ico.geo.w, sh = ico.geo.h, own = !!plain(card.value), kids = own ? [] : icoKids(card), under = st.sfdHub && pos === 'above' ? 14 : 6;
     var spv = parseFloat(st.spacing); if (!isFinite(spv)) spv = 2;
     var getSp = function (k) { return st[k] === undefined ? '' : st[k]; };
     if (!st.sfdIcoBase || (!st.sfdIco && pos !== 'default')) {
@@ -1421,7 +1423,7 @@
     var need = s + 16 - spv, vg = 10 + s - spv;
     setSp('spacingLeft', pos === 'left' ? Math.max(F || 0, need) : F); setSp('spacingRight', pos === 'right' ? Math.max(F || 0, need) : F);
     if (stack && !isMock(card)) { // the same margin over and under the two, and at both sides
-      var mv = isOval(card) ? 6 : 8, far = bandOf(card); vg = mv + sh + 6 - spv;
+      var mv = isOval(card) ? 6 : 8, far = bandOf(card); vg = mv + sh + under - spv;
       setSp('spacingTop', pos === 'above' ? vg : mv - spv); setSp('spacingBottom', far + (pos === 'below' ? vg : mv - spv));
       if (!isOval(card)) { var mx = Math.max(6, Math.min(F || 0, 14)); setSp('spacingLeft', mx); setSp('spacingRight', mx); }
     } else {
@@ -1460,8 +1462,10 @@
     }
     }
     ico.geo.x = clampX(lr ? (pos === 'left' ? rect.x - 8 - s : rect.x + rect.w + 8) : rect.x + rect.w / 2 - s / 2);
-    ico.geo.y = Math.round(lr ? rect.y + rect.h / 2 - sh / 2 : pos === 'above' ? rect.top - 4 - sh : rect.bottom + 4);
+    ico.geo.y = Math.round(lr ? rect.y + rect.h / 2 - sh / 2 : pos === 'above' ? rect.top + 2 - under - sh : rect.bottom + 4);
   }
+  // a tall block (sfdHub): icon, title and detail stay together in its middle when its text or its size changes
+  function hubFit(c) { if (c && c.style && c.style.sfdHub && iconPos(c) === 'above' && plain(c.value) && iconOf(c)) placeIcon(c, 'above'); }
   /* ------------------------------------------------ connector label place -- */
   function labelCellOf(e) { return page().cells.filter(function (v) { return v.vertex && v.style && v.style.sfdLabelOf === e.id; })[0] || null; }
   function pointAt(P, t) {
@@ -1859,8 +1863,8 @@
     on('i-dash', 'change', change(function (c, v) { if (v) { c.style.dashed = '1'; c.style.dashPattern = v; } else { delete c.style.dashed; delete c.style.dashPattern; } }));
     on('i-sa', 'change', change(function (c, v) { if (c.edge) { c.style.startArrow = v; c.style.startFill = /^ER/.test(v) ? '0' : '1'; if (/^ER/.test(v)) c.style.startSize = '10'; } }));
     on('i-ea', 'change', change(function (c, v) { if (c.edge) { c.style.endArrow = v; c.style.endFill = /^ER/.test(v) ? '0' : '1'; if (/^ER/.test(v)) c.style.endSize = '10'; } }));
-    on('i-w', 'change', change(function (c, v) { if (c.vertex && +v >= 10) c.geo.w = +v; }));
-    on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { var ls = labelSnap(); if (isSec(c)) { secGrow(c, Math.max(+v, secPlace(c, true))); return; } var d = +v - c.geo.h; c.geo.h = +v; if (c.style.sfdHeader === undefined) makeRoom(c, d); labelFix(ls); } }));
+    on('i-w', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { c.geo.w = +v; hubFit(c); } }));
+    on('i-h', 'change', change(function (c, v) { if (c.vertex && +v >= 10) { var ls = labelSnap(); if (isSec(c)) { secGrow(c, Math.max(+v, secPlace(c, true))); return; } var d = +v - c.geo.h; c.geo.h = +v; if (c.style.sfdHeader === undefined) makeRoom(c, d); hubFit(c); labelFix(ls); } }));
     on('i-link', 'change', change(function (c, v) { var t = linkTagOf(c); if (v) { c.link = v; if (t) t.link = v; } else delete c.link; }));
     inspector.querySelectorAll('.sw').forEach(function (sw) { sw.onclick = function () { var k = KINDS[+sw.getAttribute('data-kind')]; pushUndo(); cells.forEach(function (c) { if (!c.vertex) return; if (isLane(c)) softLane(c, k[1]); else if (isTbl(c)) tblTone(c, k[0], k[1]); else { c.style.fillColor = k[0]; c.style.strokeColor = k[1]; } }); render(); }; });
     on('i-reroute', 'click', function () { pushUndo(); cells.forEach(function (c) { if (c.edge && c.style.curved === '1') { c.geo.points = []; return; } if (c.edge) { c.geo.points = []; ['exitX', 'exitY', 'exitDx', 'exitDy', 'entryX', 'entryY', 'entryDx', 'entryDy'].forEach(function (k) { delete c.style[k]; }); if (!c.style.edgeStyle || c.style.edgeStyle === 'none') c.style.edgeStyle = 'orthogonalEdgeStyle'; } }); render(); });
@@ -3298,7 +3302,8 @@
     var w = Math.min(+st.sfdHug, Math.ceil((t + (parseFloat(st.spacingLeft) || 0) + 16) / 20) * 20);
     g.x += (g.w - w) / 2; g.w = w;
   }
-  function fitText(c) {
+  function fitText(c) { growText(c); hubFit(c); }
+  function growText(c) {
     if (isPill(c)) { fitPill(c); return; }
     if (!c || !c.vertex || !c.geo || c.geo.relative || !c.value || c.style.sfdHeader !== undefined || c.style.part === '1' || isZone(c)) return; // a zone's height follows its contents (zoneFit)
     if (isMock(c)) fitWide(c); else if (+c.style.sfdHug) fitHug(c);
@@ -3669,7 +3674,7 @@
       data: [120, 80, 'Data', { shape: 'cylinder3', size: '12', boundedLbl: '1', fillColor: '#f6f2fb', strokeColor: '#5a1ba9', spacingTop: '14' }],
       note: [180, 80, 'Note', { shape: 'note', size: '14', fillColor: '#fff8dc', strokeColor: '#ca8501', fontSize: '11', align: 'left', spacingLeft: '8' }],
       text: [160, 30, 'Text', { text: '', fillColor: 'none', strokeColor: 'none', align: 'left' }],
-      zone: [320, 220, '<b>Zone</b>', { rounded: '1', arcSize: '20', absoluteArcSize: '1', fillColor: '#eaf5fe', strokeColor: '#0176d3', align: 'left', verticalAlign: 'top', spacingLeft: '14', spacingTop: '9', container: '1', collapsible: '0' }],
+      zone: [320, 220, '<b>Zone</b>', { rounded: '1', arcSize: '20', absoluteArcSize: '1', fillColor: '#eaf5fe', strokeColor: '#80bbe9', strokeWidth: '1', align: 'left', verticalAlign: 'top', spacingLeft: '14', spacingTop: '9', container: '1', collapsible: '0' }],
       icon: [48, 48, '', { shape: 'image', html: '1', aspect: 'fixed', imageAspect: '1', image: iconUri }],
     };
     var d = defs[kind] || defs.box;
@@ -3882,7 +3887,7 @@
       if (!d.moved) { var ml = d.ctrl && ((press && linkAt(press.id)) || d.cell.link); if (ml) openLink(ml); return; }
       if (d.lane) relane(); else reBox();
       labelFix(d.lsnap); render();
-    } else if (d.type === 'resize') { if (d.moved) { if (isLane(d.cell)) laneResized(d.cell, d.g0); labelFix(d.lsnap); } render(); }
+    } else if (d.type === 'resize') { if (d.moved) { if (isLane(d.cell)) laneResized(d.cell, d.g0); hubFit(d.cell); labelFix(d.lsnap); } render(); }
     else if (d.type === 'edge') { if (d.moved) labelFix(d.lsnap); render(); }
     else if (d.type === 'marquee') {
       if (d.rect) { var r = d.rect, idx = MX.indexPage(page()); page().cells.forEach(function (c) { if (!c.vertex || !(isUnit(c, idx.kids) || isPill(c))) return; var b = S.last.bounds.get(c.id); if (b && b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h) S.sel.add(c.id); }); }
