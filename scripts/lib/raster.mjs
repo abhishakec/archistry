@@ -62,6 +62,12 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"></head><body>
 })();
 </script></body></html>`;
 
+// A sandbox can let the browser start and then block it, so it never ends. Give up after a fair time instead of trying again:
+// an agent that waits in silence looks stuck. The time grows with the number of images.
+const limitFor = (images) => 60000 + 10000 * images;
+const HUNG = (ms) => new Error(`the browser did not answer within ${Math.round(ms / 1000)} seconds. A sandbox may block it: allow this one command, use --format svg (needs no browser), or open the HTML and use Export > PNG`);
+const timedOut = (r) => r.error?.code === 'ETIMEDOUT';
+
 const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 // Some launchers (Edge on Windows) return at once while the real headless process keeps running, so --dump-dom
@@ -93,7 +99,8 @@ function rasterizeByScreenshot(browser, jobs, tmp) {
     const args = ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', `--user-data-dir=${path.join(tmp, 'profile' + i)}`, `--window-size=${W},${H}`, '--force-device-scale-factor=1', '--virtual-time-budget=5000'];
     if (!jpg) args.push('--default-background-color=00000000');
     args.push(`--screenshot=${out}`, pathToFileURL(htmlFile).href);
-    spawnSync(browser, args, { encoding: 'utf8', timeout: 120000 });
+    const limit = limitFor(1), r = spawnSync(browser, args, { encoding: 'utf8', timeout: limit });
+    if (timedOut(r) && !fs.existsSync(out)) throw HUNG(limit);
     if (!waitForFile(out)) throw new Error('headless browser did not finish rendering (' + browser + ')');
     return fs.readFileSync(out);
   });
@@ -111,12 +118,14 @@ export function rasterize(jobs, opts = {}) {
     });
     const html = path.join(tmp, 'r.html');
     fs.writeFileSync(html, PAGE.replace('__JOBS__', () => JSON.stringify(payload).replace(/</g, '\\u003c')));
-    const run = (mode, budget) => spawnSync(browser, [`--headless${mode}`, '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', `--user-data-dir=${path.join(tmp, 'profile')}`, `--virtual-time-budget=${budget}`, '--dump-dom', pathToFileURL(html).href], { encoding: 'utf8', maxBuffer: 1024 * 1024 * 1024, timeout: 240000 });
+    const limit = limitFor(jobs.length);
+    const run = (mode, budget) => spawnSync(browser, [`--headless${mode}`, '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', `--user-data-dir=${path.join(tmp, 'profile')}`, `--virtual-time-budget=${budget}`, '--dump-dom', pathToFileURL(html).href], { encoding: 'utf8', maxBuffer: 1024 * 1024 * 1024, timeout: limit });
     let dom = '';
     for (const [mode, budget] of [['=new', 20000], ['=new', 120000], ['', 60000]]) {
       const r = run(mode, budget);
       dom = r.stdout || '';
       if (dom.includes('id="sfd-done"')) break;
+      if (timedOut(r)) throw HUNG(limit);
     }
     if (!dom.includes('id="sfd-done"')) return rasterizeByScreenshot(browser, jobs, tmp);
     return jobs.map((_, i) => {

@@ -144,6 +144,21 @@ const flawed = { type: 'system-context', title: 'Zebra Portal', subtitle: 'What 
   const said = run(p, []).out + run(p, ['types']).out + run(p, ['doctor']).out; ok('no long dashes in help, types and doctor', !/[\u2013\u2014]/.test(said));
 }
 
+/* ---- the number of types, in total and per stage, is the same everywhere */
+{
+  const { TYPES, STAGES } = await import('../scripts/lib/types.mjs');
+  const readme = get(path.join(skill, 'README.md')), guide = get(path.join(skill, 'SKILL.md')), pkg = JSON.parse(get(path.join(skill, 'package.json')));
+  for (const s of STAGES) {
+    const n = TYPES.filter((t) => t.stage === s).length;
+    ok(`README counts ${n} types for ${s}`, +(readme.match(new RegExp(`\\| [^|]*\\[${s}\\]\\([^)]*\\)\\s*\\|\\s*(\\d+)\\s*\\|`)) || [])[1] === n);
+    ok(`SKILL.md lists ${n} types for ${s}`, (guide.match(new RegExp(`^\\| ${s} +\\| \x60`, 'gm')) || []).length === n);
+  }
+  const totals = [...readme.matchAll(/\b(\d+) (?:diagram )?types\b/g)].map((m) => +m[1]);
+  ok(`README says ${TYPES.length} types everywhere`, totals.length > 0 && totals.every((x) => x === TYPES.length), totals.join(' '));
+  ok('SKILL.md names every type', TYPES.every((t) => guide.includes('`' + t.name + '`')));
+  ok('SKILL.md, CHANGELOG and package.json have one version', guide.includes(`version: '${pkg.version.split('.').slice(0, 2).join('.')}'`) && get(path.join(skill, 'CHANGELOG.md')).includes(`## [${pkg.version}]`));
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(failed.length ? `FAILED  ${failed.length} of ${passed + failed.length} command line checks` : `OK  ${passed} command line checks`);
 process.exitCode = failed.length ? 1 : 0;
