@@ -170,12 +170,12 @@ instruction file each agent reads, so every diagram request goes to Archistry:
 
 | Agent                               | File                              |
 | ----------------------------------- | --------------------------------- |
-| Claude Code                         | `CLAUDE.md`                       |
-| GitHub Copilot                      | `.github/copilot-instructions.md` |
+| Claude&nbsp;Code                    | `CLAUDE.md`                       |
+| GitHub&nbsp;Copilot                 | `.github/copilot-instructions.md` |
 | Codex, Cursor, Copilot agent, other | `AGENTS.md`                       |
-| Gemini CLI                          | `GEMINI.md`                       |
-| Cursor (rule)                       | `.cursor/rules/archistry.mdc`     |
-| Windsurf (rule)                     | `.windsurf/rules/archistry.md`    |
+| Gemini&nbsp;CLI                     | `GEMINI.md`                       |
+| Cursor&nbsp;(rule)                  | `.cursor/rules/archistry.mdc`     |
+| Windsurf&nbsp;(rule)                | `.windsurf/rules/archistry.md`    |
 
 It picks the agents it finds in the project; choose with
 `--harness claude,copilot` (or `all`), preview with `--dry-run`, undo with
@@ -196,15 +196,15 @@ See what changed in the [changelog](CHANGELOG.md) or on the
 <summary><b>Using another agent?</b> Install notes for Claude desktop, Copilot, Cursor, Gemini CLI and Codex</summary>
 <br>
 
-| Agent                       | How                                                                                                                                                                                                           |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Claude Code**             | Put the folder in `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project). It triggers on diagram requests                                                                            |
-| **Claude desktop / Cowork** | Add the folder as a skill; it triggers the same way                                                                                                                                                           |
-| **GitHub Copilot**          | Run `archistry setup --harness copilot`: it writes the block to `.github/copilot-instructions.md`                                                                                                             |
-| **Cursor**                  | Run `archistry setup --harness cursor`: it writes an always-on rule to `.cursor/rules/archistry.mdc`                                                                                                          |
-| **Codex**                   | Put the folder in `.agents/skills/` (one project) or `~/.agents/skills/` (all projects), then type `$archistry` or `/skills`. Also run `archistry setup --harness agents`, so a plain request finds the skill |
-| **Gemini CLI**              | `gemini skills install https://github.com/abhishakec/archistry.git`, or run `archistry setup --harness gemini`                                                                                                |
-| **Others**                  | Run `archistry setup --harness agents`. Any agent that can read files and run `node` can use it                                                                                                               |
+| Agent                                      | How                                                                                                                                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Claude&nbsp;Code**                       | Put the folder in `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project). It triggers on diagram requests                                                                            |
+| **Claude&nbsp;desktop&nbsp;/&nbsp;Cowork** | Add the folder as a skill; it triggers the same way                                                                                                                                                           |
+| **GitHub&nbsp;Copilot**                    | Run `archistry setup --harness copilot`: it writes the block to `.github/copilot-instructions.md`                                                                                                             |
+| **Cursor**                                 | Run `archistry setup --harness cursor`: it writes an always-on rule to `.cursor/rules/archistry.mdc`                                                                                                          |
+| **Codex**                                  | Put the folder in `.agents/skills/` (one project) or `~/.agents/skills/` (all projects), then type `$archistry` or `/skills`. Also run `archistry setup --harness agents`, so a plain request finds the skill |
+| **Gemini&nbsp;CLI**                        | `gemini skills install https://github.com/abhishakec/archistry.git`, or run `archistry setup --harness gemini`                                                                                                |
+| **Others**                                 | Run `archistry setup --harness agents`. Any agent that can read files and run `node` can use it                                                                                                               |
 
 Optional: to edit `.drawio` files inside VS Code, install the
 [draw.io Integration](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio)
@@ -214,12 +214,12 @@ extension. The HTML output needs nothing.
 
 ### Which agents it works with
 
-| Agent                                        | Tested with 2.0 on 2026-12-29                                                                                                                                                                                    |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code (Claude Sonnet)                  | 12 of 13 tasks without `archistry setup`, three runs each. The 13th, a RACI request that never mentions Salesforce or a diagram, got a plain text table in 2 of 3 runs; after `archistry setup` it passes 3 of 3 |
-| Codex (its default OpenAI model)             | 7 of 7 tasks after `archistry setup`, one run each                                                                                                                                                               |
-| Antigravity CLI (Gemini Helium)              | 7 of 7 tasks after `archistry setup`, one run each                                                                                                                                                               |
-| Gemini CLI, GitHub Copilot, Cursor, Windsurf | Built for them from their public docs, not tested by us yet. [Tell us](https://github.com/abhishakec/archistry/issues/new/choose) how it goes                                                                    |
+| Agent                                                  | Tested with 2.0 on 2026-12-29                                                                                                                                                                                    |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude&nbsp;Code&nbsp;(Claude&nbsp;Sonnet)             | 12 of 13 tasks without `archistry setup`, three runs each. The 13th, a RACI request that never mentions Salesforce or a diagram, got a plain text table in 2 of 3 runs; after `archistry setup` it passes 3 of 3 |
+| Codex&nbsp;(its&nbsp;default&nbsp;OpenAI&nbsp;model)   | 7 of 7 tasks after `archistry setup`, one run each                                                                                                                                                               |
+| Antigravity&nbsp;CLI&nbsp;(Gemini&nbsp;Helium)         | 7 of 7 tasks after `archistry setup`, one run each                                                                                                                                                               |
+| Gemini&nbsp;CLI, GitHub&nbsp;Copilot, Cursor, Windsurf | Built for them from their public docs, not tested by us yet. [Tell us](https://github.com/abhishakec/archistry/issues/new/choose) how it goes                                                                    |
 
 A task is a real request, such as "draw the solution architecture" or "that word
 is wrong, never use it again". A script checks the files and the commands, and
@@ -265,15 +265,15 @@ it explicitly:
 
 **50 types**, grouped by the project stage where you need them:
 
-| Stage                        | Count | Use it for                                                                                                                                                                                                                  |
-| ---------------------------- | :---: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🔎 [Discover](#discover)     |  18   | Discovery workshops: stakeholders, personas, RACI, capability maps, L0 to L2 process hierarchy, as-is and to-be swimlanes, value streams, current vs future state, journeys, mind maps, workshop plans, story maps, fit-gap |
-| 🏛️ [Architect](#architect)   |  13   | Landscape, solution and integration architecture, sequences, OAuth, ERD, Data Cloud, sharing, permissions, territory models                                                                                                 |
-| 🎨 [Design](#design)         |   6   | Record lifecycles, Salesforce wireframes, clickable Lightning page mockups, Apex class diagrams, Omni-Channel routing, Experience Cloud site maps                                                                           |
-| 🤖 [Agentforce](#agentforce) |   2   | Agent Interaction Map and Agent Instruction Diagram                                                                                                                                                                         |
-| 🛠️ [Build](#build)           |   4   | Environment strategy, CI/CD pipeline, branching, Flow logic                                                                                                                                                                 |
-| 🧪 [Test](#test)             |   3   | Test strategy, traceability matrix, defect lifecycle                                                                                                                                                                        |
-| 🚢 [Release](#release)       |   4   | Roadmap, gantt plan, cutover plan, risk matrix                                                                                                                                                                              |
+| Stage                             | Count | Use it for                                                                                                                                                                                                                  |
+| --------------------------------- | :---: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔎&nbsp;[Discover](#discover)     |  18   | Discovery workshops: stakeholders, personas, RACI, capability maps, L0 to L2 process hierarchy, as-is and to-be swimlanes, value streams, current vs future state, journeys, mind maps, workshop plans, story maps, fit-gap |
+| 🏛️&nbsp;[Architect](#architect)   |  13   | Landscape, solution and integration architecture, sequences, OAuth, ERD, Data Cloud, sharing, permissions, territory models                                                                                                 |
+| 🎨&nbsp;[Design](#design)         |   6   | Record lifecycles, Salesforce wireframes, clickable Lightning page mockups, Apex class diagrams, Omni-Channel routing, Experience Cloud site maps                                                                           |
+| 🤖&nbsp;[Agentforce](#agentforce) |   2   | Agent Interaction Map and Agent Instruction Diagram                                                                                                                                                                         |
+| 🛠️&nbsp;[Build](#build)           |   4   | Environment strategy, CI/CD pipeline, branching, Flow logic                                                                                                                                                                 |
+| 🧪&nbsp;[Test](#test)             |   3   | Test strategy, traceability matrix, defect lifecycle                                                                                                                                                                        |
+| 🚢&nbsp;[Release](#release)       |   4   | Roadmap, gantt plan, cutover plan, risk matrix                                                                                                                                                                              |
 
 Every picture below is the unedited output of its example spec. **Click a
 picture** to open the interactive HTML version. The **Ask** line is the kind of
@@ -748,12 +748,12 @@ hold the same model, and each converts to the other without loss.
   <br><sub>The editor is part of every HTML page. Click to try it live, or press <kbd>E</kbd> in any diagram.</sub>
 </p>
 
-|               | `diagram.drawio`                                     | `diagram.html`                                                  |
-| ------------- | ---------------------------------------------------- | --------------------------------------------------------------- |
-| **Open with** | draw.io desktop, app.diagrams.net, VS Code extension | Any browser, offline, one file                                  |
-| **Best for**  | Detailed editing, team libraries, version control    | Sharing, presenting, quick edits                                |
-| **You can**   | Everything draw.io can do                            | Change text, icons, badges, colours, connectors, header and key |
-| **Export**    | Everything draw.io exports                           | PNG, JPG, SVG, .drawio, print to PDF                            |
+|                    | `diagram.drawio`                                     | `diagram.html`                                                  |
+| ------------------ | ---------------------------------------------------- | --------------------------------------------------------------- |
+| **Open&nbsp;with** | draw.io desktop, app.diagrams.net, VS Code extension | Any browser, offline, one file                                  |
+| **Best&nbsp;for**  | Detailed editing, team libraries, version control    | Sharing, presenting, quick edits                                |
+| **You&nbsp;can**   | Everything draw.io can do                            | Change text, icons, badges, colours, connectors, header and key |
+| **Export**         | Everything draw.io exports                           | PNG, JPG, SVG, .drawio, print to PDF                            |
 
 <details open>
 <summary><b>HTML page: keyboard and mouse</b></summary>
@@ -804,15 +804,15 @@ archistry convert diagram.drawio -o diagram.html     # after editing in draw.io
 
 ## 📷 Images for your documents
 
-| I want                        | Command                                                    |
-| ----------------------------- | ---------------------------------------------------------- |
-| A PNG for Word or Confluence  | `archistry export diagram.html -o diagram.png`             |
-| A JPG of my browser edits     | `archistry export diagram.html -o diagram.jpg`             |
-| PNG, JPG and SVG at once      | `archistry export diagram.html --format png,jpg,svg`       |
-| A dark-theme image            | `archistry export diagram.html -o dark.png --theme dark`   |
-| One page of a multi-page file | `archistry export diagram.html -o p2.png --page 2`         |
-| A transparent background      | `archistry export diagram.html -o clear.png --transparent` |
-| Print resolution              | `archistry export diagram.html -o big.png --scale 4`       |
+| I want                                                 | Command                                                    |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| A&nbsp;PNG&nbsp;for&nbsp;Word&nbsp;or&nbsp;Confluence  | `archistry export diagram.html -o diagram.png`             |
+| A&nbsp;JPG&nbsp;of&nbsp;my&nbsp;browser&nbsp;edits     | `archistry export diagram.html -o diagram.jpg`             |
+| PNG,&nbsp;JPG&nbsp;and&nbsp;SVG&nbsp;at&nbsp;once      | `archistry export diagram.html --format png,jpg,svg`       |
+| A&nbsp;dark-theme&nbsp;image                           | `archistry export diagram.html -o dark.png --theme dark`   |
+| One&nbsp;page&nbsp;of&nbsp;a&nbsp;multi-page&nbsp;file | `archistry export diagram.html -o p2.png --page 2`         |
+| A&nbsp;transparent&nbsp;background                     | `archistry export diagram.html -o clear.png --transparent` |
+| Print&nbsp;resolution                                  | `archistry export diagram.html -o big.png --scale 4`       |
 
 SVG needs only Node. PNG and JPG use your local Chrome, Edge, Chromium or Brave
 in headless mode (set `ARCHISTRY_BROWSER` to pick one; see
@@ -852,11 +852,11 @@ command.
 
 ## 🧩 Start from real metadata
 
-| You have           | Run                                                               | You get                                                                          |
-| ------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 📦 An SFDX project | `archistry erd-from-sfdx ./ -o erd.json --objects Account,Case`   | A `data-model` with objects, key fields and lookup / master-detail relationships |
-| 📊 A mapping CSV   | `archistry mapping-from-csv mappings.csv -o mapping.json`         | A `data-cloud-mapping` with sources, DMOs and every field mapping                |
-| 🔀 A Flow          | `archistry flow-from-metadata My_Flow.flow-meta.xml -o flow.json` | A `flow-logic` diagram with decisions, record operations, loops and fault paths  |
+| You have                          | Run                                                               | You get                                                                          |
+| --------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 📦&nbsp;An&nbsp;SFDX&nbsp;project | `archistry erd-from-sfdx ./ -o erd.json --objects Account,Case`   | A `data-model` with objects, key fields and lookup / master-detail relationships |
+| 📊&nbsp;A&nbsp;mapping&nbsp;CSV   | `archistry mapping-from-csv mappings.csv -o mapping.json`         | A `data-cloud-mapping` with sources, DMOs and every field mapping                |
+| 🔀&nbsp;A&nbsp;Flow               | `archistry flow-from-metadata My_Flow.flow-meta.xml -o flow.json` | A `flow-logic` diagram with decisions, record operations, loops and fault paths  |
 
 Each writes a spec you can trim and retitle before `archistry build`.
 
@@ -1058,13 +1058,13 @@ evals/                regression, golden layout and stress checks, trigger and b
 Contributions are welcome, from a one-word fix in a reference to a whole new
 diagram type. Good places to start:
 
-| Help with                             | What it looks like                                                                                                                                                 |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 🧩 **A diagram you draw on projects** | Add a type: a name, a stage, an existing layout engine, one example spec and a short reference section. [How to add a type](CONTRIBUTING.md#adding-a-diagram-type) |
-| 🏛️ **Notation and accuracy**          | A relationship drawn wrongly, an outdated product name, a better default                                                                                           |
-| 🎨 **Layout, viewer and icons**       | Overlaps, routing, the HTML viewer, missing Salesforce icons                                                                                                       |
-| 🎯 **Evals**                          | A prompt where the skill is not picked up, or an agent goes wrong ([`evals/`](evals/README.md))                                                                    |
-| 🐞 **Bug reports**                    | A spec that fails or a diagram that looks wrong: [open an issue](https://github.com/abhishakec/archistry/issues/new/choose)                                        |
+| Help with                                                           | What it looks like                                                                                                                                                 |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🧩&nbsp;**A&nbsp;diagram&nbsp;you&nbsp;draw&nbsp;on&nbsp;projects** | Add a type: a name, a stage, an existing layout engine, one example spec and a short reference section. [How to add a type](CONTRIBUTING.md#adding-a-diagram-type) |
+| 🏛️&nbsp;**Notation&nbsp;and&nbsp;accuracy**                         | A relationship drawn wrongly, an outdated product name, a better default                                                                                           |
+| 🎨&nbsp;**Layout,&nbsp;viewer&nbsp;and&nbsp;icons**                 | Overlaps, routing, the HTML viewer, missing Salesforce icons                                                                                                       |
+| 🎯&nbsp;**Evals**                                                   | A prompt where the skill is not picked up, or an agent goes wrong ([`evals/`](evals/README.md))                                                                    |
+| 🐞&nbsp;**Bug&nbsp;reports**                                        | A spec that fails or a diagram that looks wrong: [open an issue](https://github.com/abhishakec/archistry/issues/new/choose)                                        |
 
 ```bash
 git clone https://github.com/abhishakec/archistry.git && cd archistry
