@@ -26,6 +26,7 @@ export function build(spec, ctx) {
   d.ownLook = true;
   const time = (s, k, o = s) => { if (o[k] === undefined) return 0; const t = minutes(o[k]); if (!Number.isFinite(t)) { d.warnings.push(`"${s.label}": ${k} "${o[k]}" is not a time: write "20 m", "4 h" or "1 d"`); return 0; } return t; };
   const steps = spec.steps.map((s) => Object.assign({}, s, { wait: time(s, 'wait'), work: time(s, 'work'), to: s.to && { wait: time(s, 'wait', s.to), work: time(s, 'work', s.to) } }));
+  if (!steps.length) throw new Error('a value stream map needs "steps": [{ label, who, wait, work }]');
   const n = steps.length, sum = (f) => steps.reduce((a, s) => a + f(s), 0);
   const work = sum((s) => s.work), wait = sum((s) => s.wait), lead = work + wait, longest = Math.max(...steps.map((s) => s.wait)), stop = longest > 0 ? steps.find((s) => s.wait === longest) : null;
   if (steps.some((s) => s.bottleneck) && !(stop && stop.bottleneck)) d.warnings.push(`the bottleneck is the longest wait (${stop ? stop.label : 'none'}); "bottleneck" is not read`);
@@ -45,13 +46,14 @@ export function build(spec, ctx) {
   const CW = Math.max(180, spec.cardWidth || 0), stack = (s, w) => { const v = parts(s); return secStack(w, X0, tall(name(s), LOOK.title, w - X0 - 12), v.length, (i, r) => tall(v[i], 12, r), marks ? 28 : 0); };
   // names of one line and of two start their sections at the same height
   const NH = Math.max(32, ...steps.map((s) => tall(name(s), LOOK.title, CW - X0 - 12))), lay = (s) => { const v = parts(s); return secStack(CW, X0, NH, v.length, (i, r) => tall(v[i], 12, r), marks ? 28 : 0); };
-  const CH = up10(Math.max(...steps.map((s) => lay(s).h))), W = n * CW + (n - 1) * GAP, x = (i) => i * (CW + GAP);
+  const CH = up10(Math.max(...steps.map((s) => lay(s).h))), W0 = n * CW + (n - 1) * GAP, x = (i) => i * (CW + GAP);
 
   // ---- the totals
   const facts = [['Lead time', clock(lead), 'From start to finish', 'timer', WORK], ['Work time', clock(work), `${pct(work, lead)} of the lead time`, 'wrench', WORK], ['Waiting', clock(wait), `${pct(wait, lead)} of the lead time`, 'hourglass', WAIT]];
   if (rolled !== null) facts.push(['Right first time', rolled + '%', 'Through all steps, no rework', 'badge_check', '#3a49da']);
   if (steps.some((s) => s.to)) facts.push(['Target lead time', clock(sum((s) => (s.to ? s.to.wait + s.to.work : s.wait + s.work))), 'With the improvements below', 'rocket', BETTER]);
-  const FG = 16, fw = (W - FG * (facts.length - 1)) / facts.length, FH = 84;
+  const FG = 16, W = Math.max(W0, facts.length * 190 + (facts.length - 1) * FG), fw = // with few steps the totals set the width
+    (W - FG * (facts.length - 1)) / facts.length, FH = 84;
   facts.forEach(([label, value, sub, icon, hue], i) => {
     const c = d.node({ id: d.uid('total'), x: Math.round(i * (fw + FG)), y: 0, w: Math.round(fw), h: FH, value: `<font style="font-size:12px" color="${INK}">${h(label)}</font><br><b><font style="font-size:22px">${h(value)}</font></b><br><font style="font-size:11px" color="${INK}">${h(sub)}</font>`, connectable: '0', style: { rounded: '1', arcSize: LOOK.cardArc, absoluteArcSize: '1', fillColor: wash(hue), strokeColor: mixHex(hue, 0.6), strokeWidth: 1.2, fontFamily: sans, fontSize: 12, fontColor: d.ink.text, align: 'left', verticalAlign: 'middle', spacingLeft: 64, spacingRight: 8, container: '1', collapsible: '0', recursiveResize: '0' } });
     d.icon(`tile/${icon}:${nearTile(hue)}`, 14, (FH - 38) / 2, 38, c.id);

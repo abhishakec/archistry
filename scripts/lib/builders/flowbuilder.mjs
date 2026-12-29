@@ -97,7 +97,7 @@ export function build(spec, ctx) {
   };
 
   // ---- sizes: every card the same, but for an End
-  const subOf = (n) => (n.sub !== undefined ? String(n.sub) : EL[n.el][0]);
+  let subOf = (n) => (n.sub !== undefined && n.sub !== null ? String(n.sub) : EL[n.el][0]);
   const nameOf = (n) => String(n.label || (n.el === 'end' ? 'End' : n.el === 'start' ? 'Start' : n.id)).replace(/^loop:\s*/i, '');
   const cards = [...nodes.values()].filter((n) => !n.go);
   const settings = Object.entries(start.settings || {}).filter(([, v]) => v !== undefined && v !== '' && v !== null);
@@ -108,6 +108,11 @@ export function build(spec, ctx) {
   const told = cards.some(doesOf);
   if (told) W = Math.max(W, 290);
   W = Math.min(320, up10(W / 2) * 2);
+  { // the line under the name is one line: a longer text is cut there and shown in full as the tooltip
+    const full = subOf, room = W - 62, width = (t) => textWidth(t, LOOK.detail, false, sans), long = new Map();
+    for (const n of cards) if (width(full(n)) > room) { let t = full(n); while (t && width(t + '...') > room) t = t.slice(0, -1); long.set(n, t.trimEnd() + '...'); n.tooltip = n.tooltip || full(n); d.warnings.push(`"${n.id}": "sub" is too long for one line, so it was cut: put what the element does in "detail"`); }
+    subOf = (n) => long.get(n) || full(n);
+  }
   const does = new Map(cards.filter(doesOf).map((n) => [n.id, capWrap(d, doesOf(n), W - 26)]));
   const two = cards.some((n) => textWidth(nameOf(n), LOOK.title, true, sans) * 1.03 + 66 > W), HEAD = two ? 74 : 56, H = told ? HEAD + 30 + 14 * (Math.max(...[...does.values()].map((l) => l.length)) - 1) : two ? 74 : H0;
   // an End is only as wide as its icon and text (52 before the text, 16 after it), and lower than a step
@@ -240,7 +245,7 @@ export function build(spec, ctx) {
     d.node({ id: d.uid('path_' + l.label), x: ox + l.pill.x - w / 2, y: oy + l.pill.y - PILL_H / 2, w, h: PILL_H, value: `<b>${h(l.label)}</b>`, connectable: '0', style: { rounded: '1', arcSize: PILL_H, absoluteArcSize: '1', fillColor: red ? solid(RED, 4.5) : '#ffffff', strokeColor: red ? 'none' : LINE, strokeWidth: 1, fontFamily: sans, fontSize: 11, fontColor: red ? '#ffffff' : d.ink.text, align: 'center', verticalAlign: 'middle', spacingLeft: 0, spacingRight: 0, whiteSpace: undefined, sfdLabelOf: e.id } });
     pills.push(d.cells.pop());
   }
-  for (const [g, label, color] of GROUPS) if (used.has(g)) d.legendExtra.push({ swatch: { style: { fillColor: color, strokeColor: color, strokeWidth: 1 } }, label: (spec.legendLabels && spec.legendLabels[g]) || label });
+  for (const [g, label, color] of GROUPS) if (used.has(g)) d.legendExtra.push({ swatch: { style: { fillColor: color, strokeColor: color, strokeWidth: 1 } }, label: (spec.legendLabels || {})[g] === false ? false : (spec.legendLabels || {})[g] || label });
   d.cells = [panel, ...lines, ...pills, ...d.cells.filter((c) => c !== panel)];
   return [finishPage(d, { minWidth: PW })];
 }

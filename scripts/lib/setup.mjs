@@ -1,7 +1,7 @@
 // setup.mjs — writes a short, managed "use Archistry for diagrams" block into a project's agent
 // instruction files (CLAUDE.md, .github/copilot-instructions.md, AGENTS.md, GEMINI.md, Cursor and
 // Windsurf rules), so the harness picks the skill for every diagram request in that project.
-// The block sits between markers: re-running replaces it, --remove deletes it, nothing else is touched.
+// The block sits between markers: re-running replaces it, --remove deletes it, and every other byte of the file stays.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -16,12 +16,27 @@ export const HARNESSES = {
   agents: { label: 'AGENTS.md (Codex, Cursor, Copilot agent, others)', file: 'AGENTS.md', detect: ['AGENTS.md', '.codex', '.agents'] },
   gemini: { label: 'Gemini CLI', file: 'GEMINI.md', detect: ['GEMINI.md', '.gemini'] },
   cursor: { label: 'Cursor', file: '.cursor/rules/archistry.mdc', own: true, detect: ['.cursor'] },
-  windsurf: { label: 'Windsurf', file: '.windsurf/rules/archistry.md', own: true, detect: ['.windsurf', '.windsurfrules'] },
+  windsurf: { label: 'Windsurf', file: '.windsurf/rules/archistry.md', own: true, detect: ['.windsurf', '.windsurfrules', '.devin'] },
 };
 
 /** Harnesses whose marker files or folders exist in the project. */
 export function detectHarnesses(projectDir) {
   return Object.keys(HARNESSES).filter((k) => HARNESSES[k].detect.some((p) => fs.existsSync(path.join(projectDir, p))));
+}
+
+/** Where the block of a harness goes: { file, own }. Claude Code reads AGENTS.md only while the project has no CLAUDE.md,
+ * so a project that lives on AGENTS.md gets a rule file of its own instead of a CLAUDE.md that would switch it off. */
+const CLAUDE_RULE = '.claude/rules/archistry.md';
+function placeOf(h, projectDir) {
+  const def = HARNESSES[h], has = (p) => fs.existsSync(path.join(projectDir, p));
+  if (h === 'claude') { // where the block is already, there it stays
+    const at = ['CLAUDE.md', '.claude/CLAUDE.md', CLAUDE_RULE].find((p) => has(p) && fs.readFileSync(path.join(projectDir, p), 'utf8').includes(START));
+    if (at) return { file: at, own: at === CLAUDE_RULE };
+  }
+  if (h !== 'claude' || has('CLAUDE.md')) return { file: def.file, own: !!def.own };
+  if (has('.claude/CLAUDE.md')) return { file: '.claude/CLAUDE.md', own: false };
+  if (has(CLAUDE_RULE) || (has('AGENTS.md') && !has('CLAUDE.local.md'))) return { file: CLAUDE_RULE, own: true };
+  return { file: def.file, own: false };
 }
 
 /** Path of the skill as the project should reference it: relative when the skill lives inside the project. */
@@ -57,6 +72,8 @@ export function blockText(harness, skill) {
     '- Every diagram carries the Salesforce header card: a `title` and a',
     '  `subtitle` that states purpose, scope and message.',
     '- Keep specs and outputs in `diagrams/`.',
+    '- When something is wrong with a diagram, fix the spec, rebuild, then record it:',
+    `  \`${cli} learn "<what to do next time>" --type <type>\`.`,
     `- When you delegate diagram work, tell each subagent to read \`${skill}/SKILL.md\` first.`,
     END,
   ];
@@ -69,7 +86,19 @@ function ownFile(harness, block) {
   return block + '\n';
 }
 
-const blockRe = new RegExp(`\\n*${START}[\\s\\S]*?${END}\\n?`);
+const blockRe = new RegExp(`${START}[\\s\\S]*?${END}`);
+/** Finds the block with the one line break before and after it that setup added. */
+function findBlock(text) {
+  const m = blockRe.exec(text);
+  if (!m) return null;
+  let from = m.index, to = from + m[0].length;
+  const inner = [from, to];
+  const eol = (at) => (text.startsWith('\r\n', at) ? 2 : text[at] === '\n' ? 1 : 0);
+  if (text[from - 1] === '\n') from -= text[from - 2] === '\r' ? 2 : 1;
+  to += eol(to);
+  return { from, to, inner };
+}
+const BOM = '\ufeff';
 
 /** Plans (and unless dryRun, applies) the change for each harness. Returns [{harness, file, action}]. */
 export function setupProject(projectDir, skillDir, { harnesses, remove = false, dryRun = false } = {}) {
@@ -77,33 +106,36 @@ export function setupProject(projectDir, skillDir, { harnesses, remove = false, 
   const out = [];
   out.portable = portable;
   out.skill = skill;
-  for (const h of harnesses) {
-    const def = HARNESSES[h];
-    if (!def) throw new Error(`unknown harness "${h}": use ${Object.keys(HARNESSES).join(', ')}`);
-    const file = path.join(projectDir, def.file);
+  const odd = harnesses.find((h) => !Object.hasOwn(HARNESSES, h));
+  if (odd !== undefined || !harnesses.length) throw new Error(`unknown harness "${odd || ''}": use ${Object.keys(HARNESSES).join(', ')}`);
+  // plan every file first: a file that cannot be used stops the run before anything is written
+  const plan = [...new Set(harnesses)].map((h) => {
+    let { file: name, own } = placeOf(h, projectDir);
+    const file = path.join(projectDir, name);
     const exists = fs.existsSync(file);
-    const current = exists ? fs.readFileSync(file, 'utf8') : '';
-    const block = blockText(h, skill);
+    const bytes = exists ? fs.readFileSync(file) : Buffer.alloc(0);
+    const current = bytes.toString('utf8');
+    if (exists && (current.includes('\0') || !Buffer.from(current, 'utf8').equals(bytes))) throw new Error(`${name} is not saved as UTF-8: save it as UTF-8 and run setup again`);
+    const eol = /\r\n/.test(current) ? '\r\n' : '\n';
+    const block = blockText(h, skill).replace(/\n/g, eol);
+    const at = findBlock(current);
     let next, action;
     if (remove) {
-      if (!exists || !blockRe.test(current)) { out.push({ harness: h, file, action: 'nothing to remove' }); continue; }
-      next = def.own ? '' : current.replace(blockRe, '\n').replace(/\n{3,}$/, '\n');
-      action = def.own || !next.trim() ? 'deleted' : 'block removed';
-    } else if (def.own) {
-      next = ownFile(h, block);
-      action = !exists ? 'created' : current === next ? 'up to date' : 'updated';
-    } else if (blockRe.test(current)) {
-      next = current.replace(blockRe, (m) => (m.startsWith('\n') ? '\n\n' : '') + block + '\n');
-      action = next === current ? 'up to date' : 'updated';
-    } else {
-      next = (current ? current.replace(/\s*$/, '') + '\n\n' : '') + block + '\n';
-      action = exists ? 'block added' : 'created';
+      if (!at) return { harness: h, file, action: 'nothing to remove' };
+      const left = own ? '' : current.slice(0, at.from) + (at.from > 0 && !current.slice(0, at.from).endsWith('\n') && at.to < current.length ? eol : '') + current.slice(at.to);
+      return { harness: h, file, next: left, action: left === '' || left === BOM ? 'deleted' : 'block removed' };
     }
-    if (!dryRun && action !== 'up to date') {
-      if (action === 'deleted') fs.unlinkSync(file);
-      else { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, next); }
+    if (own) { next = ownFile(h, block); action = !exists ? 'created' : current.replace(/\r\n/g, '\n') === next.replace(/\r\n/g, '\n') ? 'up to date' : 'updated'; }
+    else if (at) { next = current.slice(0, at.inner[0]) + block + current.slice(at.inner[1]); action = next === current ? 'up to date' : 'updated'; }
+    else { next = (current && current !== BOM ? current + eol : current) + block + eol; action = exists ? 'block added' : 'created'; }
+    return { harness: h, file, next, action };
+  });
+  for (const p of plan) {
+    if (!dryRun && p.next !== undefined && p.action !== 'up to date') {
+      if (p.action === 'deleted') fs.unlinkSync(p.file);
+      else { fs.mkdirSync(path.dirname(p.file), { recursive: true }); fs.writeFileSync(p.file, p.next); }
     }
-    out.push({ harness: h, file, action });
+    out.push({ harness: p.harness, file: p.file, action: p.action });
   }
   return out;
 }

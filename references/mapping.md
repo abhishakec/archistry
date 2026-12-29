@@ -1,4 +1,4 @@
-# mapping — field-level mapping between stages
+# mapping: field-level mapping between stages
 
 Type: `data-cloud-mapping` (aliases `field-mapping`, `data-mapping`,
 `data-migration-mapping`). Use it for source → DLO → DMO in Data Cloud, legacy →
@@ -33,11 +33,7 @@ Hand-written:
           "label": "Contact",
           "api": "Sales Cloud",
           "icon": "standard/contact",
-          "fields": [
-            { "name": "Id", "key": true },
-            "FirstName",
-            "Email"
-          ]
+          "fields": [{ "name": "Id", "key": true }, "FirstName", "Email"]
         }
       ]
     },
@@ -90,13 +86,13 @@ Hand-written:
 | `maps`   | `{ from: "<tableId>.<field name>", to: "<tableId>.<field name>", label, kind, note }`             |
 | `gap`    | Space between stages (default 250 when a gap is drawn with curves, 150 with labels, else 96)      |
 
-| Map `kind`              | Drawn as                          | Use for                                                                |
-| ----------------------- | --------------------------------- | ---------------------------------------------------------------------- |
-| `direct` (default)      | grey line                         | Copy as is                                                             |
-| `transform` / `formula` | blue line with the rule as label  | Formula, concatenation, format change. Default when a `label` is given |
-| `key`                   | orange line                       | Primary key and identity fields                                        |
-| `lookup`                | grey dashed line                  | Foreign key resolved to another object                                 |
-| `default`               | grey dotted line                  | Constant or default value                                              |
+| Map `kind`              | Drawn as                         | Use for                                                                |
+| ----------------------- | -------------------------------- | ---------------------------------------------------------------------- |
+| `direct` (default)      | grey line                        | Copy as is                                                             |
+| `transform` / `formula` | blue line with the rule as label | Formula, concatenation, format change. Default when a `label` is given |
+| `key`                   | orange line                      | Primary key and identity fields                                        |
+| `lookup`                | grey dashed line                 | Foreign key resolved to another object                                 |
+| `default`               | grey dotted line                 | Constant or default value                                              |
 
 How a gap between two stages is drawn:
 
@@ -110,8 +106,8 @@ How a gap between two stages is drawn:
 In the HTML editor, a stage has a Title and a Subtitle, and an object has a
 Title, a Subtitle and its Fields: rename, add or remove fields there, and use
 Connect to map one field to another. An arrow pill is a shape of its own there:
-drag it, stretch it, write the rule in it, recolour it or delete it (its lines go
-with it); the lines follow.
+drag it, stretch it, write the rule in it, recolour it or delete it (its lines
+go with it); the lines follow.
 
 Rules:
 

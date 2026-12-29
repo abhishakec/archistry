@@ -300,7 +300,7 @@ export function build(spec, ctx) {
   // ---- links: routes, then labels
   const links = [];
   for (const l of links0) {
-    if (!box.has(l.from) || !box.has(l.to)) { d.warnings.push(`link skipped — unknown id: ${box.has(l.from) ? l.to : l.from}`); continue; }
+    if (!box.has(l.from) || !box.has(l.to)) { d.warnings.push(`link skipped - unknown id: ${box.has(l.from) ? l.to : l.from}`); continue; }
     links.push({ l, from: l.from, to: l.to, a: box.get(l.from), b: box.get(l.to) });
   }
   const titles = zones.filter((z) => z.label).map(titleRect);
@@ -339,6 +339,7 @@ export function build(spec, ctx) {
   if (level) for (const z of zones) { const kk = z.kind && d.palette.kindKey(z.kind); if (kk && !plainKinds.has(kk)) d.usedKinds.delete(kk); }
   // ---- key entries (the header card draws the key): hub swatch, status swatches, line styles
   const LABELS = Object.assign({ main: 'Main journey', api: 'API / SSO', data: 'Data feed / read', dashed: 'Write-back / async', focal: 'Hub / focal system' }, spec.lineLabels || {});
+  for (const k of ['main', 'api', 'dashed', 'focal']) if ((spec.legendLabels || {})[k] === false) LABELS[k] = false; // "data" is a colour there: lineLabels drops that line
   if (LABELS.focal !== false && cards.some((c) => roleOf(c) === 'focal' && !(level && c.status))) { const k = d.kind('salesforce', false); d.legendExtra.push({ swatch: { style: { fillColor: mixHex(k.strong || k.stroke, 0.08), strokeColor: k.strong || k.stroke, strokeWidth: 1.6 } }, label: LABELS.focal }); }
   if (ownKey) d.legendExtra.push({ swatch: { style: { fillColor: wash(ownKey), strokeColor: ownKey, strokeWidth: 1.2, sfdTint: '1' } }, label: 'Service Cloud' });
   for (const [key, st] of statusSeen) {

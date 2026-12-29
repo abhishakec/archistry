@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Rebuild every example: examples/<type>.json -> .drawio + .html, PNG previews in docs/previews/,
-// and the gallery block in README.md. Doubles as the regression suite: exits non-zero on any failure.
+// and the gallery block in README.md. Exits non-zero on any failure. `archistry check` compares without writing.
 //   node scripts/build-examples.mjs [type ...] [--no-png]
 //   node scripts/build-examples.mjs --gallery      refresh only the README gallery (no example is rebuilt)
 import fs from 'node:fs';
@@ -9,9 +9,8 @@ import { renderSvg } from './lib/mx.mjs';
 import { SKILL_ROOT } from './lib/dsl.mjs';
 import { TYPES, STAGES, ASKS } from './lib/types.mjs';
 import { validateFile } from './lib/validate.mjs';
-import { buildHtml } from './lib/html.mjs';
 import { rasterize, findBrowser } from './lib/raster.mjs';
-import { buildSpec } from './archistry.mjs';
+import { buildOutputs } from './archistry.mjs';
 
 const exDir = path.join(SKILL_ROOT, 'examples');
 const prevDir = path.join(SKILL_ROOT, 'docs', 'previews');
@@ -27,10 +26,10 @@ for (const t of TYPES) {
   if (!fs.existsSync(specPath)) { console.log(`MISSING  ${t.name}`); failed++; continue; }
   try {
     const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
-    const built = buildSpec(spec, { cwd: exDir });
+    const built = buildOutputs(spec, { cwd: exDir }); // the same path as `archistry build`
     const res = validateFile(built.model);
     fs.writeFileSync(path.join(exDir, t.name + '.drawio'), built.xml);
-    fs.writeFileSync(path.join(exDir, t.name + '.html'), buildHtml(built.xml, { title: built.title, description: spec.subtitle }));
+    fs.writeFileSync(path.join(exDir, t.name + '.html'), built.html);
     const r = renderSvg(built.model.pages[0], { padding: 24 });
     jobs.push({ svg: r.svg, width: r.width, height: r.height, scale: Math.min(1.2, 1600 / r.width), format: 'png', _out: path.join(prevDir, t.name + '.png') });
     const tag = !res.ok ? 'FAILED ' : res.warnings || built.warnings.length ? 'WARN   ' : 'OK     ';
@@ -49,11 +48,11 @@ if (!noPng && jobs.length) {
 const readme = path.join(SKILL_ROOT, 'README.md');
 if ((!only.length || galleryOnly) && fs.existsSync(readme)) {
   const STAGE_INTRO = {
-    Discover: 'Requirements, people and scope: the diagrams a BA or consultant draws in workshops.',
+    Discover: 'Requirements, people and scope: what a BA or consultant draws in workshops.',
     Architect: 'Landscape, integration, data and security: the architect\'s core set.',
     Design: 'Behaviour and experience: how records move, how work is routed, what users see.',
     Agentforce: 'AI agent design: orchestration on one page, each subagent\'s logic on the next.',
-    Build: 'Environments, pipelines and automation as built.',
+    Build: 'Environments, pipelines, branches and the logic of each flow.',
     Test: 'What is tested, by whom, and whether every requirement is covered.',
     Release: 'Plans, cutover and risk.',
   };

@@ -1,4 +1,4 @@
-# Agentforce diagrams — Agent Interaction Map and Agent Instruction Diagram
+# Agentforce diagrams: Agent Interaction Map and Agent Instruction Diagram
 
 Two diagram types for designing AI agents before (and after) building them in
 Agent Builder.
@@ -8,11 +8,11 @@ Agent Builder.
 | `agent-interaction-map` (AIM)     | The whole agent | Who talks to it, how it decides which topic applies, what each topic may do, what grounds it, where it hands off |
 | `agent-instruction-diagram` (AID) | One topic       | The instruction steps, deterministic actions, prompt templates, guardrails and the conditions between them       |
 
-Salesforce renamed agent topics to **subagents** in April 2026. The diagrams print
-"Subagent"; the spec keys stay `topic` and `topics`. Write "subagent" in labels and
-subtitles. An Agentforce Service Agent serves customers; use an Agentforce Employee
-Agent for internal users. Data masking is off for agents, so do not list it in
-`trustLayer`.
+Salesforce renamed agent topics to **subagents** in April 2026. The diagrams
+print "Subagent"; the spec keys stay `topic` and `topics`. Write "subagent" in
+labels and subtitles. An Agentforce Service Agent serves customers; use an
+Agentforce Employee Agent for internal users. Data masking is off for agents, so
+do not list it in `trustLayer`.
 
 The approach follows the Agent Interaction Map and Agent Instruction Diagram
 published by [Elements.cloud](https://elements.cloud/agent-designer/) (their
@@ -41,7 +41,7 @@ own. The ideas carried over are the ones Elements documents:
 ```json
 {
   "type": "agent-interaction-map",
-  "title": "Customer Service Agent — Agent Interaction Map",
+  "title": "Customer Service Agent",
   "agent": {
     "name": "Retail Service Agent",
     "type": "Agentforce Service Agent",
@@ -91,7 +91,7 @@ same header: select it to add an icon, eyebrow, title and subtitle.
 | `topics[]`                                                | `name`, `classification` (drawn on the incoming line), `scope` (in the box), `actions`, optional `kind`                                                                                     |
 | `topics[].actions[]`                                      | `{ label, kind, target, uses, id }`. `kind`: `flow`, `apex`, `prompt`, `api`, `mulesoft`, `retriever`, `standard`, `handoff`. `uses` lists ids from `data` and draws dashed grounding lines |
 | `topics[].steps`, `flows`, `guardrails`, `inputs`, `data` | When `steps` is present the topic gets its own Agent Instruction Diagram page; the topic box shows "Instruction diagram ▸" and links to it                                                  |
-| `escalation`                                              | `{ label, target, classification, scope }` — drawn as the last, amber topic with a human hand-off                                                                                           |
+| `escalation`                                              | `{ label, target, classification, scope }`: drawn as the last, amber topic with a human hand-off                                                                                            |
 | `data` (or `grounding`)                                   | Data sources and systems: `{ id, label, sub, icon }`                                                                                                                                        |
 | `trustLayer`                                              | Chips in a band along the bottom                                                                                                                                                            |
 
@@ -116,7 +116,7 @@ Stand-alone, or embedded in a topic of the map (same fields under the topic).
 ```json
 {
   "type": "agent-instruction-diagram",
-  "title": "Order Status — Agent Instruction Diagram",
+  "title": "Order Status",
   "topic": {
     "name": "Order Status & Delivery",
     "classification": "…",

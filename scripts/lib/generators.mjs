@@ -51,7 +51,7 @@ export function erdFromSfdx(projectDir, { objects = null, includeFields = 8, all
     entities.push({ id: api, label: o.label || pretty(api), api, fields: shown.map((f) => ({ name: f.name, type: f.type === 'Lookup' || f.type === 'MasterDetail' ? `${f.type}(${f.refTo})` : f.type, key: f.externalId || undefined, required: f.required || undefined })), more: ordered.length - shown.length || undefined });
     for (const f of rel) if (f.refTo && keep.has(f.refTo)) relationships.push({ from: api, to: f.refTo, type: f.type === 'MasterDetail' ? 'master-detail' : f.required ? 'required-lookup' : 'lookup', label: f.name });
   }
-  return { type: 'data-model', illustrative: false, title: title || `${path.basename(path.resolve(projectDir))} — Data Model`, subtitle: `Generated from SFDX source · ${entities.length} objects · ${relationships.length} relationships`, entities, relationships };
+  return { type: 'data-model', illustrative: false, title: title || `${path.basename(path.resolve(projectDir))} - Data Model`, subtitle: `Generated from SFDX source · ${entities.length} objects · ${relationships.length} relationships`, entities, relationships };
 }
 
 /* ---------------------------------------------------------- CSV -> mapping */

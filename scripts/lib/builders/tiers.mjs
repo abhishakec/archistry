@@ -3,7 +3,7 @@
 // left; white cards on a 24-column grid; every connector is one straight line, so linked cards must share columns (or a row).
 // Spec: { layers: [{ label, sub, cards: [{ id, label, sub, icon, kind, col, span, row, rows, chips: [name | { label, icon }], chipCols,
 //   cards: [...] (a container with a grid of its own) }] }], links: [{ from, to, label, role: "copy" | "live" | "out", both, at }] }
-import { Diagram, finishPage, h, measure, resolveIcon, productIcon, wash, solid, LOOK, zoneLine } from '../dsl.mjs';
+import { textWidth, Diagram, finishPage, h, measure, resolveIcon, productIcon, wash, solid, LOOK, zoneLine } from '../dsl.mjs';
 
 const U = 54, COLS = 24, LABEL_W = 176, GAP = 14, PAD = 16, LINK_GAP = 50, BLOCK = '#4f46c8', DETAIL = '#36425c';
 const LINES = {
@@ -37,10 +37,19 @@ export function build(spec, ctx) {
       const w = Math.round((c.span || 6) * unit) - GAP, x = Math.round((c.col || 0) * unit), it = { c, x, w, row: c.row || 0, rows: c.rows || 1 };
       it.head = Math.max(c.icon ? 30 : 0, Math.ceil(measure(text(c), { fontFamily: sans, fontSize: 13, whiteSpace: 'wrap' }, w - (c.icon ? 58 : 28)).h));
       if (c.cards) { it.in = plan(c.cards, (w - 28 + GAP) / COLS); it.h = 12 + it.head + 10 + it.in.h + 14; }
-      else { const ch = chipsOf(c); it.chips = ch; it.cc = c.chipCols || 1; it.h = Math.max(54, it.head + 24 + (ch.length ? 8 + Math.ceil(ch.length / it.cc) * 32 - 6 : 0)); }
+      else {
+        const ch = chipsOf(c); it.chips = ch; it.cc = c.chipCols || 1;
+        // words wider than their chip wrap, and every chip of the card gets that height
+        const cw = Math.floor((w - 24 + 6) / it.cc) - 6, room = (q) => cw - (q.ic ? 32 : 10) - 6, long = ch.filter((q) => textWidth(String(q.label), 11, true, sans) > room(q));
+        it.ch = long.length ? Math.max(32, ...long.map((q) => Math.ceil(measure(`<b>${h(q.label)}</b>`, { fontFamily: sans, fontSize: 11, whiteSpace: 'wrap', align: 'left' }, room(q) - 4).h) + 14)) : 32;
+        it.wrap = long.length > 0;
+        it.h = Math.max(54, it.head + 24 + (ch.length ? 8 + Math.ceil(ch.length / it.cc) * it.ch - 6 : 0));
+      }
       return it;
     });
     const rh = Array.from({ length: n }, (_, r) => Math.max(0, ...items.filter((i) => i.row === r && i.rows === 1).map((i) => i.h)));
+    // a card over several rows whose chips wrap may need more room than they have: the last of them gets taller
+    for (const i of items) if (i.rows > 1 && i.wrap) { const last = Math.min(n, i.row + i.rows) - 1, have = rh.slice(i.row, last + 1).reduce((a, v) => a + v + GAP, -GAP); if (i.h > have + 16) rh[last] += i.h - have; }
     const ids = (r) => new Set(items.filter((i) => i.row === r).map((i) => i.c.id));
     const gap = Array.from({ length: n }, (_, r) => (r < n - 1 ? (linked(ids(r), ids(r + 1)) ? LINK_GAP : GAP) : 0));
     const top = rh.map((_, r) => rh.slice(0, r).reduce((a, v, i) => a + v + gap[i], 0));
@@ -56,9 +65,9 @@ export function build(spec, ctx) {
       if (box) draw(i.in, 14, 12 + i.head + 10, cell.id, true);
       else if (chips) {
         const cw = Math.floor((i.w - 24 + 6) / i.cc) - 6, rowsN = Math.ceil(i.chips.length / i.cc), top = i.head + 20;
-        const step = c.rows > 1 ? Math.max(32, Math.min(46, Math.floor((i.bh - top - 12 + 6) / rowsN))) : 32; // a tall card spreads its chips
+        const step = c.rows > 1 ? Math.max(i.ch, Math.min(46, Math.floor((i.bh - top - 12 + 6) / rowsN))) : i.ch; // a tall card spreads its chips
         i.chips.forEach((q, k) => {
-          const p = d.node({ id: d.uid('chip'), x: 12 + (k % i.cc) * (cw + 6), y: top + Math.floor(k / i.cc) * step, w: cw, h: step - 6, value: `<b>${h(q.label)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: wash(col), sfdTint: '1', strokeColor: 'none', fontFamily: sans, fontSize: 11, fontColor: INK, align: 'left', verticalAlign: 'middle', spacingLeft: q.ic ? 32 : 10, whiteSpace: undefined, container: '1', collapsible: '0' } });
+          const p = d.node({ id: d.uid('chip'), x: 12 + (k % i.cc) * (cw + 6), y: top + Math.floor(k / i.cc) * step, w: cw, h: step - 6, value: `<b>${h(q.label)}</b>`, parent: cell.id, connectable: '0', style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: wash(col), sfdTint: '1', strokeColor: 'none', fontFamily: sans, fontSize: 11, fontColor: INK, align: 'left', verticalAlign: 'middle', spacingLeft: q.ic ? 32 : 10, whiteSpace: i.wrap ? 'wrap' : undefined, container: '1', collapsible: '0' } });
           if (q.ic) d.icon(q.ic.key, 8, Math.round((step - 6 - 18) / 2), 18, p.id);
         });
       }
@@ -69,7 +78,8 @@ export function build(spec, ctx) {
 
   let y = 0;
   for (const L of layers) {
-    const g = plan(named(L.cards || []), U), bh = Math.max(g.h + 2 * PAD, 76);
+    const g = plan(named(L.cards || []), U), name = `<b>${h(L.label || '')}</b>` + (L.sub ? `<br><font style="font-size:11px">${h(L.sub)}</font>` : '');
+    const need = Math.ceil(measure(name, { fontFamily: sans, fontSize: 15, whiteSpace: 'wrap' }, LABEL_W - 20).h), room = Math.max(g.h + 2 * PAD, 76), bh = need > room ? need + 16 : room; // a long layer name makes its layer taller
     d.node({ id: d.uid('layer'), x: 0, y, w: W, h: bh, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#f3f3fd', sfdTint: '2', strokeColor: '#d9d7f3', strokeWidth: 1 } });
     d.node({ id: d.uid('layer_name'), x: 0, y, w: LABEL_W, h: bh, value: `<b>${h(L.label || '')}</b>` + (L.sub ? `<br><font style="font-size:11px" color="#ffffff">${h(L.sub)}</font>` : ''), connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: solid(BLOCK), strokeColor: 'none', fontFamily: sans, fontSize: 15, fontColor: '#ffffff', align: 'center', verticalAlign: 'middle', spacingLeft: 12, spacingRight: 12, whiteSpace: 'wrap' } });
     draw(g, LABEL_W + PAD, y + Math.round((bh - g.h) / 2), undefined, false);
@@ -80,7 +90,7 @@ export function build(spec, ctx) {
   const used = new Set(), family = (c) => { const s = new Set(); for (let p = c; p; p = d.cells.find((q) => q.id === p.parent)) s.add(p.id); return s; };
   for (const l of links) {
     const A = at.get(l.from), B = at.get(l.to);
-    if (!A || !B) { d.warnings.push(`link skipped — unknown id: ${!A ? l.from : l.to}`); continue; }
+    if (!A || !B) { d.warnings.push(`link skipped - unknown id: ${!A ? l.from : l.to}`); continue; }
     const a = d.abs(A), b = d.abs(B), role = LINES[l.role] ? l.role : 'copy';
     const x0 = Math.max(a.x, b.x), x1 = Math.min(a.x + a.w, b.x + b.w), y0 = Math.max(a.y, b.y), y1 = Math.min(a.y + a.h, b.y + b.h);
     const level = y1 - y0 > 10, p = level ? (y0 + y1) / 2 : l.at !== undefined ? LABEL_W + PAD + l.at * U - GAP / 2 : (x0 + x1) / 2;
@@ -92,8 +102,9 @@ export function build(spec, ctx) {
     used.add(role + (l.both ? '+' : ''));
     d.edge({ id: d.uid(`e_${l.from}_${l.to}`), source: A.id, target: B.id, value: l.label ? h(l.label) : '', exit: level ? { fx: right ? 1 : 0, fy: f(a) } : { fx: f(a), fy: down ? 1 : 0 }, entry: level ? { fx: right ? 0 : 1, fy: f(b) } : { fx: f(b), fy: down ? 0 : 1 }, style: Object.assign({ rounded: '0', endArrow: 'block', endFill: '1', endSize: 5, jumpStyle: 'none', fontSize: 10, fontColor: DETAIL, labelBackgroundColor: '#f3f3fd' }, LINES[role].style, l.both ? { startArrow: 'block', startFill: '1', startSize: 5 } : {}) });
   }
-  const names = spec.lineLabels || {};
-  for (const r of Object.keys(LINES)) for (const two of ['', '+']) if (used.has(r + two)) d.legendExtra.push({ line: r + two, style: Object.assign({ endArrow: 'block', endFill: '1', endSize: 5 }, LINES[r].style, two ? { startArrow: 'block', startFill: '1', startSize: 5 } : {}), label: two ? names[r + 'Both'] || LINES[r].both : names[r] || LINES[r].label });
+  const names = Object.assign({}, spec.lineLabels);
+  for (const [k, l] of Object.entries(spec.legendLabels || {})) if ((names[k] === undefined || l === false) && (LINES[k] || LINES[k.replace(/Both$/, '')])) names[k] = l; // legendLabels names lines too, false drops one
+  for (const r of Object.keys(LINES)) for (const two of ['', '+']) if (used.has(r + two)) d.legendExtra.push({ line: r + two, style: Object.assign({ endArrow: 'block', endFill: '1', endSize: 5 }, LINES[r].style, two ? { startArrow: 'block', startFill: '1', startSize: 5 } : {}), label: names[r + (two ? 'Both' : '')] === false ? false : two ? names[r + 'Both'] || LINES[r].both : names[r] || LINES[r].label });
   for (const [k, label] of Object.entries(spec.legendLabels || {})) if (kinds.has(d.palette.kindKey(k))) { const q = d.kind(k, false), c = q.strong || q.stroke; d.legendExtra.push({ swatch: { style: { fillColor: '#ffffff', strokeColor: c, strokeWidth: 1.5 } }, label }); }
   return [finishPage(d)];
 }

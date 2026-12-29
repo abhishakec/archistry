@@ -50,25 +50,51 @@ findings).
 
 A single offline file. No server, no network, no dependencies.
 
-| Explore                                                                    | Edit (press E)                                                       | Export                  |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------- |
-| Drag to pan, Ctrl + wheel to zoom, `0` to fit                              | Drag to move (10px grid), corner handles to resize                   | PNG (2×), JPG, SVG      |
-| Click a box to see what it connects to; `H` turns on Highlight (see below) | Double-click to edit text; change fill, line, text colour, font size | Copy PNG to clipboard   |
-| `/` to find a box by name                                                  | One-click Salesforce palette swatches                                | Download .drawio        |
-| `L` Animate: moving dashes show flow direction on every connector          | Add cards, shapes, notes, zones, icons already used in the diagram   | Save HTML (keeps edits) |
-| `T` light / dark, `P` presentation mode                                    | Connect two boxes (`C`), restyle or re-route a connector             | Print / save as PDF     |
-| Page tabs and drill-down links                                             | Undo / redo, duplicate, delete, arrange                              |                         |
+The page opens in view mode. Press `E`, or the Edit button, to change it.
 
-**Icons:** select an icon, or a card with an icon, and the Content tab shows the
-picture in use, with a picker to change it and Remove to take it away. The words
-beside a removed icon move into the free space. **Icon position** puts it left,
-right, above or below the words; a position that
-does not suit the shape is left out or greyed out.
+| View                                                                       | Edit                                                     | Export                  |
+| -------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------- |
+| Drag to pan, Ctrl + wheel to zoom, `0` to fit                              | Drag to move (10px grid), handles to resize              | PNG (2×), JPG, SVG      |
+| Click a box to see what it connects to; `H` turns on Highlight (see below) | Double-click to edit text                                | Copy PNG to clipboard   |
+| `/` to find a box by name                                                  | Add cards, shapes, notes, zones, icons                   | Download .drawio        |
+| `L` Animate: moving dashes show flow direction on every connector          | Connect two boxes (`C`), restyle or re-route a connector | Save HTML (keeps edits) |
+| `T` light / dark, `P` presentation mode                                    | Undo / redo, duplicate, delete, arrange                  | Print / save as PDF     |
+| Page tabs and drill-down links                                             | Ctrl + click follows a link; `?` opens the help          |                         |
 
-**Badges:** a badge on a card has its own Badge section, apart from the body.
+### The editor
+
+Everything on the page can be changed: titles, boxes, badges, icons, connectors,
+the header and the key. Select something and the side panel shows its settings
+in three tabs:
+
+- **Content:** the words (bold, lists, spacing, alignment), the icon, the badge,
+  and the link of a shape. Boxes that hold a list, such as fields, methods,
+  capabilities or systems, show that list to edit.
+- **Style:** fill, border and text colours (swatches, a picker or a hex value),
+  line style, corners.
+- **Layout:** size, position and stacking order. With two or more shapes
+  selected: align, space evenly, match size. For a connector this tab is called
+  **Route**: straighten, reverse, and how it passes another connector.
+
+**Icons:** the picker offers the icons of the diagram, faces for people, and an
+upload of your own SVG, PNG or JPG. **Icon position** puts it left, right, above
+or below the words, or hides it; a position that does not suit the shape is left
+out or greyed out. The words beside a removed icon move into the free space.
+
+**Badges:** a badge on a card has its own section: change its words, shape,
+place and colours, take it away, or add one to a card without.
+
+**Header style:** the menu in the toolbar switches between Header card, Title
+band and Plain title. The same choice in a spec is `"header"`: `card`, `band` or
+`plain`.
+
+**Key:** click it to rename, recolour, add or remove entries.
 
 **Vertical or horizontal:** the branch trees (see [tree.md](tree.md)) have
 "Diagram direction" in the Layout tab.
+
+**Pages:** with more than one page, view mode shows tabs and edit mode a Pages
+menu.
 
 **Highlight** is a toolbar toggle (key `H`), off by default. When on, hovering
 or clicking a box fades everything except that box, its contents and the
@@ -81,9 +107,9 @@ With Highlight off, clicking a box still shows its details in the side panel,
 and search still highlights matches.
 
 **Animate** is a toolbar toggle (key `L`), off by default. It moves dashes along
-each connector from source to target, like draw.io flow animation. Only connectors
-move (a line attached to a box, or one with an arrowhead): column dividers, table
-rules, the roll-back line and the samples in the Key stay still.
+each connector from source to target, like draw.io flow animation. Only
+connectors move (a line attached to a box, or one with an arrowhead): column
+dividers, table rules, the roll-back line and the samples in the Key stay still.
 Reduced-motion settings are respected: a build-time default of "on" is skipped
 for those users, who can still press the button.
 
@@ -107,16 +133,23 @@ round.
 
 - **SVG** is rendered by Node directly: no browser needed, scales without loss,
   text stays text.
-- **PNG and JPG** are rasterised by a locally installed Chromium-based browser
-  in headless mode (Chrome, Edge, Chromium or Brave; found automatically, or set
+- **PNG and JPG** are drawn by a locally installed Chromium-based browser in
+  headless mode (Chrome, Edge, Chromium or Brave; found automatically, or set
   `ARCHISTRY_BROWSER` to the executable). Default scale is 2× for sharp slides
-  and documents. Where the browser launcher returns before the render finishes
-  (Edge on Windows), the exporter falls back to a headless screenshot of each
-  image and waits for the file. The result is the same size; JPG uses the
-  browser's own JPEG encoder, and PNG stays transparent only with
-  `--transparent`.
+  and documents; `--scale 3` reads better when the image will be shrunk on a
+  page. Where the browser launcher returns before the render finishes (Edge on
+  Windows), the exporter falls back to a headless screenshot of each image and
+  waits for the file. The result is the same size; JPG uses the browser's own
+  JPEG encoder, and PNG stays transparent only with `--transparent`.
 - The HTML page can also export PNG, JPG and SVG itself, which is the path for
   someone without Node.
+- **When PNG export fails** although `doctor` found a browser: first try another
+  browser with `ARCHISTRY_BROWSER`, then draw it from the SVG: export the SVG,
+  put it in a small HTML page (`<img src="name.svg">`, no margin) and take a
+  picture of that page:
+  `msedge --headless=new --user-data-dir=<fresh temp folder> --window-size=W,H --screenshot=out.png file:///page.html`.
+  On Windows the Edge launcher can return before the file is written, so wait
+  for `out.png` to appear and look at it before you hand it over.
 - For PowerPoint: insert the SVG, then right-click → Convert to Shape for native
   editable shapes. For Word, Confluence, Google Docs and READMEs use PNG or SVG.
 

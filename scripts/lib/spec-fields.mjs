@@ -46,3 +46,33 @@ export function unknownFieldNotes(spec) {
   }
   return notes;
 }
+
+// Lists an engine walks through. OBJECTS hold { ... } items only; some engines take plain words in the others.
+const OBJECTS = new Set(['children', 'nodes', 'links', 'edges', 'relationships', 'relations', 'dependencies', 'maps', 'zones', 'messages', 'topics', 'roots', 'layers', 'stages', 'tables', 'screens', 'records', 'bars', 'steps', 'flows']);
+const LISTS = new Set([...OBJECTS, 'lanes', 'entities', 'classes', 'participants', 'actions', 'cards', 'rows', 'items', 'cells', 'fields', 'methods', 'phases', 'data', 'quadrants', 'roles', 'milestones', 'columns', 'guardrails', 'inputs', 'lines', 'arrows', 'emotion', 'trustLayer', 'groupRows']);
+const SAMPLE = { links: '{ "from": "a", "to": "b", "label": "..." }', edges: '{ "from": "a", "to": "b" }', messages: '{ "from": "a", "to": "b", "label": "..." }', bars: '{ "label": "...", "start": ..., "end": ... }' };
+const what = (v) => (v === null ? 'empty (null)' : Array.isArray(v) ? 'a list' : typeof v === 'object' ? 'an object' : `${typeof v === 'string' ? 'text' : 'a ' + typeof v}`);
+
+/** Throws a message that names the place when a list or an item has a form no engine can read. A child written as plain
+ * words becomes a box with that label. screens: page layouts have lists of their own (tabs, actions), so only the top is checked. */
+export function checkShape(spec, { screens = false } = {}) {
+  const go = (o, at) => {
+    for (const [k, v] of Object.entries(o)) {
+      if (v === null || v === undefined) continue;
+      const here = at ? `${at}.${k}` : k;
+      if (Array.isArray(v)) {
+        v.forEach((x, i) => {
+          if (k === 'children' && at && typeof x === 'string') { v[i] = { label: x }; return; }
+          if (OBJECTS.has(k) && (x === null || typeof x !== 'object' || Array.isArray(x))) throw new Error(`"${here}" item ${i + 1} is ${what(x)}: every item must be an object such as ${SAMPLE[k] || '{ "id": "a", "label": "..." }'}`);
+          if (x === null && LISTS.has(k) && k !== 'cells') throw new Error(`"${here}" item ${i + 1} is empty (null): remove it`);
+          if (x && typeof x === 'object' && !Array.isArray(x) && !screens) go(x, `${here}[${i + 1}]`);
+        });
+      } else if (typeof v === 'object') {
+        // the page mock-up has lists that are objects ("list", "data"); a list of drawn items never is
+        if (OBJECTS.has(k) || (LISTS.has(k) && !['data', 'items', 'fields'].includes(k)) || (!at && ['items', 'fields'].includes(k))) throw new Error(`"${here}" is an object: it must be a list, [ ... ]`);
+        if (!screens) go(v, here);
+      } else if (typeof v === 'string' && OBJECTS.has(k)) throw new Error(`"${here}" is text: it must be a list, [ ... ]`);
+    }
+  };
+  go(spec, '');
+}

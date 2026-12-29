@@ -72,7 +72,7 @@ export function build(spec, ctx) {
   for (const a of all) if (a.up && !a.up.box) d.edge({ id: d.uid('t'), source: a.up.cell.id, target: a.cell.id, value: a.n.edgeLabel ? h(a.n.edgeLabel) : '', style: Object.assign({ edgeStyle: 'orthogonalEdgeStyle', endArrow: spec.arrows ? 'block' : 'none', strokeColor: d.ink.line, strokeWidth: 1.2, labelBackgroundColor: 'none', sfdTl: '1' }, a.n.dotted ? { dashed: '1', dashPattern: '4 3' } : {}) });
   for (const l of spec.links || []) {
     const a = d.cells.find((c) => c.id === l.from), b = d.cells.find((c) => c.id === l.to);
-    if (!a || !b) { d.warnings.push(`link skipped — unknown id: ${l.from} -> ${l.to}`); continue; }
+    if (!a || !b) { d.warnings.push(`link skipped - unknown id: ${l.from} -> ${l.to}`); continue; }
     d.edge({ id: d.uid('dl'), source: a.id, target: b.id, value: l.label ? h(l.label) : '', meaning: l.meaning, style: { edgeStyle: 'orthogonalEdgeStyle', dashed: '1', dashPattern: '4 3', endArrow: l.arrow === false ? 'none' : 'open', strokeColor: l.color ? d.kind(l.color, false).strong || d.kind(l.color, false).stroke : d.ink.line, strokeWidth: 1.2, arcSize: 8, labelBackgroundColor: 'none' } });
   }
   if (marks) Array.from({ length: Math.max(...all.map((a) => a.depth)) + 1 }, (_, i) => d.legendExtra.push({ swatch: { text: `<b>L${i}</b>`, w: 22, h: 13, style: Object.assign(lvl(i), { arcSize: 6, fontSize: 9, fontStyle: undefined, part: undefined, sfdLevel: undefined, strokeColor: lvl(i).fillColor }) }, label: (Array.isArray(spec.levels) ? spec.levels : marks)[i] || `Level ${i}` }));

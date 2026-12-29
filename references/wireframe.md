@@ -76,7 +76,12 @@ notes then stand beside the page.
     }
   ],
   "links": [
-    { "from": "case", "on": "Escalate Case", "to": "escalate", "label": "Escalate" }
+    {
+      "from": "case",
+      "on": "Escalate Case",
+      "to": "escalate",
+      "label": "Escalate"
+    }
   ]
 }
 ```
@@ -108,12 +113,13 @@ component shows its open tab (`activeTab`, the first one by default).
 or `{ title, text, type, data, rule, audience }`. `type` is `standard`, `config`
 (set up without code) or `custom` (a build), which is what the estimate depends
 on. `data` names the objects, `rule` the filter or validation, `audience` who
-sees it. In the editor each of these is a section with its own title and body, to
-change, add or delete. Four to eight notes per diagram; skip the obvious.
+sees it. In the editor each of these is a section with its own title and body,
+to change, add or delete. Four to eight notes per diagram; skip the obvious.
 
 **Click paths** (`links`): `on` is the exact name of a button, tab, tile, input,
-article or the first value of a list row on the `from` screen. The control gets a
-blue outline and the arrow starts there. Give each a label of one to four words.
+article or the first value of a list row on the `from` screen. The control gets
+a blue outline and the arrow starts there. Give each a label of one to four
+words.
 
 Rules:
 

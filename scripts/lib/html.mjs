@@ -7,22 +7,24 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 
+// a Windows checkout may hold CRLF: the page and the source hash are always made from LF
+const read = (...p) => fs.readFileSync(path.join(...p), 'utf8').replace(/\r\n/g, '\n');
 let CACHE = null;
 /** The editor sources as written: the renderer (mx.mjs wrapped as window.SFDMX), the viewer script and its styles. */
 export function viewerSources() {
-  const src = fs.readFileSync(path.join(HERE, 'mx.mjs'), 'utf8');
+  const src = read(HERE, 'mx.mjs');
   const names = [];
   const body = src.replace(/^export\s+(function|const|let|class)\s+([A-Za-z0-9_$]+)/gm, (m, kw, name) => { names.push(name); return `${kw} ${name}`; });
   const core = `window.SFDMX = (function () {\n${body}\nreturn { ${names.join(', ')} };\n})();`;
   const dir = path.join(ROOT, 'assets', 'viewer');
-  return { core, css: fs.readFileSync(path.join(dir, 'viewer.css'), 'utf8'), js: fs.readFileSync(path.join(dir, 'viewer.js'), 'utf8') };
+  return { core, css: read(dir, 'viewer.css'), js: read(dir, 'viewer.js') };
 }
 export const srcHash = (s) => crypto.createHash('sha1').update(s).digest('hex');
 // Each script ships compressed when assets/viewer/min/<name>.min.js was built from exactly this source
 // (npm run minify; its first line names the source hash). Otherwise the readable source ships: never a stale build.
 function packed(name, s) {
   try {
-    const m = fs.readFileSync(path.join(ROOT, 'assets', 'viewer', 'min', name + '.min.js'), 'utf8');
+    const m = read(ROOT, 'assets', 'viewer', 'min', name + '.min.js');
     const nl = m.indexOf('\n');
     if (m.slice(0, nl) === '/*src:' + srcHash(s) + '*/') return m.slice(nl + 1);
   } catch { /* no compressed copy */ }
@@ -87,7 +89,7 @@ ${noScriptEnd(a.js)}
 /** Pull the embedded draw.io XML back out of an HTML file produced by buildHtml (or saved from the browser). */
 export function extractModel(html) {
   const m = html.match(/<script[^>]*id=["']sfd-model["'][^>]*>([\s\S]*?)<\/script>/i);
-  if (!m) throw new Error('no embedded diagram found — this HTML file was not produced by archistry');
+  if (!m) throw new Error('no embedded diagram found: this HTML file was not produced by archistry');
   const p = html.match(/<script[^>]*id=["']sfd-images["'][^>]*>([\s\S]*?)<\/script>/i), list = p ? JSON.parse(p[1]) : [];
   return m[1].trim().replace(/@img(\d+)@/g, (t, i) => list[+i] || t) + '\n';
 }

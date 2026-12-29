@@ -150,5 +150,13 @@
   {
     "query": "need an order of execution view for Opportunity from our sfdx project: which flows, validation rules and apex triggers run on update",
     "should_trigger": true
+  },
+  {
+    "query": "high-fidelity mockup of the Account record page for the sales team: highlights panel, path, related lists and an Agentforce panel, so users can click through it before we build",
+    "should_trigger": true
+  },
+  {
+    "query": "one page overview of our lead to cash process, eight stages from campaign to renewal with the team that owns each one",
+    "should_trigger": true
   }
 ]

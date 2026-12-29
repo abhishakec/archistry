@@ -1,13 +1,14 @@
-# timeline — roadmaps, gantt plans and cutover plans
+# timeline: roadmaps, gantt plans and cutover plans
 
 Types: `roadmap`, `project-plan` (aliases `gantt`, `release-plan`,
 `sprint-plan`), `cutover-plan`. Bars are drawn to scale; overlapping bars in a
 lane stack onto extra rows.
 
-The look: solid phase arrows on top, then one rounded panel with the calendar and
-a lane per workstream or owner, with its icon. A `roadmap` draws cards that state
-their dates and what they need; the other types draw bars joined by arrows, with
-the critical path in a heavier line. `"cards": true` or `false` overrides this.
+The look: solid phase arrows on top, then one rounded panel with the calendar
+and a lane per workstream or owner, with its icon. A `roadmap` draws cards that
+state their dates and what they need; the other types draw bars joined by
+arrows, with the critical path in a heavier line. `"cards": true` or `false`
+overrides this.
 
 ## Date axis (roadmap, project plan)
 
@@ -61,8 +62,8 @@ the critical path in a heavier line. `"cards": true` or `false` overrides this.
 | `unit`                      | `month` (default), `quarter` (default beyond 15 months), `week`                                          |
 | `sprints`                   | `{ start, lengthDays, count, prefix, first }` adds a sprint row under the months                         |
 | `today`                     | Draws a "Today" line (`todayLabel` renames it)                                                           |
-| `phases`                    | Solid arrows above the calendar: `{ label, start, end, kind }`                                                   |
-| `lanes`                     | Workstreams: `{ label, sub, icon, kind, bars, milestones }`                                                    |
+| `phases`                    | Solid arrows above the calendar: `{ label, start, end, kind }`                                           |
+| `lanes`                     | Workstreams: `{ label, sub, icon, kind, bars, milestones }`                                              |
 | bar                         | `{ id, label, start, end, status, kind, progress, note, row }`. `end` is inclusive. `progress` is 0 to 1 |
 | lane milestone              | `{ id, label, date, kind }`: a diamond in the lane. A go-live is an orange badge with a rocket           |
 | `milestones`                | Programme-level: a dashed vertical line across all lanes with a tag                                      |
@@ -85,9 +86,10 @@ More fields:
 - `phaseLabel`, `laneLabel`, `milestoneLabel`, `holdLabel` rename the captions.
 
 Bar `status` colours: `done` / `complete` green, `in progress` / `active` blue,
-`planned` white with a slate border, `at risk` amber, `blocked` / `late` red, each
-with its mark. Without a status the bar takes its `kind`, the lane's, or (step
-axis) the colour of its phase. Use one of these ways in a chart, not a mix.
+`planned` white with a slate border, `at risk` amber, `blocked` / `late` red,
+each with its mark. Without a status the bar takes its `kind`, the lane's, or
+(step axis) the colour of its phase. Use one of these ways in a chart, not a
+mix.
 
 ## Step axis (cutover plan, sprint boards)
 
@@ -113,9 +115,10 @@ axis) the colour of its phase. Use one of these ways in a chart, not a mix.
 }
 ```
 
-`axisGroups` become the phase arrows. Labels such as `Fri 18:00` get a row of days
-above the hours. `"hold": true` draws a dashed bar for something that is switched
-off or read-only during that time (interfaces, automation, the old system).
+`axisGroups` become the phase arrows. Labels such as `Fri 18:00` get a row of
+days above the hours. `"hold": true` draws a dashed bar for something that is
+switched off or read-only during that time (interfaces, automation, the old
+system).
 
 With `axis`, bars use column numbers (1-based, inclusive) or the axis label
 itself for `start` and `end`; milestones use `at` (a half value such as `3.5`
@@ -129,14 +132,15 @@ sits on the boundary). `columnWidth` sets the column size.
   bars are work packages with `status` and `progress`; show the critical
   dependencies only.
 - **cutover-plan:** lanes are owners; every bar is a step somebody is named for;
-  put checkpoints in a lane on top, with `line: true` on the go / no-go: it is also
-  the last point to roll back. Usual order: freeze and back up, deploy, load with
-  automation off, reconcile, smoke test, business verification, go / no-go,
-  interfaces on, open to users, hypercare.
-- Dates are facts. Ask for them; if you must illustrate, say so in the subtitle.
+  put checkpoints in a lane on top, with `line: true` on the go / no-go: it is
+  also the last point to roll back. Usual order: freeze and back up, deploy,
+  load with automation off, reconcile, smoke test, business verification, go /
+  no-go, interfaces on, open to users, hypercare.
+- Dates are facts. Ask for them; if you must make them up, set
+  `"illustrative": true` and say so in your reply, not in the subtitle.
 - Bar labels of one to three words; a bar too narrow for its label gets the
   label beside it.
-- A month that changes inside a sprint or a week starts at the nearest column, so
-  the lines of both rows meet. In the HTML editor, a click on the calendar row
-  lists its columns (days, times, months, sprints) to rename; the column lines
-  belong to that row and a marker line belongs to its tag (Style > Lines).
+- A month that changes inside a sprint or a week starts at the nearest column,
+  so the lines of both rows meet. In the HTML editor, a click on the calendar
+  row lists its columns (days, times, months, sprints) to rename; the column
+  lines belong to that row and a marker line belongs to its tag (Style > Lines).

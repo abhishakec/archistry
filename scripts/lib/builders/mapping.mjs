@@ -30,7 +30,7 @@ export function build(spec, ctx) {
   const tableW = (t) => {
     const fw = Math.max(0, ...(t.fields || []).map((f) => { const o = typeof f === 'string' ? { name: f } : f; return textWidth(o.name, 10, !!o.key, MONO) + (o.type ? textWidth(o.type, 10, false, SANS) + 14 : 0); }));
     const head = Math.max(textWidth(t.label || t.id, LOOK.title, true, SANS) * 1.04, t.api && t.api !== t.label ? textWidth(t.api, LOOK.detail, false, SANS) : 0) + (t.icon ? 52 : 14) + 12;
-    return Math.min(360, Math.max(200, up20(Math.max(fw + 32, head))));
+    return Math.min(Math.max(360, Math.min(720, up20(fw + 32))), Math.max(200, up20(Math.max(fw + 32, head)))); // a field name never wraps, so a long one may pass 360
   };
   const HEAD = stages.some((st) => (st.tables || []).some((t) => t.api && t.api !== t.label)) ? 56 : 48;
   // where every field will sit, to find the gaps whose lines run far up or down (between neighbouring stages, left to right)
@@ -83,7 +83,7 @@ export function build(spec, ctx) {
   const links = [], piped = new Map();
   for (const m of spec.maps || []) {
     const a = rowCell.get(m.from), b = rowCell.get(m.to);
-    if (!a || !b) { d.warnings.push(`map skipped — unknown field: ${!a ? m.from : m.to}`); continue; }
+    if (!a || !b) { d.warnings.push(`map skipped - unknown field: ${!a ? m.from : m.to}`); continue; }
     if (viaPill(m)) { if (!piped.has(m.to)) piped.set(m.to, []); piped.get(m.to).push(m); continue; }
     const pa = d.abs(a), pb = d.abs(b);
     links.push({ m, a, b, pa, pb, ltr: pa.x <= pb.x, bend: Math.abs((pa.y + pa.h / 2) - (pb.y + pb.h / 2)) >= 1 });

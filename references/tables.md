@@ -1,4 +1,4 @@
-# tables — data models (ERD) and class diagrams
+# tables: data models (ERD) and class diagrams
 
 Types: `data-model` (Salesforce data-model notation) and `class-diagram` (UML,
 for Apex).
@@ -16,7 +16,7 @@ Hand-written:
 ```json
 {
   "type": "data-model",
-  "title": "Promotions — Data Model",
+  "title": "Promotions",
   "entities": [
     {
       "id": "Account",
@@ -83,8 +83,8 @@ field.
 | `external`        | dashed lookup                                                        | External or indirect lookup                                                                     |
 | `hierarchy`       | lookup to itself                                                     | Self-relationship (`"from"` = `"to"`)                                                           |
 
-`label` is the relationship field API name. The key at the bottom is generated
-from the entity kinds and relationship types used.
+`label` is the relationship field API name. The Key in the header is made from
+the entity kinds and relationship types used.
 
 ### Salesforce data-model notation
 
@@ -113,8 +113,8 @@ From the Salesforce Architects Data Model Notation guide:
   deletion, roll-up summaries): draw what is built, not what looks tidy.
 - Up to about 12 entities per page.
 
-Fields and methods are drawn like the tables of `data-cloud-mapping`: one row each,
-with a thin divider after every row but the last.
+Fields and methods are drawn like the tables of `data-cloud-mapping`: one row
+each, with a thin divider after every row but the last.
 
 In the HTML editor, an object has a Title, a Subtitle (the API name) and its
 Fields: rename a field, change its type, switch its mark (field, key, required),
@@ -153,7 +153,9 @@ shrinks with its list, and the boxes below move with it.
 
 Class `kind`: `class` (default), `abstract`, `interface`, `enum`, `trigger`,
 `test`. Members are strings with a UML visibility prefix (`+` public, `#`
-protected, `-` private) or `{ name, type, visibility }`.
+protected, `-` private) or `{ name, type, visibility }`. `stereotype` replaces
+the small line of the kind, for what a class implements or is ("Queueable,
+AllowsCallouts", "Selector").
 
 | `type`        | Notation                     | Direction              |
 | ------------- | ---------------------------- | ---------------------- |

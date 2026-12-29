@@ -1,13 +1,17 @@
 # Canvas layout (grid): the architecture family
 
+> For `data-cloud-architecture` read [tiers.md](tiers.md) first: its starter is
+> a spec with `layers`. Only an older spec with `zones` and `cards` uses this
+> file.
+
 Use this for `solution-architecture`, `integration-architecture`, `data-flow`,
-`data-cloud-architecture` (older form), `system-context`,
-`environment-strategy`, `current-future-state`, and the flow-like types
-`state-lifecycle`, `defect-lifecycle` and
-`omni-channel-routing` (see "Flows, lifecycles and routing" below). Set
-`"layout": "canvas"`. You place cards on a coarse grid; the engine sizes
-everything, routes every connector and checks the result. Start from
-`archistry init <type>`: it copies `examples/<type>.json`, a finished grid
+`system-context`, `environment-strategy`, `current-future-state`, and the
+flow-like types `state-lifecycle`, `defect-lifecycle` and `omni-channel-routing`
+(see "Flows, lifecycles and routing" below). Set `"layout": "canvas"`. A spec
+with `children` (the form of release 1.x) still builds, in a plainer look and
+with a NOTE: write `zones` and `cards`. You place cards on a coarse grid; the
+engine sizes everything, routes every connector and checks the result. Start
+from `archistry init <type>`: it copies `examples/<type>.json`, a finished grid
 diagram of that type.
 
 ```json
@@ -17,7 +21,10 @@ diagram of that type.
   "subtitle": "...",
   "illustrative": true,
   "layout": "canvas",
-  "zones": [{ "id": "ch", "label": "Customer channels", "kind": "user" }],
+  "zones": [
+    { "id": "ch", "label": "Customer channels", "kind": "user" },
+    { "id": "sf", "label": "Salesforce", "kind": "salesforce" }
+  ],
   "cards": [
     {
       "id": "chat",
@@ -27,6 +34,14 @@ diagram of that type.
       "label": "Web chat",
       "icon": "utility/chat",
       "role": "channel"
+    },
+    {
+      "id": "de",
+      "zone": "sf",
+      "col": 1,
+      "row": 1,
+      "label": "Service Cloud",
+      "icon": "product/service_cloud"
     }
   ],
   "links": [{ "from": "chat", "to": "de", "label": "Messaging" }]
@@ -35,20 +50,20 @@ diagram of that type.
 
 ## What you write
 
-| Field        | Meaning                                                                                                                                                                                                                                                                      |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Field        | Meaning                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `zones[]`    | `id`, `label`, `kind` (colour: `salesforce`, `data`, `ai`, `integration`, `engagement`, `security`, `analytics`, `external`, `user`, `neutral`). A zone is drawn around its cards. Optional `rows: [first, last]` stretches it over those rows, `pad` / `padRight` widen it. `icon` only when the zone is a product or system (a zone named "Service Cloud" gets its own); a zone that groups cards has none. |
-| `cards[]`    | `id`, `zone`, `label`, `icon`, optional `lines` (detail lines under the title, at most 3), `col`, `row`, `rows` (row span), `role`, `kind`, `status`, `badge`, `w`, `h`.                                                                                                     |
-| `col`        | Column, left to right, whole numbers. Same column = same x.                                                                                                                                                                                                                  |
-| `row`        | Row, top to bottom. Fractions are allowed (`1.5`) to sit a card between two rows.                                                                                                                                                                                            |
-| `rows`       | How many rows a card spans (a hub that receives or sends several connectors spans 2 to 5).                                                                                                                                                                                   |
-| `role`       | `card`, `focal` (hub, soft tint, 1.6px line), `store` (data store), `external` (outside system), `channel` (person or channel), `terminal` (start or end pill), `decision` (a question with branches).                                                                       |
-| `kind`       | Colour of the card's line, from the same list as zones. A role has a default kind (store: data, external: external, channel: user, others: salesforce).                                                                                                                      |
-| `status`     | `new`, `keep`, `retire` or `gap`: colours the card (blue, green, red, amber) and puts a small badge on its top edge. Each status used gets an entry in the key. `statusLabels` renames them. For `current-future-state`.                                                     |
-| `badge`      | A free badge text on the card's top edge (coloured by `badgeKind`, default the card's kind).                                                                                                                                                                                 |
-| `links[]`    | `from`, `to`, `label` (sentence case, no step numbers), `role`: `data` (default grey), `main` (the one journey, terracotta), `api` (blue), `dashed` (write-back, async, return, loop back, overflow, fault).                                                                 |
-| `lineLabels` | Renames the line entries in the key, e.g. `{ "main": "Main journey" }`.                                                                                                                                                                                                      |
-| `columnGaps` | Overrides the gap in px after a column: `{ "0": 96 }`.                                                                                                                                                                                                                       |
+| `cards[]`    | `id`, `zone`, `label`, `icon`, optional `lines` (detail lines under the title, at most 3), `col`, `row`, `rows` (row span), `role`, `kind`, `status`, `badge`, `w`, `h`.                                                                                                                                                                                                                                      |
+| `col`        | Column, left to right, whole numbers. Same column = same x.                                                                                                                                                                                                                                                                                                                                                   |
+| `row`        | Row, top to bottom. Fractions are allowed (`1.5`) to sit a card between two rows.                                                                                                                                                                                                                                                                                                                             |
+| `rows`       | How many rows a card spans (a hub that receives or sends several connectors spans 2 to 5).                                                                                                                                                                                                                                                                                                                    |
+| `role`       | `card`, `focal` (hub, soft tint, 1.6px line), `store` (data store), `external` (outside system), `channel` (person or channel), `terminal` (start or end pill), `decision` (a question with branches).                                                                                                                                                                                                        |
+| `kind`       | Colour of the card's line, from the same list as zones. A role has a default kind (store: data, external: external, channel: user, others: salesforce).                                                                                                                                                                                                                                                       |
+| `status`     | `new`, `keep`, `retire` or `gap`: colours the card (blue, green, red, amber) and puts a small badge on its top edge. Each status used gets an entry in the key. `statusLabels` renames them. For `current-future-state`.                                                                                                                                                                                      |
+| `badge`      | A free badge text on the card's top edge (coloured by `badgeKind`, default the card's kind).                                                                                                                                                                                                                                                                                                                  |
+| `links[]`    | `from`, `to`, `label` (sentence case, no step numbers), `role`: `data` (default grey), `main` (the one journey, terracotta), `api` (blue), `dashed` (write-back, async, return, loop back, overflow, fault).                                                                                                                                                                                                  |
+| `lineLabels` | Renames the line entries in the key, e.g. `{ "main": "Main journey" }`.                                                                                                                                                                                                                                                                                                                                       |
+| `columnGaps` | Overrides the gap in px after a column: `{ "0": 96 }`.                                                                                                                                                                                                                                                                                                                                                        |
 
 Optional per link: `exit` / `entry` (`E W N S`), `fromAt` / `toAt` (port
 position along the side), `mid` (position of the middle segment). Leave them
@@ -67,8 +82,8 @@ Every type on this page follows the same rules; you do not set sizes for them.
   chain (quality checks, security, data, release tools) in one zone under the
   main band, one box per column, so its links to the band run straight up.
 - A card over two rows or more is a tall block: large icon on top, title and
-  lines centred under it (see Tall blocks).
-  Keep the longest word of its title short.
+  lines centred under it (see Tall blocks). Keep the longest word of its title
+  short.
 - `lineLabels.focal: false` leaves the hub out of the key.
 - Icons are in colour: product, `standard/` and `brand/` icons, and
   `tile/<name>:<colour>` for the rest, in the colour of the box where that fits.
@@ -131,7 +146,8 @@ the hub, then the connected systems and the gaps.
 
 ## Flows, lifecycles and routing
 
-`state-lifecycle`, `defect-lifecycle` and `omni-channel-routing` use the same grid; only the vocabulary differs.
+`state-lifecycle`, `defect-lifecycle` and `omni-channel-routing` use the same
+grid; only the vocabulary differs.
 
 - **Terminal** (`"role": "terminal"`): the start or end of a flow, a small
   rounded pill (height 32, width from the label, no icon needed). Label it
@@ -152,16 +168,110 @@ the hub, then the connected systems and the gaps.
   Routing and queues, Agents) as columns, so every queue sits on the row of its
   channel and its agent group and the links run straight. Overflow goes in a
   later column of the routing zone on a free row.
-- **Vertical decision chains**: decisions in one column, the
-  outcome of each on its own row to the right, a hub card (`rows`) collecting
-  them. Terminal pills may sit outside any zone. Use `rows: [first, last]` on
-  zones that should share top and bottom.
+- **Vertical decision chains**: decisions in one column, the outcome of each on
+  its own row to the right, a hub card (`rows`) collecting them. Terminal pills
+  may sit outside any zone. Use `rows: [first, last]` on zones that should share
+  top and bottom.
 - When a diagram has a terminal or a decision, a card with `rows` also covers
   the extra gap opened between linked cards in its span.
-- Flow-style specs (`nodes` / `edges` / `lanes`) are converted
-  automatically (start/end to terminals, gateways to decisions, lanes to zones, `kind: exception` edges to dashed
-  links) and placed by the engine; hand-place `col`/`row` in a grid spec when
-  the result needs tidying.
+- Older flow-style specs (`nodes` / `edges` / `lanes`) of these three types are
+  converted automatically (start/end to terminals, gateways to decisions, lanes
+  to zones, `kind: exception` edges to dashed links) and placed by the engine;
+  hand-place `col`/`row` in a grid spec when the result needs tidying.
+
+### state-lifecycle and defect-lifecycle
+
+Cards are the statuses that exist in the picklist, in columns along the happy
+path; no zones are needed. Give a card a `kind` by the sort of status (open,
+waiting, escalated, resolved, closed) and name the kinds in `legendLabels`.
+Links are the transitions, labelled with the trigger ("Agent accepts", "5 days,
+no reply"): `main` for the happy path, `dashed` for a return to an earlier
+status. A start and an end terminal close the path. For a defect, `lines` can
+name who owns the status.
+
+### omni-channel-routing
+
+How work gets from a channel to an agent, in three zones: channels
+(`role: "channel"`), routing and queues (the routing configuration and capacity
+in `lines`: "Least Active, max 3"), agents (the skill or presence status in
+`lines`). An Omni-Channel Flow that serves all channels is a `focal` card over
+their rows. Label the links with the skill or rule that decides ("Skill:
+Billing").
+
+- **Always name the skills**, even when the user only describes queues: a group
+  such as "billing specialists" or "the VIP desk" is a skill requirement
+  (`Skill: Billing`, `Skill: VIP`) on the link into that agent group.
+- Overflow and fallback are `dashed` links to an overflow queue of kind
+  `warning` and on to what happens then ("Callback or case").
+- One queue per work type. This is routing, not decision logic (a `flow-logic`)
+  and not systems (a `solution-architecture`).
+
+```json
+{
+  "type": "omni-channel-routing",
+  "layout": "canvas",
+  "title": "Service Routing",
+  "subtitle": "How a message reaches an agent with the right skill",
+  "illustrative": true,
+  "zones": [
+    { "id": "ch", "label": "Channels", "kind": "user" },
+    { "id": "rt", "label": "Routing and queues", "kind": "salesforce" },
+    { "id": "ag", "label": "Agents", "kind": "success" }
+  ],
+  "cards": [
+    {
+      "id": "wa",
+      "zone": "ch",
+      "col": 0,
+      "row": 0,
+      "label": "WhatsApp",
+      "lines": ["Enhanced WhatsApp"],
+      "icon": "brand/whatsapp",
+      "role": "channel"
+    },
+    {
+      "id": "q",
+      "zone": "rt",
+      "col": 1,
+      "row": 0,
+      "label": "Billing Queue",
+      "lines": ["Least Active, max 3"],
+      "icon": "tile/layers:blue"
+    },
+    {
+      "id": "t1",
+      "zone": "ag",
+      "col": 2,
+      "row": 0,
+      "label": "Billing Team",
+      "lines": ["Status: Available"],
+      "icon": "tile/headset:green",
+      "kind": "success"
+    }
+  ],
+  "links": [
+    { "from": "wa", "to": "q" },
+    { "from": "q", "to": "t1", "label": "Skill: Billing", "role": "main" }
+  ]
+}
+```
+
+## By type
+
+- **solution-architecture**: channels and people on the left, Salesforce
+  products in the middle, other systems on the right, data under the main band.
+  One `main` journey.
+- **integration-architecture**: one link per interface. Its label says what
+  moves; the protocol and the timing go in `lines` of the middleware card or in
+  the label ("Orders, hourly"). Use `role` for the pattern (`api` call, `dashed`
+  event or batch) and name the roles in `lineLabels`. Put MuleSoft on the rows
+  of the systems it joins.
+- **data-flow**: one zone per stage (sources, staging, transform, load, target),
+  and one zone under them for quality checks with the correction loop as
+  `dashed` links.
+- **environment-strategy**: one zone per stage of the release path, the sandbox
+  type and its data in `lines` ("Partial Copy, sampled data"), promotion links
+  in `main`, the hotfix path in `dashed`, tools in a zone below.
 
 ## What the engine does for you
 
@@ -179,8 +289,9 @@ the hub, then the connected systems and the gaps.
   more stacked cards that are not held level with a partner.
 - Crossing connectors hop over each other (line jumps), so a crossing never
   reads as a junction.
-- Every bend is a right angle with rounded corners (8px, the same in every type). Links never cross a zone
-  they do not start or end in unless there is no alternative.
+- Every bend is a right angle with rounded corners (8px, the same in every
+  type). Links never cross a zone they do not start or end in unless there is no
+  alternative.
 - Cards that face each other and sit nearly level are nudged onto one centre
   line.
 - Labels sit above (or beside) their line on a free spot, never on a card,

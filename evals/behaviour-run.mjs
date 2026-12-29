@@ -45,6 +45,10 @@ function sfdxFixture(dir) {
   fld('Promotion_Line__c', 'Discount_Amount__c', 'Discount Amount', 'Currency', '<precision>10</precision><scale>2</scale>');
 }
 
+// a project that already has a diagram with a flaw, and one that already has lessons
+const FIXTURES = { 'self-healing-issue': ['deal-desk-context.json', 'diagrams/deal-desk-context.json'], 'self-healing-lesson-kept': ['lessons.json', '.archistry/lessons.json'] };
+const fixture = (dir, [from, to]) => w(path.join(dir, to), fs.readFileSync(new URL('./fixtures/self-healing/' + from, import.meta.url), 'utf8'));
+
 function walkFiles(dir, base = dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name), rel = path.relative(base, p).split(path.sep).join('/');
@@ -61,6 +65,8 @@ function runOne(i, c, rep) {
   if (COPY) fs.cpSync(path.resolve(skillDir), installed, { recursive: true, filter: (f) => !/[\/](\.git|node_modules)([\/]|$)/.test(f) });
   else fs.symlinkSync(path.resolve(skillDir), installed, 'junction');
   if (c.name === 'erd-from-sfdx') sfdxFixture(dir);
+  if (FIXTURES[c.name]) fixture(dir, FIXTURES[c.name]);
+  fs.mkdirSync(path.join(dir, '.archistry'), { recursive: true }); // lessons stay in this case, also when <out-dir> lies in a git repo
   if (SETUP) spawnSync(process.execPath, [path.join(installed, 'scripts', 'archistry.mjs'), 'setup', dir, '--harness', 'claude'], { cwd: dir, stdio: 'ignore' });
   const t0 = Date.now();
   return new Promise((resolve) => {

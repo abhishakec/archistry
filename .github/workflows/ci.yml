@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        node: [20]
+        node: [18, 20]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +24,14 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Self-test
         run: node scripts/archistry.mjs doctor
+      # before build-examples, which writes over the committed files
+      - name: Every example rebuilds to the committed file
+        run: node scripts/archistry.mjs check
+      - name: Command line, lessons, reports, setup
+        run: node evals/cli-check.mjs
+      - name: Stress test (all types, unusual content)
+        run: node evals/stress.mjs
       - name: Build and validate every example
         run: node scripts/build-examples.mjs --no-png
-      - name: Regression snapshot (all types, round trips, CLI commands)
+      - name: Regression snapshot (all types, round trips)
         run: node evals/regress.mjs . regress.json

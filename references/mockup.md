@@ -3,10 +3,10 @@
 Type: `lightning-page-mockup` (aliases `mockup`, `service-console`,
 `page-mockup`, `prototype`). For a grey draft with notes, before the design, use
 `salesforce-wireframe` ([wireframe.md](wireframe.md)); its spec also builds here
-once you change `type`. It draws the page as users will see it in
-Salesforce, in the Cosmos look of SLDS 2, and it works: tabs, cases, the path,
-buttons and panels respond to a click. Use it to show business users what they
-will get before anything is built.
+once you change `type`. It draws the page as users will see it in Salesforce, in
+the Cosmos look of SLDS 2, and it works: tabs, cases, the path, buttons and
+panels respond to a click. Use it to show business users what they will get
+before anything is built.
 
 **You write the content, the engine works out the clicks.** Never write an
 action or a link yourself.

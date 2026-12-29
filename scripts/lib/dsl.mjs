@@ -286,7 +286,7 @@ export class Diagram {
     const ids = new Set(nodes.map((n) => n.id));
     const req = [];
     for (const l of links) {
-      if (!ids.has(l.from) || !ids.has(l.to)) { this.warnings.push(`link skipped — unknown endpoint: ${l.from} -> ${l.to}`); continue; }
+      if (!ids.has(l.from) || !ids.has(l.to)) { this.warnings.push(`link skipped - unknown endpoint: ${l.from} -> ${l.to}`); continue; }
       l._id = l.id || this.uid(`e_${l.from}_${l.to}`);
       const fs = (l.style && l.style.fontSize) || 11;
       const m = l.label ? measure(l.label, { fontSize: fs }, 0) : null;
@@ -633,7 +633,8 @@ function legendItems(d) {
   const custom = Array.isArray(spec.legend) ? spec.legend : null;
   if (custom) { for (const it of custom) items.push({ kind: it.kind, label: it.label, line: it.line }); return items.filter((i) => i.label); }
   for (const [k, label] of d.usedKinds) if (!spec.legendLabels || spec.legendLabels[k] !== false) items.push({ kind: k, label: (spec.legendLabels && spec.legendLabels[k]) || label });
-  for (const [k, v] of d.usedLines) items.push({ line: k, label: (spec.legendLabels && spec.legendLabels[k]) || v.label });
+  const own = (k, label) => { const l = (spec.legendLabels || {})[k]; return l === false ? false : l || label; }; // false drops the entry
+  for (const [k, v] of d.usedLines) items.push({ line: k, label: own(k, v.label) });
   for (const it of d.legendExtra) items.push(it);
   items = items.filter((i) => !i.line || lineLook(keyLineStyle(i)));
   const have = new Set(items.filter((i) => i.line).map((i) => lineLook(keyLineStyle(i))));
@@ -645,15 +646,19 @@ function legendItems(d) {
     const style = {}; for (const k of LOOK_KEYS) if (c.style[k] !== undefined) style[k] = c.style[k];
     items.push({ line: 'x', style, label: c.meaning });
   }
+  const dropped = items.filter((i) => i.line && i.label === false).map((i) => lineLook(keyLineStyle(i)));
+  items = items.filter((i) => i.label !== false);
+  items.dropped = dropped;
   const colourItems = items.filter((i) => i.kind || i.swatch).length, lineItems = items.filter((i) => i.line).length;
-  if (colourItems < 2 && !lineItems && !d.legendExtra.length && spec.legend !== true) return [];
+  if (colourItems < 2 && !lineItems && !d.legendExtra.some((i) => i.label !== false) && spec.legend !== true) return Object.assign([], { dropped });
   return items;
 }
 // Connectors (edges between two shapes) whose look is not plain and is not explained by a key line.
 function unkeyedLooks(d) {
   const spec = d.spec;
   if (spec.legend === false || Array.isArray(spec.legend)) return [];
-  const have = new Set(legendItems(d).filter((i) => i.line).map((i) => lineLook(keyLineStyle(i))));
+  const items = legendItems(d);
+  const have = new Set(items.filter((i) => i.line).map((i) => lineLook(keyLineStyle(i))).concat(items.dropped || []));
   const out = new Map();
   for (const c of d.cells) {
     if (!c.edge || !c.source || !c.target) continue;

@@ -73,9 +73,12 @@ export function build(spec, ctx) {
   const lanes = [], breaks = new Set(); // breaks: the lanes that start a new block below a line
   let hidden = false, above = null, line = null; // below the line of visibility; the last row of boxes; the line just drawn
   const unseen = new Set(), ways = new Set();
+  const laneText = (label, sub) => `<b>${h(label)}</b>` + (sub ? `<br><font style="font-size:11px" color="${DETAIL}">${h(sub)}</font>` : '');
+  // a row name of many lines makes its row taller; up to 8px over, it stands in the space above and below
+  const laneH = (hh, label, sub) => { const m = measure(laneText(label, sub), { fontFamily: sans, fontSize: LOOK.title, whiteSpace: 'wrap', align: 'left' }, LW - 52).h; return m > hh + 8 ? up10(m + 12) : hh; };
   const lane = (yy, hh, label, sub, r) => {
     const ic = rowIcon(r, label), key = ic && (resolveIcon('generic/' + ic) ? 'generic/' + ic : ic);
-    const v = `<b>${h(label)}</b>` + (sub ? `<br><font style="font-size:11px" color="${DETAIL}">${h(sub)}</font>` : '');
+    const v = laneText(label, sub);
     lanes.push(d.node({ id: d.uid('lane_' + label), x: 0, y: yy, w: W, h: hh, value: v, connectable: '0', style: { fillColor: '#fafafa', strokeColor: LOOK.greyline, fontFamily: sans, fontSize: LOOK.title, fontColor: INK, align: 'left', verticalAlign: 'middle', spacingLeft: key ? 42 : 14, spacingRight: W - LW + 6, whiteSpace: 'wrap' } }));
     if (key) d.icon(key, 14, yy + Math.round((hh - 20) / 2), 20);
     if (hidden) unseen.add(lanes[lanes.length - 1]);
@@ -146,23 +149,27 @@ export function build(spec, ctx) {
     const status = k && (k.strong || k.stroke);
     if (chips) {
       const CH = icons ? 28 : 24, placed = Array.from({ length: n }, (_, i) => {
-        let cx = 0, cy = 0;
+        let cx = 0, cy = 0, ch = CH; // ch: height of the tallest chip in this line
         return [].concat(cells[i] || []).map((t) => {
           const o = typeof t === 'object' && t ? t : { label: String(t) }, ic = icons || o.icon ? resolveIcon(o.icon || o.label) : null;
           const w = icons ? cellW : clamp(up10(textWidth(o.label, 11, true) + 22), 44, cellW);
-          if (cx && cx + w > cellW) { cx = 0; cy += CH + 6; }
-          const it = { t: o.label, ic, x: cx, y: cy, w };
+          // words wider than the stage wrap inside a taller chip
+          const inner = w - (icons ? (ic ? 40 : 20) : 4), big = textWidth(o.label, 11, true, sans) > inner ? Math.max(CH, Math.ceil(measure(`<b>${h(o.label)}</b>`, { fontFamily: sans, fontSize: 11, whiteSpace: 'wrap' }, inner - 6).h) + 10) : CH;
+          if (cx && cx + w > cellW) { cx = 0; cy += ch + 6; ch = CH; }
+          ch = Math.max(ch, big);
+          const it = { t: o.label, ic, x: cx, y: cy, w, h: big, wrap: big > CH };
           cx += w + 6;
           return it;
         });
       });
-      const rh = Math.max(CH, ...placed.map((l) => (l.length ? l[l.length - 1].y + CH : 0)));
+      const lowest = (l) => Math.max(0, ...l.map((it) => it.y + it.h));
+      const rh = laneH(Math.max(CH, ...placed.map(lowest)), label, r.sub);
       lane(y, rh + 20, label, r.sub, r);
       placed.forEach((l, i) => {
-        const lh = l.length ? l[l.length - 1].y + CH : 0, col = status || stage[i];
+        const lh = lowest(l), col = status || stage[i];
         for (const it of l) {
-          const c = d.node({ id: d.uid('chip'), x: colX(i) + it.x, y: y + 10 + (icons ? 0 : Math.round((rh - lh) / 2)) + it.y, w: it.w, h: CH, value: `<b>${h(it.t)}</b>`, connectable: '0', style: Object.assign({ rounded: '1', arcSize: icons ? 14 : 24, absoluteArcSize: '1', strokeColor: icons ? mixHex(col, 0.55) : col, strokeWidth: 1.2, fontFamily: sans, fontColor: INK, fontSize: 11, align: icons ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: icons ? (it.ic ? 32 : 12) : 0, whiteSpace: undefined }, icons ? { fillColor: '#ffffff', container: '1', collapsible: '0' } : { fillColor: wash(col), sfdTint: '1' }) });
-          if (it.ic) d.icon(it.ic.key, 8, (CH - 18) / 2, 18, c.id);
+          const c = d.node({ id: d.uid('chip'), x: colX(i) + it.x, y: y + 10 + (icons ? 0 : Math.round((rh - lh) / 2)) + it.y, w: it.w, h: it.h, value: `<b>${h(it.t)}</b>`, connectable: '0', style: Object.assign({ rounded: '1', arcSize: icons ? 14 : 24, absoluteArcSize: '1', strokeColor: icons ? mixHex(col, 0.55) : col, strokeWidth: 1.2, fontFamily: sans, fontColor: INK, fontSize: 11, align: icons ? 'left' : 'center', verticalAlign: 'middle', spacingLeft: icons ? (it.ic ? 32 : 12) : 0, whiteSpace: it.wrap ? 'wrap' : undefined }, icons ? { fillColor: '#ffffff', container: '1', collapsible: '0' } : { fillColor: wash(col), sfdTint: '1' }) });
+          if (it.ic) d.icon(it.ic.key, 8, (it.h - 18) / 2, 18, c.id);
         }
       });
       y += rh + 20;
@@ -170,7 +177,8 @@ export function build(spec, ctx) {
       continue;
     }
     const vals = Array.from({ length: n }, (_, i) => { const l = [].concat(cells[i] || []).map(String); const t = l.length > 1 ? l.map((s) => '• ' + h(s)).join('<br>') : h(l[0] || ''); return t && quote ? `<i>“${t.replace(/^["“]|["”]$/g, '')}”</i>` : t; });
-    const rh = up10(Math.max(44, ...vals.map((v) => measure(v, { fontFamily: sans, fontSize: 12, whiteSpace: 'wrap' }, cellW - 26).h + 22)));
+    const rh0 = up10(Math.max(44, ...vals.map((v) => measure(v, { fontFamily: sans, fontSize: 12, whiteSpace: 'wrap' }, cellW - 26).h + 22)));
+    const rh = laneH(rh0, label, r.sub);
     lane(y, rh + 16, label, r.sub, r);
     const boxes = vals.map((v, i) => {
       if (!v) return null; // nothing to say at this stage: no empty box

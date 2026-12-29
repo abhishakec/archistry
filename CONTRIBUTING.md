@@ -20,7 +20,10 @@ confusing sentence in `SKILL.md` is a real contribution.
 - **Evals.** Prompts where the skill is not picked up, or where an agent goes
   wrong (see [`evals/`](evals/README.md)).
 - **Bug reports.** A spec that fails, a diagram that looks wrong, a command that
-  errors. Use the issue templates.
+  errors. `archistry report <spec.json>` writes a report without the names in
+  your diagram; read it, then use the issue templates.
+- **Lessons.** A lesson your project keeps meeting (`archistry lessons`) is a
+  good hint for a better rule in a reference or a better default.
 
 ## Set up
 
@@ -38,17 +41,27 @@ Node.
 
 ## The checks every change must pass
 
-Run these before you open a pull request. CI runs the same ones on Linux and
-Windows.
+**The 50 diagram types, their examples and the editor are signed off.** A fix
+must not change them by accident. Run `archistry check` first, as in the list
+below, because `build-examples.mjs` overwrites the files it compares with.
+
+Run these before you open a pull request. CI runs the build and the regression
+snapshot on Linux and Windows.
 
 ```bash
-# 1. Every example still builds and validates (also rewrites previews and the README gallery)
-node scripts/build-examples.mjs --no-png
+# 1. Every example rebuilds to the committed files, and the golden layout holds
+node scripts/archistry.mjs check
 
-# 2. Nothing that already worked has changed
+# 2. Every example still builds and validates (also rewrites previews and the README gallery)
+node scripts/build-examples.mjs --no-png
+npm run check         # the shipped examples rebuild to exactly the committed files
+npm run stress        # about 2,000 variants of all types: drawn, or a clear message
+npm run cli-check     # commands, lessons, setup, exit codes
+
+# 3. All types, round trips and commands still work
 node evals/regress.mjs . after.json
 
-# 3. Docs, JSON, YAML and CSS are formatted (Prettier is the only dev dependency)
+# 4. Docs, JSON, YAML and CSS are formatted (Prettier is the only dev dependency)
 npm install
 npm run format        # or: npm run format:check
 ```
@@ -56,6 +69,14 @@ npm run format        # or: npm run format:check
 Prettier settings live in `.prettierrc.json`. `.prettierignore` leaves the
 engine scripts, generated examples and `assets/viewer/` (embedded in every HTML
 output) as they are.
+
+`archistry check` builds the examples in a temporary folder and exits with 1 if
+a `.drawio` or `.html` differs from the committed one; `archistry check <type>`
+does one type while you work. If it fails, undo the engine change, or say in the
+pull request why the new look is better and wait for a yes.
+
+`node evals/stress.mjs [type]` changes the starter of each type in many ways and
+builds every variant. Run it after a change to a layout engine.
 
 `evals/regress.mjs` builds every type and the shipped examples, validates them,
 round-trips draw.io and HTML, and runs the CLI commands. It writes a JSON of
@@ -75,9 +96,9 @@ load less often, so check before and after.
 ## Adding a diagram type
 
 A type is a name, a stage, a layout engine and a question it answers. Prefer an
-existing engine (`blocks`, `flow`, `tree`, `matrix`, `timeline`, `journey`,
-`sequence`, `tables`, `mapping`, `aim`, `wireframe`, `mockup`) with different defaults
-over a new one.
+existing engine (`canvas`, `flow`, `flowbuilder`, `tree`, `matrix`, `timeline`,
+`journey`, `sequence`, `tables`, `mapping`, `aim`, `blocks`, `layers`, `tiers`,
+`valuestream`, `wireframe`, `mockup`) with different defaults over a new one.
 
 1. **Register it** in `scripts/lib/types.mjs`: add a `T(...)` line to `TYPES`
    (name, stage, engine, the question it answers, engine defaults, aliases) and
@@ -104,8 +125,8 @@ over a new one.
 - **No runtime dependencies.** The tool runs on plain Node.js. Do not add npm
   packages; Prettier is a dev-only tool for formatting and never runs with the
   skill.
-- **Specs say what, not where.** No coordinates in specs. The engine places
-  everything.
+- **Specs say what, not where.** No pixels in specs; at most a column and a row.
+  The engine sizes, places and routes everything.
 - **Short labels.** Titles of one to four words; detail goes in `sub`, `items`
   or `note`.
 - **Real Salesforce names.** Current product names, real API names, the right
@@ -113,8 +134,11 @@ over a new one.
 - **Default output does not change.** New viewer or export behaviour is opt-in
   unless there is a strong reason.
 - **Explain the why** in comments and docs; short and plain.
-- **Keep SKILL.md lean.** Detail belongs in `references/`; `SKILL.md` should
-  stay well under 500 lines.
+- **Keep SKILL.md lean.** Detail belongs in `references/`; keep `SKILL.md` at
+  about 400 lines. Do not reword its `description` without running the trigger
+  evals.
+- **Keep it neutral.** Instructions must work for any agent: name the action,
+  not a tool of one product. Notes for one agent go in `references/agents.md`.
 
 ## Pull requests
 

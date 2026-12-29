@@ -17,7 +17,7 @@ export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
   const T = d.skin;
   const zones = spec.children || [];
-  if (!zones.length) throw new Error('spec.children is empty — add at least one zone of cards');
+  if (!zones.length) throw new Error('spec.children is empty: add at least one zone of cards');
   if (zones.some((z) => !Array.isArray(z.children))) throw new Error('every top-level child must be a zone with children (cards)');
   const links = spec.links || [];
   const cardOpts = Object.assign({ minW: 160, maxW: 240, minH: 48 }, spec.card || {});
@@ -115,7 +115,7 @@ export function build(spec, ctx) {
   let mainJourney = false;
   for (const l of links) {
     const a = cellOf.get(l.from), b = cellOf.get(l.to);
-    if (!a || !b) { d.warnings.push(`link skipped — unknown id: ${!a ? l.from : l.to}`); continue; }
+    if (!a || !b) { d.warnings.push(`link skipped - unknown id: ${!a ? l.from : l.to}`); continue; }
     const st = lineStyle(d, l.style || l.kind || 'sync');
     if (l.color) st.strokeColor = d.kind(l.color, false).stroke;
     if (l.step && !l.color && !l.style && !l.kind) { st.strokeColor = T.accent; mainJourney = true; }

@@ -1,0 +1,144 @@
+{
+  "type": "system-context",
+  "title": "Deal Desk Portal",
+  "subtitle": "Who uses the deal desk portal and which systems it depends on",
+  "illustrative": false,
+  "layout": "canvas",
+  "zones": [
+    {
+      "id": "people",
+      "label": "Reseller company",
+      "kind": "user"
+    },
+    {
+      "id": "scope",
+      "label": "System in scope",
+      "kind": "salesforce"
+    },
+    {
+      "id": "ext",
+      "label": "Other systems",
+      "kind": "external"
+    }
+  ],
+  "cards": [
+    {
+      "id": "rep",
+      "zone": "people",
+      "col": 0,
+      "row": 0,
+      "label": "Reseller sales rep",
+      "lines": [
+        "Registers deals"
+      ],
+      "icon": "avatar/short_dark",
+      "role": "channel"
+    },
+    {
+      "id": "mkt",
+      "zone": "people",
+      "col": 0,
+      "row": 1,
+      "label": "Reseller marketer",
+      "lines": [
+        "Asks for campaign funds"
+      ],
+      "icon": "avatar/ponytail_blonde",
+      "role": "channel"
+    },
+    {
+      "id": "fin",
+      "zone": "people",
+      "col": 0,
+      "row": 2,
+      "label": "Reseller finance",
+      "lines": [
+        "Reads statements"
+      ],
+      "icon": "avatar/grey_short",
+      "role": "channel"
+    },
+    {
+      "id": "portal",
+      "zone": "scope",
+      "col": 1,
+      "row": 0,
+      "rows": 3,
+      "label": "Deal Desk Portal",
+      "lines": [
+        "Deal registration",
+        "Quote requests",
+        "Statements"
+      ],
+      "icon": "product/experience_cloud",
+      "role": "focal"
+    },
+    {
+      "id": "crm",
+      "zone": "ext",
+      "col": 2,
+      "row": 0,
+      "label": "Sales Cloud",
+      "lines": [
+        "Opportunities"
+      ],
+      "icon": "product/sales_cloud"
+    },
+    {
+      "id": "erp",
+      "zone": "ext",
+      "col": 2,
+      "row": 1,
+      "label": "SAP S/4HANA",
+      "lines": [
+        "Invoices"
+      ],
+      "icon": "generic/database",
+      "role": "external"
+    },
+    {
+      "id": "fax",
+      "zone": "ext",
+      "col": 2,
+      "row": 2,
+      "label": "Fax gateway",
+      "lines": [
+        "Old order forms"
+      ],
+      "icon": "generic/file_text",
+      "role": "external"
+    }
+  ],
+  "links": [
+    {
+      "from": "rep",
+      "to": "portal",
+      "label": "Registers a deal"
+    },
+    {
+      "from": "mkt",
+      "to": "portal",
+      "label": "Asks for funds"
+    },
+    {
+      "from": "fin",
+      "to": "portal",
+      "label": "Reads"
+    },
+    {
+      "from": "portal",
+      "to": "crm",
+      "label": "Opportunity"
+    },
+    {
+      "from": "portal",
+      "to": "erp",
+      "label": "Invoice status"
+    },
+    {
+      "from": "portal",
+      "to": "fax",
+      "label": "Order form"
+    }
+  ]
+}

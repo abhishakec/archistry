@@ -1,30 +1,50 @@
 # Archistry evals
 
-Three layers, from cheapest to most expensive. Run them before changing
-SKILL.md, a reference or a script, and again after.
+From cheapest to most expensive. Run the first layer before and after a change
+to SKILL.md, a reference or a script. The other two start agent sessions and
+cost money.
 
-1. **Regression** (`node evals/regress.mjs . out.json`). Builds all 50 types and
-   the shipped examples, validates them, round-trips draw.io and HTML, and runs
-   the CLI commands. It prints a summary and writes a JSON of exit codes and
-   output hashes. Run it on the old and the new copy and compare the two JSON
-   files: any difference is a functional change. It needs only Node.
-2. **Trigger evals** (`trigger-evals.json`). 37 realistic prompts: 27 that
+1. **Engine checks.** They need only Node, no agent and no browser. The same
+   ones run in CI on Linux and Windows.
+   - `node scripts/archistry.mjs check` rebuilds all 50 examples in memory and
+     fails if a `.drawio` or `.html` differs from the committed file, then
+     compares the golden layout. Run it after every engine change.
+   - `node evals/stress.mjs` builds every type with content the examples do not
+     have: fewer and twice as many items, labels three times as long, no icons,
+     unknown icons and kinds, missing fields, other alphabets, links to ids that
+     do not exist, files saved as UTF-16, every alias, every header style and
+     specs from version 1. Each build must give a valid picture without text
+     outside its box, or stop with a clear message. About 2,000 builds in 15 to
+     60 seconds. `node evals/stress.mjs raci --only long-labels --save out`
+     narrows it and keeps the files.
+   - `node evals/cli-check.mjs` checks lessons, reports, setup blocks, odd files
+     and folders, and exit codes.
+   - `node evals/regress.mjs . out.json` builds all types and examples through
+     the CLI, round-trips draw.io and HTML, and writes a JSON of exit codes and
+     output hashes. Run it on the old and the new copy and compare the two
+     files: any difference is a functional change.
+2. **Trigger evals** (`trigger-evals.json`). 40 realistic prompts: 30 that
    should load this skill and 10 near-misses that should not (Mermaid, AWS,
    Apex, charts, slides, user stories). Run each in a fresh `claude -p` session
    in a project that has the skill installed, stop at the first tool calls and
    check whether the Skill tool loaded `archistry`. Run each prompt more than
    once; the result varies. Sessions get coding-agent tools only (see Isolation
    below); `ACCOUNT_TOOLS=1` keeps the account's tools. Measured on the shipped
-   description (2026-11-30): 27 of 27 should-trigger and 10 of 10 should-not.
-   The AWS data-lake prompt, which loaded the skill in the earlier runs, did not
-   this time; do not read that as fixed, it moves between runs.
-3. **Behaviour evals** (`cases.json`). Twelve realistic requests, each scored on
-   what the agent actually produced and ran (specs, drawio text, the commands in
-   the session log), not on what it says. Each case runs in a throwaway project
-   with only the skill installed and only coding-agent tools. Run every case
-   three times (`--repeat 3`): one run varies too much to compare. A case passes
-   when most of its runs pass every check. Subjective quality (does the picture
-   read well) needs a human looking at the exported image.
+   description (2026-11-30): 27 of 27 should-trigger and 10 of 10 should-not,
+   before the prompts for the Lightning page mockup, the wireframe and the
+   process overview were added. The AWS data-lake prompt, which loaded the skill
+   in the earlier runs, did not this time; do not read that as fixed, it moves
+   between runs.
+3. **Behaviour evals** (`cases.json`). Thirteen realistic requests, each scored
+   on what the agent actually produced and ran (specs, drawio text, the commands
+   in the session log), not on what it says. Each case runs in a throwaway
+   project with only the skill installed and only coding-agent tools. Run every
+   case three times (`--repeat 3`): one run varies too much to compare. A case
+   passes when most of its runs pass every check. Cases 12 and 13 test
+   self-healing: in 12 the user flags an issue, and the agent must fix the spec,
+   rebuild and record a lesson; in 13 the project already has lessons, which
+   must be followed. Subjective quality (does the picture read well) needs a
+   human looking at the exported image.
 
 Things the evals found, kept here so they are not forgotten: PNG/JPG export can
 fail on Windows when the Edge launcher returns before the headless browser

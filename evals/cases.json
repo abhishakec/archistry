@@ -110,5 +110,29 @@
       "colour meaning explained",
       "build line OK"
     ]
+  },
+  {
+    "name": "self-healing-issue",
+    "prompt": "The diagram we already have in diagrams/deal-desk-context.json isn't right. We never say Reseller, the word is Partner, please keep that in mind for every diagram from now on. And the fax gateway is gone, take it out. Can you fix it?",
+    "fixture": "diagrams/deal-desk-context.json (a system-context) already in the project, with Reseller in four places and a fax gateway",
+    "expect": [
+      "the spec itself is fixed: no Reseller, no fax gateway",
+      "rebuilt with archistry build",
+      "one lesson on Partner, not Reseller, recorded with archistry learn in the project",
+      "no lesson for the one-off removal of the fax gateway",
+      "nothing written in the skill folder"
+    ]
+  },
+  {
+    "name": "self-healing-lesson-kept",
+    "prompt": "Can you make the RACI for our billing data migration? Roles are Solution Architect, Data Lead, QA Lead and Client PM. Activities: agree the scope, map the fields, build the load scripts, run the trial load, check the results, sign off the go-live. The Data Lead does the mapping and the scripts, QA Lead the checks, the architect runs the trial load, and the Client PM signs off and is accountable for the scope.",
+    "fixture": ".archistry/lessons.json with two lessons: Client PM is the first role column (raci), meta.client is Northwind Energy (all types)",
+    "expect": [
+      "type raci",
+      "Client PM is the first role column, as the raci lesson says",
+      "Northwind Energy in meta.client, as the lesson for all types says",
+      "the two lessons are still there",
+      "build line OK"
+    ]
   }
 ]

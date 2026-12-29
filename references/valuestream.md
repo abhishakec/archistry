@@ -1,8 +1,10 @@
 # valuestream: where the time goes
 
-Type: `value-stream-map` (aliases `vsm`, `value-stream`). Follows one record from
-request to result: how long people work on it, how long it waits, how often the
-work is right the first time, and which Salesforce feature removes the delay.
+Type: `value-stream-map` (aliases `vsm`, `value-stream`). An older spec with
+`nodes` and `edges` still builds as a plain flow; write `steps`. Follows one
+record from request to result: how long people work on it, how long it waits,
+how often the work is right the first time, and which Salesforce feature removes
+the delay.
 
 You give the times per step; the engine adds them up. Never write totals
 yourself.
@@ -21,7 +23,11 @@ yourself.
       "status": "New",
       "work": "5 m",
       "right": 80,
-      "improve": { "label": "Agentforce", "sub": "Captures the details", "icon": "product/agentforce" },
+      "improve": {
+        "label": "Agentforce",
+        "sub": "Captures the details",
+        "icon": "product/agentforce"
+      },
       "to": { "work": "1 m" }
     },
     {
@@ -32,7 +38,11 @@ yourself.
       "wait": "1 d",
       "work": "45 m",
       "right": 95,
-      "improve": { "label": "Milestones", "sub": "Warn before a breach", "icon": "generic/timer" },
+      "improve": {
+        "label": "Milestones",
+        "sub": "Warn before a breach",
+        "icon": "generic/timer"
+      },
       "to": { "wait": "4 h", "work": "45 m" }
     }
   ]
@@ -44,16 +54,16 @@ yourself.
 | `label`, `icon`    | The step, in two or three words, and a `generic/...` icon                                            |
 | `who`              | The role that does it                                                                                |
 | `object`, `status` | The record and its status in this step ("Case", "Escalated"); `object` is Case unless you say so     |
-| `work`             | Time someone works on it: `"20 m"`, `"4 h"`, `"1 d"`, `"1 h 30 m"`. A day is 24 hours                 |
+| `work`             | Time someone works on it: `"20 m"`, `"4 h"`, `"1 d"`, `"1 h 30 m"`. A day is 24 hours                |
 | `wait`             | Time the record waits **before** this step                                                           |
 | `right`            | Percent that arrives right and complete, so the step needs no rework. 75 or less gets a Rework badge |
 | `improve`          | The change that helps: `label` (the feature), `sub` (what it does), `icon`                           |
 | `to`               | `wait` and `work` after the change; a `wait` left out means none                                     |
 | `note`, `link`     | Hover text, a link                                                                                   |
 
-What you get: the totals (lead time, work time, waiting, right first time, target
-lead time), a bar in which each part is as wide as its share of the time, the
-steps, a time ladder and one improvement card per step. The longest wait is
+What you get: the totals (lead time, work time, waiting, right first time,
+target lead time), a bar in which each part is as wide as its share of the time,
+the steps, a time ladder and one improvement card per step. The longest wait is
 marked as the bottleneck.
 
 - `barLabel`, `stepsLabel`, `ladderLabel`, `improveLabel` change the section

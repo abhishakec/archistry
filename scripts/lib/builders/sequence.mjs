@@ -52,6 +52,7 @@ export function build(spec, ctx) {
       }
       if (m.divider !== undefined) { const v = m.divider && typeof m.divider === 'object' ? m.divider : { label: m.divider, sub: m.sub }; rows.push({ type: 'phase', label: String(v.label || ''), sub: v.sub ? String(v.sub) : '' }); continue; }
       if (m.note !== undefined && !m.from) { rows.push({ type: 'note', text: m.note, over: [].concat(m.over || parts[0].id).filter((o) => idx.has(o)) }); continue; }
+      if (!m.from || !m.to) throw new Error(`a message has no "from" or "to"${m.label ? ` ("${m.label}")` : ''}: write { "from": "a", "to": "b", "label": "..." }, or "note", "divider" or "fragment"`);
       if (!idx.has(m.from) || !idx.has(m.to)) throw new Error(`message refers to unknown participant: ${m.from} -> ${m.to}`);
       rows.push({ type: 'msg', m, kind: LINE[m.kind] ? m.kind : 'sync', n: auto ? ++counter : null, text: String(m.label || ''), a: idx.get(m.from), b: idx.get(m.to) });
     }
@@ -197,7 +198,7 @@ export function build(spec, ctx) {
     let e;
     if (a === b) {
       const off = active(a, r.y) ? BAR / 2 : 0, px = cx[a] + 40;
-      const lw = Math.max(...r.lines.map(width));
+      const lw = Math.max(0, ...r.lines.map(width));
       e = d.edge({ id: d.uid('m_self'), source: life[a].id, target: life[a].id, value, style: Object.assign(st, { align: 'left', rounded: '1', arcSize: 8 }), exit: { fx: 0.5, fy: fy(r.y), dx: off }, entry: { fx: 0.5, fy: fy(r.y2), dx: off }, points: [{ x: px, y: r.y }, { x: px, y: r.y2 }], labelOffset: { x: lw / 2 + 10, y: 0 }, tooltip: m.note });
     } else {
       // the label sits over its line inside one gap between two neighbours, so it never crosses a third lifeline
@@ -211,6 +212,6 @@ export function build(spec, ctx) {
       c.geo.relative = true; c.geo.offset = { x: -NUM / 2 - (e.style.exitDx || 0), y: -NUM / 2 };
     }
   }
-  if (spec.legend !== false && used.size > 1) for (const k of ['sync', 'reply', 'async', 'error', 'create']) if (used.has(k)) d.legendExtra.push({ line: 'x', style: Object.assign({ strokeColor: KIND[k], strokeWidth: 1.5 }, LINE[k], { endSize: 5 }), label: (spec.legendLabels && spec.legendLabels[k]) || NAMES[k] });
+  if (spec.legend !== false && used.size > 1) for (const k of ['sync', 'reply', 'async', 'error', 'create']) if (used.has(k)) d.legendExtra.push({ line: 'x', style: Object.assign({ strokeColor: KIND[k], strokeWidth: 1.5 }, LINE[k], { endSize: 5 }), label: (spec.legendLabels || {})[k] === false ? false : (spec.legendLabels || {})[k] || NAMES[k] });
   return [finishPage(d)];
 }

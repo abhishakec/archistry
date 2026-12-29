@@ -2,6 +2,10 @@ name: Bug report
 description: A build fails, a diagram looks wrong, or a command errors.
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Quickest: run `node scripts/archistry.mjs report <spec.json> --issue "what is wrong"` and paste the file it writes under Output. It holds the version, the system and what the tool found. The spec is left out unless you add `--include-spec`. Remove client names before you post.
   - type: textarea
     id: what
     attributes:
@@ -14,7 +18,8 @@ body:
     attributes:
       label: Spec or command
       description:
-        The JSON spec (a cut-down version is best) and the command you ran.
+        The JSON spec (a cut-down version with made-up names is best) and the
+        command you ran.
       render: shell
     validations:
       required: true
@@ -22,7 +27,8 @@ body:
     id: output
     attributes:
       label: Output
-      description: The full output, including any WARNING or ERROR lines.
+      description:
+        The full output with any WARNING, NOTE or ERROR lines, or the report.
       render: shell
   - type: input
     id: env

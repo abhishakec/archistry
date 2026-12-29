@@ -6,7 +6,7 @@
 import { Diagram, finishPage, stackLanes, resolveIcon, styleImage, h, up10, snap10, clamp, textWidth, measure, wash, solid, LOOK } from '../dsl.mjs';
 
 const DAY = 86400000;
-const parseDate = (s) => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) throw new Error(`invalid date "${s}" — use YYYY-MM-DD`); return Date.UTC(+m[1], +m[2] - 1, +m[3]); };
+const parseDate = (s) => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) throw new Error(`invalid date "${s}": use YYYY-MM-DD`); return Date.UTC(+m[1], +m[2] - 1, +m[3]); };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const STATUS = { done: 'done', complete: 'done', 'in progress': 'active', active: 'active', planned: 'planned', 'at risk': 'risk', risk: 'risk', blocked: 'late', late: 'late' };
 const PLANNED = '#5a7299', NAVY = '#032d60', DETAIL = '#36425c', RED = '#ba0517';
@@ -294,7 +294,7 @@ export function build(spec, ctx) {
   let heavy = false;
   for (const dep of cards ? [] : wanted) {
     const a = barCells.get(dep.from), b = barCells.get(dep.to);
-    if (!a || !b) { d.warnings.push(`dependency skipped — unknown bar id: ${!a ? dep.from : dep.to}`); continue; }
+    if (!a || !b) { d.warnings.push(`dependency skipped - unknown bar id: ${!a ? dep.from : dep.to}`); continue; }
     const hot = dep.critical || crit.has(dep.from + '>' + dep.to);
     if (hot) heavy = true;
     deps.push({ from: a.id, to: b.id, fromSides: { E: 0, S: 40, N: 40 }, toSides: { W: 0, N: 6, S: 6 }, style: { strokeColor: hot ? NAVY : crit.size ? PLANNED : d.ink.line, strokeWidth: hot ? 2.4 : 1.2, endArrow: 'block', endSize: hot ? 4 : 5, arcSize: 8, jumpStyle: 'none' } });

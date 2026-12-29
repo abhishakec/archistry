@@ -412,13 +412,15 @@ export function build(spec, ctx) {
       const tabs = (c.tabs && c.tabs.length ? c.tabs : ['Details', 'Related']).map((v, i) => (typeof v === 'string' ? { label: v, components: i === 0 ? c.components : null } : v));
       const tid = d.uid('t'), set = 'tab ' + tid, top0 = 48;
       let tx = I, hh = 0;
-      const spots = tabs.map((v) => { const tw = Math.ceil(textWidth(v.label, 13, true, SANS)) + 28, s = [tx, tw]; tx += tw; return s; });
-      if (tx > w) d.warnings.push(`tabs "${tabs.map((v) => v.label).join(', ')}" are wider than their column: shorten the labels or widen the column`);
+      const long = tabs.reduce((a, v) => a + Math.ceil(textWidth(v.label, 13, true, SANS)) + 28, I) > w; // too many or too long: equal tabs, their words cut
+      const even = Math.floor((w - 2 * I) / tabs.length), tab = (v) => (long ? ell(v.label, even - 12, 13, true) : v.label);
+      const spots = long ? tabs.map((v, i) => [I + i * even, even]) : tabs.map((v) => { const tw = Math.ceil(textWidth(v.label, 13, true, SANS)) + 28, s = [tx, tw]; tx += tw; return s; });
+      if (long) d.warnings.push(`tabs "${tabs.map((v) => v.label).join(', ')}" are wider than their column: shorten the labels or widen the column`);
       line(card, 0, 43, w, C.line);
-      tabs.forEach((v, i) => text(card, spots[i][0], 4, spots[i][1], 39, `<b>${h(v.label)}</b>`, 13, C.sub, { align: 'center', fillColor: C.card, sfdSame: `${tid}-${i}` }, { on: () => steps(pick(set, i)) }));
+      tabs.forEach((v, i) => text(card, spots[i][0], 4, spots[i][1], 39, `<b>${h(tab(v))}</b>`, 13, C.sub, { align: 'center', fillColor: C.card, sfdSame: `${tid}-${i}` }, { on: () => steps(pick(set, i)) }));
       const panes = tabs.map((v, i) => {
         const g = reg(set, i, group(card, 0, 0, w, 100, { hidden: i > 0, id: 'tab' }));
-        text(g, spots[i][0], 4, spots[i][1], 37, `<b>${h(v.label)}</b>`, 13, '#022ac0', { align: 'center', fillColor: C.card, sfdSame: `${tid}-${i}` });
+        text(g, spots[i][0], 4, spots[i][1], 37, `<b>${h(tab(v))}</b>`, 13, '#022ac0', { align: 'center', fillColor: C.card, sfdSame: `${tid}-${i}` });
         box(g, spots[i][0], 41, spots[i][1], 3, '', { fillColor: C.link });
         let ky = top0 + 8;
         const had = rec.composer;
@@ -537,13 +539,15 @@ export function build(spec, ctx) {
   frame.geo.h = H;
 
   /* ---- utility bar, docked panels, menus, Agentforce panel, toasts: on top of the page ---- */
+  // a bar with more than fits: equal items, their words cut
+  const utilW = (u) => Math.ceil(textWidth(u.label, 13, true, SANS)) + 46, utilMax = util.reduce((a, u) => a + utilW(u) + 6, 12) > W ? Math.floor((W - 24) / util.length) - 6 : Infinity;
   let ux = 12;
   if (util.length) line(frame, 0, bottom, W, C.line);
   util.forEach((u, i) => {
-    const uw = Math.ceil(textWidth(u.label, 13, true, SANS)) + 46;
-    const b = block(box(frame, ux, bottom + 1, uw, 36, `<b>${h(u.label)}</b>`, { spacingLeft: 32, fontColor: C.head }, { on: u.items || u.text ? popup('util' + i) : null }));
+    const uw = Math.min(utilMax, utilW(u));
+    const b = block(box(frame, ux, bottom + 1, uw, 36, `<b>${h(uw < utilW(u) ? ell(u.label, uw - 42, 13, true) : u.label)}</b>`, { spacingLeft: 32, fontColor: C.head }, { on: u.items || u.text ? popup('util' + i) : null }));
     img(b, 9, 10, 16, glyph(GLYPH[u.icon] ? u.icon : 'note', GREY));
-    if (u.items || u.text) popups.push(['util' + i, ux, bottom, 320, Object.assign({ title: u.title || u.label }, u), true]);
+    if (u.items || u.text) popups.push(['util' + i, Math.min(ux, Math.max(12, W - 332)), bottom, 320, Object.assign({ title: u.title || u.label }, u), true]);
     ux += uw + 6;
   });
   for (const [key, x, py, w, P, up] of popups) {

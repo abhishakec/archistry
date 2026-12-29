@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "next": 3,
+  "lessons": [
+    {
+      "id": "L1",
+      "type": "raci",
+      "text": "The first role column is always Client PM",
+      "issue": "The client lead was hard to find",
+      "by": "user",
+      "count": 2,
+      "created": "2026-12-01",
+      "updated": "2026-12-08"
+    },
+    {
+      "id": "L2",
+      "type": null,
+      "text": "Set meta.client to Northwind Energy on every diagram",
+      "by": "user",
+      "count": 1,
+      "created": "2026-12-01",
+      "updated": "2026-12-01"
+    }
+  ]
+}

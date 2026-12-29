@@ -50,7 +50,7 @@ export function validatePage(page, findings, pageLabel) {
     const b = bounds.get(c.id);
     if (!b) continue;
     if (b.x < -0.5 || b.y < -0.5) add('WARNING', 'negative-coords', `"${c.id}" sits at negative coordinates (${Math.round(b.x)}, ${Math.round(b.y)})`, c.id);
-    else if (pw && ph && (b.x + b.w > pw + 1 || b.y + b.h > ph + 1)) add('WARNING', 'outside-page', `"${c.id}" extends beyond the page (${pw}x${ph}) — enlarge pageWidth/pageHeight`, c.id);
+    else if (pw && ph && (b.x + b.w > pw + 1 || b.y + b.h > ph + 1)) add('WARNING', 'outside-page', `"${c.id}" extends beyond the page (${pw}x${ph}) - enlarge pageWidth/pageHeight`, c.id);
   }
   // children escaping their container
   for (const c of cells) {
@@ -90,10 +90,10 @@ export function validatePage(page, findings, pageLabel) {
     const padX = sp * 2 + num(c.style.spacingLeft, 0) + num(c.style.spacingRight, 0), padY = sp * 2 + num(c.style.spacingTop, 0) + num(c.style.spacingBottom, 0);
     const factor = sh === 'rhombus' ? 0.66 : 1;
     const m = measureLabel(c.value, c.style, c.style.whiteSpace === 'wrap' ? Math.max(8, b.w * factor - padX) : 0);
-    if (m.h > b.h - padY + 6 && m.h > 16) add('WARNING', 'label-clipped', `label of "${c.id}" is taller than its box (${Math.round(m.h)}px text in ${Math.round(b.h)}px) — make it taller or wider`, c.id);
+    if (m.h > b.h - padY + 6 && m.h > 16) add('WARNING', 'label-clipped', `label of "${c.id}" is taller than its box (${Math.round(m.h)}px text in ${Math.round(b.h)}px) - make it taller or wider`, c.id);
     else if (c.style.whiteSpace !== 'wrap' && m.w > b.w * factor - padX + 10) add('WARNING', 'label-clipped', `label of "${c.id}" is wider than its box (${Math.round(m.w)}px text in ${Math.round(b.w)}px)`, c.id);
     const fs = num(c.style.fontSize, 12);
-    if (fs < 8) add('WARNING', 'tiny-font', `"${c.id}" uses a ${fs}px font — unreadable when exported`, c.id);
+    if (fs < 8) add('WARNING', 'tiny-font', `"${c.id}" uses a ${fs}px font - unreadable when exported`, c.id);
     const fc = normColor(c.style.fontColor || '#000000'), bg = normColor(c.style.fillColor === undefined ? '#ffffff' : c.style.fillColor);
     if (fc && bg && contrast(fc, bg) < 3) add('WARNING', 'low-contrast', `text ${fc} on fill ${bg} in "${c.id}" has low contrast`, c.id);
   }
@@ -127,7 +127,7 @@ export function validatePage(page, findings, pageLabel) {
           if (!inside) continue;
         }
         hit.add(c.id);
-        add('WARNING', 'edge-through-box', `edge "${e.id}" runs through "${c.id}" — add waypoints or move the box`, e.id);
+        add('WARNING', 'edge-through-box', `edge "${e.id}" runs through "${c.id}" - add waypoints or move the box`, e.id);
       }
     }
   }
@@ -142,9 +142,9 @@ export function validatePage(page, findings, pageLabel) {
     const hx0 = Math.min(hz.a.x, hz.b.x), hx1 = Math.max(hz.a.x, hz.b.x), vy0 = Math.min(vt.a.y, vt.b.y), vy1 = Math.max(vt.a.y, vt.b.y);
     if (vt.a.x > hx0 + 1 && vt.a.x < hx1 - 1 && hz.a.y > vy0 + 1 && hz.a.y < vy1 - 1) crossings++;
   }
-  if (crossings > 14) add('WARNING', 'many-crossings', `${crossings} connector crossings — regroup zones or split the diagram`);
+  if (crossings > 14) add('WARNING', 'many-crossings', `${crossings} connector crossings - regroup zones or split the diagram`);
   const boxes = content.filter((c) => c.style.sfdPlate !== '1').length; // a logo on its plate is a picture, not a box to read
-  if (boxes > 60) add('WARNING', 'too-dense', `${boxes} boxes on one page — split into several diagrams (aim for 25 or fewer primary elements)`);
+  if (boxes > 60) add('WARNING', 'too-dense', `${boxes} boxes on one page - split into several diagrams (aim for 25 or fewer primary elements)`);
   return { nodes: content.length, edges: edgeCount, crossings };
 }
 

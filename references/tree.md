@@ -1,8 +1,8 @@
-# tree — hierarchies
+# tree: hierarchies
 
 Types: `org-chart` (aliases `team-structure`, `governance-model`) and
-`experience-site-map` (the plain tree), and the four
-**branch trees** `discovery-mind-map`, `process-hierarchy`, `role-hierarchy` and
+`experience-site-map` (the plain tree), and the four **branch trees**
+`discovery-mind-map`, `process-hierarchy`, `role-hierarchy` and
 `territory-model`. All take the same `root` with nested `children`; the branch
 trees have their own layout, see "Branch trees" below.
 
@@ -27,7 +27,9 @@ trees have their own layout, see "Branch trees" below.
       { "id": "arch", "label": "Solution Architect", "kind": "ai" }
     ]
   },
-  "links": [{ "from": "arch", "to": "po", "label": "advises" }]
+  "links": [
+    { "from": "arch", "to": "po", "label": "advises", "meaning": "Advises" }
+  ]
 }
 ```
 
@@ -42,26 +44,27 @@ trees have their own layout, see "Branch trees" below.
 | `dotted` (on a child)    | Dashed line to its parent: dotted-line reporting                                                                                                       |
 | `edgeLabel` (on a child) | Text on the line to its parent                                                                                                                         |
 | `links`                  | Extra dashed relationships between nodes with an `id`. `"arrow": false` for a two-way pairing; `meaning` adds it to the key                            |
-| `group` (on a node)      | A labelled container behind that node and everything under it, for example one team                                                                     |
+| `group` (on a node)      | A labelled container behind that node and everything under it, for example one team. Put it on each entry of `roots` for two teams side by side        |
+| `gapX`, `gapY`           | Space between siblings and between levels, in px. Leave them out unless a label needs room                                                             |
 | `levels`                 | Optional labels for soft mono-caps level bands (`["L0 value chain", "L1 process"]`), drawn only when no leaf group is stacked (`compactLeaves: false`) |
 
 The root is a focal card (soft blue tint) by default; other nodes are white
-hairline cards unless you set `kind`, which tints a parent and colours the border
-of a last-level card. A `sub` with `|` separators is shown as
-one detail line per part. Cards on the same level share one size.
+hairline cards unless you set `kind`, which tints a parent and colours the
+border of a last-level card. A `sub` with `|` separators is shown as one detail
+line per part. Cards on the same level share one size.
 
 Rules:
 
-- **org-chart:** `label` is the role, `sub` is the person or what they own. For a
-  Salesforce project show both sides as two `roots`: `"group": "Client team"`
+- **org-chart:** `label` is the role, `sub` is the person or what they own. For
+  a Salesforce project show both sides as two `roots`: `"group": "Client team"`
   (executive sponsor, product owner, project manager, process owners and SMEs,
   Salesforce admin, change and training, super users) and
   `"group": "Implementation partner"` (engagement director, project manager,
   solution and technical architect, business analysts, consultants and
   developers, QA). Give each group its own `kind`, name the colours with
   `legendLabels`, and link the counterparts (sponsor to director, project
-  manager to project manager). `examples/org-chart.json` is the pattern.
-  Give every box the icon of what it does, not a person: `tile/shield_check` for
+  manager to project manager). `examples/org-chart.json` is the pattern. Give
+  every box the icon of what it does, not a person: `tile/shield_check` for
   security, `tile/code` for developers, `tile/graduation_cap` for training, in
   one tile colour per group. Keep one icon style in the chart: a role that works
   with a product gets a tile too (`tile/bot` for an Agentforce specialist), not
@@ -77,22 +80,22 @@ direction** flips the page between vertical and horizontal and back; texts,
 colours and sizes stay, cards that were moved by hand line up again, and undo
 works. Choosing the direction that is already on tidies the tree.
 
-| Field                  | Meaning                                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `direction`            | `TB` (default, vertical) or `LR` (horizontal)                                                                                   |
-| `boxes`                | `false` draws plain cards. By default `process-hierarchy` and `discovery-mind-map` put the last level inside a box per branch   |
-| `levels`               | A name for each level, top first. `role-hierarchy` shows them as level bands, `process-hierarchy` beside L0, L1, L2 in the Key; `false` leaves the bands or level chips out |
-| `axis`                 | `role-hierarchy`, `territory-model`: the words on the arrow bar ("Record access rolls up"); `false` leaves it out                |
-| `nodeWidth`            | Fixed card width in px                                                                                                          |
-| `badge` + `badgeKind`  | On a node: a badge ("Release 2") and the kind that colours it; a light tint in a process-hierarchy, solid in the others                                                            |
-| `dotted`, `edgeLabel`  | On a child: a dashed line, or words on the line, to its parent                                                                  |
-| `links`, `arrows`      | As above                                                                                                                        |
+| Field                 | Meaning                                                                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `direction`           | `TB` (default, vertical) or `LR` (horizontal)                                                                                                                               |
+| `boxes`               | `false` draws plain cards. By default `process-hierarchy` and `discovery-mind-map` put the last level inside a box per branch                                               |
+| `levels`              | A name for each level, top first. `role-hierarchy` shows them as level bands, `process-hierarchy` beside L0, L1, L2 in the Key; `false` leaves the bands or level chips out |
+| `axis`                | `role-hierarchy`, `territory-model`: the words on the arrow bar ("Record access rolls up"); `false` leaves it out                                                           |
+| `nodeWidth`           | Fixed card width in px                                                                                                                                                      |
+| `badge` + `badgeKind` | On a node: a badge ("Release 2") and the kind that colours it; a light tint in a process-hierarchy, solid in the others                                                     |
+| `dotted`, `edgeLabel` | On a child: a dashed line, or words on the line, to its parent                                                                                                              |
+| `links`, `arrows`     | As above                                                                                                                                                                    |
 
-A child without a `kind` takes its parent's. A `generic/...` icon becomes a white
-picture on a tile in the colour of its branch. Give the cards one, but not a
-branch drawn as a box around its cards, unless that branch is a product. Name the
-colours with `legendLabels`. A vertical tree wider than about 2,200 px gives a
-warning: use `LR`, or split it.
+A child without a `kind` takes its parent's. A `generic/...` icon becomes a
+white picture on a tile in the colour of its branch. Give the cards one, but not
+a branch drawn as a box around its cards, unless that branch is a product. Name
+the colours with `legendLabels`. A vertical tree wider than about 2,200 px gives
+a warning: use `LR`, or split it.
 
 - **process-hierarchy** (aliases `process-decomposition`, `l0-l1-process-map`,
   `value-chain`): root = L0 value chain, children = L1 processes with the owner
@@ -134,7 +137,11 @@ warning: use `LR`, or split it.
         "sub": "Contact Centre Manager",
         "kind": "success",
         "children": [
-          { "label": "Log case", "sub": "Type and priority", "icon": "generic/clipboard_list" }
+          {
+            "label": "Log case",
+            "sub": "Type and priority",
+            "icon": "generic/clipboard_list"
+          }
         ]
       },
       {

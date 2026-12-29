@@ -10,12 +10,16 @@ const root = process.argv[2];
 const outFile = process.argv[3] || path.join(path.dirname(fileURLToPath(import.meta.url)), 'results', 'behaviour-latest.json');
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const runDirs = (i) => fs.readdirSync(root).filter((x) => x.startsWith('case-' + String(i).padStart(2, '0') + '-') && fs.statSync(path.join(root, x)).isDirectory()).sort().map((x) => path.join(root, x));
-const walk = (dir, keep, skip = /^(\.claude|force-app|node_modules)$/) => { const out = []; const go = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const f = path.join(p, e.name); if (e.isDirectory()) { if (!skip.test(e.name)) go(f); } else if (keep.test(e.name)) out.push(f); } }; go(dir); return out; };
+const walk = (dir, keep, skip = /^(\.claude|\.archistry|\.git|force-app|node_modules)$/) => { const out = []; const go = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const f = path.join(p, e.name); if (e.isDirectory()) { if (!skip.test(e.name)) go(f); } else if (keep.test(e.name)) out.push(f); } }; go(dir); return out; };
 const text = (dir) => walk(dir, /\.(json|drawio)$/).filter((f) => !/stream|results/.test(path.basename(f))).map(read).join('\n');
 const specs = (dir) => walk(dir, /\.json$/).filter((f) => !/stream|results/.test(path.basename(f))).map((f) => { try { return JSON.parse(read(f)); } catch { return null; } }).filter(Boolean);
 const has = (t, ...ws) => ws.every((w) => new RegExp(w, 'i').test(t));
 const files = (dir, re) => walk(dir, re).length;
-const ran = (dir, cmd) => read(path.join(dir, 'stream.jsonl')).includes(cmd); // a command the agent actually ran
+// a command the agent actually ran: only its own tool calls count, not the text of SKILL.md that is also in the log
+const commands = (dir) => read(path.join(dir, 'stream.jsonl')).split('\n').flatMap((l) => { try { const j = JSON.parse(l); return j.type === 'assistant' ? (j.message?.content || []).filter((b) => b.type === 'tool_use' && b.input?.command).map((b) => String(b.input.command)) : []; } catch { return []; } });
+const ran = (dir, cmd) => commands(dir).some((c) => c.includes(cmd));
+const lessons = (dir) => { try { const l = JSON.parse(read(path.join(dir, '.archistry', 'lessons.json'))).lessons; return Array.isArray(l) ? l : []; } catch { return []; } };
+const roles = (s) => (s.roles || s.columns || []).map((r) => (typeof r === 'string' ? r : r?.label || r?.name || ''));
 const illustrative = (t) => has(t, '"illustrative":\\s*true|\\(illustrative');
 const onlyEntities = (dir, allowed) => { const dm = specs(dir).filter((s) => s.type === 'data-model'); if (!dm.length) return false; return dm.every((s) => (s.entities || []).every((e) => allowed.includes(typeof e === 'string' ? e : e.id || e.api))); };
 
@@ -31,6 +35,8 @@ const checks = {
   9: (t) => [['territory-model', has(t, '"type":\\s*"territory-model"')], ['global→segment hierarchy', has(t, 'Global', 'EMEA', 'Enterprise', 'Mid-?Market')], ['phase 2 marked', has(t, 'phase\\s*2')], ['illustrative flagged', illustrative(t)]],
   10: (t, d) => [['omni-channel-routing', has(t, '"type":\\s*"omni-channel-routing"')], ['skills on edges/cards', has(t, 'skill')], ['overflow as exception', has(t, 'overflow')], ['drawio + html', files(d, /\.drawio$/) > 0 && files(d, /\.html$/) > 0]],
   11: (t, d) => [['experience-site-map spec', has(t, '"type":\\s*"experience-site-map"')], ['build produced drawio', files(d, /\.drawio$/) > 0]],
+  12: (t, d) => { const s = specs(d).filter((x) => x.type === 'system-context').map((x) => JSON.stringify(x)), l = lessons(d); return [['the spec is fixed', s.length > 0 && s.every((x) => /partner/i.test(x) && !/reseller|fax/i.test(x))], ['rebuilt', ran(d, ' build ') && files(d, /\.drawio$/) > 0 && walk(d, /\.drawio$/).every((f) => !/reseller|fax/i.test(read(f)))], ['recorded with archistry learn', ran(d, ' learn ') && l.some((x) => /partner/i.test(x.text) && /reseller/i.test(x.text))], ['the one-off is no lesson', !l.some((x) => /fax/i.test(x.text))]]; },
+  13: (t, d) => { const s = specs(d).filter((x) => x.type === 'raci'); return [['type raci', s.length > 0], ['Client PM is the first role', s.length > 0 && s.every((x) => /client pm/i.test(roles(x)[0] || ''))], ['client is Northwind Energy', s.length > 0 && s.every((x) => /northwind energy/i.test(JSON.stringify(x.meta || {})))], ['both lessons are still there', ['L1', 'L2'].every((id) => lessons(d).some((l) => l.id === id))], ['drawio built', files(d, /\.drawio$/) > 0]]; },
 };
 
 let pass = 0, total = 0; const lines = [], cases = [];

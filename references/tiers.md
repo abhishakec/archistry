@@ -11,20 +11,79 @@ diagram, simplified: data enters at the bottom and is used at the top.
   "title": "Customer 360 on Data 360",
   "subtitle": "Sources feed one governed customer profile",
   "layers": [
-    { "label": "Applications and agents", "cards": [
-      { "id": "service", "label": "Service org", "sub": "Companion org", "icon": "product/service_cloud", "kind": "salesforce", "col": 0, "span": 12,
-        "chips": [{ "label": "Agentforce", "icon": "product/agentforce" }] } ] },
-    { "label": "Data 360", "cards": [
-      { "id": "d360", "label": "Data 360 home org", "icon": "product/data_360", "kind": "data", "col": 0, "span": 24, "cards": [
-        { "id": "dlo", "label": "Data lake objects", "kind": "data", "col": 0, "span": 10 },
-        { "id": "dmo", "label": "Data model objects", "kind": "data", "col": 14, "span": 10 } ] } ] },
-    { "label": "Data platforms", "cards": [
-      { "id": "snow", "label": "Snowflake", "icon": "brand/snowflake_logo", "kind": "external", "col": 0, "span": 12 } ] }
+    {
+      "label": "Applications and agents",
+      "cards": [
+        {
+          "id": "service",
+          "label": "Service org",
+          "sub": "Companion org",
+          "icon": "product/service_cloud",
+          "kind": "salesforce",
+          "col": 0,
+          "span": 12,
+          "chips": [{ "label": "Agentforce", "icon": "product/agentforce" }]
+        }
+      ]
+    },
+    {
+      "label": "Data 360",
+      "cards": [
+        {
+          "id": "d360",
+          "label": "Data 360 home org",
+          "icon": "product/data_360",
+          "kind": "data",
+          "col": 0,
+          "span": 24,
+          "cards": [
+            {
+              "id": "dlo",
+              "label": "Data lake objects",
+              "kind": "data",
+              "col": 0,
+              "span": 10
+            },
+            {
+              "id": "dmo",
+              "label": "Data model objects",
+              "kind": "data",
+              "col": 14,
+              "span": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Data platforms",
+      "cards": [
+        {
+          "id": "snow",
+          "label": "Snowflake",
+          "icon": "brand/snowflake_logo",
+          "kind": "external",
+          "col": 0,
+          "span": 12
+        }
+      ]
+    }
   ],
   "links": [
     { "from": "dlo", "to": "dmo", "role": "copy" },
-    { "from": "snow", "to": "d360", "label": "Zero copy", "role": "live", "both": true },
-    { "from": "d360", "to": "service", "label": "Data Cloud One", "role": "out" }
+    {
+      "from": "snow",
+      "to": "d360",
+      "label": "Zero copy",
+      "role": "live",
+      "both": true
+    },
+    {
+      "from": "d360",
+      "to": "service",
+      "label": "Data Cloud One",
+      "role": "out"
+    }
   ]
 }
 ```
@@ -38,9 +97,10 @@ diagram, simplified: data enters at the bottom and is used at the top.
 - **Links are straight.** Two linked cards need columns, or a row, in common;
   the line runs through the middle of what they share, or at column `at`. A
   WARNING names a card that a line would cross: leave a gap there.
-- **`role`:** `copy` data is loaded, mapped or processed, `live` zero copy, `out` shared, queried or
-  activated. `both` puts an arrow at each end. The key explains the ones used;
-  `lineLabels` renames them, `legendLabels` names the card colours.
+- **`role`:** `copy` data is loaded, mapped or processed, `live` zero copy,
+  `out` shared, queried or activated. `both` puts an arrow at each end. The key
+  explains the ones used; `lineLabels` renames them, `legendLabels` names the
+  card colours.
 
 ## Facts to keep right
 

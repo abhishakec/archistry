@@ -89,10 +89,28 @@ export function resolveType(name) {
   const k = String(name).toLowerCase().trim().replace(/[\s_]+/g, '-');
   return INDEX.get(k) || null;
 }
+// Types of version 1 that have no successor: the message says what to draw instead.
+const RETIRED = ['automation-map', 'order-of-execution', 'automation-audit', 'trigger-map', 'automation-inventory', 'trigger-order'];
+export function retiredType(name) {
+  const k = String(name || '').toLowerCase().trim().replace(/[\s_]+/g, '-');
+  return RETIRED.includes(k) ? `the diagram type "${k}" was removed in 2.0. Draw what one Flow or Apex trigger does as "flow-logic", one diagram per automation.` : null;
+}
+// the field reference of a type: references/<name>.md. Two types have theirs with a sibling, not under the engine's name.
+const REFERENCE = { 'data-cloud-architecture': 'tiers', 'agent-instruction-diagram': 'aim' };
+export const referenceOf = (t) => `references/${REFERENCE[t.name] || t.engine}.md`;
+
+/** How many letters must change to get from one name to the other. */
+function typos(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; }
+  return row[b.length];
+}
 export function suggestTypes(name) {
   const k = String(name || '').toLowerCase();
   const words = k.split(/[^a-z0-9]+/).filter(Boolean);
-  return TYPES.filter((t) => words.some((w) => w.length > 2 && (t.name.includes(w) || t.aliases.some((a) => a.includes(w))))).map((t) => t.name).slice(0, 6);
+  const near = TYPES.map((t) => [Math.min(...[t.name, ...t.aliases].map((n) => typos(k, n))), t.name]).filter(([d]) => k && d <= Math.max(1, Math.floor(k.length / 4))).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const part = TYPES.filter((t) => words.some((w) => w.length > 2 && (t.name.includes(w) || t.aliases.some((a) => a.includes(w))))).map((t) => t.name);
+  return [...new Set([...near, ...part])].slice(0, 6);
 }
 
 // One natural-language request per type: used in the README gallery and as trigger examples.

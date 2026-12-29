@@ -7,12 +7,17 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { isConnector, treeDir, parseMxfile, serializeMxfile, renderSvg, parseStyle } from './lib/mx.mjs';
 import { makePalette, loadBrand, iconCatalog, resolveIcon, styleImage, SKILL_ROOT } from './lib/dsl.mjs';
-import { TYPES, STAGES, resolveType, suggestTypes } from './lib/types.mjs';
+import { TYPES, STAGES, resolveType, suggestTypes, retiredType, referenceOf } from './lib/types.mjs';
+import { build as zoneTree } from './lib/builders/blocks.mjs';
 import { validateFile } from './lib/validate.mjs';
-import { unknownFieldNotes } from './lib/spec-fields.mjs';
+import { unknownFieldNotes, checkShape } from './lib/spec-fields.mjs';
 import { buildHtml, extractModel } from './lib/html.mjs';
 import { rasterize, findBrowser, findDrawioCli } from './lib/raster.mjs';
 import { erdFromSfdx, mappingFromCsv, flowFromMetadata } from './lib/generators.mjs';
+import { readText, parseJson } from './lib/read-text.mjs';
+import { addLesson, removeLesson, readLessons, lessonsFor } from './lib/lessons.mjs';
+import { reportText } from './lib/report.mjs';
+import { checkExamples } from './lib/check.mjs';
 import { HARNESSES, detectHarnesses, setupProject } from './lib/setup.mjs';
 import './lib/fonts.mjs'; // registers the golden look's embedded fonts with the renderer
 
@@ -21,26 +26,52 @@ const VERSION = JSON.parse(fs.readFileSync(path.join(SKILL_ROOT, 'package.json')
 const inflate = (b64) => decodeURIComponent(zlib.inflateRawSync(Buffer.from(b64, 'base64')).toString('utf8'));
 const SUPPORTED_SHAPES = new Set(['image', 'ellipse', 'doubleEllipse', 'rhombus', 'triangle', 'hexagon', 'parallelogram', 'step', 'cylinder', 'cylinder3', 'datastore', 'document', 'note', 'process', 'line', 'umlActor', 'umlLifeline', 'partialRectangle', 'swimlane', 'text', 'group', 'rectangle', 'label', 'table', 'tableRow', 'mxgraph.bootstrap.rrect']);
 
-function parseArgs(argv) {
+// options without a value; every other option takes the next word
+const SWITCHES = ['json', 'strict', 'allFields', 'transparent', 'stdout', 'quiet', 'noValidate', 'force', 'highlight', 'animate', 'allTypes', 'includeSpec', 'dryRun', 'help'];
+const OPTIONS = [...SWITCHES, 'out', 'format', 'theme', 'scale', 'stage', 'page', 'engine', 'title', 'objects', 'includeFields', 'harness', 'remove', 'type', 'issue', 'by'];
+function parseArgs(argv, cmd) {
   const pos = [], opt = {};
+  const alone = new Set(cmd === 'lessons' ? SWITCHES : [...SWITCHES, 'remove']); // "setup --remove" is a switch, "lessons --remove <id>" is not
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '-o') opt.out = argv[++i];
+    if (a === '-o' || a === '--out') { opt.out = argv[++i]; if (opt.out === undefined) fail(a + ' needs a file name after it'); }
+    else if (a === '-h') opt.help = true;
     else if (a.startsWith('--')) {
       const eq = a.indexOf('=');
       const k = (eq > 0 ? a.slice(2, eq) : a.slice(2)).replace(/-([a-z])/g, (m, c) => c.toUpperCase());
       if (eq > 0) opt[k] = a.slice(eq + 1);
-      else if (i + 1 < argv.length && !argv[i + 1].startsWith('-') && !['json', 'strict', 'allFields', 'transparent', 'stdout', 'quiet', 'noValidate', 'force', 'highlight', 'animate'].includes(k)) opt[k] = argv[++i];
+      else if (i + 1 < argv.length && !argv[i + 1].startsWith('-') && !alone.has(k)) opt[k] = argv[++i];
       else opt[k] = true;
+      if (!OPTIONS.includes(k)) console.error(`note: unknown option ${a.split('=')[0]} was ignored. Run "archistry help" for the options.`);
     } else pos.push(a);
   }
   return { pos, opt };
 }
-const fail = (msg, code = 1) => { console.error('error: ' + msg); process.exit(code); };
+let asJson = false; // --json: a failure is written as JSON on stdout too
+const fail = (msg, code = 1) => { console.error('error: ' + msg); if (asJson) console.log(JSON.stringify({ ok: false, error: msg }, null, 2)); process.exit(code); };
+/** The spec in a file ("-" reads stdin), whatever encoding it was saved in. */
+function readSpec(file) {
+  let text;
+  try { text = readText(file); } catch (e) { fail(`could not read spec ${file}: ${e.code === 'ENOENT' ? 'no such file (looked in ' + process.cwd() + ')' : e.code === 'EISDIR' ? 'it is a folder, not a file' : e.message}`); }
+  try { return parseJson(text); } catch (e) { fail(`could not read spec ${file === '-' ? 'from stdin' : file}: ${e.message}`); }
+}
+const specDir = (file) => (file === '-' ? process.cwd() : path.dirname(path.resolve(file)));
+/** A type by any of its names, or a message that says what to use. */
+function needType(name, cmd) {
+  const t = resolveType(name);
+  if (t) return t;
+  const gone = retiredType(name), s = suggestTypes(name);
+  fail(gone || `${name ? `unknown type "${name}"` : 'a diagram type is missing: ' + cmd}.${s.length ? ' Did you mean: ' + s.join(', ') + '?' : ''} Run "archistry types" for the full list.`);
+}
+// notes on wording and completeness; every other note (a skipped link, a missing icon, a line without room) is a flaw to fix
+const ADVICE = /^(say whether the content|the title repeats|no title, so|header card has no description|this process moves a record|this spec has the version 1 form|leave the icons off|the console shows)|has no icon, so a stand-in|has no icon: give it|steps is a lot for an overview|steps: a value stream map reads best|screens on one page: keep|notes: keep the ones|only groups the boxes inside/;
+const flawed = (notes) => notes.some((n) => !ADVICE.test(n));
+const NEXT = (type) => `NEXT  fix the spec and rebuild; when it is solved run: archistry learn "<what to do next time>" --type ${type}`;
+const showLessons = (type, print) => { const l = lessonsFor(type); for (const x of l.lessons.slice(0, 5)) print('LESSON  ' + x.text); if (l.problem) console.error('note: ' + l.problem); return l.lessons.slice(0, 5); };
 const rel = (p) => { const r = path.relative(process.cwd(), p); return r && !r.startsWith('..') ? r : p; };
 
 function readModel(file) {
-  const raw = fs.readFileSync(file, 'utf8');
+  const raw = readText(file);
   const xml = /\.html?$/i.test(file) || /^\s*<!doctype html/i.test(raw) ? extractModel(raw) : raw;
   return parseMxfile(xml, { inflate });
 }
@@ -61,24 +92,29 @@ function addFlowAnimation(pages) {
   for (const p of pages) for (const c of p.cells) if (isConnector(c)) c.style = typeof c.style === 'string' ? c.style.replace(/;?$/, ';') + 'flowAnimation=1;' : Object.assign({}, c.style, { flowAnimation: '1' });
 }
 
+const isV1Zones = (t, spec) => ['canvas', 'layers'].includes(t.engine) && Array.isArray(spec.children) && !spec.cards && !spec.nodes && !spec.layers;
+
 /** spec object -> { model, pages, type, warnings, brand } */
 export function buildSpec(spec, { cwd = process.cwd(), animate } = {}) {
-  if (!spec || typeof spec !== 'object') throw new Error('spec must be a JSON object');
+  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) throw new Error('spec must be a JSON object');
   const t = resolveType(spec.type);
-  if (!t) { const s = suggestTypes(spec.type); throw new Error(`unknown diagram type "${spec.type}".${s.length ? ' Did you mean: ' + s.join(', ') + '?' : ''} Run "archistry types" for the full list.`); }
+  if (!t) { if (retiredType(spec.type)) throw new Error(retiredType(spec.type)); if (!spec.type) throw new Error('the spec has no "type": add one, for example "type": "data-model". Run "archistry types" for the full list.'); const s = suggestTypes(spec.type); throw new Error(`unknown diagram type "${spec.type}".${s.length ? ' Did you mean: ' + s.join(', ') + '?' : ''} Run "archistry types" for the full list.`); }
   spec = structuredClone(spec); // builders fill in fields on the cards; the caller's spec (built once per header style) stays as written
-  const merged = Object.assign({}, t.defaults, spec, { type: t.name === 'class-diagram' ? 'class-diagram' : spec.type, typeName: t.name });
+  checkShape(spec, { screens: t.engine === 'wireframe' || t.engine === 'mockup' });
+  const merged = Object.assign({}, t.defaults, spec, { type: t.name, typeName: t.name }); // an alias draws exactly like the type it stands for
   if (t.defaults.mode && !spec.mode) merged.mode = t.defaults.mode;
-  // matrix presets are keyed by canonical name
-  if (t.engine === 'matrix' || t.engine === 'tables') merged.type = t.name;
   const brand = loadBrand(spec, cwd);
   const palette = makePalette(brand);
-  const pages = t.fn(merged, { palette });
+  // version 1 specs drew these types from a tree of zones ("children"); that form still builds, with the zone engine
+  const v1 = isV1Zones(t, spec);
+  const pages = (v1 ? zoneTree : t.fn)(merged, { palette });
   if (animate === undefined) animate = viewerOptions(spec).animate;
   if (animate) addFlowAnimation(pages);
   const warnings = [];
   for (const p of pages) for (const w of p.warnings || []) if (!warnings.includes(w)) warnings.push(w);
   for (const w of pages.warnings || []) if (!warnings.includes(w)) warnings.push(w);
+  if (v1) warnings.push(`this spec has the version 1 form ("children"), which still builds in a plainer look; for the current look of ${t.name} write it like "archistry init ${t.name}" (${referenceOf(t)})`);
+  if (![undefined, null, true, false, 'card', 'band', 'plain'].includes(spec.header)) warnings.push(`unknown header ${JSON.stringify(spec.header)}, drawn as "card": use card, band, plain or false`);
   // typo hints only: appended after the pages are built, so they cannot change the generated diagram
   for (const w of unknownFieldNotes(spec)) warnings.push(w);
   const xml = serializeMxfile({ pages });
@@ -117,6 +153,15 @@ export function headerVariants(spec, opts = {}) {
   return out;
 }
 
+/** The files of a build: draw.io XML and, unless html is false, the HTML page with its header styles. The one path for
+ * `build`, `check` and build-examples.mjs, so an example is byte for byte what a user gets. */
+export function buildOutputs(spec, { cwd, theme, highlight, animate, html = true } = {}) {
+  const vo = viewerOptions(spec, { highlight, animate });
+  const built = buildSpec(spec, { cwd, animate: vo.animate });
+  const page = () => buildHtml(built.xml, { title: built.title, theme, description: spec.subtitle, highlight: vo.highlight, animate: vo.animate, headers: headerVariants(spec, { cwd, animate: vo.animate }) });
+  return Object.assign(built, { html: html ? page() : null });
+}
+
 function renderPages(model, { theme, scale, transparent, pages }) {
   const list = pages === 'all' || pages === undefined ? model.pages.map((_, i) => i) : [].concat(pages);
   return list.map((i) => { const r = renderSvg(model.pages[i], { theme, background: transparent ? 'transparent' : undefined, padding: 24 }); return { index: i, svg: r.svg, width: r.width, height: r.height, scale: scale || 2 }; });
@@ -146,11 +191,12 @@ const commands = {
   build(pos, opt) {
     const specPath = pos[0];
     if (!specPath) fail('usage: archistry build <spec.json> [-o <output base>] [--format drawio,html,png,jpg,svg] [--theme light|dark] [--scale 2] [--highlight] [--animate]');
-    let spec;
-    try { spec = JSON.parse(specPath === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(specPath, 'utf8')); } catch (e) { fail(`could not read spec ${specPath}: ${e.message}`); }
+    const formats = String(opt.format || 'drawio,html').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean).flatMap((f) => (f === 'all' ? ['drawio', 'html', 'png', 'svg'] : f === 'both' ? ['drawio', 'html'] : [f]));
+    const odd = formats.find((f) => !['drawio', 'html', 'png', 'jpg', 'jpeg', 'svg'].includes(f));
+    if (odd || !formats.length) fail(`unknown format "${odd || opt.format}": use drawio, html, png, jpg or svg (comma between them)`);
+    const spec = readSpec(specPath);
     let built;
-    const vo = viewerOptions(spec, opt);
-    try { built = buildSpec(spec, { cwd: specPath === '-' ? process.cwd() : path.dirname(path.resolve(specPath)), animate: vo.animate }); } catch (e) { fail(e.message, 2); }
+    try { built = buildOutputs(spec, { cwd: specDir(specPath), theme: opt.theme, highlight: opt.highlight, animate: opt.animate, html: formats.includes('html') }); } catch (e) { const t = resolveType(spec && spec.type); if (t) { showLessons(t.name, console.error); console.error(`HINT  a working spec: archistry init ${t.name}  ·  every field: ${referenceOf(t)}`); console.error(NEXT(t.name)); } fail(e.message, 2); }
     // A process on a record with statuses is two diagrams: remind when the lifecycle spec is missing.
     if (built.type.name === 'business-process-detail' && specPath !== '-' && /\b(lead|case|opportunit(y|ies)|order|quote|work ?order|status(es)?)\b/i.test(JSON.stringify(spec))) {
       const dir = path.dirname(path.resolve(specPath));
@@ -162,35 +208,37 @@ const commands = {
     let base = opt.out ? opt.out.replace(/\.(drawio|html|png|jpe?g|svg|json)$/i, '') : (specPath === '-' ? 'diagram' : specPath.replace(/\.json$/i, '').replace(/\.spec$/i, ''));
     if (opt.out && fs.existsSync(opt.out) && fs.statSync(opt.out).isDirectory()) base = path.join(opt.out, path.basename(specPath === '-' ? 'diagram' : specPath).replace(/\.json$/i, ''));
     fs.mkdirSync(path.dirname(path.resolve(base)), { recursive: true });
-    const formats = String(opt.format || 'drawio,html').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean).flatMap((f) => (f === 'all' ? ['drawio', 'html', 'png', 'svg'] : f === 'both' ? ['drawio', 'html'] : [f]));
     const res = validateFile(built.model);
     const files = [];
     if (formats.includes('drawio')) { fs.writeFileSync(base + '.drawio', built.xml); files.push(base + '.drawio'); }
-    if (formats.includes('html')) { const hv = headerVariants(spec, { cwd: specPath === '-' ? process.cwd() : path.dirname(path.resolve(specPath)), animate: vo.animate }); fs.writeFileSync(base + '.html', buildHtml(built.xml, { title: built.title, theme: opt.theme, description: spec.subtitle, highlight: vo.highlight, animate: vo.animate, headers: hv })); files.push(base + '.html'); }
+    if (formats.includes('html')) { fs.writeFileSync(base + '.html', built.html); files.push(base + '.html'); }
     const imgs = formats.filter((f) => ['png', 'jpg', 'jpeg', 'svg'].includes(f));
     let imgError = null;
     if (imgs.length) { try { files.push(...writeImages(built.model, base, imgs, { theme: opt.theme, scale: +opt.scale || 2, transparent: !!opt.transparent, pages: 'all' })); } catch (e) { imgError = e.message; } }
     const summary = { ok: res.ok && !imgError, type: built.type.name, engine: built.type.engine, pages: built.model.pages.length, files: files.map((f) => path.resolve(f)), stats: res.stats, errors: res.errors, warnings: res.warnings, findings: res.findings, notes: built.warnings, brand: built.brand || null, imageError: imgError };
-    if (opt.json) console.log(JSON.stringify(summary, null, 2));
+    const next = res.errors || res.warnings || flawed(built.warnings) ? NEXT(built.type.name) : null;
+    if (opt.json) { const l = lessonsFor(built.type.name); if (l.problem) console.error('note: ' + l.problem); if (l.lessons.length) summary.lessons = l.lessons.slice(0, 5).map((x) => x.text); if (next) summary.next = next.slice(6); console.log(JSON.stringify(summary, null, 2)); }
     else {
       console.log(`${res.ok ? 'OK' : 'FAILED'}  ${built.type.name}  ·  ${built.model.pages.length} page${built.model.pages.length > 1 ? 's' : ''}  ·  ${res.stats.map((s) => `${s.nodes} boxes, ${s.edges} connectors, ${s.crossings} crossings`).join(' | ')}${built.brand ? '  ·  brand: ' + built.brand : ''}`);
+      showLessons(built.type.name, console.log);
       for (const f of files) console.log('  wrote ' + rel(f));
       for (const w of built.warnings) console.log('  NOTE    ' + w);
       printFindings(res, opt);
       if (imgError) console.log('  ERROR   image export: ' + imgError);
-      if (res.errors) console.log(`\n${res.errors} error(s): fix the spec and rebuild — do not hand this diagram over.`);
+      if (res.errors) console.log(`\n${res.errors} error(s): fix the spec and rebuild; do not hand this diagram over.`);
       else if (res.warnings) console.log(`\n${res.warnings} warning(s): review them; most are fixed by shorter labels, fewer links per box, or splitting the diagram.`);
+      if (next) console.log(next);
     }
-    process.exit(res.ok && !imgError ? (opt.strict && res.warnings ? 3 : 0) : 2);
+    process.exitCode = res.ok && !imgError ? (opt.strict && res.warnings ? 3 : 0) : 2; // no exit(): a long --json must reach its reader
   },
 
   validate(pos, opt) {
     if (!pos[0]) fail('usage: archistry validate <file.drawio|file.html|spec.json> [--json] [--strict]');
     let model, specNotes = []; // specNotes: unknown-field hints, only for spec.json input
     try {
-      if (/\.json$/i.test(pos[0])) { const b = buildSpec(JSON.parse(fs.readFileSync(pos[0], 'utf8')), { cwd: path.dirname(path.resolve(pos[0])) }); model = b.model; specNotes = b.warnings.filter((w) => /^unknown field/.test(w)); }
+      if (pos[0] === '-' || /\.json$/i.test(pos[0])) { const b = buildSpec(parseJson(readText(pos[0])), { cwd: specDir(pos[0]) }); model = b.model; specNotes = b.warnings.filter((w) => /^unknown field/.test(w)); }
       else model = readModel(pos[0]);
-    } catch (e) { if (opt.json) { console.log(JSON.stringify({ ok: false, errors: 1, warnings: 0, findings: [{ level: 'ERROR', code: 'xml-parse', message: e.message }] }, null, 2)); process.exit(2); } fail(e.message, 2); }
+    } catch (e) { if (opt.json) { console.log(JSON.stringify({ ok: false, errors: 1, warnings: 0, findings: [{ level: 'ERROR', code: 'xml-parse', message: e.message }] }, null, 2)); process.exitCode = 2; return; } fail(e.message, 2); }
     const res = validateFile(model);
     const odd = unsupportedShapes(model);
     if (opt.json) console.log(JSON.stringify(Object.assign({}, res, { approximatedShapes: odd }), null, 2));
@@ -200,7 +248,7 @@ const commands = {
       for (const w of specNotes) console.log('  NOTE    ' + w);
       if (odd.length) console.log(`  NOTE    draw.io stencils the HTML/image renderer approximates as rectangles: ${odd.join(', ')}`);
     }
-    process.exit(!res.ok ? 2 : opt.strict && res.warnings ? 3 : 0);
+    process.exitCode = !res.ok ? 2 : opt.strict && res.warnings ? 3 : 0;
   },
 
   convert(pos, opt) {
@@ -222,11 +270,13 @@ const commands = {
     const inp = pos[0];
     if (!inp) fail('usage: archistry export <in.drawio|in.html|spec.json> [-o out.png] [--format png,jpg,svg] [--scale 2] [--theme dark] [--page 1|all] [--transparent] [--engine auto|builtin|drawio]');
     let model;
-    try { model = /\.json$/i.test(inp) ? buildSpec(JSON.parse(fs.readFileSync(inp, 'utf8')), { cwd: path.dirname(path.resolve(inp)) }).model : readModel(inp); } catch (e) { fail(e.message, 2); }
+    try { model = inp === '-' || /\.json$/i.test(inp) ? buildSpec(parseJson(readText(inp)), { cwd: specDir(inp) }).model : readModel(inp); } catch (e) { fail(e.message, 2); }
     let formats = opt.format ? String(opt.format).toLowerCase().split(',') : null;
-    let base = inp.replace(/\.(drawio|html?|json|xml)$/i, '');
+    let base = inp === '-' ? 'diagram' : inp.replace(/\.(drawio|html?|json|xml)$/i, '');
     if (opt.out) { const m = opt.out.match(/\.(png|jpe?g|svg)$/i); if (m) { base = opt.out.slice(0, -m[0].length); if (!formats) formats = [m[1].toLowerCase()]; } else base = opt.out; }
     if (!formats) formats = ['png'];
+    const bad = formats.find((f) => !['png', 'jpg', 'jpeg', 'svg'].includes(f));
+    if (bad !== undefined) fail(`unknown format "${bad}": use png, jpg or svg`);
     const pages = opt.page === undefined || opt.page === 'all' ? 'all' : [Math.max(0, Math.min(model.pages.length - 1, (+opt.page || 1) - 1))];
     const odd = unsupportedShapes(model);
     const cli = findDrawioCli();
@@ -245,27 +295,27 @@ const commands = {
   },
 
   types(pos, opt) {
-    if (opt.json) { console.log(JSON.stringify(TYPES.map((t) => ({ type: t.name, stage: t.stage, engine: t.engine, answers: t.answers, aliases: t.aliases, example: `examples/${t.name}.json` })), null, 2)); return; }
+    if (opt.json) { console.log(JSON.stringify(TYPES.map((t) => ({ type: t.name, stage: t.stage, engine: t.engine, answers: t.answers, aliases: t.aliases, reference: referenceOf(t), example: `examples/${t.name}.json` })), null, 2)); return; }
     const stage = opt.stage ? String(opt.stage).toLowerCase() : null;
     for (const s of STAGES) {
       if (stage && s.toLowerCase() !== stage) continue;
       console.log(`\n${s.toUpperCase()}`);
       for (const t of TYPES.filter((x) => x.stage === s)) console.log(`  ${t.name.padEnd(28)} ${t.answers}`);
     }
-    console.log(`\n${TYPES.length} diagram types. Starter spec: archistry init <type>   ·   spec reference: references/<engine>.md`);
+    console.log(`\n${TYPES.length} diagram types. Starter spec: archistry init <type>   ·   fields of a type: the reference that "archistry init <type> -o spec.json" names`);
   },
 
   init(pos, opt) {
-    const t = resolveType(pos[0]);
-    if (!t) fail(`unknown type "${pos[0] || ''}". Run "archistry types".`);
+    const t = needType(pos.join(' '), 'archistry init <type> [-o spec.json]');
     const ex = path.join(SKILL_ROOT, 'examples', t.name + '.json');
     if (!fs.existsSync(ex)) fail(`no starter spec for ${t.name}`);
     let text = fs.readFileSync(ex, 'utf8');
     // Starters always use the default Salesforce header card, whatever header the example shows.
     // and leave "illustrative" for the author to decide (the build asks for it).
     try { const s = JSON.parse(text); if ((s.header !== undefined && s.header !== 'card') || s.illustrative !== undefined) { delete s.header; delete s.illustrative; text = JSON.stringify(s, null, 2) + '\n'; } } catch { /* leave as is */ }
-    if (opt.out) { if (fs.existsSync(opt.out) && !opt.force) fail(`${opt.out} already exists (use --force to overwrite)`); fs.writeFileSync(opt.out, text); console.log(`wrote ${rel(opt.out)}  ·  engine: ${t.engine}  ·  reference: references/${t.engine}.md`); }
+    if (opt.out) { if (fs.existsSync(opt.out) && !opt.force) fail(`${opt.out} already exists (use --force to overwrite)`); fs.writeFileSync(opt.out, text); console.log(`wrote ${rel(opt.out)}  ·  engine: ${t.engine}  ·  reference: ${referenceOf(t)}`); }
     else process.stdout.write(text);
+    showLessons(t.name, console.error); // stderr: stdout is the spec
   },
 
   icons(pos, opt) {
@@ -274,7 +324,7 @@ const commands = {
     if (sub === 'search') {
       const q = String(pos[1] || '').toLowerCase();
       const hits = Object.keys(cat).filter((k) => k.toLowerCase().includes(q) || String(cat[k].label).toLowerCase().includes(q));
-      if (!hits.length) console.log(`no icon matches "${q}" — use a plain card rather than a wrong icon`);
+      if (!hits.length) console.log(`no icon matches "${q}" - use a plain card rather than a wrong icon`);
       for (const k of hits) console.log(`${k.padEnd(42)} ${cat[k].label}`);
     } else if (sub === 'show' || sub === 'style') {
       const r = resolveIcon(pos[1]);
@@ -299,25 +349,82 @@ const commands = {
   'mapping-from-csv'(pos, opt) {
     if (!pos[0]) fail('usage: archistry mapping-from-csv <mappings.csv> -o spec.json [--title "..."]');
     let spec;
-    try { spec = mappingFromCsv(fs.readFileSync(pos[0], 'utf8'), { title: opt.title }); } catch (e) { fail(e.message, 2); }
+    try { spec = mappingFromCsv(readText(pos[0]), { title: opt.title }); } catch (e) { fail(e.message, 2); }
     emitSpec(spec, opt);
   },
   'flow-from-metadata'(pos, opt) {
     if (!pos[0]) fail('usage: archistry flow-from-metadata <My_Flow.flow-meta.xml> -o spec.json [--title "..."]');
     let spec;
-    try { spec = flowFromMetadata(fs.readFileSync(pos[0], 'utf8'), { title: opt.title, note: (m) => console.error('  NOTE  ' + m) }); } catch (e) { fail(e.message, 2); }
+    try { spec = flowFromMetadata(readText(pos[0]), { title: opt.title, note: (m) => console.error('  NOTE  ' + m) }); } catch (e) { fail(e.message, 2); }
     emitSpec(spec, opt);
+  },
+
+  learn(pos, opt) {
+    const text = pos.join(' ');
+    if (!text) fail('usage: archistry learn "<what to do next time>" [--type <type> | --all-types] [--issue "<what was wrong>"] [--by user|agent|tool]');
+    if (opt.type === true) fail('--type needs a diagram type after it');
+    if (opt.type && opt.allTypes) fail('use --type or --all-types, not both');
+    const type = opt.type ? needType(opt.type, 'archistry learn "..." --type <type>').name : null;
+    let r;
+    try { r = addLesson({ text, type, issue: opt.issue === true ? '' : opt.issue, by: opt.by === undefined ? 'agent' : String(opt.by).toLowerCase() }); } catch (e) { fail(e.message, 2); }
+    if (opt.json) { console.log(JSON.stringify({ ok: true, added: r.added, file: r.file, lesson: r.lesson }, null, 2)); return; }
+    console.log(r.added ? `LEARNED  ${r.lesson.id}  for ${type || 'all types'}: ${r.lesson.text}` : `KNOWN  ${r.lesson.id}  for ${type || 'all types'}, now seen ${r.lesson.count} times: ${r.lesson.text}`);
+    console.log(`  in ${rel(r.file)}; the next init or build of ${type ? 'this type' : 'any type'} shows it${type || opt.allTypes ? '' : ' (add --type <type> when it is about one type)'}`);
+  },
+
+  lessons(pos, opt) {
+    if (opt.remove !== undefined) {
+      if (opt.remove === true) fail('usage: archistry lessons --remove <id>');
+      let r;
+      try { r = removeLesson(opt.remove); } catch (e) { fail(e.message, 2); }
+      if (opt.json) console.log(JSON.stringify({ ok: true, removed: r.lesson, file: r.file }, null, 2)); else console.log(`REMOVED  ${r.lesson.id}: ${r.lesson.text}`);
+      return;
+    }
+    const type = opt.type ? needType(opt.type === true ? '' : opt.type, 'archistry lessons --type <type>').name : null;
+    const all = readLessons();
+    if (all.problem) fail(all.problem, 2);
+    const list = type ? lessonsFor(type).lessons : all.lessons;
+    if (opt.json) { console.log(JSON.stringify(list, null, 2)); return; }
+    for (const l of list) console.log(`${l.id.padEnd(5)} ${(l.type || 'all types').padEnd(28)} ${l.text}${l.count > 1 ? `  (seen ${l.count} times)` : ''}${l.issue ? `\n      issue: ${l.issue}` : ''}`);
+    console.log(list.length ? `\n${list.length} lesson${list.length > 1 ? 's' : ''} in ${rel(all.file)}. Take one out: archistry lessons --remove <id>` : `no lessons${type ? ' for ' + type : ''} yet${all.file ? '' : ' (this is the skill folder: run it from your project folder)'}. Add one: archistry learn "<what to do next time>" --type <type>`);
+  },
+
+  report(pos, opt) {
+    if (!pos[0]) fail('usage: archistry report <spec.json> [--issue "<what is wrong>"] [-o report.md] [--include-spec]');
+    let text, spec, error = null, built = null, res = null;
+    try { text = readText(pos[0]); } catch (e) { fail(`could not read ${pos[0]}: ${e.message}`); }
+    try { spec = parseJson(text); } catch (e) { error = e.message; }
+    if (spec !== undefined) { try { built = buildSpec(spec, { cwd: specDir(pos[0]) }); res = validateFile(built.model); } catch (e) { error = e.message; } }
+    const t = resolveType(spec && spec.type);
+    const words = [...TYPES.map((x) => x.name), 'title', 'subtitle', 'col', 'row', 'cards', 'zones', 'children', 'illustrative', 'direction', 'boxes', 'icon', 'at', 'true', 'false', 'LR', 'TB', 'ERROR', 'WARNING', 'NOTE'];
+    const out = reportText({ version: VERSION, type: t && t.name, asked: spec && spec.type, issue: opt.issue === true ? '' : opt.issue, spec, includeSpec: !!opt.includeSpec, stats: res && res.stats, findings: res ? res.findings : [], notes: built ? built.warnings : [], error, keep: words });
+    const file = opt.out || 'archistry-report.md';
+    if (!opt.out && fs.existsSync(file) && !/^# Archistry bug report/.test(readText(file))) fail(`${file} exists and is not a report: name another file with -o`);
+    fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
+    fs.writeFileSync(file, out);
+    if (opt.json) { console.log(JSON.stringify({ ok: true, file: path.resolve(file), includesSpec: !!opt.includeSpec }, null, 2)); return; }
+    console.log(`wrote ${rel(file)}  (${opt.includeSpec ? 'with the spec in it' : 'without the spec'})\nNothing was sent. Read it first; to share it, open an issue at https://github.com/abhishakec/archistry/issues`);
+  },
+
+  check(pos, opt) {
+    const only = pos.map((p) => needType(p, 'archistry check [type ...]').name);
+    const r = checkExamples(buildOutputs, { only });
+    process.exitCode = r.ok ? 0 : 1;
+    if (opt.json) { console.log(JSON.stringify(r, null, 2)); return; }
+    for (const p of r.problems) console.log(`  ${p.type.padEnd(28)} ${p.what}`);
+    if (r.golden && r.ok) console.log('  ' + r.golden);
+    console.log(r.ok ? `OK  ${r.checked} examples rebuild to the committed files` : `FAILED  ${new Set(r.problems.map((p) => p.type)).size} of ${r.checked} examples changed or failed${r.out ? '; new files are in ' + r.out : ''}. Undo the engine change, or rebuild the examples if the user signed off the new look.`);
   },
 
   doctor() {
     const major = +process.versions.node.split('.')[0];
     const b = findBrowser(), dcli = findDrawioCli();
     console.log(`archistry ${VERSION}`);
-    console.log(`  node            ${process.versions.node}  ${major >= 18 ? 'ok' : 'TOO OLD — Node 18+ required'}`);
+    console.log(`  node            ${process.versions.node}  ${major >= 18 ? 'ok' : 'TOO OLD: Node 18+ required'}`);
     console.log(`  icon catalog    ${Object.keys(iconCatalog()).length} icons`);
     console.log(`  diagram types   ${TYPES.length}`);
-    console.log(`  browser (PNG/JPG export)   ${b || 'not found — install Chrome/Edge/Chromium or set ARCHISTRY_BROWSER; draw.io, HTML and SVG output still work'}`);
-    console.log(`  draw.io desktop (optional) ${dcli || 'not found — only needed for pixel-exact export of hand-edited files with exotic stencils'}`);
+    console.log(`  browser (PNG/JPG export)   ${b || 'not found: install Chrome/Edge/Chromium or set ARCHISTRY_BROWSER; draw.io, HTML and SVG output still work'}`);
+    console.log(`  draw.io desktop (optional) ${dcli || 'not found: only needed for pixel-exact export of hand-edited files with exotic stencils'}`);
     let okAll = major >= 18;
     try { const r = buildSpec({ type: 'solution-architecture', title: 'Self-test', illustrative: true, layout: 'canvas', zones: [{ id: 'A', label: 'A', kind: 'salesforce' }, { id: 'B', label: 'B', kind: 'external' }], cards: [{ id: 'a', zone: 'A', col: 0, row: 0, label: 'One' }, { id: 'b', zone: 'B', col: 1, row: 0, label: 'Two', role: 'external' }], links: [{ from: 'a', to: 'b', label: 'API' }] }); const v = validateFile(r.model); console.log(`  self-test       ${v.ok ? 'ok' : 'FAILED'} (${v.stats[0].nodes} boxes, ${v.stats[0].edges} connector)`); okAll = okAll && v.ok; } catch (e) { console.log('  self-test       FAILED: ' + e.message); okAll = false; }
     process.exit(okAll ? 0 : 1);
@@ -343,7 +450,7 @@ const commands = {
   },
 
   help() {
-    console.log(`archistry ${VERSION} — Salesforce diagrams as draw.io + interactive HTML + images
+    console.log(`archistry ${VERSION} - Salesforce diagrams as draw.io + interactive HTML + images
 
   archistry types [--stage discover|architect|design|agentforce|build|test|release] [--json]
   archistry init <type> [-o spec.json]                 starter spec for a diagram type
@@ -356,10 +463,18 @@ const commands = {
   archistry mapping-from-csv <mappings.csv> -o spec.json
   archistry flow-from-metadata <X.flow-meta.xml> -o spec.json
   archistry doctor
+  archistry learn "<what to do next time>" [--type <type> | --all-types] [--issue "<what was wrong>"] [--by user|agent|tool]
+                                                       record a lesson after a problem is fixed (.archistry/lessons.json in your project)
+  archistry lessons [--type <type>] [--json] | --remove <id>
+                                                       list or take out lessons; init and build show the ones that match
+  archistry report <spec.json> [--issue "<what is wrong>"] [-o report.md] [--include-spec]
+                                                       write a local bug report (nothing is sent)
+  archistry check [type ...] [--json]                  after an engine change: every example must rebuild to the same bytes
   archistry setup [project-dir] [--harness auto|all|claude,copilot,agents,gemini,cursor,windsurf] [--dry-run] [--remove]
                                                        add an "always use Archistry for diagrams" block to the project's agent instructions
 
-Exit codes: 0 ok · 2 failed (invalid spec or validation errors) · 3 warnings with --strict`);
+A spec of "-" is read from stdin. --json gives machine-readable output.
+Exit codes: 0 ok · 1 wrong command or file · 2 failed (invalid spec or validation errors) · 3 warnings with --strict`);
   },
 };
 function emitSpec(spec, opt) {
@@ -371,10 +486,16 @@ function emitSpec(spec, opt) {
 const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)); // realpath: skill may be installed as a symlink/junction
 if (isMain) {
   const [cmd, ...rest] = process.argv.slice(2);
-  const { pos, opt } = parseArgs(rest);
-  if (!cmd || cmd === '-h' || cmd === '--help') commands.help();
+  asJson = rest.includes('--json');
+  const { pos, opt } = parseArgs(rest, cmd);
+  if (!cmd || cmd === '-h' || cmd === '--help' || opt.help) commands.help();
   else if (cmd === '-v' || cmd === '--version') console.log(VERSION);
-  else if (commands[cmd]) commands[cmd](pos, opt);
-  else fail(`unknown command "${cmd}". Run "archistry help".`);
+  else if (Object.hasOwn(commands, cmd)) {
+    try { commands[cmd](pos, opt); } catch (e) { // a file that cannot be written, and the like
+      if (process.env.ARCHISTRY_DEBUG) throw e;
+      fail(`${cmd}: ${e.message}`, 2);
+    }
+  } else if (cmd === 'automation-from-sfdx') fail('"automation-from-sfdx" was removed in 2.0 together with the automation map. For one Flow run: archistry flow-from-metadata <X.flow-meta.xml> -o spec.json');
+  else fail(`unknown command "${cmd}". Commands: ${Object.keys(commands).join(', ')}.`);
 }
 void parseStyle;

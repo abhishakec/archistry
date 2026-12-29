@@ -112,7 +112,7 @@ export function build(spec, ctx) {
   const d = new Diagram(spec, ctx);
   const isClass = spec.type === 'class-diagram' || spec.mode === 'class';
   const ents = (spec.entities || spec.classes || []).map((e) => (typeof e === 'string' ? { id: e, label: e } : Object.assign({}, e)));
-  if (!ents.length) throw new Error('spec.entities is empty');
+  if (!ents.length) throw new Error(isClass ? 'a class diagram needs "classes": [{ id, fields, methods }]' : 'a data model needs "entities": [{ id, label, fields }]');
   const maxFields = spec.maxFields || 12;
   const byId = new Map();
   const kindsSeen = new Map();
@@ -120,6 +120,7 @@ export function build(spec, ctx) {
   for (const e of ents) {
     e.id = e.id || e.api || e.label;
     if (!e.label) e.label = e.id;
+    if (byId.has(e.id)) throw new Error(`two ${isClass ? 'classes' : 'entities'} have the id "${e.id}": give each its own id, or merge them`);
     byId.set(e.id, e);
     let kind = String(e.kind || (isClass ? 'class' : (/__c$/.test(e.api || e.id) ? 'custom' : /__x$/.test(e.api || e.id) ? 'external' : /__(dlm|dll)$/.test(e.api || e.id) ? 'data' : /__(e|mdt|b)$/.test(e.api || e.id) ? 'bigobject' : 'standard'))).toLowerCase();
     if (!ENTITY_KINDS[kind]) kind = isClass ? 'class' : 'standard';
@@ -149,7 +150,7 @@ export function build(spec, ctx) {
     const titleW = textWidth(e.label, LOOK.title, true, SANS) * 1.04 + (e._icon ? HEAD_ICON + 20 : 14) + 14;
     const subT = e._stereo ? '«' + e._stereo + '»' : e._api;
     const subW = (subT ? textWidth(subT, LOOK.detail, false, SANS) : 0) + (e._icon ? HEAD_ICON + 20 : 14) + 14;
-    e._w = clamp(up4(Math.max(titleW, subW, bodyW)), 160, Math.max(340, Math.min(460, up4(titleW)))); // a name never wraps, so a long one may pass 340
+    e._w = clamp(up4(Math.max(titleW, subW, bodyW)), 160, Math.max(340, Math.min(720, up4(Math.max(titleW, bodyW))))); // a name never wraps, so a long one may pass 340
     e._hh = subT ? 56 : 48;
     const n = e._rows.length + e._methods.length;
     e._bh = n ? n * ROW_H + BODY_END : 0;
@@ -159,7 +160,7 @@ export function build(spec, ctx) {
   const tableW = Math.max(...ents.map((e) => e._w));
   for (const e of ents) e._w = tableW;
   const rels = (spec.relationships || spec.relations || []).map((r) => Object.assign({}, r)).filter((r) => {
-    if (!byId.has(r.from) || !byId.has(r.to)) { d.warnings.push(`relationship skipped — unknown entity: ${r.from} -> ${r.to}`); return false; }
+    if (!byId.has(r.from) || !byId.has(r.to)) { d.warnings.push(`relationship skipped - unknown entity: ${r.from} -> ${r.to}`); return false; }
     const t = String(r.type || (isClass ? 'association' : 'lookup')).toLowerCase();
     r._t = REL[t] ? t : (REL_ALIAS[t] && REL[REL_ALIAS[t]] ? REL_ALIAS[t] : (isClass ? 'association' : 'lookup'));
     return true;

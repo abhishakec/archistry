@@ -126,7 +126,7 @@ export function build(spec, ctx) {
   }
   for (const l of spec.links || []) {
     const a = cells.get(l.from), b = cells.get(l.to);
-    if (!a || !b) { d.warnings.push(`link skipped — unknown id: ${l.from} -> ${l.to}`); continue; }
+    if (!a || !b) { d.warnings.push(`link skipped - unknown id: ${l.from} -> ${l.to}`); continue; }
     // "arrow": false is a two-way relationship: no head, and straight across when the two cards are level
     const level = l.arrow === false && Math.abs(a.geo.y + a.geo.h / 2 - b.geo.y - b.geo.h / 2) < 2 && a.geo.x < b.geo.x;
     d.edge({ id: d.uid('dl'), source: a.id, target: b.id, value: l.label ? h(l.label) : '', meaning: l.meaning, ...(level ? { exit: { fx: 1, fy: 0.5 }, entry: { fx: 0, fy: 0.5 }, labelOffset: { x: 0, y: -10 } } : {}), style: { edgeStyle: 'orthogonalEdgeStyle', dashed: '1', dashPattern: '4 3', endArrow: l.arrow === false ? 'none' : 'open', strokeColor: l.color ? (d.kind(l.color, false).strong || d.kind(l.color, false).stroke) : d.ink.line, strokeWidth: 1.2, arcSize: 8, labelBackgroundColor: 'none' } });
