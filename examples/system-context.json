@@ -11,18 +11,12 @@
   },
   "legendLabels": {
     "user": "Person",
-    "salesforce": "Salesforce product",
-    "external": "Other system"
+    "salesforce": "Salesforce product"
   },
   "zones": [
     {
       "id": "partner",
       "label": "Partner company",
-      "kind": "user"
-    },
-    {
-      "id": "ours",
-      "label": "Our company",
       "kind": "user"
     },
     {
@@ -34,11 +28,6 @@
       "id": "sf",
       "label": "Salesforce platform",
       "kind": "salesforce"
-    },
-    {
-      "id": "other",
-      "label": "Other systems",
-      "kind": "external"
     }
   ],
   "cards": [
@@ -83,51 +72,11 @@
       "role": "channel"
     },
     {
-      "id": "pam",
-      "zone": "ours",
-      "col": 0,
-      "row": 4,
-      "label": "Channel manager",
-      "lines": ["Owns partner accounts"],
-      "icon": "avatar/beard_glasses",
-      "role": "channel"
-    },
-    {
-      "id": "cmm",
-      "zone": "ours",
-      "col": 0,
-      "row": 5,
-      "label": "Channel marketer",
-      "lines": ["Owns the fund budget"],
-      "icon": "avatar/bob_black",
-      "role": "channel"
-    },
-    {
-      "id": "ops",
-      "zone": "ours",
-      "col": 0,
-      "row": 6,
-      "label": "Channel operations",
-      "lines": ["Onboards partners"],
-      "icon": "avatar/headscarf",
-      "role": "channel"
-    },
-    {
-      "id": "sup",
-      "zone": "ours",
-      "col": 0,
-      "row": 7,
-      "label": "Support agent",
-      "lines": ["Answers partner cases"],
-      "icon": "avatar/agent_headset",
-      "role": "channel"
-    },
-    {
       "id": "portal",
       "zone": "scope",
       "col": 1,
       "row": 0,
-      "rows": 8,
+      "rows": 4,
       "label": "Partner Portal",
       "lines": [
         "Experience Cloud site",
@@ -183,50 +132,6 @@
       "icon": "product/data_360",
       "role": "external",
       "kind": "salesforce"
-    },
-    {
-      "id": "lms",
-      "zone": "other",
-      "col": 2,
-      "row": 4,
-      "label": "Learning platform",
-      "lines": ["Courses, certifications"],
-      "icon": "tile/book_open:purple",
-      "role": "external",
-      "kind": "external"
-    },
-    {
-      "id": "erp",
-      "zone": "other",
-      "col": 2,
-      "row": 5,
-      "label": "SAP ERP",
-      "lines": ["Prices, orders, rebates"],
-      "icon": "brand/sap_logo",
-      "role": "external",
-      "kind": "external"
-    },
-    {
-      "id": "sign",
-      "zone": "other",
-      "col": 2,
-      "row": 6,
-      "label": "E-signature",
-      "lines": ["Partner agreements"],
-      "icon": "tile/file_check:orange",
-      "role": "external",
-      "kind": "external"
-    },
-    {
-      "id": "idp",
-      "zone": "other",
-      "col": 2,
-      "row": 7,
-      "label": "Identity provider",
-      "lines": ["Partner sign-in"],
-      "icon": "brand/okta",
-      "role": "external",
-      "kind": "external"
     }
   ],
   "links": [
@@ -252,26 +157,6 @@
       "label": "Adds partner users"
     },
     {
-      "from": "pam",
-      "to": "portal",
-      "label": "Approves deals"
-    },
-    {
-      "from": "cmm",
-      "to": "portal",
-      "label": "Approves fund requests"
-    },
-    {
-      "from": "ops",
-      "to": "portal",
-      "label": "Sets up new partners"
-    },
-    {
-      "from": "sup",
-      "to": "portal",
-      "label": "Replies to cases"
-    },
-    {
       "from": "portal",
       "to": "crm",
       "label": "Creates opportunities",
@@ -293,30 +178,6 @@
       "from": "portal",
       "to": "dc",
       "label": "Sends activity data",
-      "role": "api"
-    },
-    {
-      "from": "lms",
-      "to": "portal",
-      "label": "Returns course results",
-      "role": "api"
-    },
-    {
-      "from": "portal",
-      "to": "erp",
-      "label": "Looks up prices",
-      "role": "api"
-    },
-    {
-      "from": "portal",
-      "to": "sign",
-      "label": "Sends agreements",
-      "role": "api"
-    },
-    {
-      "from": "portal",
-      "to": "idp",
-      "label": "Verifies sign-in",
       "role": "api"
     }
   ]
