@@ -388,7 +388,8 @@
     if (pmOpen) closeMenus();
     var idx = MX.indexPage(p), nodes = 0, edges = 0;
     p.cells.forEach(function (c) { if (c.edge && (c.source || c.target)) edges++; else if (c.connectable !== '0' && isUnit(c, idx.kids) && !('text' in c.style)) nodes++; });
-    $('#st-count').textContent = mockFrame() ? '' : nodes + ' boxes · ' + edges + ' connectors' + (file.pages.length > 1 ? ' · page ' + (S.page + 1) + ' of ' + file.pages.length : '');
+    // table-style types are made of cells, not boxes a connector can attach to: no "0 boxes · 0 connectors"
+    $('#st-count').textContent = mockFrame() ? '' : [nodes || edges ? nodes + ' boxes · ' + edges + ' connectors' : '', file.pages.length > 1 ? 'page ' + (S.page + 1) + ' of ' + file.pages.length : ''].filter(Boolean).join(' · ');
     $('#st-mode').textContent = S.editing ? (S.tool === 'connect' ? 'Connect: click the source box, then the target' : 'Editing: drag to move, double-click to edit text' + (mockFrame() ? ', Ctrl + click a tab or button to use it' : '')) : idleText();
     $('#st-dirty').textContent = S.dirty ? 'Unsaved edits: Export, then Save HTML or Download .drawio' : '';
     $('#st-dirty').className = S.dirty ? 'dirty' : '';
