@@ -26,6 +26,8 @@ skill now learns from the issues you flag.
   project after an issue is fixed. The next `init` or `build` of that type shows
   it.
 - `archistry lessons` lists them; `--remove <id>` takes one out.
+- `learn` gives a tip when no agent file in the project points to the skill, so
+  that short requests also use the lessons.
 - After a build with a flaw, a `NEXT` line says what to do.
 - `archistry report` writes a local bug report without the names in your
   diagram. Nothing is sent.

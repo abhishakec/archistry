@@ -1,0 +1,272 @@
+{
+ "ranAt": "2026-12-29T03:20:15.289Z",
+ "cases": [
+  {
+   "id": 1,
+   "name": "solution-architecture",
+   "pass": true,
+   "runs": 1,
+   "passed": 1,
+   "checks": [
+    {
+     "text": "type solution-architecture",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "names all six systems",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "drawio + html written",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "data-model",
+   "pass": true,
+   "runs": 1,
+   "passed": 1,
+   "checks": [
+    {
+     "text": "type data-model",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "Promotion_Line__c → Promotion__c master-detail",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "image for the BA team (png/svg)",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "fields marked illustrative",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "case-3",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 4,
+   "name": "erd-from-sfdx",
+   "pass": true,
+   "runs": 1,
+   "passed": 1,
+   "checks": [
+    {
+     "text": "ran erd-from-sfdx",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "title \"Promotions data model\"",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "only built objects + Account",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "lead-process",
+   "pass": true,
+   "runs": 1,
+   "passed": 1,
+   "checks": [
+    {
+     "text": "business-process spec",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "state-lifecycle spec",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "recycle + disqualify paths",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "agentforce",
+   "pass": true,
+   "runs": 1,
+   "passed": 1,
+   "checks": [
+    {
+     "text": "type agent-interaction-map",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "steps on Returns topic",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "refund guardrail",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "both channels",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "case-7",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 8,
+   "name": "case-8",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 9,
+   "name": "case-9",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 10,
+   "name": "case-10",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 11,
+   "name": "case-11",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 12,
+   "name": "self-healing-issue",
+   "pass": true,
+   "runs": 1,
+   "passed": 1,
+   "checks": [
+    {
+     "text": "the spec is fixed",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "rebuilt",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "recorded with archistry learn",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "the one-off is no lesson",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "name": "self-healing-lesson-kept",
+   "pass": true,
+   "runs": 1,
+   "passed": 1,
+   "checks": [
+    {
+     "text": "type raci",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "Client PM is the first role",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "client is Northwind Energy",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "both lessons are still there",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    },
+    {
+     "text": "drawio built",
+     "pass": true,
+     "passed": 1,
+     "runs": 1
+    }
+   ]
+  }
+ ]
+}

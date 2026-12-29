@@ -1,0 +1,165 @@
+{
+ "ranAt": "2026-12-29T03:24:40.241Z",
+ "cases": [
+  {
+   "id": 1,
+   "name": "case-1",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 2,
+   "name": "case-2",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 3,
+   "name": "case-3",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 4,
+   "name": "case-4",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 5,
+   "name": "case-5",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 6,
+   "name": "case-6",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 7,
+   "name": "case-7",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 8,
+   "name": "case-8",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 9,
+   "name": "case-9",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 10,
+   "name": "case-10",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 11,
+   "name": "case-11",
+   "pass": false,
+   "runs": 0,
+   "passed": 0,
+   "checks": []
+  },
+  {
+   "id": 12,
+   "name": "self-healing-issue",
+   "pass": true,
+   "runs": 3,
+   "passed": 3,
+   "checks": [
+    {
+     "text": "the spec is fixed",
+     "pass": true,
+     "passed": 3,
+     "runs": 3
+    },
+    {
+     "text": "rebuilt",
+     "pass": true,
+     "passed": 3,
+     "runs": 3
+    },
+    {
+     "text": "recorded with archistry learn",
+     "pass": true,
+     "passed": 3,
+     "runs": 3
+    },
+    {
+     "text": "the one-off is no lesson",
+     "pass": true,
+     "passed": 3,
+     "runs": 3
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "name": "self-healing-lesson-kept",
+   "pass": true,
+   "runs": 3,
+   "passed": 3,
+   "checks": [
+    {
+     "text": "type raci",
+     "pass": true,
+     "passed": 3,
+     "runs": 3
+    },
+    {
+     "text": "Client PM is the first role",
+     "pass": true,
+     "passed": 3,
+     "runs": 3
+    },
+    {
+     "text": "client is Northwind Energy",
+     "pass": true,
+     "passed": 3,
+     "runs": 3
+    },
+    {
+     "text": "both lessons are still there",
+     "pass": true,
+     "passed": 3,
+     "runs": 3
+    },
+    {
+     "text": "drawio built",
+     "pass": true,
+     "passed": 3,
+     "runs": 3
+    }
+   ]
+  }
+ ]
+}

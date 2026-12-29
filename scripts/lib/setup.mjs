@@ -39,6 +39,12 @@ function placeOf(h, projectDir) {
   return { file: def.file, own: false };
 }
 
+/** True when an agent instruction file of the project already has the block, so plain requests reach the skill. */
+export function isSetUp(projectDir) {
+  const has = (p) => { try { return fs.readFileSync(path.join(projectDir, p), 'utf8').includes(START); } catch { return false; } };
+  return [...Object.values(HARNESSES).map((h) => h.file), '.claude/CLAUDE.md', CLAUDE_RULE].some(has);
+}
+
 /** Path of the skill as the project should reference it: relative when the skill lives inside the project. */
 // Instruction files get committed, so never write a user's home folder into them: a global install
 // under the home folder becomes "~/...". Any other outside path is machine-specific (flagged).

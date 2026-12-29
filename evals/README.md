@@ -23,18 +23,16 @@ cost money.
      the CLI, round-trips draw.io and HTML, and writes a JSON of exit codes and
      output hashes. Run it on the old and the new copy and compare the two
      files: any difference is a functional change.
-2. **Trigger evals** (`trigger-evals.json`). 40 realistic prompts: 30 that
+2. **Trigger evals** (`trigger-evals.json`). 38 realistic prompts: 28 that
    should load this skill and 10 near-misses that should not (Mermaid, AWS,
    Apex, charts, slides, user stories). Run each in a fresh `claude -p` session
    in a project that has the skill installed, stop at the first tool calls and
    check whether the Skill tool loaded `archistry`. Run each prompt more than
    once; the result varies. Sessions get coding-agent tools only (see Isolation
    below); `ACCOUNT_TOOLS=1` keeps the account's tools. Measured on the shipped
-   description (2026-11-30): 27 of 27 should-trigger and 10 of 10 should-not,
-   before the prompts for the Lightning page mockup, the wireframe and the
-   process overview were added. The AWS data-lake prompt, which loaded the skill
-   in the earlier runs, did not this time; do not read that as fixed, it moves
-   between runs.
+   description (2026-12-29, one run per prompt): 28 of 28 should-trigger and 10
+   of 10 should-not. That run had 40 prompts. The two it missed asked for an
+   automation map, a type that 2.0 removed, so they were taken out.
 3. **Behaviour evals** (`cases.json`). Thirteen realistic requests, each scored
    on what the agent actually produced and ran (specs, drawio text, the commands
    in the session log), not on what it says. Each case runs in a throwaway
@@ -60,6 +58,24 @@ process-documentation requests in, and the single word "agenda" in the discovery
 list is what makes "draft the agenda for our 3-day workshop" load the skill (0
 of 4 without it, 4 of 4 with it). Do not reword it without re-running these
 prompts, several times each.
+
+Behaviour on 2026-12-29 (release 2.0). Cases are in `cases.json`, scores in
+`results/`:
+
+| Agent and model                                 | Setup block | Runs   | Result                             |
+| ----------------------------------------------- | ----------- | ------ | ---------------------------------- |
+| Claude Code, Sonnet                             | no          | 13 x 3 | 12 of 13 (`behaviour-latest.json`) |
+| Claude Code, Sonnet, cases 12 and 13            | yes         | 2 x 3  | 2 of 2                             |
+| Codex, default model, cases 1 2 4 5 6 12 13     | yes         | 7 x 1  | 7 of 7                             |
+| Antigravity, Gemini Helium (Medium), same seven | yes         | 7 x 1  | 7 of 7                             |
+
+The miss is case 13. Its prompt asks for a RACI and names neither Salesforce nor
+a diagram. Without the setup block two of three sessions answered with a text
+table and never opened the skill, so the lessons were not read.
+`archistry learn` now gives a tip when a project has no setup block. In case 8
+one of three runs left the replaced and retired labels off the links. One run
+per case, as for Codex and Gemini, shows that the workflow works there; it is no
+pass rate.
 
 Behaviour on 2026-11-30 (Sonnet, three runs per case): 11 of 11 cases pass, and
 3 of 3 with `--setup` (cases 2, 4 and 5). What closed the gap from 6 of 11:
@@ -102,8 +118,10 @@ saved results, so save each run under `evals/results/`:
   `results/behaviour-latest.json`. Options: `--only 2,4` runs some cases,
   `--setup` runs `archistry setup` in each project first (the installed
   experience), `--model <alias or id>` picks the model (default `sonnet`),
-  `--account-tools` keeps the account's Artifact and connector tools, `--copy`
-  installs a copy instead of a junction.
+  `--agent claude|codex|antigravity` picks the harness (default `claude`; use
+  `--setup` with the other two), `CODEX_CLI` and `ANTIGRAVITY_CLI` point at
+  their programs, `--account-tools` keeps the account's Artifact and connector
+  tools, `--copy` installs a copy instead of a junction.
 
 The score is behaviour pass rate (45), trigger recall (25), trigger precision
 (15) and description fit (15). No saved results, no score.

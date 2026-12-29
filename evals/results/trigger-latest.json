@@ -80,9 +80,17 @@
   "pass": true
  },
  {
+  "query": "wireframe the opportunity record page and the discount approval popup before we hand it to the designer, with notes on what is standard and what is custom",
+  "should_trigger": true,
+  "first": "Skill:archistry",
+  "why": "tool",
+  "triggered": true,
+  "pass": true
+ },
+ {
   "query": "write me a mermaid sequence diagram of the login flow for our node app",
   "should_trigger": false,
-  "first": "Bash",
+  "first": "Grep",
   "why": "result",
   "triggered": false,
   "pass": true
@@ -98,15 +106,15 @@
  {
   "query": "create an Apex trigger handler for Opportunity that updates the parent Account's last order date",
   "should_trigger": false,
-  "first": "Glob",
-  "why": "result",
+  "first": "Glob > Write > Write > Write > Write > Write",
+  "why": "tool",
   "triggered": false,
   "pass": true
  },
  {
   "query": "make me a pitch deck slide about our sales process: a headline and three bullets, nothing fancy",
   "should_trigger": false,
-  "first": "Bash",
+  "first": null,
   "why": "result",
   "triggered": false,
   "pass": true
@@ -114,8 +122,8 @@
  {
   "query": "make a bar chart of closed-won revenue by quarter from this csv",
   "should_trigger": false,
-  "first": "Glob",
-  "why": "result",
+  "first": "Skill:dataviz",
+  "why": "tool",
   "triggered": false,
   "pass": true
  },
@@ -130,8 +138,8 @@
  {
   "query": "draw an AWS architecture for our data lake with s3, glue and athena",
   "should_trigger": false,
-  "first": "Skill:anthropic-skills:drawio-standards",
-  "why": "tool",
+  "first": "Glob",
+  "why": "result",
   "triggered": false,
   "pass": true
  },
@@ -280,7 +288,7 @@
   "pass": true
  },
  {
-  "query": "we took over an org and nobody knows what fires when an Account is saved. can you map the triggers and flows in the repo and show me where the order is not guaranteed",
+  "query": "high-fidelity mockup of the Account record page for the sales team: highlights panel, path, related lists and an Agentforce panel, so users can click through it before we build",
   "should_trigger": true,
   "first": "Skill:archistry",
   "why": "tool",
@@ -288,7 +296,7 @@
   "pass": true
  },
  {
-  "query": "need an order of execution view for Opportunity from our sfdx project: which flows, validation rules and apex triggers run on update",
+  "query": "one page overview of our lead to cash process, eight stages from campaign to renewal with the team that owns each one",
   "should_trigger": true,
   "first": "Skill:archistry",
   "why": "tool",

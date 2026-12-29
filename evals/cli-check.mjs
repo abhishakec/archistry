@@ -112,7 +112,9 @@ const flawed = { type: 'system-context', title: 'Zebra Portal', subtitle: 'What 
   const made = ['CLAUDE.md', '.github/copilot-instructions.md', 'AGENTS.md', 'GEMINI.md', '.cursor/rules/archistry.mdc', '.windsurf/rules/archistry.md'];
   ok('setup --harness all writes six files', r.code === 0 && made.every((f) => fs.existsSync(path.join(p, f))), r.all);
   ok('the block has the learn step and no removed names', made.every((f) => /learn "<what to do next time>"/.test(get(path.join(p, f))) && !/automation-map|automation-from-sfdx/.test(get(path.join(p, f)))));
+  ok('learn has no setup tip once the project is set up', !/TIP/.test(run(p, ['learn', 'x one', '--type', 'raci']).out));
   run(p, ['setup', '.', '--harness', 'all', '--remove']);
+  ok('learn gives the setup tip without a block', /TIP .*archistry setup/.test(run(p, ['learn', 'x two', '--type', 'raci']).out));
   ok('setup --remove takes out files it made', made.every((f) => !fs.existsSync(path.join(p, f))));
   const q = folder('setup agents only'); put(path.join(q, 'AGENTS.md'), '# A\n'); run(q, ['setup', '.', '--harness', 'claude']);
   ok('a project on AGENTS.md gets no CLAUDE.md, which would switch AGENTS.md off', !fs.existsSync(path.join(q, 'CLAUDE.md')) && fs.existsSync(path.join(q, '.claude/rules/archistry.md')));

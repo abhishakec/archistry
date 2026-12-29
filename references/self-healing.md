@@ -55,6 +55,10 @@ archistry check
   type is counted, not stored twice. Without `--type` it holds for all types,
   and without `--by` it counts as the agent's. An unknown type is an error with
   close matches.
+- A `TIP` line after `learn` means that no agent file in the project points to
+  this skill. A short request, such as "make the RACI", may then be answered as
+  plain text, without the lessons. Offer the user `archistry setup`; run it only
+  when they agree.
 - **`init <type>`** prints the matching lessons on the error stream, so the JSON
   on standard output stays clean. If your harness hides that stream, run
   `archistry lessons --type <type>`.

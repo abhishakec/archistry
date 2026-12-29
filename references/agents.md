@@ -53,9 +53,11 @@ node "<skill folder>/scripts/archistry.mjs" <command> ...
 
 **A sandbox that blocks programs.** PNG and JPG start a browser and use the
 system's temporary folder; a sandbox can block either one. The build then prints
-`ERROR image export` and still writes the other files. Try SVG first. If the
-user needs a PNG, ask your harness for permission to run that one command
-outside the sandbox. Do not turn the sandbox off.
+`ERROR image export` and still writes the other files. A blocked browser is
+given up after about a minute. So build `drawio,html` first and ask for the
+image in a command of its own, last. Try SVG first. If the user needs a PNG, ask
+your harness for permission to run that one command outside the sandbox. Do not
+turn the sandbox off.
 
 ## Small context: what to read, in this order
 
@@ -78,16 +80,18 @@ print an SVG or HTML output either; look at the PNG.
 Checked against the vendors' documentation on 2026-12-29. "Tested" means that
 this project's evals were run in that agent.
 
-| Agent              | Where it finds skills                                                                                                      | How to call the skill                                            | Instruction file (`archistry setup`) | Tested                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------- |
-| **Claude Code**    | `.claude/skills/`, `~/.claude/skills/`                                                                                     | By itself, or `/archistry`                                       | `CLAUDE.md`                          | Yes: evals on Claude Sonnet, 2026-11-30, for release 1.3 |
-| **OpenAI Codex**   | `.agents/skills/` from the current folder up to the repository root, `~/.agents/skills/`                                   | `$archistry` or `/skills`; by itself when the name fits the task | `AGENTS.md`                          | No                                                       |
-| **Gemini CLI**     | `.gemini/skills/` or `.agents/skills/`, and the same under your home folder                                                | By itself, after you confirm                                     | `GEMINI.md`                          | No                                                       |
-| **GitHub Copilot** | `.github/skills/`, `.claude/skills/` or `.agents/skills/`; `~/.copilot/skills/` or `~/.agents/skills/` (varies per editor) | By itself, or `/archistry` in VS Code                            | `.github/copilot-instructions.md`    | No                                                       |
-| **Cursor**         | See Cursor's current documentation                                                                                         | Through the rule file                                            | `.cursor/rules/archistry.mdc`        | No                                                       |
-| **Windsurf**       | Not checked                                                                                                                | Through the rule file                                            | `.windsurf/rules/archistry.md`       | No                                                       |
+| Agent              | Where it finds skills                                                                                                      | How to call the skill                                            | Instruction file (`archistry setup`) | Tested                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------- |
+| **Claude Code**    | `.claude/skills/`, `~/.claude/skills/`                                                                                     | By itself, or `/archistry`                                       | `CLAUDE.md`                          | Yes: 2.0 evals, Claude Sonnet, 2026-12-29                  |
+| **OpenAI Codex**   | `.agents/skills/` from the current folder up to the repository root, `~/.agents/skills/`                                   | `$archistry` or `/skills`; by itself when the name fits the task | `AGENTS.md`                          | Partly: 7 tasks on 2.0, with `archistry setup`, 2026-12-29 |
+| **Gemini CLI**     | `.gemini/skills/` or `.agents/skills/`, and the same under your home folder                                                | By itself, after you confirm                                     | `GEMINI.md`                          | No                                                         |
+| **GitHub Copilot** | `.github/skills/`, `.claude/skills/` or `.agents/skills/`; `~/.copilot/skills/` or `~/.agents/skills/` (varies per editor) | By itself, or `/archistry` in VS Code                            | `.github/copilot-instructions.md`    | No                                                         |
+| **Cursor**         | See Cursor's current documentation                                                                                         | Through the rule file                                            | `.cursor/rules/archistry.mdc`        | No                                                         |
+| **Windsurf**       | Not checked                                                                                                                | Through the rule file                                            | `.windsurf/rules/archistry.md`       | No                                                         |
 
-<!-- LEAD: add the 2.0 eval results per agent and model here when they exist -->
+Gemini models were tested through the Antigravity CLI, not through Gemini CLI: 7
+tasks on 2.0 with Gemini Helium (Medium), 2026-12-29. Antigravity reads
+`.agents/skills/` and `AGENTS.md`.
 
 - **The folder must be called `archistry`**: the Agent Skills format wants the
   folder name to match the `name` of the skill.

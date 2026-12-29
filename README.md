@@ -213,12 +213,16 @@ extension. The HTML output needs nothing.
 
 ### Which agents it works with
 
-| Agent                                               | Status                                                                                                                                        |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code                                         | Tested. Our evals run here; see [`evals/`](evals/README.md) for dates, models and scores                                                      |
-| Codex, Gemini CLI, GitHub Copilot, Cursor, Windsurf | Built for them from their public docs, not tested by us yet. [Tell us](https://github.com/abhishakec/archistry/issues/new/choose) how it goes |
+| Agent                                        | Tested with 2.0 on 2026-12-29                                                                                                                                                                                    |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code (Claude Sonnet)                  | 12 of 13 tasks without `archistry setup`, three runs each. The 13th, a RACI request that never mentions Salesforce or a diagram, got a plain text table in 2 of 3 runs; after `archistry setup` it passes 3 of 3 |
+| Codex (its default OpenAI model)             | 7 of 7 tasks after `archistry setup`, one run each                                                                                                                                                               |
+| Antigravity CLI (Gemini Helium)              | 7 of 7 tasks after `archistry setup`, one run each                                                                                                                                                               |
+| Gemini CLI, GitHub Copilot, Cursor, Windsurf | Built for them from their public docs, not tested by us yet. [Tell us](https://github.com/abhishakec/archistry/issues/new/choose) how it goes                                                                    |
 
-<!-- LEAD: add the 2.0 eval results here if other agents or models were run -->
+A task is a real request, such as "draw the solution architecture" or "that word
+is wrong, never use it again". A script checks the files and the commands, and
+[`evals/`](evals/README.md) has the details.
 
 The skill uses no feature of a single vendor: it needs an agent that can read
 files, write files and run `node`. Notes per agent are in

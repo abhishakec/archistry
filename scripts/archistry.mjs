@@ -18,7 +18,7 @@ import { readText, parseJson } from './lib/read-text.mjs';
 import { addLesson, removeLesson, readLessons, lessonsFor } from './lib/lessons.mjs';
 import { reportText } from './lib/report.mjs';
 import { checkExamples } from './lib/check.mjs';
-import { HARNESSES, detectHarnesses, setupProject } from './lib/setup.mjs';
+import { HARNESSES, detectHarnesses, isSetUp, setupProject } from './lib/setup.mjs';
 import './lib/fonts.mjs'; // registers the golden look's embedded fonts with the renderer
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -370,6 +370,7 @@ const commands = {
     if (opt.json) { console.log(JSON.stringify({ ok: true, added: r.added, file: r.file, lesson: r.lesson }, null, 2)); return; }
     console.log(r.added ? `LEARNED  ${r.lesson.id}  for ${type || 'all types'}: ${r.lesson.text}` : `KNOWN  ${r.lesson.id}  for ${type || 'all types'}, now seen ${r.lesson.count} times: ${r.lesson.text}`);
     console.log(`  in ${rel(r.file)}; the next init or build of ${type ? 'this type' : 'any type'} shows it${type || opt.allTypes ? '' : ' (add --type <type> when it is about one type)'}`);
+    if (!isSetUp(path.dirname(path.dirname(r.file)))) console.log('  TIP  no agent file in this project points to Archistry, so a short request may be answered without the lessons: offer the user "archistry setup"');
   },
 
   lessons(pos, opt) {

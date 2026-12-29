@@ -10,7 +10,7 @@ const root = process.argv[2];
 const outFile = process.argv[3] || path.join(path.dirname(fileURLToPath(import.meta.url)), 'results', 'behaviour-latest.json');
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const runDirs = (i) => fs.readdirSync(root).filter((x) => x.startsWith('case-' + String(i).padStart(2, '0') + '-') && fs.statSync(path.join(root, x)).isDirectory()).sort().map((x) => path.join(root, x));
-const walk = (dir, keep, skip = /^(\.claude|\.archistry|\.git|force-app|node_modules)$/) => { const out = []; const go = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const f = path.join(p, e.name); if (e.isDirectory()) { if (!skip.test(e.name)) go(f); } else if (keep.test(e.name)) out.push(f); } }; go(dir); return out; };
+const walk = (dir, keep, skip = /^(\.claude|\.agents|\.archistry|\.git|force-app|node_modules)$/) => { const out = []; const go = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const f = path.join(p, e.name); if (e.isDirectory()) { if (!skip.test(e.name)) go(f); } else if (keep.test(e.name)) out.push(f); } }; go(dir); return out; };
 const text = (dir) => walk(dir, /\.(json|drawio)$/).filter((f) => !/stream|results/.test(path.basename(f))).map(read).join('\n');
 const specs = (dir) => walk(dir, /\.json$/).filter((f) => !/stream|results/.test(path.basename(f))).map((f) => { try { return JSON.parse(read(f)); } catch { return null; } }).filter(Boolean);
 const has = (t, ...ws) => ws.every((w) => new RegExp(w, 'i').test(t));

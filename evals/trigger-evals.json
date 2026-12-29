@@ -144,14 +144,6 @@
     "should_trigger": true
   },
   {
-    "query": "we took over an org and nobody knows what fires when an Account is saved. can you map the triggers and flows in the repo and show me where the order is not guaranteed",
-    "should_trigger": true
-  },
-  {
-    "query": "need an order of execution view for Opportunity from our sfdx project: which flows, validation rules and apex triggers run on update",
-    "should_trigger": true
-  },
-  {
     "query": "high-fidelity mockup of the Account record page for the sales team: highlights panel, path, related lists and an Agentforce panel, so users can click through it before we build",
     "should_trigger": true
   },
