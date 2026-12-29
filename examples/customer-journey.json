@@ -5,6 +5,7 @@
   "illustrative": true,
   "persona": {
     "name": "Priya, home-working customer",
+    "icon": "avatar/long_dark",
     "role": "Residential broadband",
     "goal": "Get my connection back today without repeating myself",
     "scenario": "Internet drops on a Monday morning before a client call"

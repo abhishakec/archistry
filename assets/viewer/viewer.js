@@ -8,6 +8,9 @@
   var modelEl = $('#sfd-model'), PICS = [];
   // pictures used more than once are stored once (sfd-images); the model names them @img<n>@
   try { var pel = document.getElementById('sfd-images'); if (pel) PICS = JSON.parse(pel.textContent); } catch (e) { PICS = []; }
+  // the faces for personas, on offer in the icon picker (only in files that show one)
+  var AVA = {};
+  try { var ael = document.getElementById('sfd-avatars'); if (ael) { var avs = JSON.parse(ael.textContent); Object.keys(avs).forEach(function (n) { AVA['data:image/svg+xml,' + btoa(avs[n])] = n.replace(/_/g, ' '); }); } } catch (e) { AVA = {}; }
   function picsIn(t) { return PICS.length ? t.replace(/@img(\d+)@/g, function (m, i) { return PICS[+i] || m; }) : t; }
   function picsOut(t) { PICS.forEach(function (u, i) { t = t.split(u).join('@img' + i + '@'); }); return t; }
   var app = $('#app');
@@ -1188,7 +1191,7 @@
   function iconUris() {
     var seen = []; REMOVED_ICONS.forEach(function (u) { u = tileShape(u, false); if (seen.indexOf(u) < 0) seen.push(u); });
     file.pages.forEach(function (p) { p.cells.forEach(function (c) { if (c.vertex && c.style.shape === 'image' && c.style.image && (c.style.sfdMood === undefined || c.style.sfdMood === 'own')) { var u = tileShape(c.style.image, false); if (seen.indexOf(u) < 0) seen.push(u); } }); });
-    return seen;
+    return seen.filter(function (u) { return !AVA[u]; }).concat(Object.keys(AVA));
   }
   // An icon comes back where the old one was (the text makes room again); a card that never had one gets it at the left.
   // Zones (boxes that hold other shapes) take a header of their own: icon tile, eyebrow, title, subtitle.
@@ -1284,7 +1287,7 @@
   function setIcon(c, uri) {
     var had = c.style.shape !== 'image' && (iconOf(c) || laneIcon(c)); if (had) c = had;
     if (c.style.shape !== 'image') { addIcon(c, uri); fitText(c); return; }
-    c.style.image = tileShape(uri, tileShape(c.style.image, false) !== c.style.image); if (c.style.sfdMood !== undefined) c.style.sfdMood = 'own'; // still a point of the feeling line: the faces stay on offer
+    c.style.image = tileShape(uri, tileShape(c.style.image, false) !== c.style.image); if (AVA[uri]) c.style.sfdAva = '1'; else delete c.style.sfdAva; if (c.style.sfdMood !== undefined) c.style.sfdMood = 'own'; // still a point of the feeling line: the faces stay on offer
   }
   // the icon in use: its picture, and a button that takes it away
   function iconNow(ico, tip) {
@@ -1293,8 +1296,9 @@
   }
   function iconPicker(now) {
     var uris = iconUris(), cur = now && tileShape(now.style.image, false);
-    var grid = uris.slice(0, 120).map(function (u, i) { var src = u.replace(/^(data:image\/[a-z+.-]+),/, '$1;base64,'); if (/;base64;base64,/.test(src)) src = src.replace(';base64;base64,', ';base64,'); var on = uris[i] === cur; return '<button type="button" class="ipick' + (on ? ' on' : '') + '" data-addico="' + i + '" title="' + (on ? 'The icon in use' : 'Use this icon') + '" aria-pressed="' + on + '"><img src="' + src + '" alt=""></button>'; }).join('');
-    return (uris.length ? '<span class="fl">Pick an icon</span><div class="ipicks">' + grid + '</div>' : '<p class="ip-hint">This diagram has no icons yet.</p>') +
+    var pick = function (faces) { return uris.slice(0, 120).map(function (u, i) { if (!!AVA[u] !== faces) return ''; var src = u.replace(/^(data:image\/[a-z+.-]+),/, '$1;base64,'); if (/;base64;base64,/.test(src)) src = src.replace(';base64;base64,', ';base64,'); var on = uris[i] === cur, n = AVA[u] ? ' (' + AVA[u] + ')' : ''; return '<button type="button" class="ipick' + (faces ? ' face' : '') + (on ? ' on' : '') + '" data-addico="' + i + '" title="' + (on ? 'The icon in use' : faces ? 'Use this face' : 'Use this icon') + n + '" aria-pressed="' + on + '"><img src="' + src + '" alt=""></button>'; }).join(''); };
+    var faces = pick(true), rest = pick(false); faces = faces && '<span class="fl">Pick a face</span><div class="ipicks">' + faces + '</div>'; rest = rest && '<span class="fl">Pick an icon</span><div class="ipicks">' + rest + '</div>';
+    return (now && AVA[cur] ? faces + rest : rest + faces || '<p class="ip-hint">This diagram has no icons yet.</p>') +
       '<div class="stack"><label class="ibtn" title="Use your own SVG, PNG or JPG">' + ic('plus') + '<span>Upload an icon</span><input type="file" id="i-icoup" accept="image/svg+xml,image/png,image/jpeg" hidden></label></div>';
   }
   function iconPos(c) { return (c && c.style.sfdIco) || 'default'; }

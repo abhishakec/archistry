@@ -1,7 +1,7 @@
 // matrix.mjs — grids in the house look: table (RACI, fit-gap, traceability, permission matrix, test strategy, persona map,
 // workshop plan), quadrant (prioritisation, stakeholder map), heat grid (risk matrix) and board (story map, MoSCoW, SWOT).
 // Tables are one panel on hairlines, the other modes white cards on tinted panels; values and badges are solid chips with white text.
-import { Diagram, finishPage, measure, h, small, up10, clamp, textWidth, mixHex, bodyGap, LOOK, stackLanes, resolveIcon, groupIconNote, styleImage, solid, band as headBand } from '../dsl.mjs';
+import { Diagram, avatarFor, finishPage, measure, h, small, up10, clamp, textWidth, mixHex, bodyGap, LOOK, stackLanes, resolveIcon, groupIconNote, styleImage, solid, band as headBand } from '../dsl.mjs';
 
 const VALUE_PRESETS = {
   raci: { kinds: { R: 'salesforce', A: 'danger', C: 'warning', I: 'external', S: 'purple' }, labels: { R: 'Responsible', A: 'Accountable', C: 'Consulted', I: 'Informed', S: 'Supports' }, solid: true },
@@ -106,6 +106,7 @@ function buildTable(d, spec, targetW = 0) {
 
   // ---- icons
   const headIc = tbIcons(cols, (c) => tbFind(TB_PEOPLE, c.label), people || type === 'persona-map', 'briefcase');
+  if (persona) cols.forEach((c, i) => { if (!c.icon && c.icon !== false) headIc[i] = avatarFor(d, c.label, c.sub, headIc.concat(cols.map((k) => k.icon))); });
   const objectIcon = (r) => { const k = 'standard/' + String(r.label || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'); return resolveIcon(k) ? k : 'component'; };
   const rowIc = tbIcons(dataRows, (r) => (type === 'permission-matrix' ? objectIcon(r) : tbFind(type === 'test-strategy' ? TB_TESTS : TB_ROWS, r.label)), type === 'persona-map' || type === 'test-strategy' || type === 'permission-matrix', 'list_checks');
   const groupIc = tbIcons(groups, (g) => tbFind(TB_GROUPS, g.section), true, 'folder');
@@ -151,7 +152,7 @@ function buildTable(d, spec, targetW = 0) {
       const col = c.kind ? tbHex(d, c.kind) : solid(TB_HUES[i % TB_HUES.length], 4.5);
       back.push(d.node({ id: d.uid('persona_' + c.label), x: xs[i], y: 0, w: colW[i], h: H, value: '', connectable: '0', style: { rounded: '1', arcSize: 18, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: col, strokeWidth: LOOK.stroke } }));
       const hd = d.node({ id: d.uid('head_' + c.label), x: xs[i] + 8, y: 8, w: colW[i] - 16, h: persH, value: headV(c, '#ffffff', '#ffffff'), connectable: '0', tooltip: c.note, style: { rounded: '1', arcSize: 12, absoluteArcSize: '1', fillColor: col, strokeColor: 'none', fontFamily: sans, fontSize: 14, fontColor: '#ffffff', align: 'left', verticalAlign: 'middle', spacingLeft: headIc[i] ? 58 : 14, spacingRight: 8, container: '1', collapsible: '0' } });
-      if (headIc[i]) tbIcon(d, headIc[i], 'white', 10, (persH - 40) / 2, 40, hd.id);
+      if (headIc[i]) { const S = /^avatar\//.test(headIc[i]) ? 46 : 40; tbIcon(d, headIc[i], 'white', S === 46 ? 6 : 10, (persH - S) / 2, S, hd.id); }
     });
     if (spec.rowHeader) text(0, 8, LW, persH, cap(spec.rowHeader), { spacingLeft: 14, fontSize: 10 });
   } else {

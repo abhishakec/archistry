@@ -88,7 +88,7 @@ A kind may also be an object:
 
 ## Icons
 
-`"icon": "<category>/<name>"`. About 430 icons ship with the skill and are
+`"icon": "<category>/<name>"`. About 450 icons ship with the skill and are
 embedded in the output, so they render anywhere with nothing to install.
 
 | Category    | Contents                                         | Examples                                                                                                                                                                                |
@@ -100,6 +100,13 @@ embedded in the output, so they render anywhere with nothing to install.
 | `platform/` | Architecture kit: experience, intelligence, data | `platform/web`, `platform/apps_mobile`, `platform/channel`, `platform/automation`, `platform/data`                                                                                      |
 | `industry/` | Industry icons from salesforce.com (SVG)         | `industry/financial_services`, `industry/health`, `industry/life_sciences`, `industry/technology`, `industry/travel`, `industry/retail`                                                                                                                     |
 | `doctype/`  | File types                                       | `doctype/csv`, `doctype/pdf`, `doctype/excel`                                                                                                                                           |
+| `avatar/`   | People for personas: 16 round faces, own artwork (MIT) | `avatar/long_dark`, `avatar/grey_beard`, `avatar/agent_headset`, `avatar/technician_cap` |
+
+Use an `avatar/` for a persona only (`customer-journey`, `service-blueprint`,
+`persona-map`), not for teams or departments. Pick the face that suits the
+person described; ask or choose freely when nothing is known. A diagram with an
+avatar offers all of them in the editor's icon picker. To add one, put a round
+100 x 100 SVG in `assets/icons/avatars/`: its file name is its key.
 
 ```bash
 archistry icons search knowledge      # find a key

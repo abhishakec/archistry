@@ -212,7 +212,8 @@ above.
 
 - **persona-map** (aliases `persona`, `personas`, `user-personas`): one column
   per persona (`label` = persona, `sub` = headcount or segment, `kind` for the
-  colour of its card); rows are aspects: Goals, Pains, Key tasks, Channels and devices,
+  colour of its card, `icon` for the face, such as `avatar/agent_headset`);
+  rows are aspects: Goals, Pains, Key tasks, Channels and devices,
   "Salesforce must", Priority. Keep each cell to one short line; a priority row
   can use `{ "text": "Phase 1", "kind": "success" }` chips. Four to five
   personas fit a page. A cell in double quotes is set in italics (a row "In their

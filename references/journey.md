@@ -91,6 +91,9 @@ most.
 - An emotion entry may carry `"moment": "Moment of truth"` for a tag of its own.
   Scores may be halves (-1.5), so that a run of bad stages still shows its lowest.
 - Usual row names get a line icon; `"icon"` on a row picks another.
+- `persona.icon` is the face of the person, `"avatar/wavy_brown"`; list them with
+  `archistry icons list avatar`. Without one a stand-in is drawn and a NOTE asks
+  you to choose.
 - `persona.expects` adds a third section beside the goal and the scenario;
   `persona.sections` adds any others: `[{ "title": "Devices", "text": "Phone and laptop" }]`.
   They stand side by side and wrap to a second row when there are many.

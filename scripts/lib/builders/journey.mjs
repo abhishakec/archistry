@@ -4,7 +4,7 @@
 // Blueprint after NN/g and IxDF: evidence, customer actions, front stage, back stage, support processes. The three lines have a
 // strip of their own between the rows, short arrows cross them (one-way, or both ways where the two sides must agree), and
 // what the customer cannot see lies on a darker ground.
-import { Diagram, finishPage, stackLanes, measure, h, up10, clamp, textWidth, resolveIcon, mixHex, LOOK, wash, solid, styleImage } from '../dsl.mjs';
+import { Diagram, avatarFor, finishPage, stackLanes, measure, h, up10, clamp, textWidth, resolveIcon, mixHex, LOOK, wash, solid, styleImage } from '../dsl.mjs';
 import { secLayout, moodOf, moodFace } from '../mx.mjs';
 
 const STAGE = ['#0176d3', '#0b827c', '#5a1ba9', '#dd5a1b', '#3a49da', '#2e844a'];
@@ -51,7 +51,7 @@ export function build(spec, ctx) {
     const L = (H) => secLayout(W, H, 72, nameW, facts.length, (i, w) => measure(factV[i], { fontFamily: sans, fontSize: 12, whiteSpace: 'wrap' }, w).h);
     const hh = up10(Math.max(64, measure(nameV, { fontFamily: sans, fontSize: 15, whiteSpace: 'wrap' }, nameW).h + 24, L(0).h));
     const c = d.node({ id: d.uid('persona'), x: 0, y, w: W, h: hh, value: '', connectable: '0', style: { rounded: '1', arcSize: 20, absoluteArcSize: '1', fillColor: '#ffffff', strokeColor: '#b3c0cf', strokeWidth: 1, container: '1', collapsible: '0', sfdSec: '1' } });
-    d.icon(p.icon || 'tile/user:navy', 14, Math.round((hh - 44) / 2), 44, c.id, undefined, true);
+    d.icon(p.icon || avatarFor(d, p.name || 'Persona', p.role), 14, Math.round((hh - 44) / 2), 44, c.id, undefined, true);
     text(72, 0, nameW, hh, nameV, { fontSize: 15, verticalAlign: 'middle', fontColor: INK, part: '1', sfdSp: 'name' }, c.id);
     L(hh).cells.forEach((q, i) => {
       d.node(Object.assign({ id: d.uid('persona_rule'), value: '', parent: c.id, connectable: '0', style: { fillColor: '#d5dbe6', strokeColor: 'none', part: '1', sfdSp: 'rule' } }, q.rule));

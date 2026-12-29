@@ -6,6 +6,7 @@
   "phaseLabel": "Step",
   "persona": {
     "name": "Maya, appliance owner",
+    "icon": "avatar/wavy_brown",
     "role": "Washing machine under warranty",
     "goal": "Get it fixed in one visit",
     "scenario": "The machine stops mid-cycle and shows an error code"

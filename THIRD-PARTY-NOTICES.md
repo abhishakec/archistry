@@ -60,6 +60,11 @@ using Archistry is responsible for following each owner's brand and trademark gu
 promptly. To ship Archistry without it, delete these entries from `assets/icons/catalog.json`;
 diagrams still build, and affected boxes simply show no icon.
 
+## Not third-party: the persona avatars
+
+The faces in `assets/icons/avatars/` were drawn for Archistry and are covered by
+its [MIT License](LICENSE). Diagrams that show them need no credit line.
+
 ## Note on the drawIo-Salesforce icons
 
 The upstream repository does not publish a licence. These icons are included in

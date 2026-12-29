@@ -106,8 +106,30 @@ export function loadBrand(spec, cwd) {
 
 let CATALOG = null;
 export function iconCatalog() {
-  if (!CATALOG) CATALOG = JSON.parse(fs.readFileSync(path.join(SKILL_ROOT, 'assets', 'icons', 'catalog.json'), 'utf8'));
+  if (!CATALOG) {
+    CATALOG = JSON.parse(fs.readFileSync(path.join(SKILL_ROOT, 'assets', 'icons', 'catalog.json'), 'utf8'));
+    for (const [n, svg] of Object.entries(avatarSvgs())) CATALOG['avatar/' + n] = { label: n.replace(/_/g, ' ') + ' (person)', category: 'avatar', uri: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64') };
+  }
   return CATALOG;
+}
+// The people for personas: one SVG file each in assets/icons/avatars (own artwork, MIT); a file added there is found by its name.
+let AVATARS = null;
+export function avatarSvgs() {
+  if (!AVATARS) {
+    const dir = path.join(SKILL_ROOT, 'assets', 'icons', 'avatars');
+    AVATARS = fs.existsSync(dir) ? Object.fromEntries(fs.readdirSync(dir).filter((f) => f.endsWith('.svg')).sort().map((f) => [f.slice(0, -4), fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r/g, '').trim()])) : {};
+  }
+  return AVATARS;
+}
+// A persona without an icon still gets a face: by its job where the job shows (headset, hard hat), else a stand-in, never the same one twice.
+export function avatarFor(d, name, role = '', used = []) {
+  const all = Object.keys(avatarSvgs()).map((n) => 'avatar/' + n), free = all.filter((k) => !used.includes(k)), t = `${name} ${role}`;
+  const job = [[/technician|installer|field (engineer|worker|service)|mechanic/i, 'avatar/technician_cap'], [/\bagent\b|contact cent|call cent|support rep|service rep/i, 'avatar/agent_headset']].find(([re, k]) => re.test(t) && free.includes(k));
+  if (job) return job[1];
+  const pool = (free.length ? free : all).filter((k) => !/_cap$|_headset$/.test(k));
+  if (!pool.length) return 'tile/user:navy';
+  d.warnings.push(`"${name}" has no icon, so a stand-in face was drawn: set "icon" to the avatar that suits the person (archistry icons list avatar)`);
+  return pool[[...String(name)].reduce((a, ch) => (a * 31 + ch.codePointAt(0)) >>> 0, 7) % pool.length];
 }
 const ICON_ALIASES = {
   salesforce: 'product/platform', sales: 'product/sales_cloud', 'sales-cloud': 'product/sales_cloud', service: 'product/service_cloud', 'service-cloud': 'product/service_cloud',
@@ -145,7 +167,7 @@ export function resolveIcon(key) {
   const k = String(key).toLowerCase().replace(/\s+/g, '-');
   if (ICON_ALIASES[k] && cat[ICON_ALIASES[k]]) return { key: ICON_ALIASES[k], entry: cat[ICON_ALIASES[k]] };
   const u = k.replace(/-/g, '_');
-  for (const c of ['standard', 'product', 'cloud', 'utility', 'platform', 'industry', 'doctype', 'brand', 'generic']) if (cat[c + '/' + u]) return { key: c + '/' + u, entry: cat[c + '/' + u] };
+  for (const c of ['standard', 'product', 'cloud', 'utility', 'platform', 'industry', 'doctype', 'brand', 'generic', 'avatar']) if (cat[c + '/' + u]) return { key: c + '/' + u, entry: cat[c + '/' + u] };
   return null;
 }
 // draw.io keeps data URIs in styles without ";base64" because ';' separates style entries.
@@ -229,7 +251,7 @@ export class Diagram {
   icon(key, x, y, size, parent = '1', id, round) {
     const r = resolveIcon(key);
     if (!r) { this.warnings.push(`icon not found: ${key}`); return null; }
-    return this.node({ id: id || this.uid('ico'), x, y, w: size, h: size, value: '', parent, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(round ? roundTile(r.entry.uri) : r.entry.uri), part: '1', pointerEvents: '0' } });
+    return this.node({ id: id || this.uid('ico'), x, y, w: size, h: size, value: '', parent, connectable: '0', style: { shape: 'image', html: '1', whiteSpace: undefined, aspect: 'fixed', imageAspect: '1', image: styleImage(round ? roundTile(r.entry.uri) : r.entry.uri), part: '1', pointerEvents: '0', sfdAva: r.entry.category === 'avatar' ? '1' : undefined } });
   }
   // meaning: what a connector's look stands for ("Failure path"); the key shows one line per look that has a meaning
   edge({ id, source, target, value = '', style = {}, points, exit, entry, sourcePoint, targetPoint, labelT, labelOffset, parent = '1', tooltip, meaning }) {

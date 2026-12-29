@@ -8,21 +8,25 @@
     {
       "label": "Service Agent",
       "sub": "Contact centre, 120 users",
+      "icon": "avatar/agent_headset",
       "kind": "salesforce"
     },
     {
       "label": "Field Technician",
       "sub": "Mobile, 60 users",
+      "icon": "avatar/technician_cap",
       "kind": "data"
     },
     {
       "label": "Team Lead",
       "sub": "Supervises 15 agents",
+      "icon": "avatar/bun_glasses",
       "kind": "ai"
     },
     {
       "label": "Residential Customer",
       "sub": "Web, app, phone",
+      "icon": "avatar/grey_beard",
       "kind": "user"
     }
   ],

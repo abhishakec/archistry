@@ -36,6 +36,7 @@ function assets() {
   return CACHE;
 }
 import { goldenFontCss, usesGoldenFonts } from './fonts.mjs';
+import { avatarSvgs } from './dsl.mjs';
 const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const noScriptEnd = (s) => s.replace(/<\/(script)/gi, '<\\/$1');
 
@@ -72,7 +73,7 @@ ${usesGoldenFonts(xml) ? `<style>${goldenFontCss(xml)}</style>\n` : ''}
 <script type="application/xml" id="sfd-model">
 ${pics.texts[0]}
 </script>
-${headers ? `<script type="application/json" id="sfd-headers">${pics.texts[1]}</script>\n` : ''}${pics.list.length ? `<script type="application/json" id="sfd-images">${JSON.stringify(pics.list)}</script>\n` : ''}<script>
+${/sfdAva=1/.test(xml) ? `<script type="application/json" id="sfd-avatars">${JSON.stringify(avatarSvgs()).replace(/<\//g, '<\\/')}</script>\n` : ''}${headers ? `<script type="application/json" id="sfd-headers">${pics.texts[1]}</script>\n` : ''}${pics.list.length ? `<script type="application/json" id="sfd-images">${JSON.stringify(pics.list)}</script>\n` : ''}<script>
 ${noScriptEnd(a.core)}
 </script>
 <script>
