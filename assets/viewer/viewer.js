@@ -547,13 +547,16 @@
     return out;
   }
   function cardTitle(c) {
-    var ps = cardParts(c); if (!ps.length) return { title: plain(c.tooltip) || (c.style.shape === 'image' ? 'Icon' : c.id), eyebrow: '', rest: [] };
+    var ps = cardParts(c), hd = !ps.length && c.style.sfdLife === '1' && cellById(c.parent); if (hd) return { title: cardTitle(hd).title, eyebrow: '', rest: [] }; // a lifeline goes by the name of its box
+    if (!ps.length) return { title: plain(c.tooltip) || (c.style.shape === 'image' ? 'Icon' : c.id), eyebrow: '', rest: [] };
     var M = tmBuild(c), E = tmEntries(M), nb = function (a, z) { return E.slice(a, z).filter(function (e) { return !e.look.blank; }); };
     var tb = M.boxes.filter(function (k) { return k.kind === 'title'; })[0], eb = M.boxes.filter(function (k) { return k.kind === 'eyebrow'; })[0];
     var ti = nb(0, tb.a).length, tn = nb(tb.a, tb.a + tb.n).length || 1;
     return { title: ps.slice(ti, ti + tn).map(function (p) { return p.text; }).join(' ') || c.id, eyebrow: eb && eb.n ? nb(eb.a, eb.a + eb.n).map(function (e) { return e.look.text; }).join(' · ') : '', rest: ps.slice(ti + tn), label: (M.boxes.filter(function (k) { return k.kind === 'body'; })[0] || { label: 'Body' }).label, all: ps, ti: ti };
   }
   function unitName(c) { if (isPill(c)) return unitName(cellById(c.parent)); var t = plain(c.value); if (!t && c.vertex) { var D = descendants(c.id), k = (c.style.sfdSec && D.filter(function (x) { return x.style.sfdSp === 'name' && plain(x.value); })[0]) || D.filter(function (x) { return plain(x.value); })[0]; t = k ? plain(k.value) : ''; } return t || plain(c.tooltip) || c.id; }
+  // a box as one end of a connector: its title alone, as the view mode panel names it
+  function endName(c) { if (isPill(c)) return endName(cellById(c.parent)); var t = cardTitle(c).title; return t && t !== c.id ? t : unitName(c); }
   // light the toolbar buttons for the formatting at the cursor
   // Lists are plain line prefixes ("\u2022 " and "1. "), exactly what draw.io and every export show, so the editor
   // edits those prefixes directly instead of building HTML lists that look different from the saved text.
@@ -1686,8 +1689,8 @@
       var st = c.style, isEdge = !!c.edge;
       var titleTxt = cells.length > 1 ? cells.length + ' items' : (isLine(c) ? 'Line' : isEdge ? 'Connector' : isPill(c) ? 'Mapping arrow' : c.style.shape === 'image' ? 'Icon' : 'Shape');
       var subTxt = '';
-      if (cells.length === 1 && isEdge && !isLine(c)) { var sc = c.source && cellById(c.source), tc = c.target && cellById(c.target); subTxt = (sc ? unitName(sc) : 'free end') + ' \u2192 ' + (tc ? unitName(tc) : 'free end'); }
-      else if (cells.length === 1 && isPill(c)) subTxt = page().cells.filter(function (e) { return e.edge && e.target === c.id && cellById(e.source); }).map(function (e) { return unitName(cellById(e.source)); }).join(', ') + ' \u2192 ' + unitName(c);
+      if (cells.length === 1 && isEdge && !isLine(c)) { var sc = c.source && cellById(c.source), tc = c.target && cellById(c.target); subTxt = (sc ? endName(sc) : 'free end') + ' \u2192 ' + (tc ? endName(tc) : 'free end'); }
+      else if (cells.length === 1 && isPill(c)) subTxt = page().cells.filter(function (e) { return e.edge && e.target === c.id && cellById(e.source); }).map(function (e) { return endName(cellById(e.source)); }).join(', ') + ' \u2192 ' + endName(c);
       else if (cells.length === 1) { var ct = cardTitle(c); var pc = cellById(c.parent); subTxt = isPic(c) ? plain(wordOf(c).value) || 'No word yet' : isImgCell(c) ? (pc && pc.vertex ? unitName(pc) : 'Pick another picture below') : ct.title || unitName(c); }
       else subTxt = 'Changes apply to every selected item';
       h += '<div class="ip-head"><span class="ip-kind">' + ic(isEdge ? 'route' : 'square') + '</span><div class="ip-names"><div class="ip-title">' + esc(titleTxt) + '</div><div class="ip-sub" title="' + esc(subTxt) + '">' + esc(subTxt) + '</div></div></div>';

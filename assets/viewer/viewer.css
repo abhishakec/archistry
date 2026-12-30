@@ -121,6 +121,7 @@ svg.live .sfd-edge:not(.sfd-still) { stroke-dasharray: 7 6; animation: sfd-dash 
 .menu .pop button .ic { color: var(--accent); }
 .menu .pop button:hover, .menu .pop button:focus-visible { background: var(--hover); outline: none; }
 .menu .pop .mi-t { flex: 1; }
+.menu .pop .mi-t:has(+ .hint) { white-space: nowrap; }
 .menu .pop .mi-s { display: block; margin-top: 2px; font-size: 11.5px; color: var(--sub); }
 .menu .pop :is([data-hdr],[data-page]) { align-items: flex-start; padding: 9px 10px; }
 .menu .pop :is([data-hdr],[data-page]) > .ic:first-child { margin-top: 1px; }
