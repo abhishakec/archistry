@@ -63,7 +63,7 @@ if ((!only.length || galleryOnly) && fs.existsSync(readme)) {
     for (let i = 0; i < list.length; i += 2) {
       g += '<tr>\n';
       for (const t of list.slice(i, i + 2)) {
-        g += `<td width="50%" valign="top">\n<a href="examples/${t.name}.html"><img src="docs/previews/${t.name}.png" alt="${t.name} example" width="100%"></a>\n<br><b><code>${t.name}</code></b><br>\n${t.answers}<br>\n<sub><b>Ask:</b> "${ASKS[t.name]}"</sub><br>\n<sub><a href="examples/${t.name}.json">spec</a> · <a href="examples/${t.name}.drawio">draw.io</a> · <a href="examples/${t.name}.html">HTML</a></sub>\n</td>\n`;
+        g += `<td width="50%" valign="top">\n<a href="https://archistry.dev/examples/${t.name}.html"><img src="docs/previews/${t.name}.png" alt="${t.name} example" width="100%"></a>\n<br><b><code>${t.name}</code></b><br>\n${t.answers}<br>\n<sub><b>Ask:</b> "${ASKS[t.name]}"</sub><br>\n<a href="https://archistry.dev/diagrams/${t.name}/"><b>View the guide →</b></a>\n</td>\n`;
       }
       if (list.slice(i, i + 2).length === 1) g += '<td width="50%"></td>\n';
       g += '</tr>\n';

@@ -66,6 +66,62 @@ types.
 
 ## ✨ Why Archistry
 
+### Archistry or a direct prompt?
+
+Get equal boxes, straight arrows and a checked layout every time.
+
+<table>
+<thead>
+<tr>
+<th width="24%" align="left">What matters</th>
+<th width="34%" align="left"><img alt="Direct prompt" src="https://img.shields.io/badge/Direct%20prompt-6B6186?style=for-the-badge"></th>
+<th width="42%" align="left"><img alt="With Archistry" src="https://img.shields.io/badge/%E2%9C%93%20With%20Archistry-6A2FDC?style=for-the-badge"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>📐 <b>Boxes and arrows</b></td>
+<td>The model guesses sizes and positions</td>
+<td>✔️ <b>Equal boxes, straight arrows</b> from a layout engine</td>
+</tr>
+<tr>
+<td>✅ <b>Checks</b></td>
+<td>You find the layout mistakes yourself</td>
+<td>✔️ <b>11 checks on every build</b> for overlaps, text and contrast</td>
+</tr>
+<tr>
+<td>🎨 <b>Colours</b></td>
+<td>Change with each prompt and model</td>
+<td>✔️ <b>Colours that suit Salesforce</b> in all 50 types</td>
+</tr>
+<tr>
+<td>🧱 <b>Icons</b></td>
+<td>Often plain boxes without icons</td>
+<td>✔️ <b>About 450 icons</b> for Salesforce, partners and more</td>
+</tr>
+<tr>
+<td>🏛️ <b>Salesforce notation</b></td>
+<td>Depends on what the model remembers</td>
+<td>✔️ <b>Built in</b> for ERDs and BPMN swimlanes</td>
+</tr>
+<tr>
+<td>✏️ <b>Small edits</b></td>
+<td>Often one more prompt and more tokens</td>
+<td>✔️ <b>0 tokens</b> when you edit in the browser</td>
+</tr>
+<tr>
+<td>🩹 <b>Repeat mistakes</b></td>
+<td>Easily forgotten in the next chat</td>
+<td>✔️ <b>Lessons saved</b> in your project for the next build</td>
+</tr>
+</tbody>
+</table>
+
+> ℹ️ **Only need a quick sketch?** A direct prompt is enough if you will not
+> share or update it.
+
+### What makes the difference
+
 <table>
 <tr>
 <td width="50%" valign="top">
@@ -276,8 +332,10 @@ it explicitly:
 | 🚢&nbsp;[Release](#release)       |   4   | Roadmap, gantt plan, cutover plan, risk matrix                                                                                                                                                                              |
 
 Every picture below is the unedited output of its example spec. **Click a
-picture** to open the interactive HTML version. The **Ask** line is the kind of
-sentence that produces it.
+picture** to open the live diagram, or **View the guide** to see when to use it,
+what to include and common mistakes. The **Ask** line is the kind of sentence
+that produces it. The spec, draw.io and HTML files are in
+[`examples/`](examples).
 
 <!-- gallery:start -->
 
@@ -288,146 +346,146 @@ Requirements, people and scope: what a BA or consultant draws in workshops.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/stakeholder-map.html"><img src="docs/previews/stakeholder-map.png" alt="stakeholder-map example" width="100%"></a>
+<a href="https://archistry.dev/examples/stakeholder-map.html"><img src="docs/previews/stakeholder-map.png" alt="stakeholder-map example" width="100%"></a>
 <br><b><code>stakeholder-map</code></b><br>
 Who has influence and interest, and how do we engage each group?<br>
 <sub><b>Ask:</b> "Map our stakeholders on a power / interest grid for the Service Cloud programme."</sub><br>
-<sub><a href="examples/stakeholder-map.json">spec</a> · <a href="examples/stakeholder-map.drawio">draw.io</a> · <a href="examples/stakeholder-map.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/stakeholder-map/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/org-chart.html"><img src="docs/previews/org-chart.png" alt="org-chart example" width="100%"></a>
+<a href="https://archistry.dev/examples/org-chart.html"><img src="docs/previews/org-chart.png" alt="org-chart example" width="100%"></a>
 <br><b><code>org-chart</code></b><br>
 Who reports to whom in the business or the delivery team?<br>
 <sub><b>Ask:</b> "Draw the project org chart: our client team and the implementation partner team, and who pairs with whom."</sub><br>
-<sub><a href="examples/org-chart.json">spec</a> · <a href="examples/org-chart.drawio">draw.io</a> · <a href="examples/org-chart.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/org-chart/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/raci.html"><img src="docs/previews/raci.png" alt="raci example" width="100%"></a>
+<a href="https://archistry.dev/examples/raci.html"><img src="docs/previews/raci.png" alt="raci example" width="100%"></a>
 <br><b><code>raci</code></b><br>
 Who is Responsible, Accountable, Consulted and Informed for each activity?<br>
 <sub><b>Ask:</b> "Create a RACI for discovery, design, build, test and release across the project roles."</sub><br>
-<sub><a href="examples/raci.json">spec</a> · <a href="examples/raci.drawio">draw.io</a> · <a href="examples/raci.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/raci/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/capability-map.html"><img src="docs/previews/capability-map.png" alt="capability-map example" width="100%"></a>
+<a href="https://archistry.dev/examples/capability-map.html"><img src="docs/previews/capability-map.png" alt="capability-map example" width="100%"></a>
 <br><b><code>capability-map</code></b><br>
 Which business capabilities exist, which are in scope, live or a gap, and which system delivers each?<br>
 <sub><b>Ask:</b> "Build a Lead to Cash capability map: colour it by live, in scope and gap, and show with icons which system delivers each capability."</sub><br>
-<sub><a href="examples/capability-map.json">spec</a> · <a href="examples/capability-map.drawio">draw.io</a> · <a href="examples/capability-map.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/capability-map/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/business-process-overview.html"><img src="docs/previews/business-process-overview.png" alt="business-process-overview example" width="100%"></a>
+<a href="https://archistry.dev/examples/business-process-overview.html"><img src="docs/previews/business-process-overview.png" alt="business-process-overview example" width="100%"></a>
 <br><b><code>business-process-overview</code></b><br>
 What are the main stages of an end-to-end process, which team owns each, and which have a detail map? (one page, 8 to 10 steps)<br>
 <sub><b>Ask:</b> "Give the steering group a one-page Lead to Cash overview: the main stages, who owns them, and a link to the Quote to Order detail."</sub><br>
-<sub><a href="examples/business-process-overview.json">spec</a> · <a href="examples/business-process-overview.drawio">draw.io</a> · <a href="examples/business-process-overview.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/business-process-overview/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/business-process-detail.html"><img src="docs/previews/business-process-detail.png" alt="business-process-detail example" width="100%"></a>
+<a href="https://archistry.dev/examples/business-process-detail.html"><img src="docs/previews/business-process-detail.png" alt="business-process-detail example" width="100%"></a>
 <br><b><code>business-process-detail</code></b><br>
 What are the steps of one sub-process, who performs them and where are the decisions? (as-is / to-be, BPMN-style swimlanes)<br>
 <sub><b>Ask:</b> "Diagram the to-be quote-to-order process as swimlanes with the discount approval path."</sub><br>
-<sub><a href="examples/business-process-detail.json">spec</a> · <a href="examples/business-process-detail.drawio">draw.io</a> · <a href="examples/business-process-detail.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/business-process-detail/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/customer-journey.html"><img src="docs/previews/customer-journey.png" alt="customer-journey example" width="100%"></a>
+<a href="https://archistry.dev/examples/customer-journey.html"><img src="docs/previews/customer-journey.png" alt="customer-journey example" width="100%"></a>
 <br><b><code>customer-journey</code></b><br>
 What does a persona do, think and feel at each stage, and where are the pain points?<br>
 <sub><b>Ask:</b> "Create an as-is customer journey map for a broadband fault, with pain points and opportunities."</sub><br>
-<sub><a href="examples/customer-journey.json">spec</a> · <a href="examples/customer-journey.drawio">draw.io</a> · <a href="examples/customer-journey.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/customer-journey/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/service-blueprint.html"><img src="docs/previews/service-blueprint.png" alt="service-blueprint example" width="100%"></a>
+<a href="https://archistry.dev/examples/service-blueprint.html"><img src="docs/previews/service-blueprint.png" alt="service-blueprint example" width="100%"></a>
 <br><b><code>service-blueprint</code></b><br>
 How do front-stage, back-stage and systems line up behind each customer step?<br>
 <sub><b>Ask:</b> "Draw a service blueprint for appliance repair with front stage, back stage and systems."</sub><br>
-<sub><a href="examples/service-blueprint.json">spec</a> · <a href="examples/service-blueprint.drawio">draw.io</a> · <a href="examples/service-blueprint.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/service-blueprint/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/user-story-map.html"><img src="docs/previews/user-story-map.png" alt="user-story-map example" width="100%"></a>
+<a href="https://archistry.dev/examples/user-story-map.html"><img src="docs/previews/user-story-map.png" alt="user-story-map example" width="100%"></a>
 <br><b><code>user-story-map</code></b><br>
 Which stories sit under each activity and in which release slice?<br>
 <sub><b>Ask:</b> "Lay out a user story map for field technicians, sliced into MVP and Release 2."</sub><br>
-<sub><a href="examples/user-story-map.json">spec</a> · <a href="examples/user-story-map.drawio">draw.io</a> · <a href="examples/user-story-map.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/user-story-map/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/system-context.html"><img src="docs/previews/system-context.png" alt="system-context example" width="100%"></a>
+<a href="https://archistry.dev/examples/system-context.html"><img src="docs/previews/system-context.png" alt="system-context example" width="100%"></a>
 <br><b><code>system-context</code></b><br>
 Which people and systems surround the solution and what flows between them?<br>
 <sub><b>Ask:</b> "Draw a system context diagram for the partner portal: users on the left, dependencies on the right."</sub><br>
-<sub><a href="examples/system-context.json">spec</a> · <a href="examples/system-context.drawio">draw.io</a> · <a href="examples/system-context.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/system-context/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/fit-gap-analysis.html"><img src="docs/previews/fit-gap-analysis.png" alt="fit-gap-analysis example" width="100%"></a>
+<a href="https://archistry.dev/examples/fit-gap-analysis.html"><img src="docs/previews/fit-gap-analysis.png" alt="fit-gap-analysis example" width="100%"></a>
 <br><b><code>fit-gap-analysis</code></b><br>
 Which requirements are met out of the box, by configuration, by custom build, or not at all?<br>
 <sub><b>Ask:</b> "Turn these requirements into a fit-gap analysis: standard, config, custom or gap."</sub><br>
-<sub><a href="examples/fit-gap-analysis.json">spec</a> · <a href="examples/fit-gap-analysis.drawio">draw.io</a> · <a href="examples/fit-gap-analysis.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/fit-gap-analysis/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/prioritization-matrix.html"><img src="docs/previews/prioritization-matrix.png" alt="prioritization-matrix example" width="100%"></a>
+<a href="https://archistry.dev/examples/prioritization-matrix.html"><img src="docs/previews/prioritization-matrix.png" alt="prioritization-matrix example" width="100%"></a>
 <br><b><code>prioritization-matrix</code></b><br>
 Which backlog items give the most value for the least effort?<br>
 <sub><b>Ask:</b> "Plot the backlog on a value vs effort matrix."</sub><br>
-<sub><a href="examples/prioritization-matrix.json">spec</a> · <a href="examples/prioritization-matrix.drawio">draw.io</a> · <a href="examples/prioritization-matrix.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/prioritization-matrix/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/persona-map.html"><img src="docs/previews/persona-map.png" alt="persona-map example" width="100%"></a>
+<a href="https://archistry.dev/examples/persona-map.html"><img src="docs/previews/persona-map.png" alt="persona-map example" width="100%"></a>
 <br><b><code>persona-map</code></b><br>
 Who are the personas, what do they need to get done, what frustrates them and what must Salesforce do for each?<br>
 <sub><b>Ask:</b> "Give me the personas for a utilities contact centre: agent, field technician, customer and team lead, with goals and pains."</sub><br>
-<sub><a href="examples/persona-map.json">spec</a> · <a href="examples/persona-map.drawio">draw.io</a> · <a href="examples/persona-map.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/persona-map/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/process-hierarchy.html"><img src="docs/previews/process-hierarchy.png" alt="process-hierarchy example" width="100%"></a>
+<a href="https://archistry.dev/examples/process-hierarchy.html"><img src="docs/previews/process-hierarchy.png" alt="process-hierarchy example" width="100%"></a>
 <br><b><code>process-hierarchy</code></b><br>
 How does the value chain break down into processes and sub-processes (L0 to L2), and which are in scope?<br>
 <sub><b>Ask:</b> "Break customer service down into an L0 to L2 process hierarchy and mark what is in scope for phase 1."</sub><br>
-<sub><a href="examples/process-hierarchy.json">spec</a> · <a href="examples/process-hierarchy.drawio">draw.io</a> · <a href="examples/process-hierarchy.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/process-hierarchy/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/value-stream-map.html"><img src="docs/previews/value-stream-map.png" alt="value-stream-map example" width="100%"></a>
+<a href="https://archistry.dev/examples/value-stream-map.html"><img src="docs/previews/value-stream-map.png" alt="value-stream-map example" width="100%"></a>
 <br><b><code>value-stream-map</code></b><br>
 Where does a record wait, where is it worked on, what is the bottleneck and which Salesforce feature improves each step?<br>
 <sub><b>Ask:</b> "Map the value stream of a service case from new to closed: work time, waits, the bottleneck and what Salesforce improves."</sub><br>
-<sub><a href="examples/value-stream-map.json">spec</a> · <a href="examples/value-stream-map.drawio">draw.io</a> · <a href="examples/value-stream-map.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/value-stream-map/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/current-future-state.html"><img src="docs/previews/current-future-state.png" alt="current-future-state example" width="100%"></a>
+<a href="https://archistry.dev/examples/current-future-state.html"><img src="docs/previews/current-future-state.png" alt="current-future-state example" width="100%"></a>
 <br><b><code>current-future-state</code></b><br>
 What does the current landscape look like, what does the Salesforce-based future look like, and what replaces what?<br>
 <sub><b>Ask:</b> "Show current vs future state for service: legacy systems on the left, the Salesforce target on the right, with what replaces what."</sub><br>
-<sub><a href="examples/current-future-state.json">spec</a> · <a href="examples/current-future-state.drawio">draw.io</a> · <a href="examples/current-future-state.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/current-future-state/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/discovery-mind-map.html"><img src="docs/previews/discovery-mind-map.png" alt="discovery-mind-map example" width="100%"></a>
+<a href="https://archistry.dev/examples/discovery-mind-map.html"><img src="docs/previews/discovery-mind-map.png" alt="discovery-mind-map example" width="100%"></a>
 <br><b><code>discovery-mind-map</code></b><br>
 What is in the discovery scope: context, objectives, stakeholders, current state, pain points, constraints and open questions?<br>
 <sub><b>Ask:</b> "Make a discovery mind map for the field service workshop: objectives, stakeholders, pain points, constraints, open questions."</sub><br>
-<sub><a href="examples/discovery-mind-map.json">spec</a> · <a href="examples/discovery-mind-map.drawio">draw.io</a> · <a href="examples/discovery-mind-map.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/discovery-mind-map/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/workshop-plan.html"><img src="docs/previews/workshop-plan.png" alt="workshop-plan example" width="100%"></a>
+<a href="https://archistry.dev/examples/workshop-plan.html"><img src="docs/previews/workshop-plan.png" alt="workshop-plan example" width="100%"></a>
 <br><b><code>workshop-plan</code></b><br>
 Which discovery sessions run when, on what topic, with whom and with what output?<br>
 <sub><b>Ask:</b> "Plan a three-day discovery workshop schedule with sessions, attendees and outputs."</sub><br>
-<sub><a href="examples/workshop-plan.json">spec</a> · <a href="examples/workshop-plan.drawio">draw.io</a> · <a href="examples/workshop-plan.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/workshop-plan/"><b>View the guide →</b></a>
 </td>
 </tr>
 </table>
@@ -439,107 +497,107 @@ Landscape, integration, data and security: the architect's core set.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/system-landscape.html"><img src="docs/previews/system-landscape.png" alt="system-landscape example" width="100%"></a>
+<a href="https://archistry.dev/examples/system-landscape.html"><img src="docs/previews/system-landscape.png" alt="system-landscape example" width="100%"></a>
 <br><b><code>system-landscape</code></b><br>
 Which layers make up the agentic enterprise (systems of engagement, agency, work and context), which vendors plug into each, and what trust layer and models sit underneath?<br>
 <sub><b>Ask:</b> "Draw our agentic enterprise architecture as layers: systems of engagement (Slack), agency (Agentforce), work (Customer 360 apps) and context (Data 360), with any-vendor panels on the right and a trust layer of AI models underneath."</sub><br>
-<sub><a href="examples/system-landscape.json">spec</a> · <a href="examples/system-landscape.drawio">draw.io</a> · <a href="examples/system-landscape.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/system-landscape/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/solution-architecture.html"><img src="docs/previews/solution-architecture.png" alt="solution-architecture example" width="100%"></a>
+<a href="https://archistry.dev/examples/solution-architecture.html"><img src="docs/previews/solution-architecture.png" alt="solution-architecture example" width="100%"></a>
 <br><b><code>solution-architecture</code></b><br>
 Which products and components make up this solution and how do they interact?<br>
 <sub><b>Ask:</b> "Draw the solution architecture for order management: Commerce, Sales Cloud, MuleSoft to SAP, Data Cloud and an Agentforce agent."</sub><br>
-<sub><a href="examples/solution-architecture.json">spec</a> · <a href="examples/solution-architecture.drawio">draw.io</a> · <a href="examples/solution-architecture.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/solution-architecture/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/integration-architecture.html"><img src="docs/previews/integration-architecture.png" alt="integration-architecture example" width="100%"></a>
+<a href="https://archistry.dev/examples/integration-architecture.html"><img src="docs/previews/integration-architecture.png" alt="integration-architecture example" width="100%"></a>
 <br><b><code>integration-architecture</code></b><br>
 Which integrations exist, with what pattern, protocol, direction and frequency?<br>
 <sub><b>Ask:</b> "Show the order-to-cash integration architecture with pattern, protocol and timing on each interface."</sub><br>
-<sub><a href="examples/integration-architecture.json">spec</a> · <a href="examples/integration-architecture.drawio">draw.io</a> · <a href="examples/integration-architecture.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/integration-architecture/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/sequence.html"><img src="docs/previews/sequence.png" alt="sequence example" width="100%"></a>
+<a href="https://archistry.dev/examples/sequence.html"><img src="docs/previews/sequence.png" alt="sequence example" width="100%"></a>
 <br><b><code>sequence</code></b><br>
 In what order do systems and people message each other?<br>
 <sub><b>Ask:</b> "Create a sequence diagram for order submission with a synchronous credit check and an async ERP hand-off."</sub><br>
-<sub><a href="examples/sequence.json">spec</a> · <a href="examples/sequence.drawio">draw.io</a> · <a href="examples/sequence.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/sequence/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/oauth-flow.html"><img src="docs/previews/oauth-flow.png" alt="oauth-flow example" width="100%"></a>
+<a href="https://archistry.dev/examples/oauth-flow.html"><img src="docs/previews/oauth-flow.png" alt="oauth-flow example" width="100%"></a>
 <br><b><code>oauth-flow</code></b><br>
 How does this OAuth / SSO flow authenticate and authorise step by step?<br>
 <sub><b>Ask:</b> "Diagram the OAuth 2.0 web server flow with PKCE for our external client app."</sub><br>
-<sub><a href="examples/oauth-flow.json">spec</a> · <a href="examples/oauth-flow.drawio">draw.io</a> · <a href="examples/oauth-flow.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/oauth-flow/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/data-model.html"><img src="docs/previews/data-model.png" alt="data-model example" width="100%"></a>
+<a href="https://archistry.dev/examples/data-model.html"><img src="docs/previews/data-model.png" alt="data-model example" width="100%"></a>
 <br><b><code>data-model</code></b><br>
 Which objects and fields exist and how are they related? (Salesforce ERD notation)<br>
 <sub><b>Ask:</b> "Generate an ERD from ./force-app for Promotion__c, Merchant__c and everything they relate to."</sub><br>
-<sub><a href="examples/data-model.json">spec</a> · <a href="examples/data-model.drawio">draw.io</a> · <a href="examples/data-model.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/data-model/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/data-flow.html"><img src="docs/previews/data-flow.png" alt="data-flow example" width="100%"></a>
+<a href="https://archistry.dev/examples/data-flow.html"><img src="docs/previews/data-flow.png" alt="data-flow example" width="100%"></a>
 <br><b><code>data-flow</code></b><br>
 Where does data originate, how is it transformed and where does it land?<br>
 <sub><b>Ask:</b> "Show the data migration flow from the legacy CRM through staging and transformation into Salesforce."</sub><br>
-<sub><a href="examples/data-flow.json">spec</a> · <a href="examples/data-flow.drawio">draw.io</a> · <a href="examples/data-flow.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/data-flow/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/data-cloud-architecture.html"><img src="docs/previews/data-cloud-architecture.png" alt="data-cloud-architecture example" width="100%"></a>
+<a href="https://archistry.dev/examples/data-cloud-architecture.html"><img src="docs/previews/data-cloud-architecture.png" alt="data-cloud-architecture example" width="100%"></a>
 <br><b><code>data-cloud-architecture</code></b><br>
 How does data move through Data 360: ingest, harmonise, unify, analyse and activate?<br>
 <sub><b>Ask:</b> "Draw the Data Cloud architecture from ingestion to activation."</sub><br>
-<sub><a href="examples/data-cloud-architecture.json">spec</a> · <a href="examples/data-cloud-architecture.drawio">draw.io</a> · <a href="examples/data-cloud-architecture.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/data-cloud-architecture/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/data-cloud-mapping.html"><img src="docs/previews/data-cloud-mapping.png" alt="data-cloud-mapping example" width="100%"></a>
+<a href="https://archistry.dev/examples/data-cloud-mapping.html"><img src="docs/previews/data-cloud-mapping.png" alt="data-cloud-mapping example" width="100%"></a>
 <br><b><code>data-cloud-mapping</code></b><br>
 Which source fields map to which DLO and DMO fields, with what transformation?<br>
 <sub><b>Ask:</b> "Here is mappings.csv: build the Data Cloud field mapping diagram, DLO to DMO."</sub><br>
-<sub><a href="examples/data-cloud-mapping.json">spec</a> · <a href="examples/data-cloud-mapping.drawio">draw.io</a> · <a href="examples/data-cloud-mapping.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/data-cloud-mapping/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/sharing-model.html"><img src="docs/previews/sharing-model.png" alt="sharing-model example" width="100%"></a>
+<a href="https://archistry.dev/examples/sharing-model.html"><img src="docs/previews/sharing-model.png" alt="sharing-model example" width="100%"></a>
 <br><b><code>sharing-model</code></b><br>
 How is record access opened up, layer by layer, from org-wide defaults to manual sharing?<br>
 <sub><b>Ask:</b> "Explain our record access design as a layered sharing model, from OWD to manual sharing."</sub><br>
-<sub><a href="examples/sharing-model.json">spec</a> · <a href="examples/sharing-model.drawio">draw.io</a> · <a href="examples/sharing-model.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/sharing-model/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/role-hierarchy.html"><img src="docs/previews/role-hierarchy.png" alt="role-hierarchy example" width="100%"></a>
+<a href="https://archistry.dev/examples/role-hierarchy.html"><img src="docs/previews/role-hierarchy.png" alt="role-hierarchy example" width="100%"></a>
 <br><b><code>role-hierarchy</code></b><br>
 How does the role hierarchy roll record visibility upward?<br>
 <sub><b>Ask:</b> "Draw the role hierarchy for sales and service."</sub><br>
-<sub><a href="examples/role-hierarchy.json">spec</a> · <a href="examples/role-hierarchy.drawio">draw.io</a> · <a href="examples/role-hierarchy.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/role-hierarchy/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/permission-matrix.html"><img src="docs/previews/permission-matrix.png" alt="permission-matrix example" width="100%"></a>
+<a href="https://archistry.dev/examples/permission-matrix.html"><img src="docs/previews/permission-matrix.png" alt="permission-matrix example" width="100%"></a>
 <br><b><code>permission-matrix</code></b><br>
 Which profile or permission set gets which access to which object?<br>
 <sub><b>Ask:</b> "Create an object permission matrix by persona for the permission set groups."</sub><br>
-<sub><a href="examples/permission-matrix.json">spec</a> · <a href="examples/permission-matrix.drawio">draw.io</a> · <a href="examples/permission-matrix.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/permission-matrix/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/territory-model.html"><img src="docs/previews/territory-model.png" alt="territory-model example" width="100%"></a>
+<a href="https://archistry.dev/examples/territory-model.html"><img src="docs/previews/territory-model.png" alt="territory-model example" width="100%"></a>
 <br><b><code>territory-model</code></b><br>
 Which territories exist, how do they roll up, who owns each and which rules put an account in it?<br>
 <sub><b>Ask:</b> "Draw our sales territory model: regions, countries and segments, with owner, assignment rule and account counts."</sub><br>
-<sub><a href="examples/territory-model.json">spec</a> · <a href="examples/territory-model.drawio">draw.io</a> · <a href="examples/territory-model.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/territory-model/"><b>View the guide →</b></a>
 </td>
 <td width="50%"></td>
 </tr>
@@ -552,50 +610,50 @@ Behaviour and experience: how records move, how work is routed, what users see.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/state-lifecycle.html"><img src="docs/previews/state-lifecycle.png" alt="state-lifecycle example" width="100%"></a>
+<a href="https://archistry.dev/examples/state-lifecycle.html"><img src="docs/previews/state-lifecycle.png" alt="state-lifecycle example" width="100%"></a>
 <br><b><code>state-lifecycle</code></b><br>
 Which statuses can a record move through, and what triggers each transition?<br>
 <sub><b>Ask:</b> "Diagram the Case status lifecycle with what triggers each transition."</sub><br>
-<sub><a href="examples/state-lifecycle.json">spec</a> · <a href="examples/state-lifecycle.drawio">draw.io</a> · <a href="examples/state-lifecycle.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/state-lifecycle/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/salesforce-wireframe.html"><img src="docs/previews/salesforce-wireframe.png" alt="salesforce-wireframe example" width="100%"></a>
+<a href="https://archistry.dev/examples/salesforce-wireframe.html"><img src="docs/previews/salesforce-wireframe.png" alt="salesforce-wireframe example" width="100%"></a>
 <br><b><code>salesforce-wireframe</code></b><br>
 What goes on each screen and where does a click lead, before anyone designs or builds it?<br>
 <sub><b>Ask:</b> "Wireframe the screens for escalating a case: the list, the case page and the escalation window, with notes on what is standard and what we build."</sub><br>
-<sub><a href="examples/salesforce-wireframe.json">spec</a> · <a href="examples/salesforce-wireframe.drawio">draw.io</a> · <a href="examples/salesforce-wireframe.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/salesforce-wireframe/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/lightning-page-mockup.html"><img src="docs/previews/lightning-page-mockup.png" alt="lightning-page-mockup example" width="100%"></a>
+<a href="https://archistry.dev/examples/lightning-page-mockup.html"><img src="docs/previews/lightning-page-mockup.png" alt="lightning-page-mockup example" width="100%"></a>
 <br><b><code>lightning-page-mockup</code></b><br>
 What will this Lightning page look like, and how will it work?<br>
 <sub><b>Ask:</b> "Mock up the Case record page in the Service Console so business users can click through it."</sub><br>
-<sub><a href="examples/lightning-page-mockup.json">spec</a> · <a href="examples/lightning-page-mockup.drawio">draw.io</a> · <a href="examples/lightning-page-mockup.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/lightning-page-mockup/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/omni-channel-routing.html"><img src="docs/previews/omni-channel-routing.png" alt="omni-channel-routing example" width="100%"></a>
+<a href="https://archistry.dev/examples/omni-channel-routing.html"><img src="docs/previews/omni-channel-routing.png" alt="omni-channel-routing example" width="100%"></a>
 <br><b><code>omni-channel-routing</code></b><br>
 How does work get from each channel through routing and queues to the right agent, and what happens on overflow?<br>
 <sub><b>Ask:</b> "Show how chat, WhatsApp, email and phone route through Omni-Channel queues and skills to agents, with overflow."</sub><br>
-<sub><a href="examples/omni-channel-routing.json">spec</a> · <a href="examples/omni-channel-routing.drawio">draw.io</a> · <a href="examples/omni-channel-routing.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/omni-channel-routing/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/experience-site-map.html"><img src="docs/previews/experience-site-map.png" alt="experience-site-map example" width="100%"></a>
+<a href="https://archistry.dev/examples/experience-site-map.html"><img src="docs/previews/experience-site-map.png" alt="experience-site-map example" width="100%"></a>
 <br><b><code>experience-site-map</code></b><br>
 Which Experience Cloud pages exist, how are they nested, who sees each and what sits on it?<br>
 <sub><b>Ask:</b> "Map the pages of our customer and partner portal by audience, with the components on each page."</sub><br>
-<sub><a href="examples/experience-site-map.json">spec</a> · <a href="examples/experience-site-map.drawio">draw.io</a> · <a href="examples/experience-site-map.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/experience-site-map/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/class-diagram.html"><img src="docs/previews/class-diagram.png" alt="class-diagram example" width="100%"></a>
+<a href="https://archistry.dev/examples/class-diagram.html"><img src="docs/previews/class-diagram.png" alt="class-diagram example" width="100%"></a>
 <br><b><code>class-diagram</code></b><br>
 Which Apex classes and interfaces exist and how do they depend on each other?<br>
 <sub><b>Ask:</b> "Draw a class diagram of our Apex trigger framework and service layer."</sub><br>
-<sub><a href="examples/class-diagram.json">spec</a> · <a href="examples/class-diagram.drawio">draw.io</a> · <a href="examples/class-diagram.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/class-diagram/"><b>View the guide →</b></a>
 </td>
 </tr>
 </table>
@@ -607,18 +665,18 @@ AI agent design: orchestration on one page, each subagent's logic on the next.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/agent-interaction-map.html"><img src="docs/previews/agent-interaction-map.png" alt="agent-interaction-map example" width="100%"></a>
+<a href="https://archistry.dev/examples/agent-interaction-map.html"><img src="docs/previews/agent-interaction-map.png" alt="agent-interaction-map example" width="100%"></a>
 <br><b><code>agent-interaction-map</code></b><br>
 How is an AI agent orchestrated: channels, reasoning, subagents (jobs to be done), actions and grounding?<br>
 <sub><b>Ask:</b> "Design an Agent Interaction Map for our service agent: channels, topics, actions and grounding."</sub><br>
-<sub><a href="examples/agent-interaction-map.json">spec</a> · <a href="examples/agent-interaction-map.drawio">draw.io</a> · <a href="examples/agent-interaction-map.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/agent-interaction-map/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/agent-instruction-diagram.html"><img src="docs/previews/agent-instruction-diagram.png" alt="agent-instruction-diagram example" width="100%"></a>
+<a href="https://archistry.dev/examples/agent-instruction-diagram.html"><img src="docs/previews/agent-instruction-diagram.png" alt="agent-instruction-diagram example" width="100%"></a>
 <br><b><code>agent-instruction-diagram</code></b><br>
 Inside one subagent: which instruction steps, actions, prompts and guardrails does the agent follow?<br>
 <sub><b>Ask:</b> "Draw the Agent Instruction Diagram for the Order Status topic with guardrails."</sub><br>
-<sub><a href="examples/agent-instruction-diagram.json">spec</a> · <a href="examples/agent-instruction-diagram.drawio">draw.io</a> · <a href="examples/agent-instruction-diagram.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/agent-instruction-diagram/"><b>View the guide →</b></a>
 </td>
 </tr>
 </table>
@@ -630,34 +688,34 @@ Environments, pipelines, branches and the logic of each flow.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/environment-strategy.html"><img src="docs/previews/environment-strategy.png" alt="environment-strategy example" width="100%"></a>
+<a href="https://archistry.dev/examples/environment-strategy.html"><img src="docs/previews/environment-strategy.png" alt="environment-strategy example" width="100%"></a>
 <br><b><code>environment-strategy</code></b><br>
 Which orgs and sandboxes exist and how do changes move between them?<br>
 <sub><b>Ask:</b> "Diagram our sandbox and environment strategy with the promotion path to production."</sub><br>
-<sub><a href="examples/environment-strategy.json">spec</a> · <a href="examples/environment-strategy.drawio">draw.io</a> · <a href="examples/environment-strategy.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/environment-strategy/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/devops-pipeline.html"><img src="docs/previews/devops-pipeline.png" alt="devops-pipeline example" width="100%"></a>
+<a href="https://archistry.dev/examples/devops-pipeline.html"><img src="docs/previews/devops-pipeline.png" alt="devops-pipeline example" width="100%"></a>
 <br><b><code>devops-pipeline</code></b><br>
 What happens from commit to production, with which gates and checks?<br>
 <sub><b>Ask:</b> "Show the CI/CD pipeline from pull request to production with quality gates."</sub><br>
-<sub><a href="examples/devops-pipeline.json">spec</a> · <a href="examples/devops-pipeline.drawio">draw.io</a> · <a href="examples/devops-pipeline.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/devops-pipeline/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/branching-strategy.html"><img src="docs/previews/branching-strategy.png" alt="branching-strategy example" width="100%"></a>
+<a href="https://archistry.dev/examples/branching-strategy.html"><img src="docs/previews/branching-strategy.png" alt="branching-strategy example" width="100%"></a>
 <br><b><code>branching-strategy</code></b><br>
 Which branches exist and how do changes merge between them?<br>
 <sub><b>Ask:</b> "Illustrate our git branching strategy: feature, develop, release, main, hotfix."</sub><br>
-<sub><a href="examples/branching-strategy.json">spec</a> · <a href="examples/branching-strategy.drawio">draw.io</a> · <a href="examples/branching-strategy.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/branching-strategy/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/flow-logic.html"><img src="docs/previews/flow-logic.png" alt="flow-logic example" width="100%"></a>
+<a href="https://archistry.dev/examples/flow-logic.html"><img src="docs/previews/flow-logic.png" alt="flow-logic example" width="100%"></a>
 <br><b><code>flow-logic</code></b><br>
 What does this Salesforce Flow or Apex trigger do, element by element?<br>
 <sub><b>Ask:</b> "Turn Case_Escalation.flow-meta.xml into a flow logic diagram."</sub><br>
-<sub><a href="examples/flow-logic.json">spec</a> · <a href="examples/flow-logic.drawio">draw.io</a> · <a href="examples/flow-logic.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/flow-logic/"><b>View the guide →</b></a>
 </td>
 </tr>
 </table>
@@ -669,27 +727,27 @@ What is tested, by whom, and whether every requirement is covered.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/test-strategy.html"><img src="docs/previews/test-strategy.png" alt="test-strategy example" width="100%"></a>
+<a href="https://archistry.dev/examples/test-strategy.html"><img src="docs/previews/test-strategy.png" alt="test-strategy example" width="100%"></a>
 <br><b><code>test-strategy</code></b><br>
 Which test levels run where, by whom, with what tools and exit criteria?<br>
 <sub><b>Ask:</b> "Summarise the test strategy: levels, owners, environments, tools and exit criteria."</sub><br>
-<sub><a href="examples/test-strategy.json">spec</a> · <a href="examples/test-strategy.drawio">draw.io</a> · <a href="examples/test-strategy.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/test-strategy/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/traceability-matrix.html"><img src="docs/previews/traceability-matrix.png" alt="traceability-matrix example" width="100%"></a>
+<a href="https://archistry.dev/examples/traceability-matrix.html"><img src="docs/previews/traceability-matrix.png" alt="traceability-matrix example" width="100%"></a>
 <br><b><code>traceability-matrix</code></b><br>
 Is every requirement covered by a test, and what is its status?<br>
 <sub><b>Ask:</b> "Build a requirements traceability matrix with SIT and UAT status."</sub><br>
-<sub><a href="examples/traceability-matrix.json">spec</a> · <a href="examples/traceability-matrix.drawio">draw.io</a> · <a href="examples/traceability-matrix.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/traceability-matrix/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/defect-lifecycle.html"><img src="docs/previews/defect-lifecycle.png" alt="defect-lifecycle example" width="100%"></a>
+<a href="https://archistry.dev/examples/defect-lifecycle.html"><img src="docs/previews/defect-lifecycle.png" alt="defect-lifecycle example" width="100%"></a>
 <br><b><code>defect-lifecycle</code></b><br>
 How does a defect move from raised to closed?<br>
 <sub><b>Ask:</b> "Draw the defect lifecycle used in SIT and UAT."</sub><br>
-<sub><a href="examples/defect-lifecycle.json">spec</a> · <a href="examples/defect-lifecycle.drawio">draw.io</a> · <a href="examples/defect-lifecycle.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/defect-lifecycle/"><b>View the guide →</b></a>
 </td>
 <td width="50%"></td>
 </tr>
@@ -702,34 +760,34 @@ Plans, cutover and risk.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/roadmap.html"><img src="docs/previews/roadmap.png" alt="roadmap example" width="100%"></a>
+<a href="https://archistry.dev/examples/roadmap.html"><img src="docs/previews/roadmap.png" alt="roadmap example" width="100%"></a>
 <br><b><code>roadmap</code></b><br>
 What is delivered when, across workstreams and releases?<br>
 <sub><b>Ask:</b> "Create a two-release roadmap across Sales, Service, Data Cloud and Agentforce."</sub><br>
-<sub><a href="examples/roadmap.json">spec</a> · <a href="examples/roadmap.drawio">draw.io</a> · <a href="examples/roadmap.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/roadmap/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/project-plan.html"><img src="docs/previews/project-plan.png" alt="project-plan example" width="100%"></a>
+<a href="https://archistry.dev/examples/project-plan.html"><img src="docs/previews/project-plan.png" alt="project-plan example" width="100%"></a>
 <br><b><code>project-plan</code></b><br>
 What are the tasks, durations, dependencies and milestones? (gantt)<br>
 <sub><b>Ask:</b> "Make a sprint-level gantt for Release 1 with dependencies and milestones."</sub><br>
-<sub><a href="examples/project-plan.json">spec</a> · <a href="examples/project-plan.drawio">draw.io</a> · <a href="examples/project-plan.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/project-plan/"><b>View the guide →</b></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="examples/cutover-plan.html"><img src="docs/previews/cutover-plan.png" alt="cutover-plan example" width="100%"></a>
+<a href="https://archistry.dev/examples/cutover-plan.html"><img src="docs/previews/cutover-plan.png" alt="cutover-plan example" width="100%"></a>
 <br><b><code>cutover-plan</code></b><br>
 What happens hour by hour during go-live, and who owns each step?<br>
 <sub><b>Ask:</b> "Draw the go-live weekend cutover plan with owners and the rollback decision point."</sub><br>
-<sub><a href="examples/cutover-plan.json">spec</a> · <a href="examples/cutover-plan.drawio">draw.io</a> · <a href="examples/cutover-plan.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/cutover-plan/"><b>View the guide →</b></a>
 </td>
 <td width="50%" valign="top">
-<a href="examples/risk-matrix.html"><img src="docs/previews/risk-matrix.png" alt="risk-matrix example" width="100%"></a>
+<a href="https://archistry.dev/examples/risk-matrix.html"><img src="docs/previews/risk-matrix.png" alt="risk-matrix example" width="100%"></a>
 <br><b><code>risk-matrix</code></b><br>
 Which risks are most likely and most damaging?<br>
 <sub><b>Ask:</b> "Plot the programme risks on a 5 by 5 likelihood / impact matrix."</sub><br>
-<sub><a href="examples/risk-matrix.json">spec</a> · <a href="examples/risk-matrix.drawio">draw.io</a> · <a href="examples/risk-matrix.html">HTML</a></sub>
+<a href="https://archistry.dev/diagrams/risk-matrix/"><b>View the guide →</b></a>
 </td>
 </tr>
 </table>

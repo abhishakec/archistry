@@ -13,7 +13,9 @@ const W = 1280, H = 560;
 const brand = path.join(SKILL_ROOT, 'docs', 'brand');
 const b64 = (p) => fs.readFileSync(p).toString('base64');
 const font = (file, family, weight) => `@font-face{font-family:'${family}';font-weight:${weight};src:url(data:font/woff;base64,${b64(path.join(brand, 'fonts', file))}) format('woff')}`;
-const mark = fs.readFileSync(path.join(brand, 'archistry-mark.svg'), 'utf8').replace('width="256" height="256"', 'width="104" height="104"');
+// the arch on a glass tile, the same mark as in the header of archistry.dev
+const arch = (size) => `<svg width="${size}" height="${size}" viewBox="34 44 188 180" style="overflow:visible"><path d="M66 190V150a62 62 0 0 1 124 0v40" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><rect x="42" y="168" width="48" height="48" rx="14" fill="#fff"/><rect x="166" y="168" width="48" height="48" rx="14" fill="#fff"/><rect x="104" y="64" width="48" height="48" rx="12" transform="rotate(45 128 88)" fill="#ffbd98" stroke="#fff" stroke-width="7"/></svg>`;
+const mark = `<span class="mark">${arch(67)}</span>`;
 
 // contour lines, top-left
 let contours = '';
@@ -50,7 +52,7 @@ body{width:${W}px;height:${H}px;overflow:hidden;position:relative;font-family:In
 .grain{position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .52  0 0 0 0 .62  0 0 0 .09 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
 .left{position:absolute;left:84px;top:150px;z-index:5}
 .lock{display:flex;align-items:center;gap:26px}
-.lock svg{filter:drop-shadow(0 14px 26px rgba(90,80,170,.22))}
+.mark{display:grid;place-items:center;flex:none;width:104px;height:104px;border-radius:32px;background:linear-gradient(150deg,rgba(255,255,255,.46),rgba(255,255,255,.16) 60%,rgba(255,255,255,.28)),linear-gradient(120deg,#5b1cc4,#7a3fe4);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),inset 0 2px 0 rgba(255,255,255,.6),0 22px 40px -16px rgba(62,20,140,.55)}
 .word{font-family:Sora;font-weight:700;font-size:82px;letter-spacing:-.03em;line-height:1}
 .tag{margin:22px 0 0 2px;font-size:22px;font-weight:500;color:${P.sub};letter-spacing:-.005em}
 .tag b{font-weight:600;color:${P.ink}}
